@@ -2,16 +2,16 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-11-28T05:59:15Z_
+_Generated 2026-11-28T16:34:15Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-11-28T05:59:15Z |
+| Generated | 2026-11-28T16:34:15Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 4561 |
+| Duplicates removed | 4070 |
 | Sources reporting | 17 |
 | Indicator types | 8 |
 | Multi-group overlaps | 496 |
@@ -19,7 +19,7 @@ _Generated 2026-11-28T05:59:15Z_
 | High-score indicators (≥80) | 10000 |
 | 2+ reporting groups | 496 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-11-28T05:48:09Z |
+| Newest first_seen | 2026-11-28T16:34:00Z |
 
 ## Top indicators by score
 
@@ -31,36 +31,36 @@ _Generated 2026-11-28T05:59:15Z_
 | ipv4: `211[.]230[.]3[.]71` | score 96, 4 reporting groups |
 | ipv4: `80[.]94[.]92[.]179` | score 96, 4 reporting groups |
 | ipv4: `109[.]160[.]32[.]136` | score 96, 3 reporting groups |
+| ipv4: `109[.]160[.]32[.]163` | score 96, 3 reporting groups |
 | ipv4: `115[.]191[.]79[.]153` | score 96, 3 reporting groups |
-| ipv4: `120[.]193[.]9[.]169` | score 96, 3 reporting groups |
-| ipv4: `165[.]154[.]227[.]8` | score 96, 3 reporting groups |
-| ipv4: `185[.]226[.]93[.]242` | score 96, 3 reporting groups |
+| ipv4: `154[.]116[.]254[.]157` | score 96, 3 reporting groups |
+| ipv4: `165[.]154[.]162[.]74` | score 96, 3 reporting groups |
 
 ## Per-source totals
 
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| blocklist_de_ssh | 4228 |
-| threatfox_export_json | 3981 |
+| blocklist_de_ssh | 4159 |
+| threatfox_export_json | 3420 |
 | ipsum_level5 | 3084 |
-| greensnow_blocklist | 2617 |
+| greensnow_blocklist | 2340 |
 | cisa_kev | 1808 |
-| spamhaus_drop | 1737 |
-| nist_nvd_recent | 1398 |
-| urlhaus_recent_urls | 1354 |
+| spamhaus_drop | 1727 |
+| urlhaus_recent_urls | 1581 |
 | binarydefense_banlist | 1283 |
+| tor_exit_nodes | 1263 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 2934 |
-| ipv4_cidr | 1736 |
-| url | 1485 |
-| ipv4 | 1436 |
-| sha256 | 1359 |
-| domain | 576 |
+| cve | 2959 |
+| url | 1736 |
+| ipv4_cidr | 1726 |
+| sha256 | 1544 |
+| ipv4 | 1165 |
+| domain | 396 |
 | md5 | 237 |
 | sha1 | 237 |
 
@@ -68,16 +68,16 @@ _Generated 2026-11-28T05:59:15Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| threatfox | 3274 |
-| cve | 2934 |
-| malware | 2461 |
+| cve | 2959 |
+| threatfox | 2882 |
+| malware | 2866 |
 | exploited-in-the-wild | 1808 |
-| drop | 1736 |
-| spamhaus | 1736 |
-| nvd | 1570 |
-| malware_download | 1368 |
-| offensive-agency | 1075 |
-| ARTEX | 959 |
+| drop | 1726 |
+| spamhaus | 1726 |
+| nvd | 1595 |
+| malware_download | 1594 |
+| offensive-agency | 917 |
+| github | 878 |
 
 ## Multi-group reporting overlaps
 
@@ -92,6 +92,6 @@ _Generated 2026-11-28T05:59:15Z_
 | ipv4: 109[.]160[.]32[.]136 | blocklist_de_ssh, greensnow_blocklist, ipsum_level5, threatfox_export_json |
 | ipv4: 109[.]160[.]32[.]163 | blocklist_de_ssh, greensnow_blocklist, ipsum_level5, threatfox_export_json |
 | ipv4: 120[.]193[.]9[.]169 | blocklist_de_ssh, et_compromised, ipsum_level5, threatfox_export_json |
-| ipv4: 165[.]154[.]162[.]74 | blocklist_de_ssh, greensnow_blocklist, ipsum_level5, threatfox_export_json |
+| ipv4: 154[.]116[.]254[.]157 | blocklist_de_ssh, greensnow_blocklist, ipsum_level5, threatfox_export_json |
 
 For more detail see [diagnostics/REPORT.md](diagnostics/REPORT.md) and the machine-readable feeds in [iocs/](iocs/).
