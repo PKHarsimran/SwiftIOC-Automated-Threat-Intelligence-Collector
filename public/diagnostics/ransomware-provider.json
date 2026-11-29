@@ -1,0 +1,21 @@
+{
+  "month": "2026-11",
+  "calls_this_month": 61,
+  "schema_version": 1,
+  "counter_scope": "Locally measured attempts; provider usage may be higher",
+  "components": {
+    "groups": {
+      "last_attempt_at": "2026-11-29T17:48:45.458878+00:00",
+      "status": "degraded",
+      "http_status": 429,
+      "endpoint": "groups",
+      "reason": "rate_limited",
+      "consecutive_failures": 1,
+      "attempt_calls": 61,
+      "next_retry_at": "2026-11-29T18:48:45.588362+00:00",
+      "rate_limit_kind": "unspecified"
+    }
+  },
+  "updated_at": "2026-11-29T17:48:45.589380+00:00",
+  "retry_at": "2026-11-29T18:48:45.588362+00:00"
+}
