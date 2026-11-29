@@ -88,3 +88,18 @@ def test_operator_reset_never_overrides_recorded_provider_retry(tmp_path, monkey
     session = ProviderSession(path, "groups")
     with pytest.raises(ProviderPaused):
         session.check()
+
+
+def test_completed_but_uncommitted_publication_recovers_measured_calls(tmp_path):
+    from swiftioc.snapshot import publish
+    public = tmp_path / "public"
+    (public / "diagnostics").mkdir(parents=True)
+    now = datetime.now(timezone.utc)
+    (public / "diagnostics/run.json").write_text(json.dumps({"ts": now.isoformat()}))
+    path = public / "diagnostics/ransomware-provider.json"
+    path.write_text(json.dumps({"schema_version": 1, "month": now.strftime("%Y-%m"),
+                                "calls_this_month": 579, "updated_at": now.isoformat(), "components": {}}))
+    publish(public)
+    path.write_text('{"schema_version":1,"month":"2000-01","calls_this_month":9999}')
+    session = ProviderSession(path, "groups")
+    assert session.state["calls_this_month"] == 579

@@ -43,6 +43,32 @@ class ProviderSession(requests.Session):
         except (OSError, ValueError):
             self.state = {}
         self.now = datetime.now(timezone.utc)
+        # A collection may finish and cache its complete generation but fail
+        # later while pushing/deploying. Recover measured calls from that
+        # immutable receipt instead of rolling the budget counter back.
+        for directory in (path.parent.parent / "snapshots").glob("*"):
+            if not directory.is_dir() or len(directory.name) != 64:
+                continue
+            try:
+                raw = (directory / "manifest.json").read_bytes()
+                if hashlib.sha256(raw).hexdigest() != directory.name:
+                    continue
+                entry = json.loads(raw)["files"]["diagnostics/ransomware-provider.json"]
+                receipt_bytes = (directory / "diagnostics/ransomware-provider.json").read_bytes()
+                if hashlib.sha256(receipt_bytes).hexdigest() != entry["sha256"]:
+                    continue
+                recovered = json.loads(receipt_bytes)
+                if recovered.get("month") != self.now.strftime("%Y-%m"):
+                    continue
+                current_calls = int(self.state.get("calls_this_month", 0)) if self.state.get("month") == recovered["month"] else 0
+                calls = max(current_calls, int(recovered.get("calls_this_month", 0)))
+                if (_date(recovered.get("updated_at")) or datetime.min.replace(tzinfo=timezone.utc)) > (
+                    _date(self.state.get("updated_at")) or datetime.min.replace(tzinfo=timezone.utc)
+                ):
+                    self.state = recovered
+                self.state["calls_this_month"] = calls
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
         if self.state.get("month") != self.now.strftime("%Y-%m"):
             self.state.update(month=self.now.strftime("%Y-%m"), calls_this_month=0)
         self.state.update(schema_version=1, counter_scope="Locally measured attempts; provider usage may be higher")
