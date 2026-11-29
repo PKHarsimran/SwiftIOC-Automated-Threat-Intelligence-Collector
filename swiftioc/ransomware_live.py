@@ -304,7 +304,8 @@ def fetch_enrichment(key: str, existing: set[tuple[str, str]], *, archive: set[t
                 missing_iocs += 1
                 missing_ioc_names.append(name)
         groups.append((name, profile, indicators))
-        time.sleep(0.2)
+        if not isinstance(client, ProviderSession):
+            time.sleep(0.2)
     if not ioc_successes:
         raise ValueError("No group IOC endpoints were available")
     snapshot_at = (min(client.response_dates) if isinstance(client, ProviderSession) and client.response_dates

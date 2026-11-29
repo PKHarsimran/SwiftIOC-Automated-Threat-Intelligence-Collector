@@ -35,6 +35,8 @@ Separate public-source sidecars add CVE signals and detection guidance: `cve_sig
 
 ## Interpret a group association
 
+Requests start at most once every 1.2 seconds by default to avoid minute-level burst limits; `RANSOMWARE_REQUEST_INTERVAL` can increase that spacing. For deliberate recovery after a configuration/key change, manual Collect runs can reset local backoff with `reset_local_provider_backoff`; a recorded provider retry time is still enforced.
+
 | Label or field | Meaning | What it cannot establish |
 | --- | --- | --- |
 | **Reported group** | The provider associates a group with a CVE, IOC, or group-level technique. | That the group is using it now, that your organization is targeted, or that two groups collaborate. |

@@ -60,3 +60,31 @@ def test_budget_stops_requests_before_they_are_made(tmp_path, monkeypatch):
     with pytest.raises(ProviderPaused):
         session.get("https://api-pro.ransomware.live/groups")
     assert session.state["components"]["groups"]["status"] == "budget_paused"
+
+
+def test_requests_are_paced_before_a_second_call(tmp_path, monkeypatch):
+    clock = [100.0]
+    sleeps = []
+    monkeypatch.setattr("swiftioc.provider_state.time.monotonic", lambda: clock[0])
+    monkeypatch.setattr("swiftioc.provider_state.time.sleep", lambda value: sleeps.append(value))
+    def get(*args, **kwargs):
+        response = requests.Response()
+        response.status_code = 200
+        response._content = b"{}"
+        return response
+    monkeypatch.setattr(requests.Session, "get", get)
+    session = ProviderSession(tmp_path / "state.json", "groups")
+    session.get("https://api-pro.ransomware.live/groups")
+    clock[0] += 0.2
+    session.get("https://api-pro.ransomware.live/iocs")
+    assert sleeps[0] >= 0.9
+
+
+def test_operator_reset_never_overrides_recorded_provider_retry(tmp_path, monkeypatch):
+    path = tmp_path / "state.json"
+    retry = (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat()
+    path.write_text(json.dumps({"schema_version": 1, "retry_at": retry, "provider_retry_at": retry}))
+    monkeypatch.setenv("RANSOMWARE_RESET_LOCAL_BACKOFF", "1")
+    session = ProviderSession(path, "groups")
+    with pytest.raises(ProviderPaused):
+        session.check()

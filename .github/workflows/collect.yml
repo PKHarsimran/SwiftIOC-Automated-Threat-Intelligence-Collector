@@ -11,6 +11,11 @@ on:
         description: "Filter URLhaus by status (any|online|offline)"
         required: false
         default: "online"
+      reset_local_provider_backoff:
+        description: "Recovery: clear local provider backoff; recorded Retry-After remains enforced"
+        required: false
+        type: boolean
+        default: false
 
   schedule:
     - cron: "0 */4 * * *"
@@ -176,6 +181,7 @@ jobs:
       - name: Enrich group evidence from ransomware.live PRO
         env:
           RANSOMWARE_LIVE_API_KEY: ${{ secrets.RANSOMWARE_LIVE_API_KEY }}
+          RANSOMWARE_RESET_LOCAL_BACKOFF: ${{ github.event.inputs.reset_local_provider_backoff == 'true' && '1' || '0' }}
         run: python -m swiftioc.ransomware_live --feed "$IOC_DIR/latest.jsonl" --output "$OUT_DIR/group_evidence.json"
 
       - name: Build aggregate ransomware activity context

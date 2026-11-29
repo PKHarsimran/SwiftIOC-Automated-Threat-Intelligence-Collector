@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import hashlib
 import os
+import time
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -47,8 +48,17 @@ class ProviderSession(requests.Session):
         self.state.update(schema_version=1, counter_scope="Locally measured attempts; provider usage may be higher")
         self.state.setdefault("components", {})
         self.calls = 0
+        self.last_request_at: float | None = None
+        self.interval = max(1.1, float(os.environ.get("RANSOMWARE_REQUEST_INTERVAL", "1.2")))
         self.response_dates: list[datetime] = []
         self.limit = int(os.environ.get("RANSOMWARE_MONTHLY_CALL_LIMIT", "25000"))
+        if os.environ.get("RANSOMWARE_RESET_LOCAL_BACKOFF") == "1":
+            # Operator-requested recovery after an implementation/key change.
+            # A recorded provider Retry-After always takes precedence.
+            server_retry = _date(self.state.get("provider_retry_at"))
+            if not server_retry or server_retry <= self.now:
+                self.state.pop("retry_at", None)
+                self.save()
 
     def save(self) -> None:
         self.state["updated_at"] = datetime.now(timezone.utc).isoformat()
@@ -82,6 +92,9 @@ class ProviderSession(requests.Session):
             except (OSError, ValueError, KeyError):
                 pass
         self.check()
+        if self.last_request_at is not None:
+            time.sleep(max(0, self.interval - (time.monotonic() - self.last_request_at)))
+        self.last_request_at = time.monotonic()
         self.calls += 1
         self.state["calls_this_month"] += 1
         receipt = self.state["components"].setdefault(self.component, {})
@@ -116,7 +129,7 @@ class ProviderSession(requests.Session):
         now = datetime.now(timezone.utc)
         receipt = self.state["components"].setdefault(self.component, {})
         failures = min(int(receipt.get("consecutive_failures", 0)) + 1, 10)
-        delay = timedelta(hours=24 if reason == "access_denied" else min(24, 2 ** (failures - 1)))
+        delay = timedelta(hours=24) if reason == "access_denied" else timedelta(minutes=min(1440, 5 * 2 ** (failures - 1)))
         retry = now + delay
         if response is not None:
             value = response.headers.get("Retry-After", "")
@@ -130,6 +143,8 @@ class ProviderSession(requests.Session):
                 except (ValueError, TypeError):
                     advertised = now
             retry = max(retry, advertised)
+            if advertised > now:
+                self.state["provider_retry_at"] = advertised.isoformat()
         receipt.update(status="degraded", reason=reason, consecutive_failures=failures,
                        attempt_calls=self.calls, next_retry_at=retry.isoformat())
         self.state["retry_at"] = retry.isoformat()
@@ -141,6 +156,7 @@ class ProviderSession(requests.Session):
             "attempt_calls": self.calls, "consecutive_failures": 0,
         }
         self.state.pop("retry_at", None)
+        self.state.pop("provider_retry_at", None)
         self.save()
 
 
