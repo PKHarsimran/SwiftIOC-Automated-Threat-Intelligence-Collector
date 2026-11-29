@@ -3,7 +3,7 @@
   'use strict';
   const nativeFetch = window.fetch.bind(window);
   const base = document.currentScript?.src ? new URL('../', document.currentScript.src) : new URL('./', document.baseURI);
-  const dataFiles = /^(?:iocs\/|collections\/|detections\/|misp\/|diagnostics\/(?:run\.json|collection-attempt\.json|ransomware-provider\.json)|(?:group_evidence|ransomware_context|cve_signals|attack_guidance|badge)\.json$|feed\.xml$)/;
+  const dataFiles = /^(?:iocs\/|collections\/|detections\/|misp\/|diagnostics\/(?:run\.json|collection-attempt\.json|ransomware-provider\.json|history\.json)|(?:group_evidence|ransomware_context|cve_signals|attack_guidance|badge)\.json$|feed\.xml$)/;
   const hash = async (bytes) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
     (n) => n.toString(16).padStart(2, '0')).join('');
   let pinned;
@@ -41,6 +41,18 @@
     return new Response(bytes, { status: response.status, statusText: response.statusText, headers: response.headers });
   };
   window.SwiftIOCSnapshot = { ready, get generation() { return pinned?.generation || null; } };
+  const pinLink = (event) => {
+    const anchor = event.target?.closest?.('a[href]');
+    if (!anchor || !pinned) return;
+    const url = new URL(anchor.href, document.baseURI);
+    const name = url.pathname.startsWith(base.pathname) ? url.pathname.slice(base.pathname.length) : '';
+    if (url.origin === base.origin && dataFiles.test(name) && pinned.files[name]) {
+      anchor.href = new URL(`snapshots/${pinned.generation}/${name}`, base).href;
+    }
+  };
+  document.addEventListener('click', pinLink, true);
+  document.addEventListener('auxclick', pinLink, true);
+  document.addEventListener('contextmenu', pinLink, true);
   // Catch once for an accessible status; data fetches still fail closed.
   ready.catch(() => {});
   document.addEventListener('DOMContentLoaded', async () => {

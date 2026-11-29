@@ -690,7 +690,7 @@ test('page references current asset cache keys', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
   for (const [asset, version] of Object.entries({ 'styles.css': 60, 'today.css': 49, 'today.js': 50,
     'today-core.js': 50, 'dashboard.js': 60, 'dashboard-core.js': 52, 'group-intel.js': 48,
-    'group-intel-core.js': 60, 'sbom-core.js': 1, 'sbom.js': 1, 'snapshot-loader.js': 1, 'archive-search.js': 2 })) {
+    'group-intel-core.js': 60, 'sbom-core.js': 1, 'sbom.js': 1, 'snapshot-loader.js': 2, 'archive-search.js': 2 })) {
     assert.ok(html.includes(`assets/${asset}?v=${version}`));
   }
 });

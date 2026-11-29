@@ -12,6 +12,7 @@ function browser({ corrupt = false, missing = false, legacy = false } = {}) {
   const manifest = JSON.stringify({ files: { 'iocs/latest.jsonl': { sha256: hash(content), bytes: content.length } } });
   const generation = hash(manifest);
   const calls = [];
+  const listeners = {};
   const window = { fetch: async (input) => {
     const url = input instanceof Request ? input.url : String(input);
     calls.push(url);
@@ -23,10 +24,10 @@ function browser({ corrupt = false, missing = false, legacy = false } = {}) {
     return new Response('canonical changed');
   } };
   vm.runInNewContext(source, {
-    window, document: { baseURI: 'https://site.test/project/index.html', addEventListener() {} },
+    window, document: { baseURI: 'https://site.test/project/index.html', addEventListener(name, handler) { listeners[name] = handler; } },
     URL, Request, Response, crypto: webcrypto, TextDecoder,
   });
-  return { window, calls, content, generation };
+  return { window, calls, content, generation, listeners };
 }
 
 test('published fetches are pinned to immutable data even when canonical files change', async () => {
@@ -47,4 +48,12 @@ test('integrity errors and missing generations never fall back to mixed canonica
 test('legacy deployments without a pointer can still load canonical feeds', async () => {
   const { window } = browser({ legacy: true });
   assert.equal(await (await window.fetch('https://site.test/project/iocs/latest.jsonl')).text(), 'canonical changed');
+});
+
+test('download links follow the same pinned publication as displayed evidence', async () => {
+  const { window, listeners, generation } = browser();
+  await window.SwiftIOCSnapshot.ready;
+  const anchor = { href: 'https://site.test/project/iocs/latest.jsonl' };
+  listeners.click({ target: { closest: () => anchor } });
+  assert.equal(anchor.href, `https://site.test/project/snapshots/${generation}/iocs/latest.jsonl`);
 });

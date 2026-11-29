@@ -14,7 +14,7 @@ from .writers import write_json_document
 
 ROOT_FILES = ("group_evidence.json", "ransomware_context.json", "cve_signals.json",
               "attack_guidance.json", "feed.xml", "badge.json")
-DIAGNOSTICS = ("run.json", "collection-attempt.json", "ransomware-provider.json", "summary.md", "REPORT.md")
+DIAGNOSTICS = ("run.json", "collection-attempt.json", "ransomware-provider.json", "history.json", "summary.md", "REPORT.md")
 
 
 def digest(data: bytes) -> str:
