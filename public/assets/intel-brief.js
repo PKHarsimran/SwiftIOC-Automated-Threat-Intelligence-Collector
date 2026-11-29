@@ -21,10 +21,16 @@
     cards.set(key, body);
   }
   host.querySelector(':scope > p')?.remove();
+  window.addEventListener('swiftioc:vulnerability-load-state', (event) => {
+    if (event.detail !== 'failed') return;
+    const body = cards.get('cves'); body.replaceChildren();
+    add(body, 'p', 'Vulnerability summary is temporarily unavailable. Other intelligence remains available.');
+    link(body, 'Check CVE collection status', '#vulnerabilities');
+  });
   window.addEventListener('swiftioc:vulnerability-snapshot', (event) => {
     const body = cards.get('cves'); body.replaceChildren();
     const snapshot = event.detail;
-    if (!snapshot) { add(body, 'p', 'Vulnerability summary is temporarily unavailable. Browse CVEs to check collection status.'); return; }
+    if (!snapshot) { add(body, 'p', 'Loading known exploitation evidence…'); return; }
     const now = Date.now();
     const rows = snapshot.items.filter((item) => item.exploitation_status === 'known_exploited' && item.reports?.cisa_kev)
       .sort((a, b) => (Date.parse(b.reports.cisa_kev.date_added) || 0) - (Date.parse(a.reports.cisa_kev.date_added) || 0)
@@ -32,7 +38,7 @@
     const recent = rows.filter((item) => { const time = Date.parse(item.reports.cisa_kev.date_added); return Number.isFinite(time) && time <= now && now - time <= 30 * 86400000; });
     add(body, 'p', `${rows.length.toLocaleString()} retained KEV records · ${recent.length} added in the last 30 days`, 'intel-brief-count');
     const list = add(body, 'ul', '');
-    rows.slice(0, 3).forEach((item) => {
+    rows.filter((item) => window.SwiftIOCCore.evidenceFreshness(item.reports.cisa_kev.date_added, Infinity, now) !== 'unavailable').slice(0, 3).forEach((item) => {
       const li = add(list, 'li', '');
       link(li, item.cve_id, `#cve=${encodeURIComponent(item.cve_id)}`);
       add(li, 'span', ` · ${item.reports.cisa_kev.product || item.title || 'Product not supplied'}`);
@@ -58,7 +64,17 @@
     const body = cards.get('activity'); body.replaceChildren();
     add(body, 'p', `${data.sample.recent_victims.toLocaleString()} recent victim reports sampled`, 'intel-brief-count');
     const list = add(body, 'ul', '');
-    data.activity.sectors.slice(0, 3).forEach((sector) => { add(list, 'li', `${sector.name} · ${sector.count} reports`); });
+    list.className = 'intel-sector-list';
+    data.activity.sectors.filter((sector) => typeof sector?.name === 'string' && Number.isSafeInteger(sector.count)
+      && sector.count >= 0 && sector.count <= data.sample.recent_victims).slice(0, 3).forEach((sector) => {
+      const row = add(list, 'li', ''); add(row, 'span', `${sector.name} · ${sector.count} reports`);
+      const meter = add(row, 'meter', `${sector.count} of ${data.sample.recent_victims} sampled reports`);
+      meter.min = 0; meter.max = Math.max(1, data.sample.recent_victims); meter.value = sector.count;
+      meter.setAttribute('aria-label', `${sector.name}: ${sector.count} of ${data.sample.recent_victims} sampled reports`);
+    });
+    const days = (Array.isArray(data.activity.by_day) ? data.activity.by_day : []).map((row) => row.date)
+      .filter((date) => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)).sort();
+    if (days.length) add(body, 'p', `Report dates in sample: ${days[0]} to ${days.at(-1)}.`, 'vulnerability-meta');
     if (!data.activity.sectors.length) add(body, 'p', 'Sector breakdown unavailable in this sample.');
     add(body, 'p', `Context snapshot: ${timestamp(data.generated_at)}. Reporting sample only; counts do not measure prevalence or forecast attacks.`, 'vulnerability-meta');
     link(body, 'View aggregate context', 'ransomware_context.json');

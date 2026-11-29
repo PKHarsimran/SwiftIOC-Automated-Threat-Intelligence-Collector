@@ -105,6 +105,8 @@ def verify(root: Path) -> dict:
     if digest(raw) != generation or pointer.get("manifest_sha256") != generation:
         raise ValueError("Snapshot manifest integrity mismatch")
     manifest = json.loads(raw)
+    if pointer.get("generated_at") != manifest.get("generated_at") or pointer.get("components") != manifest.get("components"):
+        raise ValueError("Snapshot metadata mismatch")
     for name, entry in manifest["files"].items():
         path = _child(manifest_path.parent, name)
         content = path.read_bytes()

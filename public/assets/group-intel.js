@@ -2,9 +2,14 @@
 (() => {
   'use strict';
   const core = window.SwiftIOCGroupCore;
-  const ready = fetch(`${document.body.dataset.iocRoot || '.'}/group_evidence.json`, { cache: 'no-cache' })
-    .then((response) => { if (!response.ok) throw new Error('Evidence unavailable'); return response.json(); })
-    .then((data) => core.build(data));
+  const base = `${document.body.dataset.iocRoot || '.'}/`;
+  const guidanceController = new AbortController();
+  const guidanceTimer = setTimeout(() => guidanceController.abort(), 10000);
+  const guidance = fetch(`${base}attack_guidance.json`, { cache: 'no-cache', signal: guidanceController.signal })
+    .then((response) => response.ok ? response.json() : null).catch(() => null).finally(() => clearTimeout(guidanceTimer));
+  const evidence = fetch(`${base}group_evidence.json`, { cache: 'no-cache' })
+    .then((response) => { if (!response.ok) throw new Error('Evidence unavailable'); return response.json(); });
+  const ready = Promise.all([evidence, guidance]).then(([data, guide]) => core.build(data, guide));
   ready.catch(() => {});
   const url = (group, view = 'overview') => `groups.html#${new URLSearchParams({ group, view })}`;
   const pending = new WeakMap();

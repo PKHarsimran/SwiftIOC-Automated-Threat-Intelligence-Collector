@@ -15,7 +15,7 @@ test('official CVE context is concise and stays separate from group associations
     description: 'A vulnerable product.\nAffected versions require review.', affected: [{ vendor: 'Example', product: 'Gateway' }],
   } } } };
   assert.deepEqual(core.officialCveContext(signals, 'CVE-2025-1234'),
-    { product: 'Example · Gateway', description: 'A vulnerable product. Affected versions require review.' });
+    { product: 'Example · Gateway', description: 'A vulnerable product. Affected versions require review.', checkedAt: null, freshness: 'unavailable' });
   assert.equal(core.officialCveContext(signals, 'CVE-2025-5678'), null);
   signals.items['CVE-2025-1234'].official_cve.description = 'x'.repeat(300);
   assert.match(core.officialCveContext(signals, 'CVE-2025-1234').description, /^x+…$/);
@@ -78,4 +78,31 @@ test('unknown groups and empty evidence do not invent connections', () => {
   assert.equal(graph.total, 0);
   assert.equal(graph.selected, null);
   assert.deepEqual(graph.related, []);
+});
+
+test('technique context supports name and tactic search without inventing group evidence', () => {
+  const guide = { schema_version: 1, generated_at: '2026-11-29T00:00:00Z', techniques: {
+    T1486: { name: 'Data Encrypted for Impact', tactics: ['impact'], platforms: ['Windows'] },
+    T1059: { name: 'Not reported for a group', tactics: [] },
+  } };
+  const model = core.build(fixture(), guide);
+  assert.equal(core.filter(model, { kind: 'ttps', query: 'encrypted' })[0].value, 'T1486');
+  assert.equal(core.filter(model, { kind: 'ttps', query: 'impact' }).length, 1);
+  assert.equal(model.records.some((r) => r.value === 'T1059'), false);
+  assert.deepEqual(model.records.find((r) => r.value === 'T1486').groups, ['A', 'B']);
+});
+
+test('group URL searches normalize scheme and host without folding path case', () => {
+  const model = core.build(fixture());
+  assert.equal(core.filter(model, { kind: 'iocs', query: 'HXXPS://EXAMPLE[.]ORG/Case' }).length, 1);
+  assert.equal(core.filter(model, { kind: 'iocs', query: 'https://example.org/case' }).length, 0);
+});
+
+test('malformed optional group fields and orphan records cannot break the published explorer', () => {
+  const data = fixture();
+  data.groups.push(null, { name: 'D', ttps: 'T1486' });
+  data.iocs.push(null, { type: 'domain', indicator: 'orphan.example', groups: ['missing'] });
+  const model = core.build(data);
+  assert.equal(core.filter(model, { kind: 'ttps', group: 'D' }).length, 0);
+  assert.equal(model.records.some((record) => record.value === 'orphan.example'), false);
 });

@@ -240,6 +240,21 @@ test('preserves case-sensitive URL paths in indicator identity', () => {
   );
 });
 
+test('indicator identity collapses refanging and URL host case while preserving significant components', () => {
+  assert.equal(core.canonicalIndicator('HXXPS://EXAMPLE[.]COM/Payload?ID=AbC'), 'https://example.com/Payload?ID=AbC');
+  assert.equal(core.indicatorKey({ type: 'url', indicator: 'https://EXAMPLE.com/Payload' }),
+    core.indicatorKey({ type: 'url', indicator: 'hxxps://example[.]com/Payload' }));
+  assert.notEqual(core.indicatorKey({ type: 'url', indicator: 'https://example.com/Payload' }),
+    core.indicatorKey({ type: 'url', indicator: 'https://example.com/payload' }));
+});
+
+test('evidence freshness never treats missing, invalid or future source dates as current', () => {
+  const now = Date.parse('2026-11-29T12:00:00Z');
+  for (const date of [null, '', 'invalid', '2026-11-30T00:00:00Z', '1960-01-01']) assert.equal(core.evidenceFreshness(date, 72, now), 'unavailable');
+  assert.equal(core.evidenceFreshness('2026-11-28T00:00:00Z', 72, now), 'current');
+  assert.equal(core.evidenceFreshness('2026-11-20T00:00:00Z', 72, now), 'stale');
+});
+
 test('builds deterministic campaign pivots and omits singleton relationships', () => {
   const rows = [
     { ...row, indicator: 'one.example', tags: ['ransomware', 'feed-a', 'critical'], sourceList: ['feed-a'] },
@@ -603,9 +618,9 @@ test('vulnerability aggregation ranks structured vendors and products determinis
 
 test('page references current asset cache keys', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-  for (const [asset, version] of Object.entries({ 'styles.css': 61, 'today.css': 50, 'intel-brief.js': 1,
-    'dashboard.js': 61, 'dashboard-core.js': 61, 'group-intel.js': 48, 'group-intel-core.js': 61,
-    'snapshot-loader.js': 2, 'archive-search.js': 2 })) {
+  for (const [asset, version] of Object.entries({ 'styles.css': 62, 'today.css': 51, 'intel-brief.js': 2,
+    'dashboard.js': 62, 'dashboard-core.js': 62, 'group-intel.js': 49, 'group-intel-core.js': 62,
+    'snapshot-loader.js': 3, 'archive-search.js': 3 })) {
     assert.ok(html.includes(`assets/${asset}?v=${version}`));
   }
 });

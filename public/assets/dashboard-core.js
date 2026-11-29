@@ -150,14 +150,28 @@
     ].join('\r\n') + '\r\n';
   };
 
+  const canonicalIndicator = (value, type = '') => {
+    const clean = refang(value);
+    if (lower(type) === 'url' || /^(?:https?|ftp):\/\//i.test(clean)) {
+      return clean.replace(/^([a-z]+:\/\/)([^/?#]*)(.*)$/i, (_, scheme, authority, tail) => {
+        const at = authority.lastIndexOf('@');
+        return scheme.toLowerCase() + authority.slice(0, at + 1) + authority.slice(at + 1).toLowerCase() + tail;
+      });
+    }
+    return clean.toLowerCase();
+  };
+
+  const evidenceFreshness = (value, hours = 72, now = Date.now()) => {
+    const time = typeof value === 'string' && value.trim() ? Date.parse(value) : NaN;
+    if (!Number.isFinite(time) || time < 0 || time > now) return 'unavailable';
+    return now - time > hours * 3600000 ? 'stale' : 'current';
+  };
+
   const indicatorKey = (row) => {
     const type = lower(row?.type) || 'unknown';
     const rawIndicator = stringValue(row?.indicator);
     if (!rawIndicator) return '';
-    // URL paths and query components can be case-sensitive. Preserve the full
-    // value for URLs while continuing to collapse harmless case differences
-    // for domains, IPs, hashes, and the other indicator families.
-    const indicator = type === 'url' ? rawIndicator : rawIndicator.toLowerCase();
+    const indicator = canonicalIndicator(rawIndicator, type);
     return `${type}\u0000${indicator}`;
   };
 
@@ -739,7 +753,7 @@
     };
   };
 
-  // Compare material evidence rather than ingestion dates or routine catalog checks.
+  // Bound public view filters without storing personal workflow state.
   const normaliseVulnerabilityView = (state) => {
     if (!state || typeof state !== 'object' || Array.isArray(state)) return null;
     const choice = (key, values, fallback) => values.includes(state[key]) ? state[key] : fallback;
@@ -792,6 +806,8 @@
 
   return {
     buildSplQuery,
+    canonicalIndicator,
+    evidenceFreshness,
     filterVulnerabilities,
     vulnerabilityFacts,
     vulnerabilityPriority,

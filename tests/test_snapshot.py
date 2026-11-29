@@ -24,6 +24,15 @@ def test_snapshot_contains_separate_component_dates_and_verifies(tmp_path):
     assert "iocs/latest.jsonl" in manifest["files"]
 
 
+def test_pointer_dates_cannot_disagree_with_immutable_manifest(tmp_path):
+    setup(tmp_path)
+    pointer = publish(tmp_path)
+    pointer['components']['ransomware_groups'] = '2099-01-01T00:00:00Z'
+    (tmp_path / 'snapshot.json').write_text(json.dumps(pointer))
+    with pytest.raises(ValueError, match='metadata mismatch'):
+        verify(tmp_path)
+
+
 def test_corrupt_generation_is_rejected(tmp_path):
     setup(tmp_path)
     pointer = publish(tmp_path)

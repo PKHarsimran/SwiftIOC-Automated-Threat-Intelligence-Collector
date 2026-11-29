@@ -9,5 +9,10 @@
 .intel-brief-card p, .intel-brief-card li { font-size: .9rem; line-height: 1.6; overflow-wrap: anywhere; }
 .intel-brief-card ul { padding-left: 1.2rem; }
 .intel-brief-card .intel-brief-count { color: var(--text-primary); font-weight: 600; }
+.intel-brief-card .intel-sector-list { list-style: none; padding: 0; display: grid; gap: .7rem; }
+.intel-sector-list li { display: grid; gap: .25rem; }
+.intel-sector-list meter { width: 100%; height: .6rem; accent-color: var(--accent); }
+.intel-sector-list meter::-webkit-meter-bar { background: var(--border-soft); border: 0; border-radius: .2rem; }
+.intel-sector-list meter::-webkit-meter-optimum-value { background: var(--accent); border-radius: .2rem; }
 @media (max-width: 900px) { .today-cards { grid-template-columns: minmax(0, 1fr); } .today-heading { align-items: start; flex-direction: column; } }
 @media (max-width: 480px) { .today-desk { padding: 1rem; margin: .8rem 0 1.5rem; } }

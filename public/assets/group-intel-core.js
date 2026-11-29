@@ -1,17 +1,17 @@
 /* Shared static-evidence model for the group explorer and relationship map. */
 (function (root, factory) {
-  const api = factory();
+  const api = factory(typeof module === 'object' && module.exports ? require('./dashboard-core.js') : root.SwiftIOCCore);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.SwiftIOCGroupCore = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (evidence) => {
   'use strict';
   const identity = (value, type) => {
-    const clean = String(value || '').trim().replaceAll('[.]', '.').replace(/^hxxps:/i, 'https:').replace(/^hxxp:/i, 'http:');
-    return type === 'url' ? clean : clean.toLowerCase();
+    return evidence.canonicalIndicator(value, type);
   };
-  function build(data) {
+  function build(data, guidance = null) {
     if (data?.schema_version !== 1 || !['groups', 'iocs', 'cves'].every((key) => Array.isArray(data[key]))) throw new Error('Invalid evidence snapshot');
-    const groups = new Map(data.groups.filter((g) => typeof g.name === 'string').map((g) => [g.name, g]));
+    const groups = new Map(data.groups.filter((g) => g && typeof g.name === 'string' && g.name.trim())
+      .map((g) => [g.name, { ...g, ttps: Array.isArray(g.ttps) ? g.ttps : [] }]));
     const techniques = new Map();
     groups.forEach((group) => (group.ttps || []).forEach((id) => {
       if (!/^T\d{4}(?:\.\d{3})?$/.test(id)) return;
@@ -20,15 +20,26 @@
     }));
     const records = [];
     for (const kind of ['cves', 'iocs']) for (const item of data[kind]) {
+      if (!item || typeof item !== 'object') continue;
       const value = kind === 'cves' ? item.cve_id : item.indicator;
-      if (typeof value !== 'string' || !Array.isArray(item.groups)) continue;
+      if (typeof value !== 'string' || !value.trim() || !Array.isArray(item.groups)) continue;
+      if (kind === 'cves' && !/^CVE-\d{4}-\d{4,19}$/i.test(value)) continue;
+      if (kind === 'iocs' && typeof item.type !== 'string') continue;
+      const names = [...new Set(item.groups.filter((name) => groups.has(name)))].sort();
+      if (!names.length) continue;
       records.push({ key: `${kind}:${item.type || 'cve'}:${value}`, kind, value,
         type: kind === 'cves' ? 'cve' : item.type, matched: item.in_swiftioc === true,
         matchStatus: ['retained', 'collected_not_retained', 'not_collected', 'not_checked'].includes(item.match_status)
           ? item.match_status : item.in_swiftioc === true ? 'retained' : 'not_checked',
-        groups: [...new Set(item.groups.filter((name) => groups.has(name)))].sort() });
+        groups: names });
     }
-    techniques.forEach((names, value) => records.push({ key: `ttps:${value}`, kind: 'ttps', type: 'technique', value, groups: [...names].sort(), matched: false }));
+    techniques.forEach((names, value) => {
+      const detail = guidance?.schema_version === 1 ? guidance.techniques?.[value] : null;
+      records.push({ key: `ttps:${value}`, kind: 'ttps', type: 'technique', value, groups: [...names].sort(), matched: false,
+        name: typeof detail?.name === 'string' ? detail.name : '',
+        tactics: Array.isArray(detail?.tactics) ? detail.tactics.filter((value) => typeof value === 'string') : [],
+        detail, guidanceAt: guidance?.generated_at || null });
+    });
     records.sort((a, b) => Number(b.matched) - Number(a.matched) || b.groups.length - a.groups.length || a.value.localeCompare(b.value));
     const byGroup = new Map([...groups.keys()].map((name) => [name, records.filter((r) => r.groups.includes(name))]));
     const byIdentity = new Map(records.map((r) => [`${r.type}:${identity(r.value, r.type)}`, r]));
@@ -38,7 +49,8 @@
   function filter(model, { group = '', kind = 'cves', query = '', coverage = 'all', type = '' } = {}) {
     const term = query.trim().toLowerCase();
     return (group ? model.byGroup.get(group) || [] : model.records).filter((r) =>
-      r.kind === kind && (!type || r.type === type) && (!term || (kind === 'cves' && /^cve-\d{4}-\d{4,19}$/.test(term) ? r.value.toLowerCase() === term : r.value.toLowerCase().includes(term))) &&
+      r.kind === kind && (!type || r.type === type) && (!term || (kind === 'cves' && /^cve-\d{4}-\d{4,19}$/.test(term) ? r.value.toLowerCase() === term :
+        (kind === 'iocs' ? identity(r.value, r.type).includes(identity(query, r.type)) : `${r.value} ${r.name || ''} ${(r.tactics || []).join(' ')}`.toLowerCase().includes(term)))) &&
       (kind === 'ttps' || coverage === 'all' || (coverage === 'matched' ? r.matched : !r.matched)));
   }
   function graph(model, group, kind = 'cves', selectedKey = '') {
@@ -77,7 +89,8 @@
     const product = [affected?.vendor, affected?.product].filter((part) => typeof part === 'string' && part.trim()).join(' · ');
     const excerpt = description.length > 245
       ? `${description.slice(0, 242).replace(/\s+\S*$/, '') || description.slice(0, 242)}…` : description;
-    return { product: product || 'Official CVE record', description: excerpt };
+    return { product: product || 'Official CVE record', description: excerpt,
+      checkedAt: official.checked_at || null, freshness: evidence.evidenceFreshness(official.checked_at) };
   }
   return { build, filter, graph, identity, receipt, officialCveContext };
 });

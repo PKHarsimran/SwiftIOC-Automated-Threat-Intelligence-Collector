@@ -17,6 +17,8 @@ flowchart LR
 
 Set `RANSOMWARE_LIVE_API_KEY` as a GitHub Actions repository secret or a local environment variable. Never put its value in committed YAML, a frontend file, a URL, or a wiki page. Confirm the provider permission covers publication of the derived sidecars and keep source attribution.
 
+Technique tables can be searched by ID, name, or tactic. Expand technique context for a bounded MITRE description, platforms, and detection-strategy references; the same information appears in the map inspector. ATT&CK describes the technique and does not independently corroborate a group association.
+
 The group collector reads group profiles and IOC collections, normalizes IOC/CVE/ATT&CK values, and writes `group_evidence.json`. It first checks `/groups` and the IOC-group index so it can skip IOC endpoints for groups without a collection. It refuses an empty or unexpectedly large group listing; the hard cap is 500 groups and no more than 1,002 requests in one full group refresh. The separate context collector reads seven documented PRO endpoints and publishes **aggregate counts and availability**, not raw responses, in `ransomware_context.json`.
 
 Both sidecars have a 24-hour provider refresh interval. A scheduled four-hour collection inside that window reuses the provider snapshot with **zero PRO calls** for that sidecar; group membership against SwiftIOC's latest feed can still be rechecked. A full refresh uses calls, so do not use `--force-refresh` routinely. If the key is absent or an API call fails, the core feed still runs and the previous good sidecar is retained when available. Check the collection log and sidecar `generated_at` instead of assuming the browser view is live provider data.

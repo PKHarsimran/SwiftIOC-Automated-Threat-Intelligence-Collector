@@ -15,6 +15,7 @@ from urllib.parse import quote, urlparse
 
 import requests
 from swiftioc.group_history import update_history
+from swiftioc.models import normalize_value
 from swiftioc.provider_state import ProviderPaused, ProviderSession
 
 BASE_URL = "https://api-pro.ransomware.live"
@@ -60,7 +61,7 @@ def _normalise_ioc(kind: str, value: object) -> tuple[str, str] | None:
     kind = TYPES.get(kind.lower().replace("hash_", ""), "")
     if not kind or not isinstance(value, str):
         return None
-    value = value.strip().replace("[.]", ".").replace("hxxps://", "https://").replace("hxxp://", "http://")
+    value = re.sub(r"^hxxp(s?)://", r"http\1://", value.strip().replace("[.]", "."), flags=re.I)
     if not value or len(value) > 2048 or any(ord(char) < 32 for char in value):
         return None
     if kind in ("ipv4", "ipv6"):
@@ -82,6 +83,7 @@ def _normalise_ioc(kind: str, value: object) -> tuple[str, str] | None:
         parsed = urlparse(value)
         if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
             return None
+        value = normalize_value("url", value)
     return kind, value
 
 

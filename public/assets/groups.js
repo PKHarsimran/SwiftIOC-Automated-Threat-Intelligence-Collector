@@ -84,10 +84,39 @@
     details.appendChild(el('p', 'Local observation dates are not attack dates. This association does not establish current use, local compromise, or independent confirmation.', 'group-small'));
     return details;
   }
+  const recordLabel = (record) => record.name ? `${record.value} · ${record.name}` : record.value;
+  const plainText = (value) => String(value || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\(Citation:[^)]+\)/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  function techniqueContext(record) {
+    const details = el('details', '', 'group-technique-context');
+    details.appendChild(el('summary', 'Technique context'));
+    if (!record.detail) {
+      details.appendChild(el('p', 'ATT&CK context is unavailable in this publication. The reported group association remains visible.', 'group-small'));
+      return details;
+    }
+    details.appendChild(el('p', plainText(record.detail.description) || 'No description retained.', 'group-small'));
+    if (record.tactics.length) details.appendChild(el('p', `Tactics: ${record.tactics.join(' · ')}`, 'group-small'));
+    if (Array.isArray(record.detail.platforms) && record.detail.platforms.length) details.appendChild(el('p', `Platforms: ${record.detail.platforms.join(', ')}`, 'group-small'));
+    const strategies = Array.isArray(record.detail.strategies) ? record.detail.strategies : [];
+    if (strategies.length) {
+      const list = el('ul');
+      strategies.slice(0, 4).forEach((strategy) => {
+        if (!/^DET\d+$/.test(strategy.id)) return;
+        const row = el('li');
+        row.appendChild(link(strategy.name || strategy.id, `https://attack.mitre.org/detectionstrategies/${strategy.id}/`, true));
+        list.appendChild(row);
+      });
+      details.append(el('p', 'MITRE reference material', 'group-small'), list);
+    }
+    details.appendChild(el('p', `ATT&CK context snapshot: ${record.guidanceAt || 'unknown'}. Reference material describes the technique; it does not independently confirm use by this group.`, 'group-small'));
+    return details;
+  }
   function renderChanges() {
     const history = model.history;
     const cutoff = Date.now() - Number($('[data-change-days]').value) * 86400000;
-    const events = (history?.events || []).filter((event) => (!state.group || event.group === state.group) && Date.parse(event.at) >= cutoff).slice().reverse();
+    const events = (history?.events || []).filter((event) => (!state.group || event.group === state.group)
+      && Date.parse(event.at) >= cutoff && Date.parse(event.at) <= Date.now())
+      .slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     $('[data-change-status]').textContent = history ? `${events.length} changes in this window. Tracking began ${new Date(history.started_at).toLocaleString()}. History retains up to 90 days / 5,000 events.${history.truncated ? ' Older events were truncated.' : ''}` : 'Observation tracking begins with the next collection. Existing evidence will establish a baseline, not a new-activity alert.';
     const list = $('[data-change-list]'); list.replaceChildren();
     const actions = { added: 'Association added', returned: 'Association returned', removed: 'No longer in snapshot', matched: 'Now matches SwiftIOC feed' };
@@ -153,20 +182,24 @@
     $('[data-coverage-label]').hidden = kind === 'ttps'; $('[data-type-label]').hidden = kind !== 'iocs';
     $('[data-record-type]').value = state.type;
     $('[data-record-search]').value = state.q;
-    $('[data-record-search]').placeholder = kind === 'ttps' ? 'Technique ID…' : kind === 'cves' ? 'CVE ID…' : 'IP, domain, URL or hash…';
+    $('[data-record-search]').placeholder = kind === 'ttps' ? 'Technique name, ID or tactic…' : kind === 'cves' ? 'CVE ID…' : 'IP, domain, URL or hash…';
     const records = core.filter(model, { group: state.group, kind, query: state.q, coverage: state.coverage, type: kind === 'iocs' ? state.type : '' });
     const pages = Math.ceil(records.length / 20); page = Math.max(0, Math.min(page, pages - 1));
     $('[data-record-status]').textContent = `${records.length.toLocaleString()} ${labels[kind]}${state.group ? ` linked to ${state.group}` : ' across all groups'} · ${records.length ? '20 records per page.' : 'No matches. Try another group or clear the filters.'}`;
     const body = $('[data-record-rows]'); body.replaceChildren();
     records.slice(page * 20, page * 20 + 20).forEach((r) => {
       const row = el('tr'); const value = el('td'); value.append(el('code', r.value), el('small', r.type, 'group-small'));
+      if (r.name) value.appendChild(el('strong', r.name, 'group-technique-name'));
+      if (r.kind === 'ttps') value.appendChild(techniqueContext(r));
       const groups = el('td'); groups.appendChild(groupLinks(r.groups));
       const actions = el('td'); actions.appendChild(investigate(r));
       actions.appendChild(button('Map connection', () => {
         navigate({ view: 'graph', group: state.group || r.groups[0] || '', mapKind: r.kind, evidence: r.key });
       }));
       actions.appendChild(evidenceReceipt(r));
-      row.append(value, el('td', coverageLabel(r)), groups, actions); body.appendChild(row);
+      row.append(value, el('td', coverageLabel(r)), groups, actions);
+      ['Evidence', 'Coverage', 'Reported groups', 'Details'].forEach((label, index) => { row.cells[index].dataset.label = label; });
+      body.appendChild(row);
     });
     $('[data-page-label]').textContent = `Page ${pages ? page + 1 : 0} of ${pages}`;
     $('[data-prev]').disabled = page === 0; $('[data-next]').disabled = !pages || page + 1 >= pages;
@@ -305,7 +338,7 @@
     const host = $('[data-map-relationships]'); host.replaceChildren();
     graph.evidence.forEach((record) => {
       const row = el('div', '', 'group-map-relationship-row');
-      row.appendChild(button(record.value, () => selectEvidence(record.key), 'group-link-button'));
+      row.appendChild(button(recordLabel(record), () => selectEvidence(record.key), 'group-link-button'));
       const shown = record.groups.filter((name) => name === graph.group || graph.visibleGroups.includes(name));
       row.appendChild(el('span', `${coverageLabel(record)} · Reported for ${shown.join(', ')}${record.groups.length > shown.length ? ` · +${record.groups.length - shown.length} outside this map` : ''}`, 'group-small'));
       host.appendChild(row);
@@ -348,6 +381,8 @@
       return Number.isFinite(date.getTime()) ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Not available';
     };
     host.append(el('span', `SELECTED ${kindLabel}`, 'group-map-inspector-kicker'), el('strong', record.value));
+    if (record.name) host.appendChild(el('h3', record.name));
+    if (record.kind === 'ttps') host.appendChild(techniqueContext(record));
     host.appendChild(el('p', record.kind === 'ttps'
       ? 'Reported for the group as a whole; it is not automatically attached to each IOC.'
       : 'A reported group association; it does not establish current use or local compromise.', 'group-map-inspector-note'));
@@ -371,7 +406,7 @@
         const info = core.officialCveContext(signals, record.value);
         if (!info) return;
         context.append(el('span', 'OFFICIAL CVE CONTEXT', 'group-map-inspector-kicker'), el('strong', info.product),
-          el('p', info.description), el('small', 'Product context from the published CVE record; confirm affected versions before acting. This does not confirm named-group use.'));
+          el('p', info.description), el('small', `Detail last retrieved: ${info.checkedAt || 'unknown'} · ${info.freshness === 'current' ? 'Recently retrieved' : 'Retained context; freshness not established'}. Product context does not confirm named-group use.`));
       }).catch(() => { context.remove(); });
     }
     host.appendChild(el('h3', 'Where it is reported on this map', 'group-map-inspector-heading'));
@@ -396,9 +431,8 @@
     const term = input.value.trim().toLowerCase().replaceAll('[.]', '.');
     host.replaceChildren(); host.hidden = !term;
     if (!term || !model || state.view !== 'graph') return;
-    const matches = core.filter(model, { group: state.group, kind: state.mapKind })
-      .filter((record) => record.value.toLowerCase().replaceAll('[.]', '.').includes(term)).slice(0, 8);
-    matches.forEach((record) => host.appendChild(button(`${record.value} · ${coverageLabel(record)}`,
+    const matches = core.filter(model, { group: state.group, kind: state.mapKind, query: term }).slice(0, 8);
+    matches.forEach((record) => host.appendChild(button(`${recordLabel(record)} · ${coverageLabel(record)}`,
       () => { input.value = ''; host.hidden = true; selectEvidence(record.key); }, 'group-map-result')));
     if (!matches.length) host.appendChild(el('p', 'No matching record for this group and evidence type.', 'group-small'));
   }
@@ -408,7 +442,7 @@
     $('[data-map-kind]').value = state.mapKind;
     $('[data-map-layout]').value = state.layout;
     const choice = $('[data-map-evidence]'); choice.replaceChildren();
-    graph.evidence.forEach((r) => { const option = el('option', r.value); option.value = r.key; choice.appendChild(option); }); choice.value = selectedKey; choice.disabled = !graph.selected;
+    graph.evidence.forEach((r) => { const option = el('option', recordLabel(r)); option.value = r.key; choice.appendChild(option); }); choice.value = selectedKey; choice.disabled = !graph.selected;
     const denseMap = graph.links.length > 40;
     $('[data-map-all-links-wrap]').hidden = !denseMap;
     $('[data-map-all-links]').checked = mapAllLinks;
@@ -445,8 +479,10 @@
   }
   service.ready.then((result) => {
     model = result;
-    const age = Date.now() - new Date(model.generatedAt).getTime();
-    $('[data-page-status]').textContent = `Source snapshot ${new Date(model.generatedAt).toLocaleString()} · ${age > 48 * 3600000 ? 'Refresh delayed; showing retained evidence.' : 'Provider data refreshes daily.'}`;
+    const freshness = window.SwiftIOCCore.evidenceFreshness(model.generatedAt, 48);
+    $('[data-page-status]').textContent = freshness === 'unavailable'
+      ? 'Provider snapshot date is unavailable, invalid, or in the future. Treat freshness as unknown.'
+      : `Source snapshot ${new Date(model.generatedAt).toLocaleString()} · ${freshness === 'stale' ? 'Refresh delayed; showing retained evidence.' : 'Provider evidence is within the 48-hour freshness window.'}`;
     model.groups.forEach((_, name) => { const option = el('option', name); option.value = name; $('#group-suggestions').appendChild(option); });
     [...new Set(model.records.filter((r) => r.kind === 'iocs').map((r) => r.type))].sort().forEach((type) => { const option = el('option', type); option.value = type; $('[data-record-type]').appendChild(option); });
     $('[data-explorer]').hidden = false; readLocation();

@@ -3821,7 +3821,7 @@ input.lookup-input { border-radius: 0.3rem; background: var(--bg-color); }
 .vulnerability-card > .vulnerability-dates p { font-size: .72rem; color: var(--text-muted); }
 .vulnerability-card h3 { margin: .2rem 0 .55rem; }
 .vulnerability-desk .vulnerability-card { position: relative; }
-.vulnerability-desk .vulnerability-card > .vulnerability-evidence { padding-right: 5rem; }
+.vulnerability-desk .vulnerability-card > .vulnerability-evidence { padding-right: 0; }
 .vulnerability-desk[data-vulnerability-group-mode="true"] .vulnerability-title { min-height: 0; }
 .vulnerability-card > .vulnerability-caution { padding: .5rem; }
 .vulnerability-group-preview { margin: .35rem 0; color: var(--accent-soft); font-size: .78rem; line-height: 1.5; overflow-wrap: anywhere; }
@@ -3890,25 +3890,24 @@ input.lookup-input { border-radius: 0.3rem; background: var(--bg-color); }
     padding: .45rem 0 .3rem;
   }
   .top-nav .nav-links {
-    display: flex;
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     width: 100%;
     max-width: 100%;
     gap: .2rem;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: visible;
     white-space: nowrap;
     scrollbar-width: thin;
     scrollbar-color: var(--border-strong) transparent;
   }
-  .top-nav .nav-links a { flex: 0 0 auto; }
-  [id] { scroll-margin-top: 6.5rem; }
+  .top-nav .nav-links a { min-height: 44px; justify-content: center; padding-inline: .35rem; text-align: center; }
+  [id] { scroll-margin-top: 10rem; }
   .page-header { margin: 1.25rem 0 .85rem; }
   .page-header-subtitle { margin-bottom: .5rem; }
 }
 @media (max-width: 480px) {
   .top-nav .nav-links a { padding-inline: .35rem; }
-  .top-nav .nav-links a:first-child { padding-left: 0; }
+  .top-nav .nav-links a:first-child { padding-left: .35rem; }
 }
 
 /* The constellation is a bounded evidence map, not a force-directed claim of a campaign. */

@@ -3167,6 +3167,8 @@
         if (publicSignal.epss) addText(external, 'p', `FIRST EPSS: ${(publicSignal.epss.probability * 100).toFixed(1)}% estimated chance of observed exploitation activity in the next 30 days (${(publicSignal.epss.percentile * 100).toFixed(1)} percentile). Forecast only—not current exploitation, severity or local risk.`);
         const official = publicSignal.official_cve;
         if (official) {
+          const freshness = dashboardCore.evidenceFreshness(official.checked_at);
+          addText(external, 'p', `Official detail last retrieved: ${official.checked_at ? formatTimestampForDisplay(official.checked_at) : 'Unknown'} · ${freshness === 'current' ? 'Recently retrieved' : 'Retained context; freshness not established'}.`, freshness === 'current' ? 'vulnerability-meta' : 'vulnerability-caution');
           addText(external, 'p', `Official CVE record: ${official.status || 'status unavailable'}${official.updated_at ? ` · updated ${official.updated_at}` : ''}. ${(official.affected || []).slice(0, 5).map((part) => [part.vendor, part.product].filter(Boolean).join(' / ')).filter(Boolean).join('; ') || 'Affected-product details not supplied.'}`);
           const versions = (official.affected || []).slice(0, 5).flatMap((part) => (part.versions || []).slice(0, 4).map((version) => `${[part.vendor, part.product].filter(Boolean).join(' / ')}: ${version.status || 'status unknown'} ${version.version || ''}${version.lessThan ? ` to <${version.lessThan}` : ''}${version.lessThanOrEqual ? ` to ≤${version.lessThanOrEqual}` : ''}`));
           if (versions.length) addText(external, 'p', `Reported version statements (verify conditions with vendor): ${versions.join('; ')}`);
@@ -3445,6 +3447,7 @@
       failed = false;
       items = [];
       snapshotTime = null;
+      window.dispatchEvent(new CustomEvent('swiftioc:vulnerability-load-state', { detail: 'loading' }));
       window.dispatchEvent(new CustomEvent('swiftioc:vulnerability-snapshot', { detail: null }));
       page = 0;
       render();
@@ -3475,6 +3478,7 @@
         window.dispatchEvent(new CustomEvent('swiftioc:vulnerability-snapshot', {
           detail: !failed && snapshotTime <= Date.now() / 1000 ? { items, generated_at: new Date(snapshotTime * 1000).toISOString() } : null,
         }));
+        window.dispatchEvent(new CustomEvent('swiftioc:vulnerability-load-state', { detail: failed ? 'failed' : 'ready' }));
         render();
         reviewLinkedCve();
       }
@@ -4432,13 +4436,7 @@
     let lookupRequest = 0;
     let lookupController = null;
 
-    const normaliseQuery = (value) => {
-      const text = refang(normaliseString(value));
-      return /^https?:\/\//i.test(text) ? text.replace(/^(https?:\/\/)([^/?#]*)(.*)$/i, (_, scheme, authority, tail) => {
-        const at = authority.lastIndexOf('@');
-        return scheme.toLowerCase() + authority.slice(0, at + 1) + authority.slice(at + 1).toLowerCase() + tail;
-      }) : text.toLowerCase();
-    };
+    const normaliseQuery = (value) => dashboardCore.canonicalIndicator(value);
 
     const renderResult = (state, row, checkedFull) => {
       if (!resultBox) return;
@@ -4617,10 +4615,19 @@
           // already released via cancel()
         }
       }
+      buffer += decoder.decode();
+      if (buffer.trim()) {
+        const parsed = parseJsonSafely(buffer.trim());
+        const row = parsed && normaliseRow(parsed);
+        if (row && normaliseQuery(row.indicator) === needle) return row;
+      }
       return null;
     };
 
     const runLookup = async () => {
+      const currentRequest = ++lookupRequest;
+      lookupController?.abort();
+      if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
       const needle = normaliseQuery(input?.value);
       const valid = needle.length >= 3 && needle.length <= 2048;
       if (input) input.setAttribute('aria-invalid', String(!valid));
@@ -4635,9 +4642,6 @@
         return;
       }
 
-      lookupRequest += 1;
-      const currentRequest = lookupRequest;
-      lookupController?.abort();
       lookupController = new AbortController();
 
       if (button) {
@@ -4676,6 +4680,7 @@
           } else renderResult('not-found', null, true);
         }
       } catch (error) {
+        if (currentRequest !== lookupRequest) return;
         if (error?.name !== 'AbortError') {
           console.error('IOC lookup failed', error);
           renderResult('error');
@@ -4693,14 +4698,17 @@
       runLookup();
     });
 
-    if (window.location.hash.startsWith('#ioc=')) {
+    const readLookupLink = () => {
+      if (!window.location.hash.startsWith('#ioc=')) return;
       try {
         input.value = decodeURIComponent(window.location.hash.slice(5));
         runLookup();
       } catch (error) {
         console.warn('Invalid IOC lookup link ignored', error);
       }
-    }
+    };
+    window.addEventListener('hashchange', readLookupLink);
+    readLookupLink();
   };
 
   /* ==========================================================================

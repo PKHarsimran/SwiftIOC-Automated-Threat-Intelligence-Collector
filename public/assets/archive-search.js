@@ -18,16 +18,7 @@
         : 'The archive becomes available after the next successful collection.';
     })
     .catch(() => { if (!searched) status.textContent = 'Archive availability could not be checked. Try searching when online.'; });
-  const clean = (value) => {
-    const refanged = String(value || '').trim().replaceAll('[.]', '.')
-      .replace(/^hxxps:/i, 'https:').replace(/^hxxp:/i, 'http:');
-    // URL path/query case is significant; domains, hashes and CVE IDs are not.
-    return /^https?:\/\//i.test(refanged)
-      ? refanged.replace(/^(https?:\/\/)([^/?#]*)(.*)$/i, (_, scheme, authority, tail) => {
-        const at = authority.lastIndexOf('@');
-        return scheme.toLowerCase() + authority.slice(0, at + 1) + authority.slice(at + 1).toLowerCase() + tail;
-      }) : refanged.toLowerCase();
-  };
+  const clean = (value) => window.SwiftIOCCore.canonicalIndicator(value);
   async function load() {
     const [manifestResponse, archiveResponse] = await Promise.all([
       fetch('iocs/archive-manifest.json', { cache: 'no-cache' }),
