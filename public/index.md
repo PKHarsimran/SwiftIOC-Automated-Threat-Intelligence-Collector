@@ -2,24 +2,24 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-11-29T17:48:24Z_
+_Generated 2026-11-29T18:05:23Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-11-29T17:48:24Z |
+| Generated | 2026-11-29T18:05:23Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3088 |
+| Duplicates removed | 3094 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 840 |
+| Multi-group overlaps | 852 |
 | Score (min / avg / max) | 60 / 78.9 / 96 |
-| High-score indicators (≥80) | 9100 |
-| 2+ reporting groups | 840 |
+| High-score indicators (≥80) | 9092 |
+| 2+ reporting groups | 852 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-11-29T17:48:17Z |
+| Newest first_seen | 2026-11-29T18:05:12Z |
 
 ## Top indicators by score
 
@@ -41,26 +41,26 @@ _Generated 2026-11-29T17:48:24Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| blocklist_de_ssh | 4235 |
-| threatfox_export_json | 4214 |
+| blocklist_de_ssh | 4231 |
+| threatfox_export_json | 4203 |
 | ipsum_level5 | 2495 |
-| greensnow_blocklist | 2457 |
+| greensnow_blocklist | 2466 |
 | urlhaus_recent_urls | 2413 |
 | cisa_kev | 1808 |
 | spamhaus_drop | 1727 |
 | tor_exit_nodes | 1261 |
-| malwarebazaar_recent | 695 |
+| malwarebazaar_recent | 691 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| url | 2542 |
-| sha256 | 2199 |
+| url | 2562 |
+| sha256 | 2205 |
 | cve | 1974 |
-| ipv4 | 1298 |
-| ipv4_cidr | 1197 |
-| domain | 355 |
+| ipv4 | 1315 |
+| ipv4_cidr | 1128 |
+| domain | 381 |
 | md5 | 158 |
 | sha1 | 158 |
 | ja3 | 97 |
@@ -70,16 +70,16 @@ _Generated 2026-11-29T17:48:24Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| threatfox | 3238 |
-| malware | 2919 |
-| malware_download | 2283 |
+| threatfox | 3305 |
+| malware | 2925 |
+| malware_download | 2287 |
 | cve | 1974 |
 | exploited-in-the-wild | 1808 |
 | heyiwei | 1235 |
 | SnoopyTriage | 1211 |
-| drop | 1181 |
-| spamhaus | 1181 |
 | botnetdomain | 1136 |
+| drop | 1100 |
+| spamhaus | 1100 |
 
 ## Multi-group reporting overlaps
 
