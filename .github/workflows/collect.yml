@@ -60,6 +60,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # Queued runs must see the previous run's committed state, not the
+          # older SHA from when the schedule/manual dispatch was created.
+          ref: ${{ github.ref == 'refs/heads/main' && 'main' || github.sha }}
         # Shallow: this job only needs to push one new commit on top of the
         # current tip (git-auto-commit-action doesn't read history), unlike
         # history.yml's git-log walk which genuinely needs fetch-depth: 0.
