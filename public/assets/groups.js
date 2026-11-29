@@ -37,7 +37,7 @@
   function readLocation() {
     if (location.hash === '#group-content') { render(); return; }
     const p = new URLSearchParams(location.hash.slice(1));
-    state = { view: ['overview', 'changes', 'hunt', 'cves', 'iocs', 'ttps', 'graph'].includes(p.get('view')) ? p.get('view') : 'overview',
+    state = { view: ['overview', 'changes', 'cves', 'iocs', 'ttps', 'graph'].includes(p.get('view')) ? p.get('view') : 'overview',
       group: model.groups.has(p.get('group')) ? p.get('group') : '', q: (p.get('q') || '').slice(0, 2048),
       coverage: ['matched', 'new'].includes(p.get('coverage')) ? p.get('coverage') : 'all', type: p.get('type') || '',
       mapKind: ['iocs', 'ttps'].includes(p.get('mapKind')) ? p.get('mapKind') : 'cves',
@@ -100,11 +100,6 @@
     });
     if (!events.length) list.appendChild(el('p', 'No recorded changes in this selection. This does not establish inactivity.'));
     $('[data-change-more]').hidden = events.length <= changeLimit;
-  }
-  function renderHunt() {
-    const records = model.byGroup.get(state.group) || [];
-    $('[data-hunt-status]').textContent = state.group ? `${state.group}: ${records.filter((r) => r.kind === 'iocs').length} IOC searches, ${records.filter((r) => r.kind === 'cves').length} CVE checks, ${records.filter((r) => r.kind === 'ttps').length} technique references.` : 'Select a group above to build a focused hunt pack.';
-    $('[data-hunt-download]').disabled = !state.group;
   }
   function downloadJson(value, filename) {
     const href = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }));
@@ -446,7 +441,6 @@
     if (state.view === 'graph') renderGraph();
     else if (state.view === 'overview') renderOverview();
     else if (state.view === 'changes') renderChanges();
-    else if (state.view === 'hunt') renderHunt();
     else if (state.view !== 'graph') renderRecords();
   }
   service.ready.then((result) => {
@@ -475,13 +469,6 @@
     $('[data-next]').addEventListener('click', () => { page++; renderRecords(); });
     $('[data-change-days]').addEventListener('change', () => { changeLimit = 30; renderChanges(); });
     $('[data-change-more]').addEventListener('click', () => { changeLimit += 30; renderChanges(); });
-    $('[data-hunt-download]').addEventListener('click', () => {
-      try {
-        const pack = core.huntPack(model, state.group, $('[data-hunt-index]').value, $('[data-hunt-window]').value, window.SwiftIOCCore.buildSplQuery);
-        downloadJson(pack, `swiftioc-hunt-${state.group.replace(/[^a-z0-9_-]/gi, '_')}.json`);
-        $('[data-hunt-status]').textContent = 'Hunt pack exported. Review the queries and field mappings before use.';
-      } catch (error) { $('[data-hunt-status]').textContent = error.message; }
-    });
     $('[data-map-kind]').addEventListener('change', (event) => { $('[data-map-search]').value = ''; navigate({ mapKind: event.target.value }); });
     $('[data-map-search]').addEventListener('input', updateMapSearch);
     $('[data-map-evidence]').addEventListener('change', (event) => selectEvidence(event.target.value));

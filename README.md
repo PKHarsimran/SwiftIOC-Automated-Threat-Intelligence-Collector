@@ -1,8 +1,8 @@
 # SwiftIOC
 
-**Collect threat intelligence, keep the evidence attached, and turn a small working set into something you can investigate.**
+**Browse threat intelligence with sources, dates, and evidence attached.**
 
-SwiftIOC is an open-source Python collector and static web dashboard. It gathers indicators of compromise (IOCs) and vulnerability reports from configured sources, normalizes them, publishes downloadable feeds, and gives analysts tools to review the evidence. You can [use the live dashboard](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/) without installing anything or creating an account.
+SwiftIOC is an open-source Python collector and static web dashboard. It gathers indicators of compromise (IOCs) and vulnerability reports from configured sources, normalizes them, publishes downloadable feeds, and presents the evidence in a read-only intelligence site. You can [use the live dashboard](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/) without installing anything or creating an account.
 
 An **IOC** is a value to look for in telemetry, such as an IP address, domain, URL, or file hash. A **CVE** identifies a vulnerability in software. A CVE is not automatically an IOC, and neither kind of record proves that your environment is compromised.
 
@@ -18,9 +18,9 @@ Badges can be cached; the linked diagnostics give the actual collection time and
 
 | I want to… | Start here |
 | --- | --- |
-| Check an IP, domain, URL, or hash | [IOC lookup](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/#ioc-lookup) → inspect sources and dates → add useful records to the investigation queue. |
-| Review exploited vulnerabilities | [CVE workspace](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/#vulnerabilities) → read CISA/NVD evidence → optionally follow a product or compare a local inventory. |
-| Research ransomware-group reporting | [Groups](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/groups.html) for reported links; [Workbench](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/ransomware-workbench.html) for triage, coverage, comparison, and response drafts. |
+| Check an IP, domain, URL, or hash | [IOC lookup](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/#ioc-lookup) to read sources, observation dates, and reported group associations. |
+| Review exploited vulnerabilities | [CVE intelligence](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/#vulnerabilities) to read exploitation evidence, severity, remediation, and group associations. |
+| Research ransomware-group reporting | [Groups](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/groups.html) for reported IOCs, CVEs, techniques, history, and evidence maps. |
 | Use data in another tool | [Feed map](#published-files) and [integration guide](integrations/README.md). |
 | Run or change the collector | [Local setup](#run-it-locally) and the [wiki installation guide](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Installation). |
 
@@ -42,22 +42,21 @@ flowchart LR
 1. **Collect.** YAML configuration selects feeds and parsers. The collector fetches them, records source failures, normalizes values, filters configured false positives, and merges identical `(type, indicator)` records while retaining provenance.
 2. **Decide what to publish.** Quality gates can reject a bad collection without replacing the previous feed. With `--persist-feed`, prior records can carry forward, age, and be rescored. Score and retention settings bound the published set.
 3. **Write files.** The collector produces separate observable and CVE collections, compatibility feeds, a one-run change feed, detection drafts, and diagnostics. GitHub Actions normally collects every four hours and deploys the resulting `public/` tree. A schedule is not a freshness guarantee; check [run diagnostics](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/diagnostics/summary.html).
-4. **Investigate in the browser.** The site fetches published files. It does not need a Python API server or an account. Lookup, filters, graph pivots, workbench tools, SPL generation, and local inventory comparison do not call upstream providers on each click.
+4. **Browse the intelligence.** The static site reads published files. The latest intelligence summary appears automatically; lookup, filters, CVE details, group pages, and graphs are available directly. Browsing requires no account, personal setup, file imports, or upstream API calls.
 
 The same CVE may contain separate CISA KEV and NVD reports. Different CVE IDs remain different records even when they name the same product. Publisher-group counts and scores help order review; they are **not** proof of independent corroboration, attack attribution, or compromise. Shipped aliases from one publisher count once, and aggregate/context lists add no corroboration bonus.
 
-## What the site helps you do
+## What the site shows
 
-| Area | What it does | What it does **not** do |
-| --- | --- | --- |
-| **IOC feed and lookup** | Find raw or defanged values; inspect score, tags, source IDs, and dates; create a browser-local investigation queue. | A match is not a verified malicious event in your logs. |
-| **Workspace and SPL** | Turn up to 50 selected observables into configurable Splunk search text or portable exports. `index=*`, wildcard, and comma-separated index scopes are supported. | It does not execute a search or know your field mappings; review cost and query semantics before running it. |
-| **CVE workspace and Today** | Review exploitation evidence, official CVE details, EPSS forecasts, product watches, material changes, group associations, and a hypothetical patch scenario. | EPSS is not known exploitation or a local risk score; the site does not scan hosts or prove affected versions. |
-| **Local exposure report** | Compare an imported asset list with retained CISA product evidence and supported NVD applicability rules. | Product or version matches still need vendor/scanner verification. Inventory stays in the current tab. |
-| **SBOM review** | Import CycloneDX or SPDX JSON and optionally query exact package versions against OSV. | The SBOM stays in the tab until you explicitly send package IDs/versions to OSV; no match does not mean safe. |
-| **Groups and Workbench** | Explore permitted ransomware.live associations, IOC research candidates, coverage gaps, MITRE detection guidance, and draft response packs. | Group links do not prove current use, attribution, local exposure, or a shared campaign. |
+| Area | Information available |
+| --- | --- |
+| **Latest intelligence** | Automatic summaries of retained known exploited CVEs, reported group associations, and aggregate ransomware reporting. |
+| **IOC feed and lookup** | Raw or defanged values, source evidence, relevance scores, observation dates, exact archive matches, and group links. |
+| **Vulnerabilities** | CISA exploitation evidence, NVD severity, official CVE details, EPSS forecasts, remediation text, and group-linked CVE filters. |
+| **Groups and graphs** | Reported IOC/CVE/ATT&CK associations, collection coverage, evidence timelines, and interactive relationship maps. |
+| **Downloads** | Published feed formats, filtered evidence exports, and integration reference material. |
 
-The browser keeps queue and watch preferences locally when storage is available. Export work you need to keep or share. Imported inventory is held in tab memory, not uploaded or saved to browser storage; exported scenarios may contain asset IDs, so review them before sharing.
+All information is available without completing tasks or supplying files. Filters change what you see; they do not alter the published intelligence. A match or group association does not prove local compromise or current exploitation by a named actor.
 
 ## Run it locally
 
@@ -125,7 +124,7 @@ Provider failures are recorded in `diagnostics/ransomware-provider.json`. Both c
 
 Provider associations are research leads. Unmatched provider IOCs are labeled **research candidates**, not silently added to scores or blocklists. See [Ransomware intelligence](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Ransomware-Intelligence) for data flow, call-budget behavior, UI meanings, and limitations.
 
-The Workbench shows exact feed overlap and explicitly labels groups for which no IOC collection is available. Analysts can record local “observed in my logs” or dismissal decisions; completed items leave the default queue but remain reviewable. Per-IOC/CVE evidence cases can be exported and reopened against a later snapshot. These local actions never change the public feed or prove group attribution. The separate EPSS, CVE, and ATT&CK sidecars use public sources and consume **zero ransomware.live PRO calls**.
+The Groups page distinguishes exact feed overlap, records collected outside the top-feed cutoff, and missing collection evidence. CVE details show reported associations alongside separate CISA/NVD evidence and observation receipts. The separate EPSS, CVE, and ATT&CK sidecars use public sources and consume **zero ransomware.live PRO calls**.
 
 ## Trust and project boundaries
 
@@ -147,7 +146,7 @@ The Python code is in [`swiftioc/`](swiftioc/), the static site and generated fi
 python -m pip install -r requirements-dev.txt
 python -m swiftioc --self-test
 python -m pytest -q
-node --test public/assets/dashboard-core.test.js public/assets/inventory-core.test.js public/assets/group-intel-core.test.js public/assets/ransomware-workbench-core.test.js public/assets/today-core.test.js
+node --test public/assets/dashboard-core.test.js public/assets/group-intel-core.test.js public/assets/snapshot-loader.test.js
 ```
 
 Browser tests use Playwright with synthetic snapshots; see [Development and testing](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Development-and-Testing). Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. SwiftIOC is MIT-licensed; upstream feed rights remain with their providers.

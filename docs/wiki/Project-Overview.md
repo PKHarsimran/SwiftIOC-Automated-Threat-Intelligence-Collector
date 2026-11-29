@@ -7,7 +7,7 @@ SwiftIOC provides a small, inspectable path from those inputs to a working inves
 - Python fetches configured feeds, normalizes records, filters false positives, merges duplicate identities and records provenance.
 - A living feed can carry forward prior observations, apply relevance decay and retain a bounded snapshot.
 - Static files expose the result in human- and machine-readable formats.
-- A browser dashboard provides lookup, relationship pivots, vulnerability review, a local investigation queue and portable hunt output.
+- A browser dashboard provides lookup, relationship pivots, vulnerability review, automatic summaries and downloadable public evidence.
 - With permitted PRO access, separate static sidecars add reported ransomware-group associations and aggregate context without making browser API calls.
 
 ```mermaid
@@ -23,7 +23,7 @@ flowchart LR
 
 | Audience | Useful outcome |
 | --- | --- |
-| SOC analyst | Build a focused IOC queue and generate searches with the underlying evidence. |
+| SOC analyst | Read indicator evidence, sources, observation dates, and related group reporting. |
 | Vulnerability analyst | Review known-exploited CVEs and compare reported product/version applicability. |
 | Detection engineer | Inspect portable rules and feed updates before staging them. |
 | Student or interviewer | Follow a complete Python-to-browser data product and inspect real correctness tradeoffs. |
@@ -35,13 +35,13 @@ flowchart LR
 
 **Collection and browsing are decoupled.** There is no Python API server behind each page view. Hosting static files is inexpensive and browsing does not repeatedly call upstream feeds. The tradeoff is snapshot freshness and limited collaborative state.
 
-**Different evidence gets different workflows.** Observable hunts, CISA exploitation evidence, NVD applicability and an analyst's inventory assertions are not interchangeable.
+**Different evidence retains its meaning.** Observable reports, CISA exploitation evidence, NVD severity, and named-group associations are shown separately.
 
 **Failure is part of the product.** Quality gates can preserve the previous publication; a rejected attempt has its own diagnostics; a failed browser refresh must disable stale exports.
 
 ## Current scope and limits
 
-SwiftIOC is not an endpoint scanner, a complete vulnerability database, a TAXII server, or a managed SOC. It has no shared case database, account synchronization or role-based workspace access. Graph edges represent shared reporting/tags, not established campaign attribution. Source-count scoring does not verify that providers are independent. Named ransomware-group associations are reported leads, not proof of current exploitation or local compromise.
+SwiftIOC is not an endpoint scanner, a complete vulnerability database, a TAXII server, or a managed SOC. It has no shared case database, account synchronization or role-based user access. Graph edges represent shared reporting/tags, not established campaign attribution. Source-count scoring does not verify that providers are independent. Named ransomware-group associations are reported leads, not proof of current exploitation or local compromise.
 
 The production collection configuration uses a four-hour schedule, 30-day age retention and a 10,000-record cap. Those are configured operating choices, not throughput claims or a freshness SLA. The compact preview defaults to 1,000 records. Always state which sample or collection a count describes.
 

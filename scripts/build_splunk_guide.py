@@ -1,7 +1,7 @@
 from pathlib import Path
 from html import escape
 entries=[
-('prepare-lookup','1. Prepare the lookup','Run once after each upload. Reads the lowercase headers from latest.csv or high_confidence.csv, refangs values, keeps supported types, and replaces swiftioc_iocs.csv. Do not use the investigation workspace CSV, which has different headers. Requires permission to write lookup files.'),
+('prepare-lookup','1. Prepare the lookup','Run once after each upload. Reads the lowercase headers from latest.csv or high_confidence.csv, refangs values, keeps supported types, and replaces swiftioc_iocs.csv. Requires permission to write lookup files.'),
 ('verify-lookup','2. Verify coverage','Check the counts before hunting. Preparation age is not upstream observation freshness; inspect sf_last_seen on findings and the collection diagnostics. Zero rows, missing expected types, or lookup errors need investigation.'),
 ('network-ips','3. Hunt source and destination IPs','Map src_ip and dest_ip to your network fields. Both endpoints are checked independently, so a source hit does not hide a destination hit. Exact IP matching only: CIDR ranges are excluded. IPv6 spelling must match the feed’s normalized representation; compressed/expanded variants are not automatically equivalent.'),
 ('dns-domains','4. Hunt exact DNS domains','Map query to the DNS question name, not a URL. Lowercases names and removes the final DNS dot. This matches exact domains only: a hit on example.test does not imply a hit on child.example.test. Counts are matching log events, not unique compromises.'),

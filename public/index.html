@@ -25,8 +25,6 @@
       title="SwiftIOC — Newest High-Confidence IOCs"
       href="feed.xml"
     />
-    <!-- Start the data fetch as early as possible: the dashboard feed and the
-         run aggregates are the page's real content. -->
     <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
     <!-- Google tag (gtag.js) for usage analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-T7L8XCEG0S"></script>
@@ -44,8 +42,8 @@
       });
     </script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="assets/styles.css?v=60" />
-    <link rel="stylesheet" href="assets/today.css?v=49" />
+    <link rel="stylesheet" href="assets/styles.css?v=61" />
+    <link rel="stylesheet" href="assets/today.css?v=50" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -82,11 +80,6 @@
   </head>
   <body data-ioc-root=".">
     <a class="skip-link" href="#live-preview">Skip to IOC results</a>
-    <nav class="workspace-dock" data-workspace-dock aria-label="Investigation shortcuts" hidden>
-      <button type="button" data-workspace-open aria-controls="investigation-workspace">Workspace <span data-workspace-dock-count>0</span></button>
-      <button type="button" data-workspace-undo hidden>Undo last change</button>
-      <button type="button" data-workspace-return hidden>Back to results</button>
-    </nav>
     <div class="page-wrapper">
       <nav class="top-nav" aria-label="SwiftIOC navigation">
         <a class="brand" href="index.html">
@@ -98,7 +91,6 @@
           <a href="#ioc-lookup">Lookup</a>
           <a href="#vulnerabilities">CVEs</a>
           <a href="groups.html">Groups</a>
-          <a href="ransomware-workbench.html">Workbench</a>
           <a href="#live-preview">IOC feed</a>
           <a href="#discovery">Discover</a>
           <a href="#exports">Downloads</a>
@@ -130,45 +122,12 @@
         </div>
       </header>
 
-      <section id="today" class="today-desk" data-today aria-labelledby="today-heading">
-        <header class="today-heading"><div><p class="eyebrow">Your next useful action</p><h2 id="today-heading">Today, in your environment</h2></div><a href="#product-briefing">Manage product watches →</a></header>
-        <p data-today-status role="status">Loading your local briefing…</p>
-        <p data-today-freshness class="today-warning" role="status"></p>
-        <p data-today-setup>Make this useful to you: <a href="#product-briefing">follow a product</a>, <a href="ransomware-workbench.html#tab=watchlist">watch a group or CVE</a>, or <a href="#exposure-report">import your inventory</a>.</p>
-        <div data-today-cards class="today-cards"></div>
-        <details data-today-planner class="today-planner">
-          <summary>What if we patch this? <span>Preview findings and reported group associations</span></summary>
-          <p>A planning aid, not a scanner. Assumes successful remediation of selected CVEs on matching assets; verify applicability and patch success separately.</p>
-          <div class="today-plan-controls"><label>Find a product or CVE<input type="search" data-today-plan-search placeholder="Search product, CVE ID, or title" autocomplete="off" spellcheck="false" aria-describedby="today-plan-count"></label><label>Matching targets<select data-today-plan-target><option value="">Waiting for data</option></select></label><button type="button" class="button" data-today-plan-add>Add to scenario</button><button type="button" class="button ghost" data-today-plan-clear disabled>Clear scenario</button></div>
-          <p id="today-plan-count" data-today-plan-count class="today-plan-count" role="status">Search to narrow the available targets.</p>
-          <div data-today-plan-selected class="today-selected"></div>
-          <div data-today-plan-result role="status"></div>
-          <button type="button" class="button ghost" data-today-plan-export disabled>Export scenario JSON (includes asset IDs)</button>
-        </details>
-        <details class="today-health"><summary>Data coverage &amp; evidence gaps</summary><div data-today-health></div></details>
-        <p data-today-storage class="today-warning" role="status"></p>
-        <noscript>Enable JavaScript for the local briefing and planner. Published feeds remain available below.</noscript>
+      <section id="today" class="today-desk" data-intel-brief aria-labelledby="today-heading">
+        <header class="today-heading"><div><p class="eyebrow">Published intelligence at a glance</p><h2 id="today-heading">Latest intelligence</h2></div><a href="#vulnerabilities">Browse CVEs</a></header>
+        <p class="discovery-scope">A quick summary of the published evidence. Explore any topic directly.</p>
+        <div class="today-cards" data-intel-brief-cards><p role="status">Loading intelligence summary…</p></div>
+        <noscript>Browse the published feeds in Downloads below.</noscript>
       </section>
-
-      <details class="analyst-guide">
-        <summary>Get started or resume an investigation</summary>
-        <div class="analyst-guide-paths">
-          <section aria-labelledby="guide-ioc-heading">
-            <h3 id="guide-ioc-heading">Investigate an indicator</h3>
-            <ol><li><a href="#ioc-lookup">Look up an IP, domain, URL or hash</a>.</li><li>Review its sources, dates and score; add useful records to your queue.</li><li>Open Workspace, map your event fields, then copy the IOC SPL or export your list.</li></ol>
-          </section>
-          <section aria-labelledby="guide-cve-heading">
-            <h3 id="guide-cve-heading">Review a vulnerability</h3>
-            <ol><li><a href="#vulnerabilities">Review known exploited CVEs</a> and provider evidence.</li><li><a href="#exposure-report">Compare a software inventory</a>, or <a href="#product-briefing">follow a vendor and product</a>.</li><li>Verify installed versions and applicability with the vendor advisory or your vulnerability scanner.</li></ol>
-          </section>
-        </div>
-        <div class="investigation-import">
-          <label for="investigation-import">Resume a saved investigation</label>
-          <p id="investigation-import-help">Import an exported queue JSON file. Merges up to 50 indicators, keeps existing evidence for duplicates, and stays in this browser. Maximum 500 KB.</p>
-          <input id="investigation-import" type="file" accept=".json,application/json" data-investigation-import aria-describedby="investigation-import-help investigation-import-status" />
-          <p id="investigation-import-status" data-investigation-import-status role="status"></p>
-        </div>
-      </details>
 
       <section id="ioc-lookup" class="ioc-lookup" aria-labelledby="ioc-lookup-heading">
         <div class="lookup-heading">
@@ -202,81 +161,6 @@
           aria-atomic="true"
           hidden
         ></div>
-      </section>
-
-      <section
-        id="investigation-workspace"
-        class="investigation-workspace"
-        data-investigation-root
-        aria-labelledby="investigation-heading"
-        hidden
-      >
-        <div class="investigation-heading">
-          <div>
-            <p class="eyebrow">Private analyst workspace</p>
-            <h2 id="investigation-heading" tabindex="-1">
-              Investigation queue
-              <span class="investigation-count" data-investigation-count>0</span>
-            </h2>
-            <p>Shortlist indicators while you triage.</p>
-          </div>
-          <div class="investigation-actions">
-            <button type="button" class="button ghost" data-investigation-copy>
-              Copy indicators
-            </button>
-            <button type="button" class="button ghost" data-investigation-csv>
-              Export CSV
-            </button>
-            <button type="button" class="button ghost" data-investigation-json>
-              Export JSON
-            </button>
-            <button type="button" class="button ghost detection-export" data-investigation-sigma>
-              Build Sigma
-            </button>
-            <button type="button" class="button ghost detection-export" data-investigation-suricata>
-              Build Suricata
-            </button>
-            <button type="button" class="button ghost danger" data-investigation-clear>
-              Clear queue
-            </button>
-          </div>
-        </div>
-        <p data-investigation-storage role="status"></p>
-        <button type="button" class="button ghost" data-investigation-retry hidden>Retry save</button>
-        <div class="investigation-workbench">
-        <ul class="investigation-list" data-investigation-list aria-label="Queued indicators"></ul>
-        <div class="investigation-spl" data-investigation-spl>
-          <section class="cve-next-steps" data-cve-next-steps hidden aria-labelledby="cve-next-heading">
-            <p class="eyebrow">Vulnerability review</p>
-            <h3 id="cve-next-heading">Check affected software, not a CVE string</h3>
-            <p data-cve-queue-summary></p>
-            <ol><li><a href="#vulnerabilities">Review the CVE evidence</a> for affected products and remediation.</li><li><a href="#exposure-report">Open the exposure report</a> to compare vendor, product and version from your inventory.</li><li>Verify applicability with the vendor advisory or a vulnerability scanner. A product match alone is not confirmation.</li></ol>
-            <p>Splunk needs inventory or scanner telemetry to check CVE exposure. The IOC hunt below, when available, only matches observable values in your logs.</p>
-          </section>
-          <div data-investigation-spl-builder>
-          <div class="hunt-heading"><div><p class="eyebrow">Live hunt builder</p><h3>Hunt this queue in Splunk</h3></div><span class="hunt-local">Settings stay in this tab</span></div>
-          <div class="hunt-toolbar">
-            <label>Splunk indexes<input data-spl-index value="YOUR_INDEX" maxlength="100" autocomplete="off" spellcheck="false" aria-describedby="hunt-settings-help" /></label>
-            <label>Time range<select data-spl-time><option value="-15m">Last 15 minutes</option><option value="-1h">Last hour</option><option value="-24h" selected>Last 24 hours</option><option value="-7d">Last 7 days</option><option value="-30d">Last 30 days</option></select></label>
-          </div>
-          <details class="hunt-mappings">
-            <summary>Map event fields</summary>
-            <p id="hunt-settings-help">Use <code>*</code> for every index, a wildcard such as <code>security_*</code>, or commas for multiple indexes. Use extracted, single-valued event fields. Dotted names such as <code>source.ip</code> are supported. Query text updates as you type.</p>
-            <div class="hunt-field-grid"><label>Source IP<input data-spl-field="src_ip" value="src_ip" maxlength="100" autocomplete="off" spellcheck="false" /></label><label>Destination IP<input data-spl-field="dest_ip" value="dest_ip" maxlength="100" autocomplete="off" spellcheck="false" /></label><label>DNS question<input data-spl-field="query" value="query" maxlength="100" autocomplete="off" spellcheck="false" /></label><label>Full URL<input data-spl-field="url" value="url" maxlength="100" autocomplete="off" spellcheck="false" /></label><label>MD5<input data-spl-field="md5" value="md5" maxlength="100" autocomplete="off" spellcheck="false" /></label><label>SHA-1<input data-spl-field="sha1" value="sha1" maxlength="100" autocomplete="off" spellcheck="false" /></label><label>SHA-256<input data-spl-field="sha256" value="sha256" maxlength="100" autocomplete="off" spellcheck="false" /></label></div>
-            <button type="button" class="button ghost" data-spl-reset>Reset hunt settings</button>
-          </details>
-          <p data-investigation-spl-status role="status"></p>
-          <p>Choose the indexes and map event fields before running. Each result lists every matching queued IOC.</p>
-          <div class="investigation-actions">
-            <button type="button" class="button ghost" data-investigation-spl-copy disabled>Copy selected-IOC SPL</button>
-            <button type="button" class="button ghost" data-investigation-spl-download disabled>Download .spl</button>
-            <a class="button ghost" href="splunk/">Splunk setup &amp; full-feed hunts</a>
-          </div>
-          <pre><code data-investigation-spl-code></code></pre>
-          <p>IP/CIDR matching checks both endpoints. Domains match exact DNS names; URL paths and queries retain case and require exact event values. No match does not mean safe. Validate field mappings in Splunk before scheduling.</p>
-          </div>
-        </div>
-        </div>
       </section>
 
       <section
@@ -414,43 +298,7 @@
           </div>
           <a class="button ghost" href="collections/vulnerabilities.json" data-vulnerability-download>Collection JSON ↗</a>
         </div>
-        <details class="collection-notes inventory-desk" data-inventory-root>
-          <summary id="exposure-report">Exposure report · match your software inventory</summary>
-          <p>Import up to 200 assets as JSON. Your inventory stays in this tab and is never uploaded or saved to browser storage. Explicit CPE mapping enables conservative version checks; product-only matches need verification.</p>
-          <div class="inventory-actions">
-            <label>Inventory JSON <input type="file" accept=".json,application/json" data-inventory-file /></label>
-            <button type="button" class="button ghost" data-inventory-sample>Download sample</button>
-            <button type="button" class="button ghost" data-inventory-export disabled>Export report</button>
-            <button type="button" class="button ghost" data-inventory-clear disabled>Clear inventory</button>
-          </div>
-          <p data-inventory-status role="status">Import an inventory to begin. No match does not mean safe.</p>
-          <p>Order: findings needing review first, known exploitation, internet exposure, then critical assets. Outside-range findings come last. Exposure and importance are supplied by you.</p>
-          <div data-inventory-results class="inventory-results"></div>
-          <button type="button" class="button ghost" data-inventory-more hidden>Show more findings</button>
-        </details>
-        <details class="collection-notes inventory-desk" data-sbom-root>
-          <summary>Software components · optional SBOM review</summary>
-          <p>Import a CycloneDX or SPDX JSON SBOM in this tab. Parsing stays local. Only if you choose “Check with OSV” will package URLs and versions be sent directly from your browser to OSV.dev; SwiftIOC does not receive or save the SBOM.</p>
-          <div class="inventory-actions"><label>SBOM JSON <input type="file" accept=".json,application/json" data-sbom-file /></label><button type="button" class="button" data-sbom-check disabled>Check with OSV (sends package IDs)</button><button type="button" class="button ghost" data-sbom-clear disabled>Clear SBOM</button></div>
-          <p data-sbom-status role="status">Import a supported SBOM to begin. No match is not proof of safety.</p>
-          <div data-sbom-results class="inventory-results"></div>
-        </details>
-        <details class="collection-notes briefing-settings" data-briefing-settings>
-          <summary id="product-briefing">Personal briefing · follow vendors &amp; products</summary>
-          <p>Match exact CISA vendor and product fields. NVD-only records without these fields cannot be matched. Watches stay in this browser; a product match does not confirm your installed version is affected.</p>
-          <form class="briefing-form" data-briefing-form>
-            <label>Vendor<input data-briefing-vendor list="briefing-vendors" maxlength="100" required placeholder="e.g. Microsoft" autocomplete="off" /></label>
-            <label>Product (optional)<input data-briefing-product list="briefing-products" maxlength="160" placeholder="All products from this vendor" autocomplete="off" /></label>
-            <button class="button primary" type="submit">Follow</button>
-          </form>
-          <datalist id="briefing-vendors" data-briefing-vendors></datalist>
-          <datalist id="briefing-products" data-briefing-products></datalist>
-          <ul class="briefing-watches" data-briefing-watches></ul>
-          <button class="button ghost" type="button" data-briefing-clear>Clear watches &amp; review history</button>
-        </details>
-        <p class="briefing-note" data-briefing-note role="status"></p>
         <div class="discovery-lenses vulnerability-views" role="group" aria-label="Vulnerability view">
-          <button type="button" data-vulnerability-view="briefing" aria-pressed="false">My briefing</button>
           <button type="button" data-vulnerability-view="exploited" aria-pressed="true">Known exploited</button>
           <button type="button" data-vulnerability-view="group-linked" aria-pressed="false">Group-linked CVEs <span data-group-linked-count></span></button>
           <button type="button" data-vulnerability-view="priority" aria-pressed="false">All CVEs · prioritized</button>
@@ -479,34 +327,24 @@
           </label>
           <button type="button" class="button ghost" data-vulnerability-refresh>Refresh collection</button>
         </div>
-        <div class="vulnerability-workspace-bar" aria-label="Vulnerability workspace controls">
+        <div class="vulnerability-display-bar" aria-label="Vulnerability display controls">
           <div class="vulnerability-layout-toggle" role="group" aria-label="Results layout">
             <button type="button" class="button ghost" data-vulnerability-layout="cards" aria-pressed="true">Cards</button>
             <button type="button" class="button ghost" data-vulnerability-layout="table" aria-pressed="false">Compact table</button>
           </div>
-          <details class="vulnerability-tools-menu"><summary>Save &amp; export</summary><div class="vulnerability-tools-content">
-          <button type="button" class="button ghost" data-vulnerability-save-view>Save current view</button>
-          <label class="vulnerability-saved-label"><span class="sr-only">Saved vulnerability views</span>
-            <select data-vulnerability-saved-views aria-label="Saved vulnerability views"><option value="">Saved views…</option></select>
-          </label>
-          <button type="button" class="button ghost" data-vulnerability-delete-view disabled>Delete view</button>
+          <details class="vulnerability-tools-menu"><summary>Download results</summary><div class="vulnerability-tools-content">
           <label class="vulnerability-export-label">Export
             <select data-vulnerability-export-format><option value="json">Analyst JSON</option><option value="csv">CSV</option><option value="markdown">Markdown brief</option><option value="splunk">Splunk lookup</option></select>
           </label>
           <button type="button" class="button ghost" data-vulnerability-export-pack disabled>Export results</button>
-          <button type="button" class="button ghost" data-vulnerability-views-export>Back up saved views</button>
-          <label>Import saved views<input type="file" accept=".json,application/json" data-vulnerability-views-import /></label>
           </div></details>
-          <button type="button" class="button ghost" data-vulnerability-select-page>Select page</button>
-          <p class="vulnerability-meta" data-vulnerability-storage-note role="status"></p>
         </div>
         <div class="vulnerability-tier-strip" data-vulnerability-tiers role="group" aria-label="Review priority"></div>
         <div class="vulnerability-filter-chips" data-vulnerability-filter-chips aria-label="Active filters" hidden></div>
         <details class="collection-notes vulnerability-analyst-tools">
-          <summary>Analyst tools · compare groups, affected products &amp; shortcuts</summary>
+          <summary>Explore vendors, products &amp; group overlap</summary>
           <div class="vulnerability-compare-controls">
             <label>Severity<select data-vulnerability-severity><option value="all">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="unknown">Not supplied</option></select></label>
-            <label>Local review<select data-vulnerability-change><option value="all">All records</option><option value="changed">Changed since last visit</option><option value="unreviewed">Needs review</option><option value="reviewed">Reviewed evidence</option></select></label>
           </div>
           <div class="vulnerability-insights" data-vulnerability-insights></div>
           <div class="vulnerability-compare-controls">
@@ -516,24 +354,11 @@
             <button type="button" class="button ghost" data-vulnerability-compare disabled>Compare groups</button>
           </div>
           <div class="vulnerability-compare-result" data-vulnerability-compare-result aria-live="polite"></div>
-          <p class="discovery-scope">Focus a result to use J/K for navigation, Enter for details, and X for selection. Escape closes details. Priority guides review; check your affected versions before acting.</p>
+          <p class="discovery-scope">Use J/K to browse focused results and Enter to read details. Escape closes details. Priority reflects published evidence, not exposure in your environment.</p>
         </details>
-        <div class="briefing-tools" data-briefing-tools hidden>
-          <label>Review status<select data-briefing-triage><option value="all">All watched</option><option value="new">New evidence</option><option value="investigating">Investigating</option><option value="reviewed">Reviewed</option><option value="unreviewed">Not reviewed</option></select></label>
-          <button type="button" class="button ghost" data-briefing-export disabled>Export personal briefing</button>
-        </div>
         <label class="vulnerability-rejected-control"><input type="checkbox" data-vulnerability-include-rejected /> Include NVD rejected records</label>
         <p class="vulnerability-freshness" data-vulnerability-freshness role="status" hidden></p>
         <p class="discovery-status" data-vulnerability-status role="status">Loading the vulnerability collection…</p>
-        <div class="vulnerability-bulk-bar" data-vulnerability-bulk hidden>
-          <strong data-vulnerability-selected-count>0 selected</strong>
-          <button type="button" class="button ghost" data-vulnerability-copy-selected>Copy CVE IDs</button>
-          <button type="button" class="button ghost" data-vulnerability-follow-selected>Follow products</button>
-          <button type="button" class="button ghost" data-vulnerability-review-selected>Mark reviewed</button>
-          <button type="button" class="button ghost" data-vulnerability-unreview-selected>Mark unreviewed</button>
-          <button type="button" class="button ghost" data-vulnerability-export-selected>Export selected</button>
-          <button type="button" class="button ghost" data-vulnerability-clear-selected>Clear selection</button>
-        </div>
         <div class="discovery-cards vulnerability-cards" data-vulnerability-cards></div>
         <div class="vulnerability-pagination">
           <button type="button" class="button ghost" data-vulnerability-prev disabled>Previous</button>
@@ -561,7 +386,7 @@
             <p data-group-summary role="status">Loading group coverage…</p>
             <p class="discovery-scope">Explore reported IOCs, CVEs and techniques, or trace shared evidence in the group map.</p>
           </div>
-          <div class="group-summary-actions"><a class="button" href="ransomware-workbench.html">Open workbench</a><a class="button ghost" href="groups.html">Explore groups</a><a href="groups.html#view=graph">Evidence map →</a></div>
+          <div class="group-summary-actions"><a class="button ghost" href="groups.html">Explore groups</a><a href="groups.html#view=graph">Evidence map →</a></div>
         </div>
       </section>
 
@@ -687,7 +512,7 @@
             <p class="eyebrow">Selected node</p>
             <h3 data-campaign-title>Select a node</h3>
             <p data-campaign-description>
-              Choose a pivot to understand its reach, or choose an indicator to add it to your investigation queue.
+              Choose a pivot to understand its reach, or an indicator to read its evidence.
             </p>
             <details class="campaign-feed-evidence" hidden><summary>Reporting feed evidence</summary><p data-campaign-feed-evidence></p></details>
             <dl class="campaign-node-meta" data-campaign-meta hidden>
@@ -708,9 +533,6 @@
             </div>
             <a class="button ghost campaign-reference" data-campaign-reference
               target="_blank" rel="noopener noreferrer" hidden>Open source report</a>
-            <button type="button" class="button detection-export" data-campaign-queue disabled>
-              Add indicator to queue
-            </button>
             <p class="campaign-summary" data-campaign-summary>Building graph…</p>
           </aside>
         </div>
@@ -1237,16 +1059,11 @@
 
     <div class="toast" data-toast role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <script defer src="assets/snapshot-loader.js?v=2"></script>
-    <script defer src="assets/dashboard-core.js?v=52"></script>
-    <script defer src="assets/group-intel-core.js?v=60"></script>
+    <script defer src="assets/dashboard-core.js?v=61"></script>
+    <script defer src="assets/group-intel-core.js?v=61"></script>
     <script defer src="assets/group-intel.js?v=48"></script>
-    <script defer src="assets/today-core.js?v=50"></script>
-    <script defer src="assets/today.js?v=50"></script>
-    <script defer src="assets/inventory-core.js?v=38"></script>
-    <script defer src="assets/inventory.js?v=46"></script>
-    <script defer src="assets/sbom-core.js?v=1"></script>
-    <script defer src="assets/sbom.js?v=1"></script>
-    <script defer src="assets/dashboard.js?v=60"></script>
+    <script defer src="assets/intel-brief.js?v=1"></script>
+    <script defer src="assets/dashboard.js?v=61"></script>
     <script defer src="assets/archive-search.js?v=2"></script>
   </body>
 </html>

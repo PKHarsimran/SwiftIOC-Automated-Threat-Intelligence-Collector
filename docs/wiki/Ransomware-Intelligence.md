@@ -11,7 +11,7 @@ flowchart LR
   B --> D[ransomware_context.json]
   E[Latest SwiftIOC feed] --> F[Exact-match membership check]
   F --> C
-  C --> G[Groups, CVE details, Today, Workbench]
+  C --> G[Groups, CVE details, Latest intelligence]
   D --> G
 ```
 
@@ -27,7 +27,7 @@ Both collectors share the persistent cooldown and local attempt budget in `diagn
 
 Receipts separate `provider_confirmed_at` from `last_match_checked_at`. Cached membership checks update only local-check dates. Legacy dates inflated by those checks are bounded by the retained provider snapshot. Exported cases include the publication generation when available; local analyst decisions remain review statements.
 
-The Workbench's candidate view lists group-reported IOCs without an exact retained-feed match. Network IOCs awaiting review appear first; file hashes and all types remain available through the filter. Locally observed and dismissed decisions leave the default queue but remain available under **Candidate status**. The queue shows scoped coverage counts and expandable collection receipts. A decision can be exported, but does not promote an IOC into the published feed or validate attribution. A group with no available IOC collection is **unknown coverage**, not proof that the group has no IOCs. The page shows more records in bounded batches instead of hiding everything beyond the first 30.
+The Groups page lists reported IOCs with their exact collection status: retained in the top feed, collected outside the top-feed cutoff, not collected, or not checked in an older snapshot. Missing IOC collections are labeled as unknown coverage. Evidence receipts remain readable directly; no decision or task completion is required.
 
 Each IOC or CVE in Priorities can also be exported as a self-contained evidence case: selected value and group associations, provider collection receipts, score reasons, snapshot timestamps, a local analyst decision when present, and a draft IOC hunt or cached public CVE signal when available. **Open an exported evidence case** compares its saved association with the current group snapshot without changing local decisions. Exported cases record the pinned publication generation; local decisions remain analyst review artifacts rather than signed provider claims.
 
@@ -52,11 +52,8 @@ For CVEs, CISA KEV says exploitation is known in general; ransomware.live suppli
 | Question | Page and action |
 | --- | --- |
 | “What has this group been reported with?” | [Groups](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/groups.html): choose a group, then inspect CVEs, IOCs, techniques, receipts, and the evidence map. |
-| “Did a reported CVE also appear in the retained vulnerability collection?” | Follow **Review CVE** to the [CVE workspace](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/#vulnerabilities) and compare provider reports. |
+| “Did a reported CVE also appear in the retained vulnerability collection?” | Follow **Review CVE** to the [CVE intelligence](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/#vulnerabilities) and compare provider reports. |
 | “What changed since SwiftIOC last checked?” | Groups → **Changes**. A baseline on first collection avoids calling every old association new. Removals mean absent from the snapshot, not safe. |
-| “What should I review or hunt next?” | [Workbench](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/ransomware-workbench.html) → Priorities, Triage, Coverage, or Compare. Scores order review and similarity describes overlap; neither is attribution confidence. |
-| “Does my evidence list have an exact association?” | Workbench → Exposure or Watchlist. Inputs stay in the browser; product/version applicability belongs in the dashboard's separate inventory report. |
-| “What can I take into my own tools?” | Groups → Hunt pack or Workbench → response pack. Review generated SPL/KQL/Sigma/Suricata mappings, cost, IDs, and false positives before use. Nothing runs automatically. |
 
 ### Read the group evidence map
 
@@ -64,10 +61,10 @@ In **Groups → Evidence map**, choose CVEs, IOCs, or ATT&CK techniques. The map
 
 The view intentionally shows at most 12 records and 10 other groups at once. Its status line gives the full totals; search can bring a specific record outside the initial sample into the map. Dense maps show focus-group and selected-record links by default; hover a node to trace its links or turn on **All links**. **Export map data** writes all direct links among the currently displayed nodes, even if some lines are visually hidden to reduce clutter, with snapshot and scope labels. The expandable connection list supports reading the same displayed evidence without the canvas. Visual distance, shared records, and line crossings are not scores or evidence that groups collaborate. The graph is rendered locally from the published snapshot, so interacting with it uses no additional PRO calls.
 
-The workbench radar is an **aggregate reporting sample**, not a prevalence estimate or forecast. `ransomware_context.json` does not publish victim names, victim domains, screenshots, press records, ransom notes, negotiation chats, or raw API responses. Country/sector watches are context only; they do not infer CVE applicability for a user's assets.
+The Latest intelligence reporting summary is an **aggregate reporting sample**, not a prevalence estimate or forecast. `ransomware_context.json` does not publish victim names, victim domains, screenshots, press records, ransom notes, negotiation chats, or raw API responses. Sector counts describe the reporting sample, not product applicability or future targeting.
 
 ## What stays private
 
-Workbench telemetry choices and watchlists use browser storage when available. Exposure-check text is processed in page memory and is not uploaded or saved. The dashboard inventory report also uses current-tab memory. Exported packs or scenarios can contain selected IOCs, CVEs, or asset IDs; inspect files before sharing them. Clearing browser data removes local watches and review state.
+The site reads published group/context files. Readers do not submit files, decisions, or telemetry. Browsing and filtering cost zero PRO calls. Optional filtered downloads contain public evidence and source dates.
 
-Next: [How SwiftIOC works](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/How-It-Works), [CVE and exposure](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/CVE-and-Exposure), [Security and privacy](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Security-and-Privacy), and [Operations](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Operations-and-Troubleshooting).
+Next: [How SwiftIOC works](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/How-It-Works), [CVE intelligence](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/CVE-and-Exposure), [Security and privacy](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Security-and-Privacy), and [Operations](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Operations-and-Troubleshooting).

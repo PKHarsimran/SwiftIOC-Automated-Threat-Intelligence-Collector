@@ -59,8 +59,7 @@ An incomplete NVD request rejects publication without advancing the accepted tim
 | Delta empty on first run | `baseline_available`. | Expected: establish a baseline without an alert flood. |
 | Detection verification fails | Missing files, sizes/hashes, registry state. | Recover a coherent pack and rerun verification. |
 | Signature mismatch | Feed and bundle may be from different generations. | Fetch a coherent pair and verify; do not bypass. |
-| Queue/review state disappears | Browser storage permission or different profile. | Use exported JSON; retry storage if appropriate. |
-| Groups/Workbench evidence appears older than the core feed | Sidecar `generated_at`, 24-hour provider cache, key permissions, and collection warnings. | Distinguish intentional cache reuse from API failure; core-feed freshness does not date provider associations. |
+| Group evidence appears older than the core feed | Sidecar `generated_at`, 24-hour provider cache, key permissions, and collection warnings. | Distinguish intentional cache reuse from API failure; core-feed freshness does not date provider associations. |
 
 ## Inspect raw responses privately
 

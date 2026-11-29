@@ -16,6 +16,7 @@ const assert = require('node:assert/strict');
       indicator: `192.0.2.${i + 1}`, type: 'ipv4', score: 90, confidence: 'high',
       source: 'fixture-a,fixture-b', tags: 'fixture-shared', last_seen: new Date().toISOString(),
     })).join('\n');
+    await context.route('**/snapshot.json*', (route) => route.fulfill({ status: 404, body: 'Legacy fixture' }));
     await context.route('**/iocs/dashboard.jsonl', (route) => route.fulfill({ contentType: 'application/x-ndjson', body: feed }));
     const page = await context.newPage();
     const errors = [];
@@ -27,16 +28,12 @@ const assert = require('node:assert/strict');
     assert.equal(await firstActions.locator(':scope > button').count(), 1);
     assert.equal(await firstActions.locator('[data-row-actions-menu]').count(), 1);
     await firstActions.locator('.row-actions-toggle').click();
-    assert.equal(await firstActions.locator('.row-actions-menu-items button').count(), 4);
+    assert.equal(await firstActions.locator('.row-actions-menu-items button').count(), 3);
     await page.keyboard.press('Escape');
     assert.equal(await firstActions.locator('[data-row-actions-menu]').getAttribute('open'), null);
-    await firstActions.locator('.row-actions-toggle').click();
     await firstActions.getByRole('button', { name: /details/i }).click();
     assert.equal(await page.locator('.preview-detail-row').first().isVisible(), true);
     assert.equal(await firstActions.locator('[data-row-actions-menu]').getAttribute('open'), null);
-    await firstActions.locator('.queue-action').click();
-    assert.match(await firstActions.locator('.queue-action').innerText(), /Queued/);
-    assert.equal(await firstActions.locator('.queue-action').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('[data-tool-disclosure][open]').count(), 0);
     // Native summary controls must work with the keyboard.
     const exports = page.locator('details').filter({ has: page.locator('#exports') });

@@ -299,22 +299,6 @@
     return true;
   };
 
-  const downloadJsonCollection = (rows) => {
-    if (!rows.length) return false;
-    const blob = new Blob([JSON.stringify(rows, null, 2) + '\n'], {
-      type: 'application/json;charset=utf-8',
-    });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'swiftioc-investigation-workspace.json';
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
-    return true;
-  };
-
   const downloadDetection = (content, filename, mediaType) => {
     if (!content) return false;
     const blob = new Blob([content], { type: `${mediaType};charset=utf-8` });
@@ -329,367 +313,6 @@
     return true;
   };
 
-  const INVESTIGATION_STORAGE_KEY = 'swiftioc-investigation-workspace-v1';
-  const INVESTIGATION_LIMIT = 50;
-  const investigationListeners = new Set();
-  const investigationKey = (row) => {
-    if (dashboardCore) return dashboardCore.investigationKey(row);
-    const type = normaliseLower(row?.type) || 'unknown';
-    const rawIndicator = normaliseString(row?.indicator);
-    const indicator = type === 'url' ? rawIndicator : rawIndicator.toLowerCase();
-    return rawIndicator ? `${type}\u0000${indicator}` : '';
-  };
-  const cleanInvestigationRows = (value) => dashboardCore?.normaliseInvestigationRows(
-    value,
-    INVESTIGATION_LIMIT
-  ) || (Array.isArray(value) ? value.filter((row) => row?.indicator).slice(0, INVESTIGATION_LIMIT) : []);
-
-  let investigationRows = [];
-  let investigationStorageFailed = false;
-  try {
-    investigationRows = cleanInvestigationRows(
-      JSON.parse(window.localStorage.getItem(INVESTIGATION_STORAGE_KEY) || '[]')
-    );
-  } catch (error) {
-    investigationRows = [];
-    investigationStorageFailed = true;
-  }
-
-  const notifyInvestigationListeners = () => {
-    const snapshot = investigationRows.slice();
-    investigationListeners.forEach((listener) => listener(snapshot));
-  };
-
-  const saveInvestigationRows = () => {
-    try {
-      window.localStorage.setItem(
-        INVESTIGATION_STORAGE_KEY,
-        JSON.stringify(investigationRows)
-      );
-      investigationStorageFailed = false;
-    } catch (error) {
-      investigationStorageFailed = true;
-      console.warn('Investigation workspace could not be saved', error);
-    }
-    notifyInvestigationListeners();
-  };
-
-  let investigationUndoRows = null;
-
-  const investigationWorkspace = {
-    getRows: () => investigationRows.slice(),
-    importRows: (value) => {
-      const result = dashboardCore.mergeInvestigationImport(investigationRows, value);
-      if (result.added) {
-        investigationUndoRows = investigationRows.slice();
-        investigationRows = result.rows;
-        saveInvestigationRows();
-      }
-      return result;
-    },
-    canUndo: () => investigationUndoRows !== null,
-    undo: () => {
-      if (investigationUndoRows === null) return false;
-      investigationRows = investigationUndoRows;
-      investigationUndoRows = null;
-      saveInvestigationRows();
-      return true;
-    },
-    has: (row) => investigationRows.some(
-      (candidate) => investigationKey(candidate) === investigationKey(row)
-    ),
-    add: (row) => {
-      if (!row?.indicator || investigationWorkspace.has(row)) return false;
-      if (investigationRows.length >= INVESTIGATION_LIMIT) {
-        showToast(`The workspace holds up to ${INVESTIGATION_LIMIT} indicators.`);
-        return false;
-      }
-      investigationUndoRows = investigationRows.slice();
-      investigationRows = cleanInvestigationRows([...investigationRows, row]);
-      saveInvestigationRows();
-      return true;
-    },
-    remove: (row) => {
-      const key = investigationKey(row);
-      const next = investigationRows.filter(
-        (candidate) => investigationKey(candidate) !== key
-      );
-      if (next.length === investigationRows.length) return false;
-      investigationUndoRows = investigationRows.slice();
-      investigationRows = next;
-      saveInvestigationRows();
-      return true;
-    },
-    toggle: (row) => investigationWorkspace.has(row)
-      ? investigationWorkspace.remove(row)
-      : investigationWorkspace.add(row),
-    clear: () => {
-      if (!investigationRows.length) return;
-      investigationUndoRows = investigationRows.slice();
-      investigationRows = [];
-      saveInvestigationRows();
-    },
-    subscribe: (listener) => {
-      investigationListeners.add(listener);
-      return () => investigationListeners.delete(listener);
-    },
-  };
-
-  const syncInvestigationButtons = () => {
-    qsa('[data-investigation-toggle]').forEach((button) => {
-      const row = button._investigationRow;
-      if (!row) return;
-      const selected = investigationWorkspace.has(row);
-      button.setAttribute('aria-pressed', String(selected));
-      button.textContent = selected ? 'Queued ✓' : 'Add to queue';
-      button.title = selected
-        ? 'Remove this indicator from the investigation queue'
-        : 'Keep this indicator in the browser-local investigation queue';
-    });
-  };
-
-  const makeInvestigationButton = (row) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'button ghost row-action queue-action';
-    button.dataset.investigationToggle = '';
-    button._investigationRow = row;
-    button.addEventListener('click', () => {
-      const wasSelected = investigationWorkspace.has(row);
-      if (investigationWorkspace.toggle(row)) {
-        showToast(wasSelected
-          ? 'Removed from the investigation queue.'
-          : 'Added to the investigation queue.');
-      }
-      syncInvestigationButtons();
-    });
-    const selected = investigationWorkspace.has(row);
-    button.setAttribute('aria-pressed', String(selected));
-    button.textContent = selected ? 'Queued ✓' : 'Add to queue';
-    button.title = selected
-      ? 'Remove this indicator from the investigation queue'
-      : 'Keep this indicator in the browser-local investigation queue';
-    return button;
-  };
-
-  const initialiseInvestigationWorkspace = () => {
-    const root = qs('[data-investigation-root]');
-    if (!root) return;
-    const storageStatus = qs('[data-investigation-storage]', root);
-    const retrySave = qs('[data-investigation-retry]', root);
-    const importFile = qs('[data-investigation-import]');
-    const importStatus = qs('[data-investigation-import-status]');
-    importFile?.addEventListener('change', async () => {
-      const file = importFile.files?.[0];
-      if (!file) return;
-      importFile.disabled = true;
-      importStatus?.classList.remove('hunt-error');
-      setText(importStatus, 'Reading queue export…');
-      try {
-        if (file.size > 500000) throw new Error('Choose a JSON export smaller than 500 KB. Nothing was imported.');
-        let value;
-        try { value = JSON.parse(await file.text()); }
-        catch { throw new Error('The file could not be read as JSON. Nothing was imported.'); }
-        const result = investigationWorkspace.importRows(value);
-        setText(importStatus, `${result.added} indicators imported; ${result.duplicates} duplicates skipped. Existing queued evidence kept.${result.added ? ' Use Workspace to review them or Undo last change to revert.' : ''}${investigationStorageFailed ? ' Browser save failed: export before leaving or retry saving.' : ''}`);
-      } catch (error) {
-        importStatus?.classList.add('hunt-error');
-        setText(importStatus, error.message);
-      } finally {
-        importFile.value = '';
-        importFile.disabled = false;
-      }
-    });
-    retrySave?.addEventListener('click', () => {
-      saveInvestigationRows();
-      if (!investigationStorageFailed) {
-        (investigationRows.length ? qs('#investigation-heading', root) : qs('[data-lookup-input]'))?.focus({ preventScroll: true });
-      }
-    });
-    const dock = qs('[data-workspace-dock]');
-    const returnButton = qs('[data-workspace-return]');
-    const undoButton = qs('[data-workspace-undo]');
-    const openButton = qs('[data-workspace-open]');
-    undoButton?.addEventListener('click', () => {
-      if (!investigationWorkspace.undo()) return;
-      (investigationWorkspace.getRows().length ? openButton : qs('[data-lookup-input]'))?.focus({ preventScroll: true });
-      showToast('Previous investigation queue restored.');
-    });
-    let returnPosition = null;
-    const scrollBehavior = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-    qs('[data-workspace-open]')?.addEventListener('click', () => {
-      const bounds = root.getBoundingClientRect();
-      if (returnPosition == null && (bounds.top < 0 || bounds.top > innerHeight)) {
-        returnPosition = window.scrollY;
-        if (returnButton) returnButton.hidden = false;
-      }
-      qs('#investigation-heading', root)?.focus({ preventScroll: true });
-      root.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-    });
-    returnButton?.addEventListener('click', () => {
-      if (returnPosition == null) return;
-      window.scrollTo({ top: returnPosition, behavior: scrollBehavior() });
-      qs('[data-workspace-open]')?.focus({ preventScroll: true });
-      returnPosition = null;
-      returnButton.hidden = true;
-    });
-    const list = qs('[data-investigation-list]', root);
-    const count = qs('[data-investigation-count]', root);
-    const copy = qs('[data-investigation-copy]', root);
-    const csv = qs('[data-investigation-csv]', root);
-    const json = qs('[data-investigation-json]', root);
-    const sigma = qs('[data-investigation-sigma]', root);
-    const suricata = qs('[data-investigation-suricata]', root);
-    const clear = qs('[data-investigation-clear]', root);
-    const splCode = qs('[data-investigation-spl-code]', root);
-    const splStatus = qs('[data-investigation-spl-status]', root);
-    const splCopy = qs('[data-investigation-spl-copy]', root);
-    const splDownload = qs('[data-investigation-spl-download]', root);
-    let currentSpl = '';
-    splCopy?.addEventListener('click', () => {
-      if (currentSpl) copyOrPrompt(currentSpl, 'Selected-IOC SPL copied.');
-    });
-    splDownload?.addEventListener('click', () => {
-      if (currentSpl) downloadDetection(currentSpl, 'swiftioc-selected-iocs.spl', 'text/plain');
-    });
-
-    const indexInput = qs('[data-spl-index]', root);
-    const timeInput = qs('[data-spl-time]', root);
-    const fieldInputs = qsa('[data-spl-field]', root);
-    const renderHunt = (rows) => {
-      const cveCount = rows.filter((row) => normaliseLower(row.type) === 'cve').length;
-      const cveGuide = qs('[data-cve-next-steps]', root);
-      const splBuilder = qs('[data-investigation-spl-builder]', root);
-      if (cveGuide) cveGuide.hidden = !cveCount;
-      if (splBuilder) splBuilder.hidden = rows.length > 0 && cveCount === rows.length;
-      setText(qs('[data-cve-queue-summary]', root), `${cveCount} queued CVE${cveCount === 1 ? '' : 's'} excluded from IOC SPL. A CVE identifier alone cannot tell you whether a system is affected.`);
-      const hunt = dashboardCore.rowsToSpl(rows, {
-        index: indexInput?.value,
-        earliest: timeInput?.value,
-        fields: Object.fromEntries(fieldInputs.map((input) => [input.dataset.splField, input.value])),
-      });
-      currentSpl = hunt.spl;
-      setText(splCode, currentSpl || (hunt.error ? 'Correct the hunt settings to generate SPL.' : 'Add a supported observable to generate SPL.'));
-      setText(splStatus, hunt.error || `${hunt.included} queued IOCs included. ${hunt.skipped.length} unsupported or invalid entries skipped${hunt.skipped.length ? ': ' + hunt.skipped.map((row) => `${row.type || 'unknown'} ${row.indicator || ''}`).join('; ') : ''}.${indexInput?.value === 'YOUR_INDEX' ? ' Replace YOUR_INDEX before running.' : ' Query updated for your settings.'}`);
-      splStatus?.classList.toggle('hunt-error', !!hunt.error);
-      if (splCopy) splCopy.disabled = !currentSpl;
-      if (splDownload) splDownload.disabled = !currentSpl;
-    };
-    [indexInput, timeInput, ...fieldInputs].filter(Boolean).forEach((input) => input.addEventListener('input', () => renderHunt(investigationWorkspace.getRows())));
-    qs('[data-spl-reset]', root)?.addEventListener('click', () => {
-      if (indexInput) indexInput.value = 'YOUR_INDEX';
-      if (timeInput) timeInput.value = '-24h';
-      fieldInputs.forEach((input) => { input.value = input.dataset.splField; });
-      renderHunt(investigationWorkspace.getRows());
-    });
-    const render = (rows) => {
-      root.hidden = !rows.length && !investigationStorageFailed;
-      setText(storageStatus, investigationStorageFailed
-        ? 'Browser save failed. Changes are only in this tab; export the queue before leaving or retry saving. A previous saved queue may reappear after reload.'
-        : `${rows.length} of ${INVESTIGATION_LIMIT} slots used · Saved in this browser.${rows.length === INVESTIGATION_LIMIT ? ' Queue full: remove an indicator before adding another.' : ''}`);
-      storageStatus?.classList.toggle('hunt-error', investigationStorageFailed);
-      if (retrySave) retrySave.hidden = !investigationStorageFailed;
-      if (dock) dock.hidden = !rows.length && !investigationWorkspace.canUndo();
-      if (openButton) openButton.hidden = !rows.length;
-      if (undoButton) undoButton.hidden = !investigationWorkspace.canUndo();
-      setText(qs('[data-workspace-dock-count]'), formatNumber(rows.length));
-      if (!rows.length) {
-        returnPosition = null;
-        if (returnButton) returnButton.hidden = true;
-      }
-      renderHunt(rows);
-      setText(count, formatNumber(rows.length));
-      if (!list) return;
-      list.innerHTML = '';
-      rows.forEach((row, index) => {
-        const item = document.createElement('li');
-        const identity = document.createElement('div');
-        identity.className = 'investigation-identity';
-        const indicator = document.createElement('code');
-        indicator.textContent = row.indicator;
-        const meta = document.createElement('span');
-        meta.textContent = [
-          row.type || 'unknown',
-          typeof row.score === 'number' ? `score ${row.score}` : row.confidence,
-          primarySourceLabel(row),
-        ].filter(Boolean).join(' · ');
-        identity.append(indicator, meta);
-
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.className = 'button ghost row-action';
-        remove.textContent = 'Remove';
-        remove.setAttribute('aria-label', `Remove ${row.indicator} from investigation queue`);
-        remove.addEventListener('click', () => {
-          investigationWorkspace.remove(row);
-          const remaining = qsa('.row-action', list);
-          (remaining[Math.min(index, remaining.length - 1)] || qs('[data-lookup-input]'))?.focus({ preventScroll: true });
-          showToast('Removed from the investigation queue.');
-        });
-        const actions = document.createElement('div');
-        actions.className = 'queue-row-actions';
-        if (normaliseLower(row.type) === 'cve' && /^CVE-\d{4}-\d{4,}$/i.test(row.indicator)) {
-          const review = document.createElement('button');
-          review.type = 'button';
-          review.className = 'button ghost';
-          review.textContent = 'Review evidence';
-          review.setAttribute('aria-label', `Review evidence for ${row.indicator}`);
-          review.addEventListener('click', () => window.dispatchEvent(new CustomEvent('swiftioc:review-cve', { detail: { id: row.indicator } })));
-          actions.appendChild(review);
-        }
-        actions.appendChild(remove);
-        item.append(identity, actions);
-        list.appendChild(item);
-      });
-      syncInvestigationButtons();
-    };
-
-    copy?.addEventListener('click', async () => {
-      const rows = investigationWorkspace.getRows();
-      await copyOrPrompt(
-        rows.map((row) => row.indicator).join('\n'),
-        `Copied ${formatNumber(rows.length)} queued indicators.`,
-        'Copy these queued indicators:'
-      );
-    });
-    csv?.addEventListener('click', () => {
-      const rows = investigationWorkspace.getRows();
-      if (downloadCsv(rows)) showToast(`Exported ${formatNumber(rows.length)} queued indicators.`);
-    });
-    json?.addEventListener('click', () => {
-      const rows = investigationWorkspace.getRows();
-      if (downloadJsonCollection(rows)) showToast(`Exported ${formatNumber(rows.length)} queued indicators.`);
-    });
-    sigma?.addEventListener('click', () => {
-      const rows = investigationWorkspace.getRows();
-      const content = dashboardCore?.rowsToSigma?.(rows) || '';
-      if (downloadDetection(content, 'swiftioc-investigation.yml', 'application/yaml')) {
-        showToast('Built Sigma detections from deployable IP and domain indicators.');
-      } else {
-        showToast('Sigma export needs at least one valid IP, CIDR, or domain.');
-      }
-    });
-    suricata?.addEventListener('click', () => {
-      const rows = investigationWorkspace.getRows();
-      const deployable = dashboardCore?.detectionRows?.(rows) || [];
-      const content = deployable.length ? dashboardCore?.rowsToSuricata?.(deployable) : '';
-      if (downloadDetection(content, 'swiftioc-investigation.rules', 'text/plain')) {
-        showToast('Built Suricata rules with stable local SIDs.');
-      } else {
-        showToast('Suricata export needs at least one valid IP, CIDR, or domain.');
-      }
-    });
-    clear?.addEventListener('click', () => {
-      investigationWorkspace.clear();
-      qs('[data-lookup-input]')?.focus({ preventScroll: true });
-      showToast('Investigation queue cleared.');
-    });
-
-    investigationWorkspace.subscribe(render);
-    render(investigationWorkspace.getRows());
-  };
-
-  // Compact label for a possibly multi-source row: "feodo +2".
   const primarySourceLabel = (row) => {
     if (!row) return 'unknown';
     const list = Array.isArray(row.sourceList) ? row.sourceList : [];
@@ -2516,7 +2139,7 @@
     };
 
     const rowKey = (row) => {
-      if (dashboardCore?.investigationKey) return dashboardCore.investigationKey(row);
+      if (dashboardCore?.indicatorKey) return dashboardCore.indicatorKey(row);
       const type = normaliseLower(row.type) || 'unknown';
       const indicator = normaliseString(row.indicator);
       return type + '\u0000' + (type === 'url' ? indicator : indicator.toLowerCase());
@@ -2716,8 +2339,7 @@
         showToast('Indicator JSON downloaded.');
         closeMenu();
       });
-      const queue = makeInvestigationButton(row);
-      menuItems.append(copy, spl, toggle, download);
+      menuItems.append(copy, spl, download);
       menu.append(menuToggle, menuItems);
       menu.addEventListener('toggle', () => {
         if (!menu.open) return;
@@ -2725,8 +2347,7 @@
           if (candidate !== menu) candidate.open = false;
         });
       });
-      actions.append(queue, menu);
-      syncInvestigationButtons();
+      actions.append(toggle, menu);
       actionsCell.appendChild(actions);
       tr.appendChild(actionsCell);
 
@@ -3246,9 +2867,6 @@
     subscribeToDataset((dataset) => {
       if (!state.loading && dataset?.entries?.length) useDataset(dataset);
     });
-    investigationWorkspace.subscribe(() => {
-      if (state.rows.length) syncInvestigationButtons();
-    });
     window.addEventListener('popstate', () => {
       readUrl();
       populateFacets();
@@ -3282,7 +2900,7 @@
 
   const initialiseVulnerabilities = () => {
     const root = qs('[data-vulnerability-root]');
-    if (!root || !dashboardCore?.filterVulnerabilities || !dashboardCore?.vulnerabilityFacts || !dashboardCore?.buildBriefing) return;
+    if (!root || !dashboardCore?.filterVulnerabilities || !dashboardCore?.vulnerabilityFacts) return;
     const cards = qs('[data-vulnerability-cards]', root);
     const status = qs('[data-vulnerability-status]', root);
     const search = qs('[data-vulnerability-search]', root);
@@ -3299,9 +2917,6 @@
     const groupStatus = qs('[data-vulnerability-group-status]', root);
     const groupCount = qs('[data-group-linked-count]', root);
     const layoutButtons = qsa('[data-vulnerability-layout]', root);
-    const saveViewButton = qs('[data-vulnerability-save-view]', root);
-    const savedViewsSelect = qs('[data-vulnerability-saved-views]', root);
-    const deleteViewButton = qs('[data-vulnerability-delete-view]', root);
     const exportFormat = qs('[data-vulnerability-export-format]', root);
     const exportPack = qs('[data-vulnerability-export-pack]', root);
     const filterChips = qs('[data-vulnerability-filter-chips]', root);
@@ -3310,13 +2925,9 @@
     const compareB = qs('[data-vulnerability-compare-b]', root);
     const compareC = qs('[data-vulnerability-compare-c]', root);
     const severityFilter = qs('[data-vulnerability-severity]', root);
-    const changeFilter = qs('[data-vulnerability-change]', root);
     const tierStrip = qs('[data-vulnerability-tiers]', root);
-    const storageNote = qs('[data-vulnerability-storage-note]', root);
     const compareButton = qs('[data-vulnerability-compare]', root);
     const compareResult = qs('[data-vulnerability-compare-result]', root);
-    const bulkBar = qs('[data-vulnerability-bulk]', root);
-    const selectedCount = qs('[data-vulnerability-selected-count]', root);
     const drawer = qs('[data-vulnerability-drawer]', root);
     const drawerTitle = qs('[data-vulnerability-drawer-title]', root);
     const drawerBody = qs('[data-vulnerability-drawer-body]', root);
@@ -3325,10 +2936,9 @@
     const drawerNext = qs('[data-vulnerability-drawer-next]', root);
     // Old HTML may remain in an intermediary cache during a deployment.
     if (!extraView || !includeRejected || !help || !freshness || !groupFilter || !groupOnly || !groupExport
-      || !groupStatus || !views.length || !qs('[data-briefing-form]', root) || layoutButtons.length !== 2
-      || !savedViewsSelect || !exportPack || !filterChips || !insights || !drawer || !bulkBar) return;
+      || !groupStatus || !views.length || layoutButtons.length !== 2
+      || !exportPack || !filterChips || !insights || !drawer) return;
     const viewHelp = {
-      briefing: 'Your watched products, with material evidence changes first. Rejected records remain visible for review. Routine timestamp updates do not create alerts.',
       exploited: 'Confirmed KEV records only, newest catalog additions first. An empty result means this collection has no matching KEV evidence; other CVEs are available in All CVEs.',
       'group-linked': 'CVEs reported by ransomware.live as associated with one or more tracked groups. Associations do not prove current exploitation or local exposure.',
       ransomware: 'CISA KEV records explicitly marked Known for ransomware campaign use. Unknown and unreported values do not qualify.',
@@ -3373,37 +2983,7 @@
     let publicCveSignals = null;
     const signalFor = (id) => publicCveSignals?.items?.[id] || null;
     let drawerItems = [];
-    let baseline = null;
-    let acknowledged = {};
-    let acknowledgedSnapshot = 0;
-    let acknowledgedGroupSnapshot = 0;
-    let visitStored = false;
-    const baselineKey = 'swiftioc-cve-evidence-baseline-v2';
-    const acknowledgementKey = 'swiftioc-cve-acknowledged-v2';
-    const selectedCves = new Set();
-    const workspaceKey = 'swiftioc-cve-workspace-v1';
     let layout = 'cards';
-    let savedViews = [];
-    try {
-      const workspace = JSON.parse(window.localStorage.getItem(workspaceKey) || '{}');
-      if (['cards', 'table'].includes(workspace.layout)) layout = workspace.layout;
-      if (Array.isArray(workspace.views)) savedViews = workspace.views.filter((entry) => entry && typeof entry.name === 'string' && entry.name.length <= 60 && dashboardCore.normaliseVulnerabilityView(entry.state)).slice(0, 12)
-        .map((entry) => ({ name: entry.name, state: dashboardCore.normaliseVulnerabilityView(entry.state) }));
-    } catch { /* Browser storage is optional. */ }
-    const validEvidenceState = (value) => value?.version === 2 && Number.isFinite(value.snapshotAt)
-      && Number.isFinite(value.groupAt) && value.records && typeof value.records === 'object' && !Array.isArray(value.records)
-      && Object.keys(value.records).length <= 10000
-      && Object.entries(value.records).every(([id, evidence]) => /^CVE-\d{4}-\d{4,19}$/.test(id) && evidence && Array.isArray(evidence.groups));
-    try {
-      const saved = JSON.parse(localStorage.getItem(baselineKey) || 'null');
-      if (validEvidenceState(saved)) baseline = saved;
-      const reviewed = JSON.parse(localStorage.getItem(acknowledgementKey) || 'null');
-      if (validEvidenceState(reviewed)) {
-        acknowledged = reviewed.records;
-        acknowledgedSnapshot = reviewed.snapshotAt;
-        acknowledgedGroupSnapshot = reviewed.groupAt;
-      }
-    } catch { storageNote.textContent = 'Saved review data could not be read. A new baseline will be established.'; }
     const pageSize = () => layout === 'table' ? 20 : 6;
     const addText = (parent, tag, value, className = '') => {
       const element = document.createElement(tag);
@@ -3429,37 +3009,11 @@
       card.appendChild(details);
     };
     const day = (time) => time == null ? 'Unknown / invalid' : new Date(time * 1000).toISOString().slice(0, 10);
-    const storeWorkspace = () => {
-      try { window.localStorage.setItem(workspaceKey, JSON.stringify({ version: 1, layout, views: savedViews })); }
-      catch { storageNote.textContent = 'Storage unavailable or full. Changes last for this tab; back up saved views before leaving.'; }
-    };
     const observationsFor = (record) => record && groupModel ? record.groups.map((group) => ({ group,
       receipt: window.SwiftIOCGroupIntel.receipt(groupModel, record, group),
     })).filter((entry) => entry.receipt) : [];
     const priorityFor = (item, now = Date.now() / 1000) => dashboardCore.vulnerabilityPriority(item,
       groupEvidence.get(item.cve_id.toLowerCase()) || null, now);
-    const isNewSinceVisit = (item) => {
-      if (!baseline || !evidenceReady() || snapshotTime < baseline.snapshotAt || Date.parse(groupModel.generatedAt) < baseline.groupAt) return false;
-      return dashboardCore.vulnerabilityChanges(baseline.records[item.cve_id], evidenceFor(item)).length > 0;
-    };
-    const evidenceFor = (item) => dashboardCore.vulnerabilityEvidence(item, groupEvidence.get(item.cve_id.toLowerCase()));
-    const evidenceReady = () => !loading && !failed && groupModel && !groupFailed && snapshotTime != null && snapshotTime <= Date.now() / 1000
-      && Number.isFinite(Date.parse(groupModel.generatedAt)) && Date.parse(groupModel.generatedAt) <= Date.now();
-    const isReviewed = (item) => Boolean(acknowledged[item.cve_id]) && dashboardCore.vulnerabilityChanges(acknowledged[item.cve_id], evidenceFor(item)).length === 0;
-    const markReviewed = (rows, reviewed = true) => {
-      if (!evidenceReady()) { showToast('Review state is paused until both evidence snapshots are available.'); return; }
-      if (snapshotTime < acknowledgedSnapshot || Date.parse(groupModel.generatedAt) < acknowledgedGroupSnapshot) {
-        showToast('This snapshot is older than your last review. Refresh before changing review status.'); return;
-      }
-      rows.forEach((item) => { if (reviewed) acknowledged[item.cve_id] = evidenceFor(item); else delete acknowledged[item.cve_id]; });
-      acknowledged = Object.fromEntries(Object.entries(acknowledged).slice(-10000));
-      acknowledgedSnapshot = snapshotTime;
-      acknowledgedGroupSnapshot = Date.parse(groupModel.generatedAt);
-      try { localStorage.setItem(acknowledgementKey, JSON.stringify({ version: 2, snapshotAt: snapshotTime, groupAt: Date.parse(groupModel.generatedAt), records: acknowledged })); }
-      catch { storageNote.textContent = 'Review state is available for this tab only; browser storage is unavailable or full.'; }
-      window.dispatchEvent(new CustomEvent('swiftioc:review-change', { detail: { version: 2, snapshotAt: acknowledgedSnapshot, groupAt: acknowledgedGroupSnapshot, records: acknowledged } }));
-      render();
-    };
     const addPriority = (parent, item, now) => {
       const priority = priorityFor(item, now);
       const row = document.createElement('div');
@@ -3470,17 +3024,10 @@
       parent.appendChild(row);
       return priority;
     };
-    const updateSavedViews = () => {
-      const selected = savedViewsSelect.value;
-      savedViewsSelect.replaceChildren(...[['', 'Saved views…'], ...savedViews.map((entry, index) => [String(index), entry.name])]
-        .map(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; return option; }));
-      if ([...savedViewsSelect.options].some((option) => option.value === selected)) savedViewsSelect.value = selected;
-      deleteViewButton.disabled = savedViewsSelect.value === '';
-    };
     const captureView = () => ({ view, search: search.value, exploitation: filter.value, group: groupFilter.value,
       groupOnly: groupOnly.checked, includeRejected: includeRejected.checked, layout, tier: tierFilter,
-      severity: severityFilter.value, change: changeFilter.value, vendor: vendorFilter, product: productFilter,
-      comparison: comparisonGroups, comparisonMode, briefingTriage: briefingTriage.value });
+      severity: severityFilter.value, vendor: vendorFilter, product: productFilter,
+      comparison: comparisonGroups, comparisonMode });
     const applyView = (state) => {
       state = dashboardCore.normaliseVulnerabilityView(state);
       if (!state) return;
@@ -3491,10 +3038,10 @@
       groupOnly.checked = state.groupOnly === true;
       includeRejected.checked = state.includeRejected === true;
       if (['cards', 'table'].includes(state.layout)) layout = state.layout;
-      tierFilter = state.tier; severityFilter.value = state.severity; changeFilter.value = state.change;
-      vendorFilter = state.vendor; productFilter = state.product; briefingTriage.value = state.briefingTriage;
+      tierFilter = state.tier; severityFilter.value = state.severity;
+      vendorFilter = state.vendor; productFilter = state.product;
       comparisonGroups = state.comparison; comparisonMode = state.comparisonMode;
-      comparisonIds = null; comparisonLabel = ''; page = 0; storeWorkspace(); render();
+      comparisonIds = null; comparisonLabel = ''; page = 0; render();
     };
     const renderFilterChips = () => {
       const chips = [];
@@ -3507,7 +3054,6 @@
       if (comparisonIds) chips.push(['comparison', comparisonLabel]);
       if (tierFilter !== 'all') chips.push(['tier', `Priority: ${tierFilter}`]);
       if (severityFilter.value !== 'all') chips.push(['severity', `Severity: ${severityFilter.value}`]);
-      if (changeFilter.value !== 'all') chips.push(['change', `Review: ${changeFilter.options[changeFilter.selectedIndex].textContent}`]);
       if (vendorFilter) chips.push(['vendor', `Vendor: ${vendorFilter}`]);
       if (productFilter) chips.push(['product', `Product: ${productFilter}`]);
       filterChips.hidden = !chips.length;
@@ -3524,7 +3070,6 @@
           if (key === 'comparison') { comparisonGroups = []; comparisonIds = null; comparisonLabel = ''; }
           if (key === 'tier') tierFilter = 'all';
           if (key === 'severity') severityFilter.value = 'all';
-          if (key === 'change') changeFilter.value = 'all';
           if (key === 'vendor') vendorFilter = '';
           if (key === 'product') productFilter = '';
           page = 0; render();
@@ -3569,7 +3114,6 @@
           public_signals: signalFor(item.cve_id),
           vulnerability_snapshot: snapshotTime == null ? '' : new Date(snapshotTime * 1000).toISOString(), group_snapshot: groupModel?.generatedAt || '',
           observations: observationsFor(record), timeline: dashboardCore.vulnerabilityTimeline(item, record, observationsFor(record)),
-          reviewed: isReviewed(item), changes: isNewSinceVisit(item) ? dashboardCore.vulnerabilityChanges(baseline.records[item.cve_id], evidenceFor(item)) : [],
         };
       });
       const stamp = new Date().toISOString();
@@ -3596,17 +3140,6 @@
         spreadsheetCell(Array.isArray(row[key]) ? row[key].join(';') : row[key])).join(','))].join('\r\n');
       return downloadDetection(csv, formatName === 'splunk' ? 'swiftioc-cve-splunk-lookup.csv' : 'swiftioc-cves.csv', 'text/csv');
     };
-    const updateBulkBar = () => {
-      bulkBar.hidden = selectedCves.size === 0;
-      const visible = currentMatches.filter((item) => selectedCves.has(item.cve_id)).length;
-      selectedCount.textContent = `${selectedCves.size.toLocaleString()} selected${visible < selectedCves.size ? ` · ${selectedCves.size - visible} outside this view` : ''}`;
-      qsa('button', bulkBar).forEach((button) => { button.disabled = loading || failed; });
-    };
-    const toggleSelected = (id) => {
-      if (selectedCves.has(id)) selectedCves.delete(id); else selectedCves.add(id);
-      updateBulkBar(); render();
-      const row = cards.querySelector(`[data-cve-id="${CSS.escape(id)}"]`); row?.querySelector('input[type="checkbox"]')?.focus({ preventScroll: true });
-    };
     const buildDrawer = (item) => {
       const facts = dashboardCore.vulnerabilityFacts(item);
       const record = groupEvidence.get(item.cve_id.toLowerCase()) || null;
@@ -3619,15 +3152,12 @@
       const grid = document.createElement('div'); grid.className = 'vulnerability-drawer-grid';
       [['Severity', item.reports?.nvd?.severity || 'Not supplied'], ['Vendor', item.reports?.cisa_kev?.vendor || 'Not supplied'],
         ['Product', item.reports?.cisa_kev?.product || 'Not supplied'], ['Exploitation', labels[item.exploitation_status]],
-        ['Reported groups', record?.groups?.length || 0], ['Review state', isReviewed(item) ? 'Current evidence reviewed' : 'Needs review']]
+        ['Reported groups', record?.groups?.length || 0]]
         .forEach(([label, value]) => { const fact = document.createElement('div'); fact.className = 'vulnerability-drawer-fact'; addText(fact, 'span', label); addText(fact, 'strong', value); grid.appendChild(fact); });
       drawerBody.appendChild(grid);
       const actions = document.createElement('div'); actions.className = 'vulnerability-drawer-actions';
-      const review = addText(actions, 'button', isReviewed(item) ? 'Mark unreviewed' : 'Mark reviewed', 'button ghost'); review.type = 'button'; review.disabled = !evidenceReady();
-      review.addEventListener('click', () => { markReviewed([item], !isReviewed(item)); buildDrawer(item); });
       const copy = addText(actions, 'button', 'Copy CVE', 'button ghost'); copy.type = 'button'; copy.addEventListener('click', () => copyOrPrompt(item.cve_id, 'CVE copied.', 'Copy CVE:'));
       drawerBody.appendChild(actions);
-      if (isNewSinceVisit(item)) addText(drawerBody, 'p', `Since last visit: ${dashboardCore.vulnerabilityChanges(baseline.records[item.cve_id], evidenceFor(item)).join(' · ')}`, 'vulnerability-caution');
       if (facts.rejected) addText(drawerBody, 'p', 'Rejected NVD record: review the provider record before acting.', 'vulnerability-caution');
       addText(drawerBody, 'h4', 'Description'); addText(drawerBody, 'p', item.description || 'No description supplied.');
       if (item.reports?.cisa_kev?.required_action) { addText(drawerBody, 'h4', 'CISA required action'); addText(drawerBody, 'p', item.reports.cisa_kev.required_action); }
@@ -3667,16 +3197,6 @@
       addReport(drawerBody, 'NVD publication & severity', item.reports?.nvd, [
         ['published_at', 'Published'], ['modified_at', 'Modified'], ['status', 'Status'], ['severity', 'Severity'], ['description', 'NVD description'],
       ]);
-      if (window.SwiftIOCToday) {
-        const profile = window.SwiftIOCToday.evidenceProfile(item, groupModel, snapshotTime == null ? null : new Date(snapshotTime * 1000).toISOString());
-        const quality = document.createElement('section'); quality.className = 'today-evidence-profile';
-        addText(quality, 'h4', 'Evidence quality & limitations');
-        addText(quality, 'p', `Vulnerability snapshot: ${profile.vulnerabilityFreshness} · Group snapshot: ${profile.groupFreshness}. Freshness windows: 48h / 72h; not attack dates.`);
-        profile.claims.forEach((claim) => { addText(quality, 'h5', claim.source); addText(quality, 'p', `${claim.finding} ${claim.boundary}`); });
-        addText(quality, 'p', profile.corroboration);
-        const gaps = document.createElement('ul'); profile.gaps.forEach((gap) => addText(gaps, 'li', gap)); quality.appendChild(gaps);
-        drawerBody.appendChild(quality);
-      }
       if (!item.reports?.cisa_kev && !item.reports?.nvd && safeHttpUrl(item.reference)) {
         const link = addText(drawerBody, 'a', 'Open authoritative CVE record ↗'); link.href = safeHttpUrl(item.reference); link.target = '_blank'; link.rel = 'noopener noreferrer';
       }
@@ -3699,86 +3219,8 @@
       if (!drawer.open) drawer.showModal();
       drawerBody.scrollTop = 0;
     };
-    const briefingKey = 'swiftioc-cve-briefing-v1';
-    let briefing = dashboardCore.emptyBriefing();
-    let briefingNotice = '';
-    let lastBriefingResults = [];
-    try {
-      const saved = window.localStorage.getItem(briefingKey);
-      if (saved) {
-        const valid = dashboardCore.normaliseBriefing(JSON.parse(saved));
-        if (valid) briefing = valid;
-        else briefingNotice = 'Saved briefing was incompatible. Set up a fresh watchlist; no change alerts were inferred.';
-      }
-    } catch {
-      briefingNotice = 'Saved briefing could not be read. A fresh baseline is required; preferences may only last for this tab.';
-    }
-    if (briefing.watches.length) view = 'briefing';
-    const briefingSettings = qs('[data-briefing-settings]', root);
-    const briefingForm = qs('[data-briefing-form]', root);
-    const briefingVendor = qs('[data-briefing-vendor]', root);
-    const briefingProduct = qs('[data-briefing-product]', root);
-    const briefingWatches = qs('[data-briefing-watches]', root);
-    const briefingNote = qs('[data-briefing-note]', root);
-    const briefingTools = qs('[data-briefing-tools]', root);
-    const briefingTriage = qs('[data-briefing-triage]', root);
-    const briefingExport = qs('[data-briefing-export]', root);
-    const canAcknowledge = () => !loading && !failed && snapshotTime !== null
-      && snapshotTime <= Date.now() / 1000 && (briefing.snapshotAt === null || snapshotTime >= briefing.snapshotAt);
-    const saveBriefing = (next) => {
-      const valid = dashboardCore.normaliseBriefing(next);
-      if (!valid) {
-        briefingNotice = 'This watchlist exceeds the 5,000-record baseline limit. Narrow the vendors or products you follow.';
-        return false;
-      }
-      briefing = valid;
-      try {
-        window.localStorage.setItem(briefingKey, JSON.stringify(briefing));
-        briefingNotice = '';
-      } catch {
-        briefingNotice = 'Browser storage is unavailable or full. Changes are kept for this tab only; export your briefing before leaving.';
-      }
-      window.dispatchEvent(new CustomEvent('swiftioc:briefing-change', { detail: briefing }));
-      return true;
-    };
-    const updateBriefingControls = () => {
-      const ready = canAcknowledge();
-      briefingTools.hidden = view !== 'briefing';
-      briefingExport.disabled = !ready || !lastBriefingResults.length;
-      briefingTriage.disabled = loading || failed;
-      briefingForm.querySelector('button').disabled = !ready || briefing.watches.length >= 20;
-      briefingVendor.disabled = briefingProduct.disabled = !ready;
-      const note = briefingNotice || (loading ? 'Loading evidence before establishing a baseline…' : failed
-        ? 'Collection unavailable. Your saved watches and review baseline are unchanged.'
-        : !ready ? 'This snapshot is older than your baseline or dated in the future. Review and export are paused.'
-        : !briefing.watches.length ? 'Follow a vendor or product to start. The first valid snapshot establishes a baseline without historical change alerts.'
-        : briefing.snapshotAt === null ? 'No matching structured records yet. The first matching snapshot will establish a baseline without historical alerts.'
-        : `Latest baseline/review snapshot ${new Date(briefing.snapshotAt * 1000).toLocaleString()}. Each CVE keeps its last acknowledged evidence. Product matches indicate potential relevance, not confirmed exposure.`);
-      briefingNote.textContent = note;
-      briefingWatches.replaceChildren(...briefing.watches.map((watch) => {
-        const li = document.createElement('li');
-        const label = document.createElement('span');
-        label.textContent = watch.vendor + (watch.product ? ` / ${watch.product}` : ' / all products');
-        const remove = document.createElement('button');
-        remove.type = 'button'; remove.className = 'button ghost';
-        remove.textContent = 'Remove'; remove.setAttribute('aria-label', `Remove watch: ${label.textContent}`);
-        remove.disabled = !ready;
-        remove.addEventListener('click', () => {
-          const watches = briefing.watches.filter((entry) => dashboardCore.watchKey(entry) !== dashboardCore.watchKey(watch));
-          saveBriefing(dashboardCore.seedBriefing(items, { ...briefing, watches }, snapshotTime));
-          page = 0; render();
-        });
-        li.append(label, remove); return li;
-      }));
-      const vendors = [...new Set(items.map((item) => item.reports?.cisa_kev?.vendor).filter((value) => typeof value === 'string'))].sort();
-      qs('[data-briefing-vendors]', root).replaceChildren(...vendors.map((vendor) => {
-        const option = document.createElement('option'); option.value = vendor; return option;
-      }));
-    };
     const render = () => {
       const now = Date.now() / 1000;
-      const briefingEntries = dashboardCore.buildBriefing(items, briefing, snapshotTime);
-      const briefById = new Map(briefingEntries.map((entry) => [entry.item.cve_id, entry]));
       const existingIds = new Set(items.map((item) => item.cve_id.toLowerCase()));
       const includeGroupOnlyRecords = view === 'group-linked' || groupOnly.checked || groupFilter.value || comparisonGroups.length;
       root.dataset.vulnerabilityActiveView = view;
@@ -3800,17 +3242,14 @@
       }
       const filterItems = includeGroupOnlyRecords ? allCurrentItems : items;
       const eligible = dashboardCore.filterVulnerabilities(filterItems, search.value, filter.value, {
-        view, includeRejected: view === 'briefing' || includeRejected.checked, now,
+        view, includeRejected: includeRejected.checked, now,
         groupEvidence, group: groupFilter.value, groupOnly: groupOnly.checked,
       });
-      const eligibleIds = new Set(eligible.map((item) => item.cve_id));
-      lastBriefingResults = !loading && !failed ? briefingEntries.filter((entry) => eligibleIds.has(entry.item.cve_id) && (briefingTriage.value === 'all' || (briefingTriage.value === 'new' ? entry.changes.length > 0 : briefingTriage.value === 'unreviewed' ? ['unreviewed', 'new'].includes(entry.triage) : entry.triage === briefingTriage.value))) : [];
-      let matches = view === 'briefing' ? lastBriefingResults.map((entry) => entry.item) : eligible;
+      let matches = eligible;
       if (comparisonIds) matches = matches.filter((item) => comparisonIds.has(item.cve_id));
       matches = matches.filter((item) => (!vendorFilter || item.reports?.cisa_kev?.vendor === vendorFilter)
         && (!productFilter || item.reports?.cisa_kev?.product === productFilter)
-        && (severityFilter.value === 'all' || (item.reports?.nvd?.severity || 'unknown').toLowerCase() === severityFilter.value)
-        && (changeFilter.value === 'all' || (changeFilter.value === 'changed' ? isNewSinceVisit(item) : changeFilter.value === 'reviewed' ? isReviewed(item) : !isReviewed(item))));
+        && (severityFilter.value === 'all' || (item.reports?.nvd?.severity || 'unknown').toLowerCase() === severityFilter.value));
       tierStrip.replaceChildren();
       [['all', 'All priorities'], ['act', 'Act now'], ['investigate', 'Investigate'], ['monitor', 'Monitor'], ['context', 'Context only']].forEach(([key, label]) => {
         const count = key === 'all' ? matches.length : matches.filter((item) => priorityFor(item, now).key === key).length;
@@ -3821,16 +3260,10 @@
       if (tierFilter !== 'all') matches = matches.filter((item) => priorityFor(item, now).key === tierFilter);
       currentMatches = matches;
       lastGroupResults = matches.filter((item) => groupEvidence.has(item.cve_id.toLowerCase()));
-      updateBriefingControls();
-      updateSavedViews();
       layoutButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.vulnerabilityLayout === layout)));
       exportPack.disabled = loading || failed || !matches.length;
-      saveViewButton.disabled = loading || failed || !groupModel;
-      savedViewsSelect.disabled = loading || failed || !groupModel;
-      qs('[data-vulnerability-select-page]', root).disabled = loading || failed || !matches.length;
       renderFilterChips();
       renderInsights(matches);
-      updateBulkBar();
       const rejectedCount = filterItems.filter((item) => dashboardCore.vulnerabilityFacts(item, now).rejected).length;
       views.forEach((button) => {
         button.setAttribute('aria-pressed', String(button.dataset.vulnerabilityView === view));
@@ -3850,7 +3283,6 @@
         ? 'Group evidence is temporarily unavailable. CISA and NVD vulnerability views still work normally.'
         : !groupModel ? 'Loading the published ransomware.live evidence snapshot…'
         : `${linkedTotal.toLocaleString()} reported CVEs · ${linkedInCollection.toLocaleString()} enriched in SwiftIOC · ${Math.max(0, linkedTotal - linkedInCollection).toLocaleString()} need provider details · Snapshot ${new Date(groupModel.generatedAt).toLocaleString()} · Local filtering uses 0 API calls.`;
-      includeRejected.closest('label').hidden = view === 'briefing';
       includeRejected.disabled = loading;
       freshness.hidden = loading || failed || snapshotTime == null || (now - snapshotTime >= 0 && now - snapshotTime <= 86400);
       freshness.textContent = snapshotTime > now ? 'Snapshot timestamp is in the future. Check the collector clock before treating this data as current.'
@@ -3867,21 +3299,11 @@
       status.textContent = loading ? 'Loading the vulnerability collection…' : failed
         ? 'Collection unavailable. Refresh to retry; no previous results are displayed.'
         : `${matches.length} of ${items.length} CVEs · ${matches.filter((item) => item.exploitation_status === 'known_exploited').length} matching with CISA KEV evidence${!includeRejected.checked && rejectedCount ? ` · ${rejectedCount} rejected records hidden` : ''} · Snapshot ${generatedAt}${!matches.length ? ' · No matching vulnerabilities.' : ''}`;
-      if (view === 'briefing' && !loading && !failed) status.textContent = `${matches.length} watched CVEs in this view · ${lastBriefingResults.filter((entry) => entry.changes.length).length} with new evidence · Snapshot ${generatedAt}${!matches.length ? ' · No matches. Check your watches and filters.' : ''}`;
       if ((view === 'group-linked' || groupOnly.checked || groupFilter.value) && !loading && !failed && groupModel) {
         const withoutDetails = matches.filter((item) => !existingIds.has(item.cve_id.toLowerCase())).length;
         status.textContent = `${matches.length} group-linked CVEs in this view · ${matches.filter((item) => item.exploitation_status === 'known_exploited').length} with CISA KEV evidence · ${withoutDetails} need additional provider details · Group snapshot ${new Date(groupModel.generatedAt).toLocaleString()}${!matches.length ? ' · No matches. Try another group or filter.' : ''}`;
       }
       if (loading || failed) { currentPageItems = []; if (drawer.open) drawer.close(); return; }
-      if (!visitStored && evidenceReady()) {
-        const groupAt = Date.parse(groupModel.generatedAt);
-        if (!baseline || (snapshotTime >= baseline.snapshotAt && groupAt >= baseline.groupAt)) {
-          const nextBaseline = { version: 2, snapshotAt: snapshotTime, groupAt, records: Object.fromEntries(allCurrentItems.slice(0, 10000).map((item) => [item.cve_id, evidenceFor(item)])) };
-          if (!baseline) baseline = nextBaseline;
-          try { localStorage.setItem(baselineKey, JSON.stringify(nextBaseline)); visitStored = true; }
-          catch { storageNote.textContent = 'Changes can be compared for this tab only; browser storage is unavailable or full.'; }
-        }
-      }
       currentPageItems = matches.slice(page * pageSize(), (page + 1) * pageSize());
       keyboardIndex = Math.min(keyboardIndex, currentPageItems.length - 1);
       if (layout === 'table') {
@@ -3890,7 +3312,7 @@
         const caption = addText(table, 'caption', 'Filtered vulnerability results', 'sr-only');
         caption.textContent = `${matches.length} filtered vulnerability results`;
         const head = document.createElement('thead'); const headRow = document.createElement('tr');
-        ['Select', 'CVE / title', 'Priority', 'Severity', 'Product', 'Evidence', 'Groups', 'Key date', 'Review'].forEach((label) => { const th = addText(headRow, 'th', label); th.scope = 'col'; });
+        ['CVE / title', 'Priority', 'Severity', 'Product', 'Evidence', 'Groups', 'Key date', 'Details'].forEach((label) => { const th = addText(headRow, 'th', label); th.scope = 'col'; });
         head.appendChild(headRow); table.appendChild(head);
         const body = document.createElement('tbody');
         currentPageItems.forEach((item, index) => {
@@ -3899,21 +3321,15 @@
           const row = document.createElement('tr'); row.dataset.cveId = item.cve_id;
           row.tabIndex = 0;
           if (index === keyboardIndex) row.classList.add('is-keyboard-active');
-          const selectCell = document.createElement('td'); const checkbox = document.createElement('input');
-          checkbox.type = 'checkbox'; checkbox.checked = selectedCves.has(item.cve_id); checkbox.setAttribute('aria-label', `Select ${item.cve_id}`);
-          checkbox.addEventListener('click', (event) => event.stopPropagation());
-          checkbox.addEventListener('change', () => toggleSelected(item.cve_id)); selectCell.appendChild(checkbox); row.appendChild(selectCell);
           const identity = document.createElement('td'); addText(identity, 'strong', item.cve_id);
           addText(identity, 'span', item.title && item.title !== item.cve_id ? item.title : 'Title not supplied', 'vulnerability-table-title'); row.appendChild(identity);
-          if (isNewSinceVisit(item)) addText(identity, 'span', 'Changed since last visit', 'vulnerability-signal vulnerability-new-badge');
-          if (isReviewed(item)) addText(identity, 'span', 'Reviewed', 'vulnerability-signal');
           const priorityCell = document.createElement('td'); addPriority(priorityCell, item, now); row.appendChild(priorityCell);
           addText(row, 'td', item.reports?.nvd?.severity || 'Not supplied');
           addText(row, 'td', item.reports?.cisa_kev?.product || 'Not supplied');
           addText(row, 'td', item.exploitation_status === 'known_exploited' ? 'CISA KEV' : labels[item.exploitation_status]);
           addText(row, 'td', record?.groups?.join(', ') || '—', 'vulnerability-table-groups');
           addText(row, 'td', day(facts.added ?? facts.published));
-          const actionCell = document.createElement('td'); const open = addText(actionCell, 'button', 'Review', 'button ghost');
+          const actionCell = document.createElement('td'); const open = addText(actionCell, 'button', 'Details', 'button ghost');
           open.type = 'button'; open.addEventListener('click', (event) => { event.stopPropagation(); openDrawer(item); }); row.appendChild(actionCell);
           row.addEventListener('click', () => openDrawer(item)); body.appendChild(row);
         });
@@ -3925,38 +3341,10 @@
         card.className = 'discovery-card vulnerability-card';
         card.dataset.cveId = item.cve_id;
         card.dataset.exploitation = item.exploitation_status;
-        card.dataset.reviewed = String(isReviewed(item));
         card.tabIndex = 0;
         if (index === keyboardIndex) card.classList.add('is-keyboard-active');
-        const selectLabel = document.createElement('label'); selectLabel.className = 'vulnerability-card-select';
-        const select = document.createElement('input'); select.type = 'checkbox'; select.checked = selectedCves.has(item.cve_id);
-        select.setAttribute('aria-label', `Select ${item.cve_id}`); select.addEventListener('change', () => toggleSelected(item.cve_id));
-        selectLabel.append(select, document.createTextNode('Select')); card.appendChild(selectLabel);
         addText(card, 'p', labels[item.exploitation_status], 'vulnerability-evidence');
         addText(card, 'h3', item.cve_id);
-        if (view === 'briefing') {
-          const entry = briefById.get(item.cve_id);
-          addText(card, 'p', 'Potentially relevant to your watchlist', 'briefing-match');
-          addText(card, 'p', entry.changes.length ? entry.changes.join(' · ') : 'No material changes since your baseline or last review.', entry.changes.length ? 'vulnerability-caution' : 'vulnerability-meta');
-          const triageLabel = document.createElement('label');
-          triageLabel.className = 'briefing-triage-label'; triageLabel.textContent = 'Review status';
-          const triageSelect = document.createElement('select');
-          triageSelect.setAttribute('aria-label', `Review status for ${item.cve_id}`);
-          for (const [value, label] of [['unreviewed', 'Not reviewed'], ['investigating', 'Investigating'], ['reviewed', 'Reviewed']]) {
-            const option = document.createElement('option'); option.value = value; option.textContent = label; triageSelect.appendChild(option);
-          }
-          triageSelect.value = entry.triage === 'new' ? 'unreviewed' : entry.triage;
-          triageSelect.disabled = !canAcknowledge();
-          triageSelect.addEventListener('change', () => {
-            if (!canAcknowledge()) return;
-            const prior = briefing.records[item.cve_id];
-            saveBriefing({ ...briefing, snapshotAt: snapshotTime, records: { ...briefing.records,
-              [item.cve_id]: { evidence: triageSelect.value === 'reviewed' ? dashboardCore.briefingEvidence(item) : prior?.evidence || null, triage: triageSelect.value },
-            } });
-            render();
-          });
-          triageLabel.appendChild(triageSelect); card.appendChild(triageLabel);
-        }
         if (item.title && item.title !== item.cve_id) addText(card, 'p', item.title, 'vulnerability-title');
         const kev = item.reports?.cisa_kev;
         const nvd = item.reports?.nvd;
@@ -3972,8 +3360,6 @@
         card.appendChild(timeline);
         const signals = document.createElement('div');
         signals.className = 'vulnerability-signal-row';
-        if (isNewSinceVisit(item)) addText(signals, 'span', 'Changed since last visit', 'vulnerability-signal vulnerability-new-badge');
-        if (isReviewed(item)) addText(signals, 'span', 'Reviewed locally', 'vulnerability-signal');
         if (groupRecord) addText(card, 'p', `Groups: ${groupRecord.groups.slice(0, 3).join(', ')}${groupRecord.groups.length > 3 ? ` +${groupRecord.groups.length - 3}` : ''}`, 'vulnerability-group-preview');
         if (showGroupDetails && !groupRecord.matched) addText(signals, 'span', 'Group-only record · provider details needed', 'vulnerability-signal');
         if (showGroupDetails && groupRecord.recentChange) addText(signals, 'span', groupRecord.recentChange.action === 'returned'
@@ -4046,7 +3432,7 @@
         const copy = addText(card, 'button', 'Copy CVE', 'button ghost');
         copy.type = 'button';
         copy.addEventListener('click', () => copyOrPrompt(item.cve_id, 'CVE copied.', 'Copy this CVE:'));
-        const open = addText(footer, 'button', 'Review details', 'button ghost vulnerability-open');
+        const open = addText(footer, 'button', 'Read details', 'button ghost vulnerability-open');
         open.type = 'button'; open.addEventListener('click', () => openDrawer(item));
         footer.appendChild(copy);
         card.appendChild(footer);
@@ -4080,7 +3466,6 @@
         items = data.items;
         snapshotTime = Date.parse(data.generated_at) / 1000;
         generatedAt = new Date(data.generated_at).toLocaleString();
-        if (briefing.watches.some((watch) => !watch.ready) && snapshotTime <= Date.now() / 1000 && (briefing.snapshotAt === null || snapshotTime >= briefing.snapshotAt)) saveBriefing(dashboardCore.seedBriefing(items, briefing, snapshotTime));
       } catch (error) {
         items = [];
         failed = true;
@@ -4094,40 +3479,6 @@
         reviewLinkedCve();
       }
     };
-    briefingForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (!canAcknowledge() || briefing.watches.length >= 20) return;
-      const watch = { vendor: briefingVendor.value.trim(), product: briefingProduct.value.trim() };
-      if (!watch.vendor) return;
-      if (briefing.watches.some((entry) => dashboardCore.watchKey(entry) === dashboardCore.watchKey(watch))) {
-        briefingNotice = 'That vendor/product is already followed.'; updateBriefingControls(); return;
-      }
-      const next = dashboardCore.seedBriefing(items, { ...briefing, watches: [...briefing.watches, watch] }, snapshotTime);
-      if (saveBriefing(next)) { view = 'briefing'; page = 0; briefingProduct.value = ''; }
-      render();
-    });
-    qs('[data-briefing-clear]', root).addEventListener('click', () => {
-      saveBriefing(dashboardCore.emptyBriefing()); page = 0; render();
-    });
-    briefingTriage.addEventListener('change', () => { page = 0; render(); });
-    briefingVendor.addEventListener('input', () => {
-      const products = [...new Set(items.filter((item) =>
-        dashboardCore.matchesWatch(item, { vendor: briefingVendor.value.trim(), product: '' }))
-        .map((item) => item.reports.cisa_kev.product).filter((value) => typeof value === 'string'))].sort();
-      qs('[data-briefing-products]', root).replaceChildren(...products.map((product) => {
-        const option = document.createElement('option'); option.value = product; return option;
-      }));
-    });
-    briefingExport.addEventListener('click', () => {
-      if (!canAcknowledge() || !lastBriefingResults.length) return;
-      downloadDetection(JSON.stringify({ schema_version: 1, snapshot_at: new Date(snapshotTime * 1000).toISOString(),
-        baseline_at: briefing.snapshotAt, scope: 'Current filtered watchlist; potential relevance, not confirmed exposure.',
-        watches: briefing.watches, items: lastBriefingResults.map(({ item, changes, triage }) => ({
-          cve_id: item.cve_id, title: item.title, exploitation_status: item.exploitation_status,
-          changes, triage, reports: item.reports,
-        })),
-      }, null, 2), 'swiftioc-personal-cve-briefing.json', 'application/json');
-    });
     groupExport.addEventListener('click', () => {
       if (!lastGroupResults.length || !groupModel) return;
       const exported = lastGroupResults.map((item) => {
@@ -4149,74 +3500,14 @@
     });
     layoutButtons.forEach((button) => button.addEventListener('click', () => {
       layout = button.dataset.vulnerabilityLayout;
-      page = 0; keyboardIndex = -1; storeWorkspace(); render();
+      page = 0; keyboardIndex = -1; render();
     }));
-    saveViewButton.addEventListener('click', () => {
-      const suggested = `${view === 'group-linked' ? 'Group-linked' : view === 'exploited' ? 'Known exploited' : 'CVE'}${groupFilter.value ? ` · ${groupFilter.value}` : ''}${search.value.trim() ? ` · ${search.value.trim()}` : ''}`;
-      const name = window.prompt('Name this saved vulnerability view:', suggested)?.trim();
-      if (!name) return;
-      const clean = name.slice(0, 60);
-      const existing = savedViews.findIndex((entry) => entry.name.toLowerCase() === clean.toLowerCase());
-      const entry = { name: clean, state: captureView() };
-      if (existing >= 0) savedViews[existing] = entry; else savedViews = [...savedViews, entry].slice(-12);
-      storeWorkspace(); updateSavedViews(); savedViewsSelect.value = String(existing >= 0 ? existing : savedViews.length - 1);
-      deleteViewButton.disabled = false; showToast(`Saved view: ${clean}`);
-    });
-    savedViewsSelect.addEventListener('change', () => {
-      deleteViewButton.disabled = savedViewsSelect.value === '';
-      if (savedViewsSelect.value !== '') applyView(savedViews[Number(savedViewsSelect.value)]?.state);
-    });
-    deleteViewButton.addEventListener('click', () => {
-      const index = Number(savedViewsSelect.value);
-      if (!Number.isInteger(index) || !savedViews[index]) return;
-      const name = savedViews[index].name; savedViews.splice(index, 1); storeWorkspace(); savedViewsSelect.value = ''; updateSavedViews();
-      showToast(`Deleted saved view: ${name}`);
-    });
     exportPack.addEventListener('click', () => {
       const scoped = currentMatches;
       if (loading || failed || !scoped.length) return;
       if (exportRows(scoped, exportFormat.value)) showToast(`Exported ${scoped.length.toLocaleString()} CVEs.`);
     });
-    qs('[data-vulnerability-copy-selected]', root).addEventListener('click', () => {
-      copyOrPrompt([...selectedCves].sort().join('\n'), 'Selected CVE IDs copied.', 'Copy these CVE IDs:');
-    });
-    qs('[data-vulnerability-clear-selected]', root).addEventListener('click', () => { selectedCves.clear(); render(); });
-    qs('[data-vulnerability-review-selected]', root).addEventListener('click', () => {
-      markReviewed(allCurrentItems.filter((item) => selectedCves.has(item.cve_id)));
-    });
-    qs('[data-vulnerability-unreview-selected]', root).addEventListener('click', () => markReviewed(allCurrentItems.filter((item) => selectedCves.has(item.cve_id)), false));
-    qs('[data-vulnerability-export-selected]', root).addEventListener('click', () => { if (!loading && !failed) exportRows(allCurrentItems.filter((item) => selectedCves.has(item.cve_id)), exportFormat.value); });
-    qs('[data-vulnerability-select-page]', root).addEventListener('click', () => { currentPageItems.forEach((item) => selectedCves.add(item.cve_id)); render(); });
-    [severityFilter, changeFilter].forEach((control) => control.addEventListener('change', () => { page = 0; render(); }));
-    qs('[data-vulnerability-views-export]', root).addEventListener('click', () => downloadDetection(JSON.stringify({ schema_version: 1, views: savedViews }, null, 2), 'swiftioc-saved-cve-views.json', 'application/json'));
-    qs('[data-vulnerability-views-import]', root).addEventListener('change', async (event) => {
-      const file = event.target.files?.[0];
-      try {
-        if (!file || file.size > 100000) throw new Error('Choose a saved-views JSON file under 100 KB.');
-        const data = JSON.parse(await file.text());
-        if (data.schema_version !== 1 || !Array.isArray(data.views) || data.views.length > 12
-          || !data.views.every((entry) => typeof entry?.name === 'string' && entry.name.trim() && entry.name.length <= 60 && dashboardCore.normaliseVulnerabilityView(entry.state))) throw new Error('Invalid saved-views file. Nothing was imported.');
-        const merged = new Map(savedViews.map((entry) => [entry.name.toLowerCase(), entry]));
-        data.views.forEach((entry) => merged.set(entry.name.toLowerCase(), { name: entry.name, state: dashboardCore.normaliseVulnerabilityView(entry.state) }));
-        if (merged.size > 12) throw new Error('Import would exceed 12 saved views. Remove unused views first.');
-        savedViews = [...merged.values()]; storeWorkspace(); updateSavedViews(); showToast(`Imported ${data.views.length} saved views.`);
-      } catch (error) { showToast(error.message || 'Unable to import saved views.'); }
-      event.target.value = '';
-    });
-    qs('[data-vulnerability-follow-selected]', root).addEventListener('click', () => {
-      if (!canAcknowledge()) { showToast('Wait for a valid vulnerability snapshot before following products.'); return; }
-      const additions = items.filter((item) => selectedCves.has(item.cve_id)).map((item) => ({
-        vendor: item.reports?.cisa_kev?.vendor, product: item.reports?.cisa_kev?.product || '',
-      })).filter((watch) => typeof watch.vendor === 'string' && watch.vendor.trim())
-        .filter((watch, index, list) => list.findIndex((entry) => dashboardCore.watchKey(entry) === dashboardCore.watchKey(watch)) === index)
-        .filter((watch) => !briefing.watches.some((entry) => dashboardCore.watchKey(entry) === dashboardCore.watchKey(watch)));
-      const room = Math.max(0, 20 - briefing.watches.length);
-      const accepted = additions.slice(0, room);
-      if (!accepted.length) { showToast(additions.length && !room ? 'Your briefing already follows 20 products. Remove a watch before adding another.' : 'Selected CVEs have no new structured products to follow.'); return; }
-      if (saveBriefing(dashboardCore.seedBriefing(items, { ...briefing, watches: [...briefing.watches, ...accepted] }, snapshotTime))) {
-        showToast(`Following ${accepted.length} additional product${accepted.length === 1 ? '' : 's'}.${additions.length > room ? ' Watch limit reached; some products were not added.' : ''}`); render();
-      }
-    });
+    severityFilter.addEventListener('change', () => { page = 0; render(); });
     const compareGroups = () => {
       const left = compareA.value; const right = compareB.value;
       compareResult.replaceChildren();
@@ -4275,18 +3566,16 @@
       if (!activeRow) return;
       keyboardIndex = currentPageItems.findIndex((item) => item.cve_id === activeRow.dataset.cveId);
       const key = event.key.toLowerCase();
-      if (!['j', 'k', 'enter', 'x'].includes(key) || !currentPageItems.length) return;
+      if (!['j', 'k', 'enter'].includes(key) || !currentPageItems.length) return;
       event.preventDefault();
       if (key === 'j') keyboardIndex = Math.min(currentPageItems.length - 1, keyboardIndex + 1);
       if (key === 'k') keyboardIndex = Math.max(0, keyboardIndex < 0 ? 0 : keyboardIndex - 1);
       if (key === 'enter') { openDrawer(currentPageItems[Math.max(0, keyboardIndex)]); return; }
-      if (key === 'x') { toggleSelected(currentPageItems[Math.max(0, keyboardIndex)].cve_id); return; }
       render();
       const focused = root.querySelector('.is-keyboard-active'); focused?.focus(); focused?.scrollIntoView({ block: 'nearest' });
     });
     views.forEach((button) => button.addEventListener('click', () => {
       view = button.dataset.vulnerabilityView;
-      if (view === 'briefing' && !briefing.watches.length) briefingSettings.open = true;
       page = 0;
       render();
     }));
@@ -4422,7 +3711,7 @@
         copy.className = 'button ghost';
         copy.textContent = 'Copy IOC';
         copy.addEventListener('click', () => copyOrPrompt(row.indicator, 'Indicator copied.', 'Copy this indicator:'));
-        actions.append(makeInvestigationButton(row), copy);
+        actions.append(copy);
         card.append(top, title, label, reason, details, actions);
         cards.appendChild(card);
       });
@@ -4498,7 +3787,6 @@
     const relatedHeading = qs('[data-campaign-related-heading]', root);
     const relatedList = qs('[data-campaign-related-list]', root);
     const reference = qs('[data-campaign-reference]', root);
-    const queue = qs('[data-campaign-queue]', root);
     const summary = qs('[data-campaign-summary]', root);
     const svgNamespace = 'http://www.w3.org/2000/svg';
     let entries = [];
@@ -4679,12 +3967,6 @@
         if (reportUrl) reference.href = reportUrl;
         else reference.removeAttribute('href');
       }
-      if (queue) {
-        queue.disabled = node.kind !== 'indicator';
-        queue.textContent = node.kind === 'indicator' && investigationWorkspace.has(node.row)
-          ? 'Remove from queue'
-          : 'Add indicator to queue';
-      }
     };
 
     const updateSearch = () => {
@@ -4763,17 +4045,13 @@
       const evidenceBlock = qs('[data-campaign-feed-evidence]', root);
       if (evidenceBlock) evidenceBlock.parentElement.hidden = true;
       if (title) title.textContent = 'Select a node';
-      if (description) description.textContent = 'Choose a pivot to understand its reach, or choose an indicator to add it to your investigation queue.';
+      if (description) description.textContent = 'Choose a pivot to understand its reach, or an indicator to read its evidence.';
       if (meta) meta.hidden = true;
       if (tagBlock) tagBlock.hidden = true;
       if (relatedBlock) relatedBlock.hidden = true;
       if (reference) {
         reference.hidden = true;
         reference.removeAttribute('href');
-      }
-      if (queue) {
-        queue.disabled = true;
-        queue.textContent = 'Add indicator to queue';
       }
       if (!hasGraph) {
         zoom = 1; viewX = 0; viewY = 0;
@@ -4992,18 +4270,6 @@
     remix?.addEventListener('click', () => {
       rotation += 1;
       render();
-    });
-    queue?.addEventListener('click', () => {
-      if (!selected?.row) return;
-      const wasSelected = investigationWorkspace.has(selected.row);
-      if (investigationWorkspace.toggle(selected.row)) {
-        showToast(wasSelected ? 'Removed from the investigation queue.' : 'Added graph finding to the investigation queue.');
-      }
-      selectNode(selected);
-      syncInvestigationButtons();
-    });
-    investigationWorkspace.subscribe(() => {
-      if (selected?.row) selectNode(selected);
     });
     window.addEventListener('swiftioc:preview-filtered', (event) => {
       if (!Array.isArray(event.detail?.rows)) return;
@@ -5254,8 +4520,6 @@
             await copyOrPrompt(row.indicator, 'Indicator copied to clipboard.', 'Copy this indicator:');
           })
         );
-        actions.appendChild(makeInvestigationButton(row));
-        syncInvestigationButtons();
         actions.appendChild(
           makeAction('Copy smart SPL', () => copySplQuery(row))
         );
@@ -5629,7 +4893,6 @@
 
   initialiseSectionNavigation();
   initialiseTableToggles();
-  initialiseInvestigationWorkspace();
   initialiseStatusBanner();
   initialiseVulnerabilities();
   initialiseDiscovery();

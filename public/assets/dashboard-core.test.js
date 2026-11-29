@@ -6,20 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const core = require('./dashboard-core.js');
 
-test('CVE evidence tracks material changes without ingestion-date noise', () => {
-  const item = { cve_id: 'CVE-2026-1000', title: 'Gateway issue', exploitation_status: 'known_exploited',
-    reports: { cisa_kev: { vendor: 'Vendor', product: 'Gateway', required_action: 'Patch', catalog_checked_at: '2026-09-20' }, nvd: { severity: 'high' } } };
-  const before = core.vulnerabilityEvidence(item, { groups: ['beta', 'alpha', 'alpha'], matched: true });
-  const after = core.vulnerabilityEvidence({ ...item, reports: { ...item.reports,
-    cisa_kev: { ...item.reports.cisa_kev, catalog_checked_at: '2026-09-27' } } }, { groups: ['alpha', 'beta'], matched: true });
-  assert.deepEqual(core.vulnerabilityChanges(before, after), []);
-  assert.deepEqual(core.vulnerabilityChanges(null, after), ['New to this browser']);
-  assert.deepEqual(core.vulnerabilityChanges(before, { ...after, groups: ['alpha', 'gamma'], action: 'Mitigate', matched: false }),
-    ['Remediation changed', 'Group associations changed', 'SwiftIOC match changed']);
-  assert.deepEqual(core.vulnerabilityChanges(before, { ...after, description: 'New provider detail' }), ['Provider details changed']);
-});
-
-test('saved CVE views bound imported values and preserve complete comparison scope', () => {
+test('CVE view filters bound values and preserve complete comparison scope', () => {
   assert.equal(core.normaliseVulnerabilityView(null), null);
   assert.equal(core.normaliseVulnerabilityView([]), null);
   const view = core.normaliseVulnerabilityView({ view: 'group-linked', layout: 'table', search: 'x'.repeat(250),
@@ -31,7 +18,6 @@ test('saved CVE views bound imported values and preserve complete comparison sco
   assert.equal(view.layout, 'table');
   assert.equal(view.view, 'group-linked');
   assert.equal(view.severity, 'critical');
-  assert.equal(view.change, 'reviewed');
   assert.deepEqual(view.comparison, ['alpha', 'beta', 'gamma']);
   assert.equal(view.comparisonMode, 'union');
   assert.equal(view.unknown, undefined);
@@ -98,17 +84,6 @@ test('builds type-aware SPL that supports wildcard and explicit indexes', () => 
   assert.match(selected, /^\(index=firewall OR index=proxy_\*\) earliest=-7d/);
   assert.match(selected, /src_ip="203\.0\.113\.8"/);
   assert.match(selected, /dest_ip="203\.0\.113\.8"/);
-});
-
-test('queued SPL supports all-index, wildcard, and multi-index scopes', () => {
-  const rows = [{ type: 'ipv4', indicator: '203.0.113.8' }];
-  assert.match(core.rowsToSpl(rows, { index: '*' }).spl, /^index=\*/);
-  assert.match(core.rowsToSpl(rows, { index: 'security_*' }).spl, /^index=security_\*/);
-  assert.match(
-    core.rowsToSpl(rows, { index: 'firewall, proxy_*' }).spl,
-    /^\(index=firewall OR index=proxy_\*\)/
-  );
-  assert.match(core.rowsToSpl(rows, { index: '* | delete' }).error, /wildcard index/);
 });
 
 test('SPL builder rejects injected indexes and escapes indicator strings', () => {
@@ -254,71 +229,15 @@ test('exports an empty CSV with only its header when no rows are supplied', () =
   assert.match(csv, /"Indicator"/);
 });
 
-test('sanitizes and deduplicates browser-local investigation rows', () => {
-  const rows = core.normaliseInvestigationRows([
-    { ...row, score: 120, sourceList: ['feed-a', '', 'feed-b'] },
-    { ...row, score: 50 },
-    null,
-    { type: 'domain' },
-    { indicator: 'second.example', type: 'domain', score: Number.NaN },
-  ]);
-  assert.equal(rows.length, 2);
-  assert.equal(rows[0].score, 100);
-  assert.deepEqual(rows[0].sourceList, ['feed-a', 'feed-b']);
-  assert.equal(core.investigationKey(rows[0]), 'domain\u0000example[.]evil');
-  assert.equal(Object.hasOwn(rows[1], 'score'), false);
-  assert.deepEqual(core.normaliseInvestigationRows({ rows: [] }), []);
-});
-
-test('preserves case-sensitive URL paths in investigation identity', () => {
+test('preserves case-sensitive URL paths in indicator identity', () => {
   const upper = { indicator: 'https://host/Payload?id=ABC', type: 'url' };
   const lowerPath = { indicator: 'https://host/payload?id=ABC', type: 'url' };
-  assert.notEqual(core.investigationKey(upper), core.investigationKey(lowerPath));
-  assert.equal(core.normaliseInvestigationRows([upper, lowerPath]).length, 2);
+  assert.notEqual(core.indicatorKey(upper), core.indicatorKey(lowerPath));
 
   assert.equal(
-    core.investigationKey({ indicator: 'Example[.]COM', type: 'domain' }),
-    core.investigationKey({ indicator: 'example[.]com', type: 'domain' })
+    core.indicatorKey({ indicator: 'Example[.]COM', type: 'domain' }),
+    core.indicatorKey({ indicator: 'example[.]com', type: 'domain' })
   );
-});
-
-test('builds type-aware Sigma detections from the investigation queue', () => {
-  const sigma = core.rowsToSigma([
-    { indicator: '1[.]2[.]3[.]4', type: 'ipv4' },
-    { indicator: 'evil[.]example', type: 'domain' },
-    { indicator: 'hxxps://evil[.]example/dropper', type: 'url' },
-  ]);
-  assert.match(sigma, /category: network_connection/);
-  assert.match(sigma, /"1\.2\.3\.4"/);
-  assert.match(sigma, /category: dns/);
-  assert.match(sigma, /"\.evil\.example"/);
-  assert.doesNotMatch(sigma, /dropper/);
-});
-
-test('builds deterministic Suricata rules and rejects injected values', () => {
-  const rows = [
-    { indicator: '1[.]2[.]3[.]4', type: 'ipv4' },
-    { indicator: 'evil[.]example', type: 'domain' },
-    { indicator: 'evil.com"; sid:1;', type: 'domain' },
-  ];
-  const first = core.rowsToSuricata(rows);
-  const second = core.rowsToSuricata(rows.slice().reverse());
-  assert.equal(first, second);
-  assert.equal((first.match(/\bsid:\d+;/g) || []).length, 3);
-  assert.match(first, /1\.2\.3\.4/);
-  assert.match(first, /dotprefix; content:"\.evil\.example"/);
-  assert.doesNotMatch(first, /sid:1;/);
-});
-
-test('accepts IPv4-embedded IPv6 observables in browser detection exports', () => {
-  const rows = core.detectionRows([
-    { indicator: '::ffff:192.0.2.1', type: 'ipv6' },
-    { indicator: '::ffff:192.0.2.0/120', type: 'ipv6_cidr' },
-  ]);
-  assert.deepEqual(rows.map((row) => row.indicator), [
-    '::ffff:192.0.2.1',
-    '::ffff:192.0.2.0/120',
-  ]);
 });
 
 test('builds deterministic campaign pivots and omits singleton relationships', () => {
@@ -418,12 +337,8 @@ test('dashboard markup keeps IDs and labelled controls consistent', () => {
   );
   assert.match(html, /data-preview-download/);
   assert.match(html, /data-preview-download-note/);
-  assert.match(html, /data-investigation-root/);
   assert.match(html, /data-detection-artifact="sigma\/network-iocs\.yml"[^>]*hidden/);
   assert.match(html, /data-detection-artifact="sigma\/dns-iocs\.yml"[^>]*hidden/);
-  assert.match(html, /data-investigation-list/);
-  assert.match(html, /data-investigation-sigma/);
-  assert.match(html, /data-investigation-suricata/);
   assert.match(html, /data-campaign-graph/);
   assert.match(html, /data-campaign-graph[\s\S]*?role="group"/);
   assert.match(html, /data-campaign-density/);
@@ -688,9 +603,9 @@ test('vulnerability aggregation ranks structured vendors and products determinis
 
 test('page references current asset cache keys', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-  for (const [asset, version] of Object.entries({ 'styles.css': 60, 'today.css': 49, 'today.js': 50,
-    'today-core.js': 50, 'dashboard.js': 60, 'dashboard-core.js': 52, 'group-intel.js': 48,
-    'group-intel-core.js': 60, 'sbom-core.js': 1, 'sbom.js': 1, 'snapshot-loader.js': 2, 'archive-search.js': 2 })) {
+  for (const [asset, version] of Object.entries({ 'styles.css': 61, 'today.css': 50, 'intel-brief.js': 1,
+    'dashboard.js': 61, 'dashboard-core.js': 61, 'group-intel.js': 48, 'group-intel-core.js': 61,
+    'snapshot-loader.js': 2, 'archive-search.js': 2 })) {
     assert.ok(html.includes(`assets/${asset}?v=${version}`));
   }
 });
@@ -804,68 +719,6 @@ const briefingStart = () => core.seedBriefing([briefingItem()], { ...core.emptyB
   watches: [{ vendor: 'examplevendor', product: 'router' }],
 }, 1700000000);
 
-test('briefing seeds first matches without historical alerts and requires structured product matches', () => {
-  const state = briefingStart();
-  assert.deepEqual(core.buildBriefing([briefingItem()], state, 1700000000)[0].changes, []);
-  assert.equal(state.watches[0].ready, true);
-  assert.equal(core.matchesWatch(briefingItem(), { vendor: 'example', product: '' }), false);
-  assert.equal(core.matchesWatch({ ...briefingItem(), reports: { nvd: { description: 'ExampleVendor Router' } } }, state.watches[0]), false);
-  let pending = core.seedBriefing([], { ...core.emptyBriefing(), watches: state.watches.map((watch) => ({ ...watch, ready: false })) }, 1700000000);
-  assert.equal(pending.snapshotAt, null);
-  pending = core.seedBriefing([briefingItem()], pending, 1700000010);
-  assert.deepEqual(core.buildBriefing([briefingItem()], pending, 1700000010)[0].changes, []);
-});
-
-test('briefing compares material evidence, keeps changes until review, and suppresses stale comparisons', () => {
-  const state = briefingStart();
-  const changed = briefingItem();
-  changed.reports.cisa_kev.required_action = 'Install emergency update';
-  changed.reports.cisa_kev.ransomware_use = 'Known';
-  let result = core.buildBriefing([changed], state, 1700000010)[0];
-  assert.deepEqual(result.changes, ['Added ransomware evidence', 'Remediation changed']);
-  assert.equal(result.triage, 'new');
-  assert.deepEqual(core.buildBriefing([changed], state, 1699999999)[0].changes, []);
-  assert.equal(state.records[changed.cve_id].evidence.action, 'Apply update');
-  const reviewed = { ...state, records: { [changed.cve_id]: { evidence: core.briefingEvidence(changed), triage: 'reviewed' } } };
-  assert.equal(core.buildBriefing([changed], reviewed, 1700000010)[0].triage, 'reviewed');
-  const routine = briefingItem();
-  routine.reports.cisa_kev.catalog_checked_at = '2026-09-09T00:00:00Z';
-  routine.reports.nvd.modified_at = '2026-09-09T00:00:00Z';
-  assert.deepEqual(core.buildBriefing([routine], state, 1700000010)[0].changes, []);
-});
-
-test('investigating a newly matched CVE does not acknowledge its new evidence', () => {
-  const state = briefingStart();
-  const item = briefingItem('CVE-2026-9999');
-  state.records[item.cve_id] = { evidence: null, triage: 'investigating' };
-  const valid = core.normaliseBriefing(state);
-  assert.ok(valid);
-  const result = core.buildBriefing([item], valid, 1700000010)[0];
-  assert.equal(result.triage, 'investigating');
-  assert.deepEqual(result.changes, ['New to your watched collection']);
-});
-
-test('new watches do not acknowledge changes for existing watches; missing records keep their baseline', () => {
-  const state = briefingStart();
-  const changed = briefingItem(); changed.reports.cisa_kev.required_action = 'New action';
-  state.watches.push({ vendor: 'OtherVendor', product: '', ready: false });
-  const seeded = core.seedBriefing([changed], state, 1700000010);
-  assert.deepEqual(core.buildBriefing([changed], seeded, 1700000010)[0].changes, ['Remediation changed']);
-  const missing = core.seedBriefing([], seeded, 1700000020);
-  assert.ok(missing.records[changed.cve_id]);
-});
-
-test('malformed, incompatible, oversized, and future saved briefings cannot enable a baseline', () => {
-  const state = briefingStart();
-  assert.ok(core.normaliseBriefing(JSON.parse(JSON.stringify(state))));
-  for (const bad of [null, {}, { ...state, version: 99 }, { ...state, snapshotAt: Infinity },
-    { ...state, snapshotAt: Date.now() / 1000 + 5000 }, { ...state, records: { broken: {} } },
-    { ...state, watches: Array(21).fill(state.watches[0]) }, { ...state, snapshotAt: null }]) {
-    assert.equal(core.normaliseBriefing(bad), null);
-  }
-});
-
-
 test('graph search matches ordinary and defanged IOCs in either direction', () => {
   for (const [ordinary, defanged] of [
     ['77.239.124.108', '77[.]239[.]124[.]108'],
@@ -896,55 +749,6 @@ test('graph search keeps provider, feed, and tag matching literal', () => {
   assert.equal(core.graphNodeMatches(indicator, 'family.variant'), false);
 });
 
-test('selected-IOC SPL includes exact typed evidence and never emits an empty broad hunt', () => {
-  assert.equal(core.rowsToSpl([]).spl, '');
-  const hunt = core.rowsToSpl([
-    { type: 'ipv4', indicator: '1[.]2[.]3[.]4' }, { type: 'ipv6', indicator: '2001:db8::1' },
-    { type: 'ipv4_cidr', indicator: '10.0.0.0/8' }, { type: 'domain', indicator: 'Example[.]TEST' },
-    { type: 'sha256', indicator: 'A'.repeat(64) }, { type: 'cve', indicator: 'CVE-2026-1234' },
-  ]);
-  assert.equal(hunt.included, 5); assert.equal(hunt.skipped.length, 1);
-  assert.ok(hunt.spl.includes(`cidrmatch("1.2.3.4/32", 'src_ip') OR cidrmatch("1.2.3.4/32", 'dest_ip')`));
-  assert.ok(hunt.spl.includes('2001:db8::1/128'));
-  assert.ok(hunt.spl.includes(`lower(rtrim(trim('query'), "."))="example.test"`));
-  assert.ok(hunt.spl.includes('| where mvcount(swiftioc_matches)>0'));
-});
-
-test('selected URL SPL preserves case and escapes values as eval literals', () => {
-  const indicator = 'hxxps://example[.]test/Payload?q="x"|makeresults';
-  const hunt = core.rowsToSpl([{ type: 'url', indicator }, { type: 'url', indicator: 'https://example.test/payload' }]);
-  assert.equal(hunt.included, 2);
-  assert.ok(hunt.spl.includes("'url'=" + JSON.stringify(core.refang(indicator))));
-  assert.ok(!hunt.spl.includes('lower(url)'));
-  assert.equal(core.rowsToSpl([{ type: 'url', indicator: 'https://x.test/\n|makeresults' }]).spl, '');
-  assert.equal(core.rowsToSpl([{ type: 'ipv4', indicator: '999.1.1.1' }]).skipped.length, 1);
-});
-
-
-test('hunt settings scope searches and quote mapped event fields', () => {
-  const hunt = core.rowsToSpl([{ type: 'ipv4', indicator: '1.2.3.4' }], {
-    index: 'security-prod', earliest: '-1h', fields: { src_ip: 'source.ip', dest_ip: 'destination.ip' },
-  });
-  assert.ok(hunt.spl.startsWith('index=security-prod earliest=-1h latest=now'));
-  assert.ok(hunt.spl.includes(`cidrmatch("1.2.3.4/32", 'source.ip')`));
-  assert.ok(hunt.spl.includes('"source.ip" "destination.ip"'));
-  assert.ok(!hunt.spl.includes("'src_ip'"));
-});
-
-test('invalid settings cannot leave an executable or injected hunt', () => {
-  const rows = [{ type: 'ipv4', indicator: '1.2.3.4' }];
-  for (const options of [
-    { index: '' }, { index: '* OR index=*' }, { index: 'main|delete' },
-    { earliest: '-1h | delete' }, { fields: { src_ip: "x') OR true()" } },
-    { fields: { src_ip: '' } }, { fields: { src_ip: 'swiftioc_matches' } },
-    { fields: { query: 'wild*' } },
-  ]) {
-    const hunt = core.rowsToSpl(rows, options);
-    assert.equal(hunt.spl, ''); assert.ok(hunt.error);
-  }
-});
-
-
 test('complete CVE searches match identity rather than prefixes or incidental mentions', () => {
   const items = [
     { cve_id: 'CVE-2026-1234', reports: {} },
@@ -954,28 +758,4 @@ test('complete CVE searches match identity rather than prefixes or incidental me
   assert.deepEqual(core.filterVulnerabilities(items, ' cve-2026-1234 ').map(x => x.cve_id), ['CVE-2026-1234']);
   assert.equal(core.filterVulnerabilities(items, 'Related to').length, 1);
   assert.equal(core.filterVulnerabilities(items, 'CVE-2026-12').length, 3);
-});
-
-test('queue imports preserve evidence, URL case and metadata without mutating the baseline', () => {
-  const saved = { ...row, score: 72 };
-  const current = [saved];
-  const imported = JSON.parse(JSON.stringify([saved, { ...saved, indicator: 'hxxps://host/Payload', type: 'url' }, { ...saved, indicator: 'hxxps://host/payload', type: 'url' }]));
-  imported[0].score = 99;
-  const result = core.mergeInvestigationImport(current, imported);
-  assert.equal(result.added, 2);
-  assert.equal(result.duplicates, 1);
-  assert.equal(result.rows[0].score, 72);
-  assert.deepEqual(result.rows[1].tags, saved.tags);
-  assert.equal(current.length, 1);
-  assert.equal(current[0].score, 72);
-});
-
-test('queue imports reject invalid records and over-capacity merges atomically', () => {
-  const current = Array.from({ length: 50 }, (_, i) => ({ indicator: `host${i}.test`, type: 'domain' }));
-  assert.equal(core.mergeInvestigationImport(current, current).added, 0);
-  assert.throws(() => core.mergeInvestigationImport(current, [{ indicator: 'new.test', type: 'domain' }]), /51 of 50/);
-  for (const invalid of [null, {}, [], [row, null], [{ ...row, indicator: 42 }], [{ ...row, tags: [42] }], [{ ...row, score: -1 }], [{ ...row, type: '' }], [{ ...row, sourceList: 'source' }]]) {
-    assert.throws(() => core.mergeInvestigationImport(current, invalid));
-  }
-  assert.equal(current.length, 50);
 });
