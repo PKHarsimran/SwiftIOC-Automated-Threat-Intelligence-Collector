@@ -1,23 +1,23 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-11-29T01:00:52Z_
+_Generated 2026-11-29T12:53:42Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-11-29T01:00:52Z |
+| Generated | 2026-11-29T12:53:42Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3826 |
+| Duplicates removed | 3134 |
 | Sources reporting | 17 |
 | Indicator types | 8 |
-| Multi-group overlaps | 499 |
+| Multi-group overlaps | 498 |
 | Score (min / avg / max) | 80 / 80.4 / 96 |
 | High-score indicators (≥80) | 10000 |
-| 2+ reporting groups | 499 |
+| 2+ reporting groups | 498 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-11-29T00:47:09Z |
+| Newest first_seen | 2026-11-29T12:42:04Z |
 
 ## Top indicators by score
 
@@ -39,43 +39,43 @@ _Generated 2026-11-29T01:00:52Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| blocklist_de_ssh | 4179 |
-| threatfox_export_json | 3564 |
-| ipsum_level5 | 3084 |
-| greensnow_blocklist | 2829 |
-| urlhaus_recent_urls | 2720 |
+| threatfox_export_json | 4223 |
+| blocklist_de_ssh | 4206 |
+| ipsum_level5 | 2495 |
+| greensnow_blocklist | 2446 |
+| urlhaus_recent_urls | 2410 |
 | cisa_kev | 1808 |
 | spamhaus_drop | 1727 |
 | tor_exit_nodes | 1262 |
-| malwarebazaar_recent | 907 |
+| nist_nvd_recent | 720 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| url | 2881 |
-| cve | 2278 |
-| ipv4_cidr | 1726 |
-| sha256 | 1217 |
-| ipv4 | 1081 |
-| domain | 472 |
-| sha1 | 173 |
-| md5 | 172 |
+| url | 2593 |
+| sha256 | 2581 |
+| cve | 2215 |
+| ipv4_cidr | 1194 |
+| ipv4 | 734 |
+| domain | 439 |
+| md5 | 122 |
+| sha1 | 122 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 3715 |
-| malware_download | 2736 |
-| threatfox | 2618 |
-| cve | 2278 |
+| threatfox | 3524 |
+| malware | 3433 |
+| malware_download | 2433 |
+| cve | 2215 |
 | exploited-in-the-wild | 1808 |
-| drop | 1726 |
-| spamhaus | 1726 |
-| heyiwei | 1238 |
-| botnetdomain | 1137 |
-| nvd | 914 |
+| SnoopyTriage | 1264 |
+| heyiwei | 1234 |
+| drop | 1194 |
+| spamhaus | 1194 |
+| botnetdomain | 1134 |
 
 ## Multi-group reporting overlaps
 
