@@ -1,23 +1,23 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-11-28T16:34:15Z_
+_Generated 2026-11-29T01:00:52Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-11-28T16:34:15Z |
+| Generated | 2026-11-29T01:00:52Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 4070 |
+| Duplicates removed | 3826 |
 | Sources reporting | 17 |
 | Indicator types | 8 |
-| Multi-group overlaps | 496 |
+| Multi-group overlaps | 499 |
 | Score (min / avg / max) | 80 / 80.4 / 96 |
 | High-score indicators (≥80) | 10000 |
-| 2+ reporting groups | 496 |
+| 2+ reporting groups | 499 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-11-28T16:34:00Z |
+| Newest first_seen | 2026-11-29T00:47:09Z |
 
 ## Top indicators by score
 
@@ -39,43 +39,43 @@ _Generated 2026-11-28T16:34:15Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| blocklist_de_ssh | 4159 |
-| threatfox_export_json | 3420 |
+| blocklist_de_ssh | 4179 |
+| threatfox_export_json | 3564 |
 | ipsum_level5 | 3084 |
-| greensnow_blocklist | 2340 |
+| greensnow_blocklist | 2829 |
+| urlhaus_recent_urls | 2720 |
 | cisa_kev | 1808 |
 | spamhaus_drop | 1727 |
-| urlhaus_recent_urls | 1581 |
-| binarydefense_banlist | 1283 |
-| tor_exit_nodes | 1263 |
+| tor_exit_nodes | 1262 |
+| malwarebazaar_recent | 907 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 2959 |
-| url | 1736 |
+| url | 2881 |
+| cve | 2278 |
 | ipv4_cidr | 1726 |
-| sha256 | 1544 |
-| ipv4 | 1165 |
-| domain | 396 |
-| md5 | 237 |
-| sha1 | 237 |
+| sha256 | 1217 |
+| ipv4 | 1081 |
+| domain | 472 |
+| sha1 | 173 |
+| md5 | 172 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 2959 |
-| threatfox | 2882 |
-| malware | 2866 |
+| malware | 3715 |
+| malware_download | 2736 |
+| threatfox | 2618 |
+| cve | 2278 |
 | exploited-in-the-wild | 1808 |
 | drop | 1726 |
 | spamhaus | 1726 |
-| nvd | 1595 |
-| malware_download | 1594 |
-| offensive-agency | 917 |
-| github | 878 |
+| heyiwei | 1238 |
+| botnetdomain | 1137 |
+| nvd | 914 |
 
 ## Multi-group reporting overlaps
 

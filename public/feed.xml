@@ -3,305 +3,305 @@
   <title>SwiftIOC — Newest High-Confidence IOCs</title>
   <link>https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector</link>
   <description>Freshest scored indicators of compromise with publisher-aware provenance.</description>
-  <lastBuildDate>Sat, 28 Nov 2026 16:34:17 +0000</lastBuildDate>
+  <lastBuildDate>Sun, 29 Nov 2026 01:00:53 +0000</lastBuildDate>
     <item>
-      <title>[80] ipv4_cidr: 77.239.124.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">02a8592d-82ef-5639-8a96-6f887751771c</guid>
-      <pubDate>Sat, 28 Nov 2026 16:34:00 +0000</pubDate>
+      <title>[80] url: hxxp://123[.]129[.]58[.]42:51815/i</title>
+      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,None</description>
+      <guid isPermaLink="false">e7c4544c-28ee-5835-b92e-7c2b8538e60e</guid>
+      <pubDate>Sun, 29 Nov 2026 00:47:09 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4: 106[.]75[.]17[.]153</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">fa044e38-2473-5767-81f0-f5fa3b5059e4</guid>
-      <pubDate>Sat, 28 Nov 2026 16:23:55 +0000</pubDate>
+      <title>[80] url: hxxp://42[.]230[.]43[.]91:35832/bin[.]sh</title>
+      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,None</description>
+      <guid isPermaLink="false">337614d7-f6ee-5b41-becc-f09ce8e1098e</guid>
+      <pubDate>Sun, 29 Nov 2026 00:47:07 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4: 114[.]95[.]42[.]45</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">72390baa-f6be-526e-9ff7-856a6bdb7b64</guid>
-      <pubDate>Sat, 28 Nov 2026 16:23:46 +0000</pubDate>
+      <title>[80] url: hxxp://59[.]97[.]251[.]2:60188/i</title>
+      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,None</description>
+      <guid isPermaLink="false">a1d6f9d4-774d-5117-a71e-20c81c27e9e1</guid>
+      <pubDate>Sun, 29 Nov 2026 00:47:07 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4: 120[.]26[.]55[.]99</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: deepaudit,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">50916ddd-a55d-566e-ae6e-19303beab12b</guid>
-      <pubDate>Sat, 28 Nov 2026 16:23:41 +0000</pubDate>
+      <title>[80] url: hxxp://221[.]15[.]175[.]252:48744/bin[.]sh</title>
+      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,None</description>
+      <guid isPermaLink="false">5ccef13a-e37d-5f0e-9bb1-2961d1616a29</guid>
+      <pubDate>Sun, 29 Nov 2026 00:47:06 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4: 136[.]176[.]74[.]58</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">71a9dcec-e61a-5679-a019-53ac662294fc</guid>
-      <pubDate>Sat, 28 Nov 2026 16:23:28 +0000</pubDate>
+      <title>[80] url: hxxp://221[.]15[.]175[.]252:48744/i</title>
+      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,None</description>
+      <guid isPermaLink="false">d72bad78-0e1d-5b47-8faa-6e8ceeef4ab2</guid>
+      <pubDate>Sun, 29 Nov 2026 00:47:06 +0000</pubDate>
     </item>
     <item>
-      <title>[80] domain: gjhcjn6q[.]aafiminegimen[.]org</title>
+      <title>[80] domain: j6j9nyql[.]aafimopi[.]org</title>
       <description>Score 80, confidence high, sources: threatfox_export_json, tags: ClearFake,mac-0xa07e,macOS,threatfox</description>
-      <guid isPermaLink="false">17cf7e39-428b-525f-a81f-7340eb9ecfa6</guid>
-      <pubDate>Sat, 28 Nov 2026 16:23:20 +0000</pubDate>
+      <guid isPermaLink="false">093acde3-2ee6-5a83-90a3-af08849869db</guid>
+      <pubDate>Sun, 29 Nov 2026 00:41:16 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4: 144[.]202[.]94[.]86</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">d19d5a6d-fa49-5462-bcb6-e31aa18096b6</guid>
-      <pubDate>Sat, 28 Nov 2026 16:23:19 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 152[.]89[.]168[.]147</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">fb0ab8cb-9b67-5999-92d2-e9da64207563</guid>
-      <pubDate>Sat, 28 Nov 2026 16:23:11 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 154[.]219[.]104[.]208</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: CyberStrikeAI,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">3861a9c7-2dfd-5c04-92b1-a00def8a9ced</guid>
-      <pubDate>Sat, 28 Nov 2026 16:22:54 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 154[.]26[.]214[.]22</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">937e4437-c96e-54ee-9065-847af610978d</guid>
-      <pubDate>Sat, 28 Nov 2026 16:22:52 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 157[.]254[.]234[.]179</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">f3ea4d79-4240-5668-9b49-0554a95d2556</guid>
-      <pubDate>Sat, 28 Nov 2026 16:22:42 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 161[.]120[.]219[.]140</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">9ea41a01-9091-5749-b4d9-b17afaa3ad19</guid>
-      <pubDate>Sat, 28 Nov 2026 16:22:38 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 167[.]17[.]67[.]97</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">361cc215-2361-5c93-aa48-fe90986620f4</guid>
-      <pubDate>Sat, 28 Nov 2026 16:22:32 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 169[.]58[.]140[.]254</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">58e88f43-00b9-5f4d-9a98-f320c92ec715</guid>
-      <pubDate>Sat, 28 Nov 2026 16:22:29 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 185[.]174[.]252[.]153</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">f1d913ed-e804-5cd2-841a-6cf6e9c0631a</guid>
-      <pubDate>Sat, 28 Nov 2026 16:22:16 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 202[.]79[.]168[.]181</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: CyberStrikeAI,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">c609da24-4e89-59a8-9256-f7214c662eeb</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:59 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 202[.]95[.]9[.]50</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: CyberStrikeAI,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">f6f336ca-2f0d-5df1-96cc-7db11d7ca292</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:58 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 23[.]150[.]4[.]176</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">c0fc0c90-90f2-5d8a-8dcc-541dd62439c9</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:44 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 43[.]128[.]107[.]156</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">3eb593dd-da15-5fcb-a10e-58dbfc85449a</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:17 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 43[.]130[.]127[.]225</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">e0be02ae-19c9-55e1-9362-26d76dc97f08</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:17 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 43[.]133[.]142[.]130</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">d86aa4db-a6dd-57a3-bcf4-20de89cea116</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:16 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 43[.]153[.]99[.]20</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">9979abc6-238d-59c3-9cf0-f8fc8918b409</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:13 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 43[.]157[.]97[.]219</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">20d6e048-2a35-5fac-a79c-96f700e1abb8</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:09 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 43[.]163[.]120[.]9</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: deepaudit,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">5e1e6159-6e02-51cf-831b-6a194f1c9a8b</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:09 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 43[.]166[.]18[.]81</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">98fc721b-4736-5776-b214-e73b24c14917</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:07 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] ipv4: 43[.]166[.]24[.]91</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">fc13042b-dd5e-5c5a-b5a5-d5f01fe667d8</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:06 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] sha256: a97b159dd69f5d90fdc90e3aeda2e3d22334301912e5f00e1a57d57cff767792</title>
+      <title>[80] sha256: 23f2c80a167ba8d42aef53d1c748d97f1f9852df9a1d697e1f2f5b0e52e3689d</title>
       <description>Score 80, confidence high, sources: malwarebazaar_recent, tags: malware,Prometei</description>
-      <guid isPermaLink="false">916ffb87-d9a3-5f29-a4b4-4e7c59ad9271</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:05 +0000</pubDate>
+      <guid isPermaLink="false">88147e4a-501b-59a5-9b51-c2e7638e77e7</guid>
+      <pubDate>Sun, 29 Nov 2026 00:38:04 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4: 43[.]167[.]179[.]75</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">1a0d6608-4f89-5741-bf20-df47df0bece2</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:04 +0000</pubDate>
+      <title>[80] sha256: 2ba5310686ab0f8c9cd18af0dbede8af41603f79e31b44f70b3b5277af239fa8</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">ae188acb-7422-54ff-957b-66574e07baec</guid>
+      <pubDate>Sun, 29 Nov 2026 00:36:05 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4: 43[.]167[.]86[.]152</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">ff6d494f-7a44-5a53-a634-c18a83233548</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:04 +0000</pubDate>
+      <title>[80] sha256: 2a93e54b62b48a1c7982ca11b0cc14dfd81918b05f34d01d3beccdf7924bf312</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">33c69886-e6e0-588f-99df-76174d6a78bc</guid>
+      <pubDate>Sun, 29 Nov 2026 00:36:04 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4: 43[.]172[.]45[.]136</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">46036ed3-2696-5c59-816a-1487081aa4c7</guid>
-      <pubDate>Sat, 28 Nov 2026 16:21:03 +0000</pubDate>
+      <title>[80] sha256: 2ab09dd60d3e28ba96573741f57081eab7b527433c5a06dd603f35343f1f066e</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">f246210b-641a-5a07-8551-fc5ce9627dbc</guid>
+      <pubDate>Sun, 29 Nov 2026 00:36:04 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4: 45[.]207[.]218[.]10</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">d319c55a-4163-5b7a-b8c3-2cee215373d2</guid>
-      <pubDate>Sat, 28 Nov 2026 16:20:53 +0000</pubDate>
+      <title>[80] sha256: 2a871bf15f6ad80356fc87025cf8e0efb7823a8ed096b0b51965dd8fea2e6842</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">44026b14-e69a-5be7-b7d8-a4a770f62fe1</guid>
+      <pubDate>Sun, 29 Nov 2026 00:36:03 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4: 83[.]229[.]123[.]170</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ARTEX,offensive-agency,threatfox</description>
-      <guid isPermaLink="false">f2e8d3c8-505a-5e6e-9cb8-00feeeae9981</guid>
-      <pubDate>Sat, 28 Nov 2026 16:20:11 +0000</pubDate>
+      <title>[80] sha256: 2a2dab677d89892805b84eb07506535e00e12febbebb9e8246614760cbdf708e</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">52228c72-7f4f-5447-94de-0d37f6917758</guid>
+      <pubDate>Sun, 29 Nov 2026 00:36:02 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxp://58[.]88[.]67[.]62:47689/Mozi[.]m</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: IoT,Mozi,botnet,http-alt,linux,threatfox</description>
-      <guid isPermaLink="false">40623633-eb38-5ffb-8a57-54c6ae679394</guid>
-      <pubDate>Sat, 28 Nov 2026 16:17:45 +0000</pubDate>
+      <title>[80] sha256: 29da8766c31f717f1370447b5c085effdccfadd28259819efc87c0f3bf995911</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">35db74b2-c45e-5029-afc9-0dd50f9f4bb4</guid>
+      <pubDate>Sun, 29 Nov 2026 00:36:01 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxp://117[.]223[.]141[.]58:58247/i</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,None</description>
-      <guid isPermaLink="false">bc069aef-313f-5970-9406-a09c9a664fe1</guid>
-      <pubDate>Sat, 28 Nov 2026 16:17:14 +0000</pubDate>
+      <title>[80] sha256: 293ea2612243cedf15983614f97ef690911a8d4c40922ea18cddfeff9a5a67d8</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">17c7a783-0472-51cd-ac4c-61fec8560aa9</guid>
+      <pubDate>Sun, 29 Nov 2026 00:36:00 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxp://115[.]58[.]134[.]14:51993/i</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,None</description>
-      <guid isPermaLink="false">445d720e-0101-50f3-a10b-de0121d0e4ec</guid>
-      <pubDate>Sat, 28 Nov 2026 16:17:06 +0000</pubDate>
+      <title>[80] sha256: 28c6fae9eb8812458fe9d250e4115b63ce203580a89b8d6fe7380d50eeb7099c</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">39b763bf-78a3-53f6-9f35-9ed83d1284a2</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:59 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxps://gitlab[.]com/bigscare/escape-from-tarkov-cheat-undetected-with-aimbot-esp-wallhack-radar-hack-and-more-28484/-/raw/main/eft_hack[.]zip</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,gitlab,LummaStealer</description>
-      <guid isPermaLink="false">49901137-338f-5eca-a06a-37fd48b28998</guid>
-      <pubDate>Sat, 28 Nov 2026 16:17:06 +0000</pubDate>
+      <title>[80] sha256: 28446032267a2fb4845eeb0b6e7325e51a647b0f37d5790fdc0ed5fad2b0825a</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">7adaec90-3354-5a02-b74d-fcfccd2317b3</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:58 +0000</pubDate>
     </item>
     <item>
-      <title>[80] domain: bwoktqcf[.]aafilampungtimur[.]org</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: ClearFake,mac-0x68dc,macOS,threatfox</description>
-      <guid isPermaLink="false">c2ba1e14-f685-5cb7-b51d-01db8895ffaf</guid>
-      <pubDate>Sat, 28 Nov 2026 16:16:56 +0000</pubDate>
+      <title>[80] sha256: 280e6ffe7dd95783755cb1980e6f4ec242e7d95a572f9820ef7f79120cb55ecb</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">c352f74c-0a79-5407-b615-a6d9bd6797ed</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:57 +0000</pubDate>
     </item>
     <item>
-      <title>[80] cve: CVE-2026-138261</title>
-      <description>Score 80, confidence high, sources: nist_nvd_recent, tags: cve,low,nvd</description>
-      <guid isPermaLink="false">fbd9edc9-5735-5fd3-804f-dee2d48c593f</guid>
-      <pubDate>Sat, 28 Nov 2026 16:16:48 +0000</pubDate>
+      <title>[80] sha256: 25e5c921ee211b3ccfc20315d60b655f52bb5515e2c540ebaa0e62f1c131b501</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">ddce0ac0-ebb2-5d4a-8228-4005526dcf36</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:56 +0000</pubDate>
     </item>
     <item>
-      <title>[80] cve: CVE-2026-138262</title>
-      <description>Score 80, confidence high, sources: nist_nvd_recent, tags: cve,medium,nvd</description>
-      <guid isPermaLink="false">c110864d-f016-50be-81e0-aeaa3a2a69ac</guid>
-      <pubDate>Sat, 28 Nov 2026 16:16:48 +0000</pubDate>
+      <title>[80] sha256: 2560fd8e10e3c39d0158989e8c708daf8622909199f75ec41af079d19e13cce9</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">c49ebd5e-513f-59ad-937c-64d3d66a0cb1</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:55 +0000</pubDate>
     </item>
     <item>
-      <title>[80] cve: CVE-2026-138054</title>
-      <description>Score 80, confidence high, sources: nist_nvd_recent, tags: cve,medium,nvd</description>
-      <guid isPermaLink="false">6e69bed2-0d3d-5e4e-a267-4a18755c81d1</guid>
-      <pubDate>Sat, 28 Nov 2026 16:16:47 +0000</pubDate>
+      <title>[80] sha256: 25d6aeb8cea2445ee2213b25b60ab9b4cc2e2e0b952bbc6953e1cf259808927b</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">5274898f-bc40-56b9-a602-c3010727b7f0</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:55 +0000</pubDate>
     </item>
     <item>
-      <title>[80] cve: CVE-2026-138055</title>
-      <description>Score 80, confidence high, sources: nist_nvd_recent, tags: cve,high,nvd</description>
-      <guid isPermaLink="false">67419e0a-d85e-51e4-b54b-d5fe4666e65a</guid>
-      <pubDate>Sat, 28 Nov 2026 16:16:47 +0000</pubDate>
+      <title>[80] sha256: 24711f396b91419518c0d7b3220fca7e392a054b748c83afd00be8c037825a75</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">c980977e-8aa8-584a-b7c7-92ae0cf2bee7</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:54 +0000</pubDate>
     </item>
     <item>
-      <title>[80] cve: CVE-2026-138056</title>
-      <description>Score 80, confidence high, sources: nist_nvd_recent, tags: cve,high,nvd</description>
-      <guid isPermaLink="false">4854ef7f-871e-566d-b16a-779048ff17ec</guid>
-      <pubDate>Sat, 28 Nov 2026 16:16:47 +0000</pubDate>
+      <title>[80] sha256: 23e99eb96e10c6bb4e74fe366d88630e116a651a5ec51fbb65dcc73abd957acf</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">4fe77a18-7b66-58bb-9c6c-acfe40f9f51a</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:53 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxps://gitlab[.]com/bigscare/escape-from-tarkov-cheat-undetected-with-aimbot-esp-wallhack-radar-hack-and-more-82081/-/raw/main/eft_hack[.]zip</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,gitlab,LummaStealer</description>
-      <guid isPermaLink="false">00e8c4fa-5ba3-561c-a3c6-274f91f836d4</guid>
-      <pubDate>Sat, 28 Nov 2026 16:16:16 +0000</pubDate>
+      <title>[80] sha256: 22d770752ecd3fceac5c9e17fc9c188c54a4feb1e81cf1aad983f194fe46f231</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">b79038c6-c509-5386-8a81-b63d0ee65b9a</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:52 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxps://gitlab[.]com/bigscare/escape-from-tarkov-cheat-undetected-with-aimbot-esp-wallhack-radar-hack-and-more-26256/-/raw/main/eft_hack[.]zip</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,gitlab,LummaStealer</description>
-      <guid isPermaLink="false">a25c215a-be37-51d4-9eb7-e1c17b12ed5f</guid>
-      <pubDate>Sat, 28 Nov 2026 16:16:15 +0000</pubDate>
+      <title>[80] sha256: 21c1d649a7978b146e1c953c8c1263cdd22fbc2cae82675484f7f4d434196981</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">58d00e1d-9c6a-5e0c-b867-c9eafe064cab</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:51 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxps://gitlab[.]com/bigscare/escape-from-tarkov-cheat-undetected-with-aimbot-esp-wallhack-radar-hack-and-more-93556/-/raw/main/eft_hack[.]zip</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,gitlab,LummaStealer</description>
-      <guid isPermaLink="false">8c5bedb0-bca0-5157-90a1-98770405feca</guid>
-      <pubDate>Sat, 28 Nov 2026 16:16:12 +0000</pubDate>
+      <title>[80] sha256: 200cdb673790bc8ac918164338c78673bca83414ad148f5d8e3e31ee40c19a89</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">6bd55589-191b-58cc-8372-cddb5325ef30</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:50 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxps://gitlab[.]com/bigscare/escape-from-tarkov-cheat-undetected-with-aimbot-esp-wallhack-radar-hack-and-more-85328/-/raw/main/eft_hack[.]zip</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,gitlab,LummaStealer</description>
-      <guid isPermaLink="false">ad119853-9ccb-509d-953b-530bb039df90</guid>
-      <pubDate>Sat, 28 Nov 2026 16:16:09 +0000</pubDate>
+      <title>[80] sha256: 1d6c154ada52f1fb0b75d9ce44f1986102c22785c03538be7302e1bd0fa17bf9</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">d22df681-2901-51c9-96a0-23cdd25593a0</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:49 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxps://gitlab[.]com/bigscare/escape-from-tarkov-cheat-undetected-with-aimbot-esp-wallhack-radar-hack-and-more-52269/-/raw/main/eft_hack[.]zip</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,gitlab,LummaStealer</description>
-      <guid isPermaLink="false">a2705db7-1dc6-53ab-8434-045f920e4af6</guid>
-      <pubDate>Sat, 28 Nov 2026 16:16:08 +0000</pubDate>
+      <title>[80] sha256: 1e1a0c99e29ce38e45a431853f85e2148a8fa28684075d700e14cdaba84cd6bd</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">b7fe3b37-c734-5fee-be87-c2550ee82db0</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:49 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxps://gitlab[.]com/bigscare/escape-from-tarkov-cheat-undetected-with-aimbot-esp-wallhack-radar-hack-and-more-95111/-/raw/main/eft_hack[.]zip</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,gitlab,LummaStealer</description>
-      <guid isPermaLink="false">512fb5f8-81a1-5c42-9094-fd97f780bd58</guid>
-      <pubDate>Sat, 28 Nov 2026 16:16:06 +0000</pubDate>
+      <title>[80] sha256: 1cc0819d1958bc49a3b287d791dd5851422326a91aa1a0f057b2e171a97cfd15</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">8cfad8fe-5773-58d6-84b1-3829695f70ac</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:48 +0000</pubDate>
     </item>
     <item>
-      <title>[80] sha256: 67b5613971c2b5d7f8d002f89803ad5324488151ec4c8efda003e0ec671b1788</title>
-      <description>Score 80, confidence high, sources: malwarebazaar_recent, tags: malware,ValleyRAT</description>
-      <guid isPermaLink="false">377a3e9e-6d6f-57f3-b9e8-f27cabb31428</guid>
-      <pubDate>Sat, 28 Nov 2026 16:15:06 +0000</pubDate>
+      <title>[80] sha256: 1c2b806e577ec9609336532934745f22af3aa2989f0e350c38ac8923f2908294</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">525339ff-3110-563c-a61a-02df21388220</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:47 +0000</pubDate>
     </item>
     <item>
-      <title>[80] domain: aafiminegimen[.]org</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: 28November2026,ClearFake,Commandline,macOS,threatfox</description>
-      <guid isPermaLink="false">57f0dc8b-2248-529e-a5c5-527d72d1ddd9</guid>
-      <pubDate>Sat, 28 Nov 2026 16:15:05 +0000</pubDate>
+      <title>[80] sha256: 1b695efb0ed05148ec3ff339772c6dc6d8aa7cb4fedea90d39ca9ac75d21f81f</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">f8d81269-3513-5b28-828b-d67b781a63ea</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:46 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 1a2c8cd41d1d1c9a48dd68a16109a35d0356bb12c2fd466416ffb94c3dbea8b2</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">af85c6bd-9050-5e5c-b0a5-bc69e8c9aaef</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:45 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 1a7479e8115ace680a3e046d497fdb585ff339d07aee5a539d4ec3193e66441c</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">610393ca-0495-5662-8104-b5e71fdb3c5b</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:45 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 190ecfb9c7192e53ab0c23d826207848a9de52ce3b2781adafc96387e678ad23</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">23960b29-f26a-57e6-8bbb-4d65efa03f92</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:44 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 19044a41aa630204f2993d7bffb395600abd4df01a3d36f3c887fb66b3e83df4</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">bd0ee667-e254-532c-9e91-1668aa184450</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:43 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 17be5f69f6fbc06042acc4b763146566f2c11039d3e42daffb8a7ce532d1c35b</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">1060ddbc-706b-5b4c-b441-f3b8131cdba2</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:42 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 174e6f71a0c2cf92ffe4d003265b57d7af4db209fb7eabc8037a39793655fc23</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">a5a43e0c-8ee3-58e9-a340-935eab6fe997</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 167e59ab2b5662bce5ccbcb7c4d26efaa9c475b088b0dc699601b238c7eb8f21</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">5da1e12c-7eb3-5e16-a05a-7e94d25cfb61</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:40 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 153350916a53ea5a3a6230f6f02b3581ab1e2cdde0eb091264eea6cb8a762b6f</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">86564a49-9277-5f7e-b598-9c6f2a376b9c</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:39 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 1377072004d70c6697fb76a68b2b6904e1fd65ad1db9aaa754f7677809559aab</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">22cc5321-bd6c-587b-85e1-dcf1b5477613</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:38 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 14dfaeda739810f8eb4f0a818da9e94773e4ff6d998c415483ecec29e3f95114</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">68a97a19-b663-5fcd-8d60-09ddf941591d</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:38 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 12b2ec09591fa253e0c5cdb80843c9795f3a53ad51b620332108cd24933428bd</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">28544c40-8f95-5a7a-82c4-ecd1fc5c0489</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:37 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 12a08d6a9723bcc7d599013817b2a0f3d5bf820884ab54ee52dd7122d8f7f92d</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">165ee5aa-475a-50f3-903b-0669a4865781</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:36 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 128638cda3bb9bd13e2180460578d46d721573d535780e714a7fb94dd1a67acd</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">c0a1a785-0903-5df6-947d-e3551c3ce26c</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:35 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 1234ae7535998b5ad83167b2fd0a2586b651491340b28734cebaffc8129fcc18</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">ced33fd2-0373-5a5c-80db-c6c917e9d1fd</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:34 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 1002b5b278356ca99b0171869e4de006e9af50360eb2ebc3a46c4aa3f1f7d134</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">7777273c-c122-5d49-a9ff-1f82d24758a7</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:28 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 0dba0c8e7b45f76d1171a3fa045c4d6a7a953e52eadc8c6d987d667fca529dd5</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">56afc169-484b-5999-93e3-94c9ffc2e319</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:27 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 0cfbd0b271a8957d4db61dc478d4274811cf563c0b149338e61b1588f29c3a42</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">46c20f6f-2c88-5443-9e2e-cbfec33daecc</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:26 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 0830b72c1d984c68fed163f9c7c380868030a96d388c4c8ee67d22bddec0b395</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">9124c76a-2dcc-5136-a195-32ed85f93137</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:25 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 061d4ff0070be64190c79cf44779df53637319e98483a2b6adbd69b2d4e236dc</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">f20e5db7-52b4-5dc8-88b6-de55428291f0</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:24 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 05ba62ee5a83fac3d1ac64efa37c17fb2ec92dfa9ee17f7a8c01108219430597</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: SnoopyTriage,threatfox</description>
+      <guid isPermaLink="false">74a1e265-c118-5015-934e-6a27c9981a8f</guid>
+      <pubDate>Sun, 29 Nov 2026 00:35:23 +0000</pubDate>
     </item>
 </channel></rss>
