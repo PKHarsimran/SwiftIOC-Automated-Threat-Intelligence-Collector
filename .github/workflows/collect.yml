@@ -295,23 +295,7 @@ jobs:
 
       - name: Auto-commit updated outputs
         if: success() && github.ref == 'refs/heads/main'
-        uses: stefanzweifel/git-auto-commit-action@4a55954c782fc1ea30b9056cd3e7a2b40ca8887d # v7
-        with:
-          commit_message: "chore(ioc): update feeds [skip ci]"
-          # Single `public` add — NOT a multi-line file_pattern. The previous
-          # explicit list was silently committing only latest.csv: with several
-          # patterns (some globs, some new/untracked files) git-auto-commit
-          # staged/committed just the first, so latest.jsonl and every newer
-          # output (dashboard.jsonl, high_confidence.*, misp/, feed.xml,
-          # badge.json) never reached the site — the published feed was frozen
-          # at pre-scoring data. Adding the whole `public` dir and letting
-          # .gitignore exclude the bulky formats (latest.json/tsv, stix2.json,
-          # diagnostics/raw) is robust and commits exactly the intended set.
-          file_pattern: "public"
-          commit_user_name: SwiftIOC Bot
-          commit_user_email: actions@github.com
-          skip_dirty_check: false
-          skip_fetch: false
+        run: python -m swiftioc.commit_outputs
 
   deploy-pages:
     name: Deploy GitHub Pages
