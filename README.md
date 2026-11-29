@@ -50,7 +50,7 @@ The same CVE may contain separate CISA KEV and NVD reports. Different CVE IDs re
 
 | Area | Information available |
 | --- | --- |
-| **Latest intelligence** | Automatic summaries of retained known exploited CVEs, reported group associations, and aggregate ransomware reporting. |
+| **Latest intelligence** | Automatic summaries of retained known exploited CVEs and group associations. Expand the ransomware reporting sample for sector, country, group and daily breakdowns, with explicit sample coverage. |
 | **IOC feed and lookup** | Raw or defanged values, source evidence, relevance scores, observation dates, exact archive matches, and group links. |
 | **Vulnerabilities** | CISA exploitation evidence, NVD severity, official CVE details, EPSS forecasts, remediation text, and group-linked CVE filters. |
 | **Groups and graphs** | Reported IOC/CVE/ATT&CK associations, collection coverage, evidence timelines, and interactive relationship maps. |
@@ -146,7 +146,7 @@ The Python code is in [`swiftioc/`](swiftioc/), the static site and generated fi
 python -m pip install -r requirements-dev.txt
 python -m swiftioc --self-test
 python -m pytest -q
-node --test public/assets/dashboard-core.test.js public/assets/group-intel-core.test.js public/assets/group-intel-loader.test.js public/assets/snapshot-loader.test.js
+node --test public/assets/dashboard-core.test.js public/assets/group-intel-core.test.js public/assets/group-intel-loader.test.js public/assets/snapshot-loader.test.js public/assets/activity-core.test.js
 ```
 
 Browser tests use Playwright with synthetic snapshots; see [Development and testing](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Development-and-Testing). Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. SwiftIOC is MIT-licensed; upstream feed rights remain with their providers.

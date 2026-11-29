@@ -14,5 +14,24 @@
 .intel-sector-list meter { width: 100%; height: .6rem; accent-color: var(--accent); }
 .intel-sector-list meter::-webkit-meter-bar { background: var(--border-soft); border: 0; border-radius: .2rem; }
 .intel-sector-list meter::-webkit-meter-optimum-value { background: var(--accent); border-radius: .2rem; }
+.intel-activity { margin-top: 1rem; padding: 1.2rem; border: 1px solid var(--border-soft); border-radius: var(--radius-card, .5rem); background: var(--card-bg-soft); }
+.intel-activity summary { cursor: pointer; color: var(--text-primary); font-size: 1rem; font-weight: 600; padding: .3rem 0; }
+.intel-activity summary:focus-visible, .intel-activity button:focus-visible, .intel-activity select:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.intel-activity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin: 1rem 0; }
+.intel-activity-panel { min-width: 0; }
+.intel-activity h3 { font-size: 1.05rem; margin: .4rem 0 1rem; }
+.intel-activity .intel-activity-note { font-size: .9rem; line-height: 1.6; }
+.intel-activity-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.intel-activity-controls label { font-size: .9rem; }
+.intel-activity-controls select { max-width: 100%; min-height: 2.75rem; padding: .5rem 2.5rem .5rem .7rem; background-color: var(--card-bg-soft); color: var(--text-primary); border-color: var(--border-soft); }
+.intel-activity-bars { padding: 0; list-style: none; display: grid; gap: .8rem; }
+.intel-activity-bars li { min-width: 0; }
+.intel-activity-bar-label { display: flex; justify-content: space-between; gap: 1rem; font-size: .95rem; line-height: 1.5; margin-bottom: .3rem; overflow-wrap: anywhere; }
+.intel-activity-value { flex-shrink: 0; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.intel-activity-track { height: .4rem; background: var(--border-soft); border-radius: .2rem; overflow: hidden; }
+.intel-activity-track span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.intel-activity-days .intel-activity-track span { background: var(--accent-soft); }
+.intel-activity .button, .intel-brief-card .button { white-space: normal; text-align: center; min-height: 2.75rem; }
+@media (max-width: 700px) { .intel-activity-grid { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } .intel-activity { padding: 1rem; } }
 @media (max-width: 900px) { .today-cards { grid-template-columns: minmax(0, 1fr); } .today-heading { align-items: start; flex-direction: column; } }
 @media (max-width: 480px) { .today-desk { padding: 1rem; margin: .8rem 0 1.5rem; } }

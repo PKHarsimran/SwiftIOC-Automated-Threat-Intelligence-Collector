@@ -47,7 +47,10 @@
     add(body, 'p', `Collection: ${timestamp(snapshot.generated_at)}. Catalog addition dates are not attack dates.`, 'vulnerability-meta');
     link(body, 'Browse vulnerabilities', '#vulnerabilities');
   });
+  let groupModel;
+  let refreshActivityLinks = () => {};
   window.SwiftIOCGroupIntel?.ready.then((model) => {
+    groupModel = model; refreshActivityLinks();
     const body = cards.get('groups'); body.replaceChildren();
     const count = (kind) => model.records.filter((record) => record.kind === kind).length.toLocaleString();
     add(body, 'p', `${model.groups.size.toLocaleString()} groups · ${count('cves')} CVEs · ${count('iocs')} IOCs`, 'intel-brief-count');
@@ -56,27 +59,91 @@
     link(body, 'Explore group evidence', 'groups.html');
   }).catch(() => { cards.get('groups').textContent = 'Group evidence is temporarily unavailable. Other intelligence views remain available.'; });
   const base = new URL(document.body.dataset.iocRoot || './', location.href);
-  fetch(new URL('ransomware_context.json', base), { cache: 'no-cache' }).then((response) => {
+  const controller = new AbortController();
+  const contextTimeout = setTimeout(() => controller.abort(), 12000);
+  fetch(new URL('ransomware_context.json', base), { cache: 'no-cache', signal: controller.signal }).then((response) => {
     if (!response.ok) throw new Error('Context unavailable');
     return response.json();
   }).then((data) => {
-    if (data.schema_version !== 1 || !Array.isArray(data.activity?.sectors) || !Number.isSafeInteger(data.sample?.recent_victims)) throw new Error('Invalid context');
+    const sample = window.SwiftIOCActivity.build(data);
     const body = cards.get('activity'); body.replaceChildren();
-    add(body, 'p', `${data.sample.recent_victims.toLocaleString()} recent victim reports sampled`, 'intel-brief-count');
+    add(body, 'p', `${sample.total.toLocaleString()} recent victim reports sampled`, 'intel-brief-count');
     const list = add(body, 'ul', '');
     list.className = 'intel-sector-list';
-    data.activity.sectors.filter((sector) => typeof sector?.name === 'string' && Number.isSafeInteger(sector.count)
-      && sector.count >= 0 && sector.count <= data.sample.recent_victims).slice(0, 3).forEach((sector) => {
+    sample.breakdowns.sectors.slice(0, 3).forEach((sector) => {
       const row = add(list, 'li', ''); add(row, 'span', `${sector.name} · ${sector.count} reports`);
-      const meter = add(row, 'meter', `${sector.count} of ${data.sample.recent_victims} sampled reports`);
-      meter.min = 0; meter.max = Math.max(1, data.sample.recent_victims); meter.value = sector.count;
-      meter.setAttribute('aria-label', `${sector.name}: ${sector.count} of ${data.sample.recent_victims} sampled reports`);
+      const meter = add(row, 'meter', `${sector.count} of ${sample.total} sampled reports`);
+      meter.min = 0; meter.max = Math.max(1, sample.total); meter.value = sector.count;
+      meter.setAttribute('aria-label', `${sector.name}: ${sector.count} of ${sample.total} sampled reports`);
     });
-    const days = (Array.isArray(data.activity.by_day) ? data.activity.by_day : []).map((row) => row.date)
-      .filter((date) => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)).sort();
-    if (days.length) add(body, 'p', `Report dates in sample: ${days[0]} to ${days.at(-1)}.`, 'vulnerability-meta');
-    if (!data.activity.sectors.length) add(body, 'p', 'Sector breakdown unavailable in this sample.');
+    if (sample.firstDay) add(body, 'p', `Report dates in sample: ${sample.firstDay} to ${sample.lastDay}.`, 'vulnerability-meta');
+    if (!sample.breakdowns.sectors.length) add(body, 'p', 'Sector breakdown unavailable in this sample.');
     add(body, 'p', `Context snapshot: ${timestamp(data.generated_at)}. Reporting sample only; counts do not measure prevalence or forecast attacks.`, 'vulnerability-meta');
-    link(body, 'View aggregate context', 'ransomware_context.json');
-  }).catch(() => { cards.get('activity').textContent = 'The reporting sample is temporarily unavailable. Group associations remain available in Groups.'; });
+    const details = document.createElement('details'); details.className = 'intel-activity'; details.id = 'reporting-sample';
+    const summary = add(details, 'summary', 'Explore the reporting sample');
+    const intro = add(details, 'p', `${sample.total} sampled victim reports from ransomware.live${sample.firstDay ? ` · ${sample.firstDay} to ${sample.lastDay}` : ''}. Independent breakdowns of this sample; changing a view does not filter the other charts.`, 'intel-activity-note');
+    intro.id = 'activity-sample-note';
+    const grid = add(details, 'div', '', 'intel-activity-grid');
+    const categoryPanel = add(grid, 'section', '', 'intel-activity-panel');
+    const categoryHeading = add(categoryPanel, 'h3', 'Where reports are classified');
+    categoryHeading.id = 'activity-category-heading'; categoryPanel.setAttribute('aria-labelledby', categoryHeading.id);
+    const controls = add(categoryPanel, 'div', '', 'intel-activity-controls');
+    const label = add(controls, 'label', 'Breakdown'); label.htmlFor = 'activity-breakdown';
+    const select = add(controls, 'select', ''); select.id = 'activity-breakdown'; select.setAttribute('aria-describedby', intro.id);
+    for (const [value, text] of [['sectors', 'Sectors'], ['countries', 'Countries'], ['groups', 'Reported groups']]) {
+      const option = add(select, 'option', text); option.value = value;
+    }
+    const status = add(categoryPanel, 'p', '', 'intel-activity-note'); status.setAttribute('role', 'status');
+    const chart = add(categoryPanel, 'ol', '', 'intel-activity-bars');
+    const more = add(categoryPanel, 'button', ''); more.type = 'button'; more.className = 'button ghost';
+    let expanded = false;
+    let regionNames;
+    try { regionNames = new Intl.DisplayNames(undefined, { type: 'region' }); } catch { /* ISO codes remain readable. */ }
+    const renderCategories = () => {
+      const rows = sample.breakdowns[select.value]; const visible = expanded ? rows : rows.slice(0, 8);
+      chart.replaceChildren();
+      const shown = visible.reduce((sum, row) => sum + row.count, 0);
+      status.textContent = rows.length ? `${visible.length} of ${rows.length} published categories · ${shown} of ${sample.total} sampled reports shown. Remaining reports may be unclassified or outside the displayed categories.` : 'No usable breakdown is published for this sample.';
+      for (const row of visible) {
+        const li = add(chart, 'li', ''); const heading = add(li, 'div', '', 'intel-activity-bar-label');
+        let name = row.name;
+        if (select.value === 'countries' && /^[A-Z]{2}$/.test(name)) {
+          try { name = regionNames?.of(name) || name; } catch { /* Retain the provider code. */ }
+        }
+        const group = select.value === 'groups' && groupModel && [...groupModel.groups.keys()].find((value) => value.toLowerCase() === row.name.toLowerCase());
+        if (group) link(heading, name, `groups.html#group=${encodeURIComponent(group)}&view=overview`);
+        else add(heading, 'span', name);
+        add(heading, 'span', `${row.count} · ${sample.total ? Math.round(row.count / sample.total * 100) : 0}%`, 'intel-activity-value');
+        const track = add(li, 'div', '', 'intel-activity-track'); track.setAttribute('aria-hidden', 'true');
+        const bar = add(track, 'span', ''); bar.style.width = `${sample.total ? row.count / sample.total * 100 : 0}%`;
+      }
+      more.hidden = rows.length <= 8; more.textContent = expanded ? 'Show fewer categories' : `Show all ${rows.length} published categories`;
+      more.setAttribute('aria-expanded', String(expanded));
+    };
+    select.addEventListener('change', () => { expanded = false; renderCategories(); });
+    more.addEventListener('click', () => { expanded = !expanded; renderCategories(); });
+    refreshActivityLinks = renderCategories; renderCategories();
+    const dailyPanel = add(grid, 'section', '', 'intel-activity-panel');
+    const dailyHeading = add(dailyPanel, 'h3', 'Reports by date'); dailyHeading.id = 'activity-daily-heading'; dailyPanel.setAttribute('aria-labelledby', dailyHeading.id);
+    add(dailyPanel, 'p', 'Dates are from the sampled reports. The latest day may be incomplete; this bounded sample cannot establish whether attacks are rising or falling.', 'intel-activity-note');
+    const days = sample.days.slice(-31);
+    if (days.length) {
+      const dailyList = add(dailyPanel, 'ol', '', 'intel-activity-bars intel-activity-days');
+      const peak = Math.max(1, ...days.map((row) => row.count));
+      for (const day of days) {
+        const row = add(dailyList, 'li', ''); const heading = add(row, 'div', '', 'intel-activity-bar-label');
+        const date = add(heading, 'time', new Date(`${day.date}T12:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })); date.dateTime = day.date;
+        add(heading, 'span', `${day.count} reports`, 'intel-activity-value');
+        const track = add(row, 'div', '', 'intel-activity-track'); track.setAttribute('aria-hidden', 'true');
+        add(track, 'span', '').style.width = `${day.count / peak * 100}%`;
+      }
+      add(dailyPanel, 'p', `Showing ${days.length} published dates${sample.days.length > 31 ? ' (latest 31)' : ''}. Missing dates are not assumed to have zero reports. Bar length is relative to the largest displayed day.`, 'intel-activity-note');
+    } else add(dailyPanel, 'p', 'Report dates unavailable in this sample.', 'intel-activity-note');
+    add(details, 'p', 'Reported groups are not confirmed attribution. Group links open existing evidence where an exact group name is available. Sector and country counts describe this sample, not global exposure.', 'intel-activity-note');
+    link(details, 'Read the aggregate JSON', 'ransomware_context.json');
+    host.after(details);
+    const explore = add(body, 'button', 'Explore sectors, countries and groups', 'button ghost'); explore.type = 'button';
+    explore.addEventListener('click', () => { details.open = true; summary.focus(); details.scrollIntoView({ behavior: 'instant', block: 'nearest' }); });
+  }).catch(() => { cards.get('activity').textContent = 'The reporting sample is temporarily unavailable. Group associations remain available in Groups.'; })
+    .finally(() => clearTimeout(contextTimeout));
 })();

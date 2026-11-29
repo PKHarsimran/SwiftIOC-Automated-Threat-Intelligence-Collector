@@ -16,7 +16,7 @@ flowchart LR
   B --> C[Curated published snapshot]
   C --> D[Analyst investigation]
   C --> E[SIEM and detection tools]
-  D --> F[Local decision with provenance]
+  D --> F[Readable source evidence and context]
 ```
 
 ## Who benefits
