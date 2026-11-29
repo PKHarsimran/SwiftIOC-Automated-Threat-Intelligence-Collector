@@ -303,6 +303,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && vars.ENABLE_PAGES != 'false'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -319,10 +320,36 @@ jobs:
         uses: actions/configure-pages@v6
 
       - name: Upload artifact for GitHub Pages
+        id: pages_archive
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./public
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Wait for Pages artifact metadata
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.pages_archive.outputs.artifact_id }}
+        run: |
+          set -Eeuo pipefail
+          [[ "$PAGES_ARTIFACT_ID" =~ ^[0-9]+$ ]] || { echo "::error::Missing Pages artifact ID"; exit 1; }
+          for attempt in {1..12}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+              --jq ".artifacts[] | select(.id == $PAGES_ARTIFACT_ID and .expired == false) | .id" \
+              | grep -qx "$PAGES_ARTIFACT_ID"; then
+              # The upload and deployment actions use separate metadata reads.
+              # Allow propagation after the exact uploaded ID becomes visible.
+              sleep 5
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The uploaded Pages artifact is not available for deployment yet."
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}

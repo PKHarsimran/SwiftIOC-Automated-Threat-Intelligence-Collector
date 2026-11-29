@@ -59,6 +59,7 @@ An incomplete NVD request rejects publication without advancing the accepted tim
 | Delta empty on first run | `baseline_available`. | Expected: establish a baseline without an alert flood. |
 | Detection verification fails | Missing files, sizes/hashes, registry state. | Recover a coherent pack and rerun verification. |
 | Signature mismatch | Feed and bundle may be from different generations. | Fetch a coherent pair and verify; do not bypass. |
+| Pages artifact missing or duplicated | Artifact upload/metadata propagation and the run attempt. | Deployments use an attempt-specific artifact name and wait for the exact uploaded ID. Rerun the failed deployment job to reuse collected data without repeating provider calls. |
 | Group evidence appears older than the core feed | Sidecar `generated_at`, 24-hour provider cache, key permissions, and collection warnings. | Distinguish intentional cache reuse from API failure; core-feed freshness does not date provider associations. |
 
 ## Inspect raw responses privately
