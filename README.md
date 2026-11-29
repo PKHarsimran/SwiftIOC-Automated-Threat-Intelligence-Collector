@@ -124,7 +124,7 @@ Provider failures are recorded in `diagnostics/ransomware-provider.json`. Both c
 
 Provider associations are research leads. Unmatched provider IOCs are labeled **research candidates**, not silently added to scores or blocklists. See [Ransomware intelligence](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Ransomware-Intelligence) for data flow, call-budget behavior, UI meanings, and limitations.
 
-The Groups page distinguishes exact feed overlap, records collected outside the top-feed cutoff, and missing collection evidence. CVE details show reported associations alongside separate CISA/NVD evidence and observation receipts. Technique views include ATT&CK names, tactics, platform context, and reference material. Official CVE details retain their own retrieval dates when refreshed data is unavailable. The separate EPSS, CVE, and ATT&CK sidecars use public sources and consume **zero ransomware.live PRO calls**.
+The Groups page distinguishes exact feed overlap, records collected outside the top-feed cutoff, and missing collection evidence. CVE details show reported associations alongside separate CISA/NVD evidence and observation receipts. Group CVE views include readable vulnerability titles and separate CISA/NVD evidence. “Reporting publishers” identifies feed providers, while ransomware groups remain labeled as reported associations. Technique views include ATT&CK names, tactics, platform context, and reference material. Official CVE details retain their own retrieval dates when refreshed data is unavailable. The separate EPSS, CVE, and ATT&CK sidecars use public sources and consume **zero ransomware.live PRO calls**.
 
 ## Trust and project boundaries
 
@@ -146,7 +146,7 @@ The Python code is in [`swiftioc/`](swiftioc/), the static site and generated fi
 python -m pip install -r requirements-dev.txt
 python -m swiftioc --self-test
 python -m pytest -q
-node --test public/assets/dashboard-core.test.js public/assets/group-intel-core.test.js public/assets/snapshot-loader.test.js
+node --test public/assets/dashboard-core.test.js public/assets/group-intel-core.test.js public/assets/group-intel-loader.test.js public/assets/snapshot-loader.test.js
 ```
 
 Browser tests use Playwright with synthetic snapshots; see [Development and testing](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Development-and-Testing). Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. SwiftIOC is MIT-licensed; upstream feed rights remain with their providers.

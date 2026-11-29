@@ -488,7 +488,7 @@
           provider.role === 'reporting' || provider.role === 'unmapped');
         if (groups.length < 2) continue;
         rank = groups.length;
-        label = `${groups.length} reporting groups · ${sources.length} feed names`;
+        label = `${groups.length} reporting publishers · ${sources.length} feed names`;
         reason = `Reported by ${groups.map((provider) => provider.label).join(', ')}. ` +
           'Distinct groups do not prove independent observation.';
       }

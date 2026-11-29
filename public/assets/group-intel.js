@@ -9,12 +9,30 @@
     .then((response) => response.ok ? response.json() : null).catch(() => null).finally(() => clearTimeout(guidanceTimer));
   const evidence = fetch(`${base}group_evidence.json`, { cache: 'no-cache' })
     .then((response) => { if (!response.ok) throw new Error('Evidence unavailable'); return response.json(); });
-  const ready = Promise.all([evidence, guidance]).then(([data, guide]) => core.build(data, guide));
+  const ready = evidence.then((data) => core.build(data));
+  Promise.all([ready, guidance]).then(([model, guide]) => {
+    if (core.attachGuidance(model, guide)) window.dispatchEvent(new CustomEvent('swiftioc:technique-context'));
+  }).catch(() => {});
   ready.catch(() => {});
+  let cveContext;
+  const readOptional = async (name) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(`${base}${name}`, { cache: 'no-cache', signal: controller.signal });
+      return response.ok ? await response.json() : null;
+    } catch { return null; }
+    finally { clearTimeout(timer); }
+  };
   const url = (group, view = 'overview') => `groups.html#${new URLSearchParams({ group, view })}`;
   const pending = new WeakMap();
   window.SwiftIOCGroupIntel = {
     ready, url,
+    loadCveContext() {
+      cveContext ||= Promise.all([ready, readOptional('collections/vulnerabilities.json'), readOptional('cve_signals.json')])
+        .then(([model, collection, signals]) => core.attachCveContext(model, collection, signals));
+      return cveContext;
+    },
     cve(model, value) { return model?.byIdentity.get(`cve:${core.identity(value, 'cve')}`) || null; },
     receipt(model, record, group) { return core.receipt(model, record, group); },
     decorate(type, value, host) {

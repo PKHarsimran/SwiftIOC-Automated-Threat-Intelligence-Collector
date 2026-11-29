@@ -17,6 +17,8 @@ flowchart LR
 
 Set `RANSOMWARE_LIVE_API_KEY` as a GitHub Actions repository secret or a local environment variable. Never put its value in committed YAML, a frontend file, a URL, or a wiki page. Confirm the provider permission covers publication of the derived sidecars and keep source attribution.
 
+Group CVE tables and map inspectors show exact-ID vulnerability titles, vendor/product context, CISA KEV evidence, and NVD severity when those reports are present. Group-only records remain visible when descriptions are unavailable. CVEs with retained KEV evidence appear first, with recent catalog additions ahead of older ones. Context never changes the reported group association or feed-match status. Optional descriptions load independently, so a slow sidecar cannot block the group explorer.
+
 Technique tables can be searched by ID, name, or tactic. Expand technique context for a bounded MITRE description, platforms, and detection-strategy references; the same information appears in the map inspector. ATT&CK describes the technique and does not independently corroborate a group association.
 
 The group collector reads group profiles and IOC collections, normalizes IOC/CVE/ATT&CK values, and writes `group_evidence.json`. It first checks `/groups` and the IOC-group index so it can skip IOC endpoints for groups without a collection. It refuses an empty or unexpectedly large group listing; the hard cap is 500 groups and no more than 1,002 requests in one full group refresh. The separate context collector reads seven documented PRO endpoints and publishes **aggregate counts and availability**, not raw responses, in `ransomware_context.json`.

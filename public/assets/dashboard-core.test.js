@@ -375,21 +375,21 @@ test('dashboard markup keeps IDs and labelled controls consistent', () => {
   );
 });
 
-test('discovery ranks reporting groups, deduplicates IOCs, and explains feed names', () => {
+test('discovery ranks reporting publishers, deduplicates IOCs, and explains feed names', () => {
   const a = { ...row, indicator: 'a.example', sourceList: ['Feed-A', 'feed-a', 'unknown'], sourceCount: 99 };
   const b = { ...row, indicator: 'b.example', sourceList: ['Feed-A', 'Feed-B'] };
   const result = core.buildDiscovery([a, b, b], 'corroborated');
   assert.equal(result.sampleSize, 2);
   assert.equal(result.total, 1);
   assert.equal(result.findings[0].row.indicator, 'b.example');
-  assert.match(result.findings[0].label, /2 reporting groups · 2 feed names/);
+  assert.match(result.findings[0].label, /2 reporting publishers · 2 feed names/);
   assert.match(result.findings[0].reason, /do not prove independent observation/);
   const aliases = { ...row, indicator: 'alias.example', sourceList: ['threatfox_export_json', 'urlhaus_recent_urls', 'ipsum_level5'] };
   assert.equal(core.buildDiscovery([aliases], 'corroborated').total, 0);
   const distinct = { ...aliases, sourceList: [...aliases.sourceList, 'blocklist_de_ssh'] };
   const grouped = core.buildDiscovery([distinct], 'corroborated');
   assert.equal(grouped.total, 1);
-  assert.match(grouped.findings[0].label, /2 reporting groups · 4 feed names/);
+  assert.match(grouped.findings[0].label, /2 reporting publishers · 4 feed names/);
   assert.match(grouped.findings[0].reason, /abuse.ch, blocklist.de/);
 });
 
@@ -618,8 +618,8 @@ test('vulnerability aggregation ranks structured vendors and products determinis
 
 test('page references current asset cache keys', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-  for (const [asset, version] of Object.entries({ 'styles.css': 62, 'today.css': 51, 'intel-brief.js': 2,
-    'dashboard.js': 62, 'dashboard-core.js': 62, 'group-intel.js': 49, 'group-intel-core.js': 62,
+  for (const [asset, version] of Object.entries({ 'styles.css': 63, 'today.css': 51, 'intel-brief.js': 2,
+    'dashboard.js': 63, 'dashboard-core.js': 63, 'group-intel.js': 50, 'group-intel-core.js': 63,
     'snapshot-loader.js': 3, 'archive-search.js': 3 })) {
     assert.ok(html.includes(`assets/${asset}?v=${version}`));
   }

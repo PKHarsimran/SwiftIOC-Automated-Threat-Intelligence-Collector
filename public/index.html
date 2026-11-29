@@ -42,7 +42,7 @@
       });
     </script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="assets/styles.css?v=62" />
+    <link rel="stylesheet" href="assets/styles.css?v=63" />
     <link rel="stylesheet" href="assets/today.css?v=51" />
     <script type="application/ld+json">
       {
@@ -225,10 +225,10 @@
         </article>
 
         <article class="metric-card">
-          <p class="metric-label">Multi-group reporting</p>
+          <p class="metric-label">Multiple publishers</p>
           <p class="metric-value" data-stat="corroborated">—</p>
           <p class="metric-caption" data-stat="corroborated-caption">
-            Listed by 2+ reporting groups
+            Listed by 2+ reporting publishers
           </p>
         </article>
 
@@ -256,7 +256,7 @@
         <div class="score-bar" data-score-bar role="img"
           aria-label="Proportion of indicators by score band"></div>
       </section>
-      <p class="discovery-scope">Collector relevance combines source-assigned confidence, reporting groups, and freshness. It is separate from CVE severity and exploitation evidence. “Review feed” means investigate in your own environment, not automatically block.</p>
+      <p class="discovery-scope">Collector relevance combines source-assigned confidence, reporting publishers, and freshness. It is separate from CVE severity and exploitation evidence. “Review feed” means investigate in your own environment, not automatically block.</p>
 
       <section class="delta-strip" data-delta-root hidden aria-labelledby="delta-heading">
         <div class="delta-copy">
@@ -395,13 +395,13 @@
           <div>
             <p class="eyebrow">02 / Discovery</p>
             <h2 id="discovery-heading">Follow the evidence</h2>
-            <p>Follow the evidence behind the score. Compare reporting groups, recent sightings, and uncommon tags in the loaded preview.</p>
+            <p>Follow the evidence behind the score. Compare reporting publishers, recent sightings, and uncommon tags in the loaded preview.</p>
           </div>
           <a class="button ghost" href="#live-preview">Refine the sample ↓</a>
         </div>
         <div class="discovery-toolbar">
           <div class="discovery-lenses" role="group" aria-label="Discovery lens">
-            <button type="button" data-discovery-mode="corroborated" aria-pressed="true">Cross-group</button>
+            <button type="button" data-discovery-mode="corroborated" aria-pressed="true">Multiple publishers</button>
             <button type="button" data-discovery-mode="recent" aria-pressed="false">Recent sightings</button>
             <button type="button" data-discovery-mode="uncommon" aria-pressed="false">Uncommon tags</button>
           </div>
@@ -623,7 +623,7 @@
                   >
                     <option value="all">Everything</option>
                     <option value="high">High score (≥80)</option>
-                    <option value="corroborated">2+ reporting groups</option>
+                    <option value="corroborated">2+ reporting publishers</option>
                     <option value="new">New (first seen in 48h)</option>
                   </select>
                 </label>
@@ -759,7 +759,7 @@
                   (<span data-preview-high-percent>0%</span>)
                 </span>
                 <span class="preview-summary-pill">
-                  <span data-preview-corroborated>0</span> listed by 2+ reporting groups
+                  <span data-preview-corroborated>0</span> listed by 2+ reporting publishers
                 </span>
                 <span class="preview-summary-pill">
                   Top tag:
@@ -975,7 +975,7 @@
               data-fallback-label="Complete CSV"
               rel="nofollow"
               download
-              title="Review set: score ≥80 or 2+ reporting groups"
+              title="Review set: score ≥80 or 2+ reporting publishers"
               >★ Review CSV</a>
             <a
               class="button-link exports-highlight"
@@ -984,7 +984,7 @@
               data-fallback-label="Complete JSONL"
               rel="nofollow"
               download
-              title="Review set: score ≥80 or 2+ reporting groups"
+              title="Review set: score ≥80 or 2+ reporting publishers"
               >★ Review JSONL</a>
             <a
               class="button-link"
@@ -1059,11 +1059,11 @@
 
     <div class="toast" data-toast role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <script defer src="assets/snapshot-loader.js?v=3"></script>
-    <script defer src="assets/dashboard-core.js?v=62"></script>
-    <script defer src="assets/group-intel-core.js?v=62"></script>
-    <script defer src="assets/group-intel.js?v=49"></script>
+    <script defer src="assets/dashboard-core.js?v=63"></script>
+    <script defer src="assets/group-intel-core.js?v=63"></script>
+    <script defer src="assets/group-intel.js?v=50"></script>
     <script defer src="assets/intel-brief.js?v=2"></script>
-    <script defer src="assets/dashboard.js?v=62"></script>
+    <script defer src="assets/dashboard.js?v=63"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>
 </html>

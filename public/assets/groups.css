@@ -6,6 +6,13 @@
 .group-page-heading > a { flex-shrink: 0; }
 .group-page-heading .group-hero-actions { display: flex; flex-wrap: wrap; gap: .55rem; flex-shrink: 0; }
 .group-technique-name { display: block; margin: .45rem 0; color: var(--text-primary); font-size: .95rem; }
+.group-cve-summary { min-width: 0; max-width: 58ch; margin: .5rem 0; }
+.group-cve-title { display: block; color: var(--text-primary); font-size: .95rem; line-height: 1.5; overflow-wrap: anywhere; }
+.group-cve-signals { display: flex; flex-wrap: wrap; gap: .35rem; margin: .55rem 0; }
+.group-cve-signals span { padding: .25rem .4rem; border: 1px solid var(--border-soft); border-radius: .3rem; color: var(--text-muted); font-size: .75rem; }
+.group-cve-signals .has-kev { color: #f0c898; border-color: #756046; }
+.group-context-note { margin: -.3rem 0 1rem; padding-left: .7rem; border-left: 2px solid var(--border-control); line-height: 1.6; }
+.group-short-row .group-cve-summary { flex-basis: 100%; margin: 0; }
 .group-technique-context { margin: .65rem 0; max-width: 52ch; }
 .group-technique-context summary { cursor: pointer; color: var(--accent-soft); font-size: .85rem; }
 .group-technique-context p, .group-technique-context li { overflow-wrap: anywhere; line-height: 1.65; }

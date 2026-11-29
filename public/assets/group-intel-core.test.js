@@ -80,6 +80,58 @@ test('unknown groups and empty evidence do not invent connections', () => {
   assert.deepEqual(graph.related, []);
 });
 
+test('CVE context joins exact IDs and keeps named-group reporting separate from exploitation evidence', () => {
+  const model = core.build(fixture());
+  const record = model.records.find((r) => r.kind === 'cves');
+  const previousGroups = [...record.groups];
+  core.attachCveContext(model, { schema_version: 1, generated_at: '2026-11-29T00:00:00Z', items: [
+    { cve_id: 'CVE-2025-1234', title: 'Gateway authentication bypass', description: 'An issue in the gateway.',
+      exploitation_status: 'known_exploited', reports: { cisa_kev: { vendor: 'Example', product: 'Gateway', date_added: '2026-11-20' }, nvd: { severity: 'high' } } },
+    { cve_id: 'CVE-2025-9999', title: 'CVE-2025-1234 mentioned in unrelated text', reports: {} },
+  ] }, null);
+  assert.equal(record.cveContext.title, 'Gateway authentication bypass');
+  assert.equal(record.cveContext.knownExploited, true);
+  assert.equal(record.cveContext.freshness, 'unavailable', 'A fresh collection cannot imply a fresh KEV catalog check');
+  assert.equal(core.filter(model, { kind: 'cves', query: 'Gateway' }).length, 1);
+  assert.equal(core.filter(model, { kind: 'cves', query: 'CVE-2025-9999' }).length, 0);
+  assert.deepEqual(record.groups, previousGroups);
+  assert.equal(record.matched, true);
+});
+
+test('official CVE context alone cannot establish KEV evidence or promote a feed match', () => {
+  const data = fixture(); data.cves[0].in_swiftioc = false;
+  const model = core.build(data);
+  core.attachCveContext(model, null, { schema_version: 1, items: { 'CVE-2025-1234': {
+    official_cve: { description: 'Gateway issue', checked_at: '2026-11-29T00:00:00Z', cisa_ssvc: { options: { Exploitation: 'active' } } },
+  } } });
+  const record = core.filter(model, { kind: 'cves' })[0];
+  assert.equal(record.cveContext.knownExploited, false);
+  assert.equal(record.cveContext.sources, 'Official CVE record');
+  assert.equal(record.matched, false);
+});
+
+test('group CVEs order KEV evidence by catalog date, rather than CVE year or modification date', () => {
+  const data = fixture();
+  data.cves.push({ cve_id: 'CVE-2026-5678', groups: ['A'], in_swiftioc: true });
+  const model = core.build(data);
+  core.attachCveContext(model, { schema_version: 1, generated_at: '2026-11-29T00:00:00Z', items: [
+    { cve_id: 'CVE-2025-1234', exploitation_status: 'known_exploited', reports: { cisa_kev: { date_added: '2026-11-20' } } },
+    { cve_id: 'CVE-2026-5678', exploitation_status: 'known_exploited', reports: { cisa_kev: { date_added: '2026-10-01' }, nvd: { modified_at: '2026-11-28' } } },
+  ] }, null);
+  assert.deepEqual(core.filter(model, { kind: 'cves' }).map((record) => record.value), ['CVE-2025-1234', 'CVE-2026-5678']);
+});
+
+test('optional context failures leave all original group evidence usable', () => {
+  const model = core.build(fixture());
+  const before = model.records.length;
+  const result = core.attachCveContext(model, { schema_version: 2, items: [] }, null);
+  assert.equal(result.collectionAvailable, false);
+  assert.equal(model.records.length, before);
+  assert.equal(core.filter(model, { kind: 'cves' }).length, 1);
+  assert.equal(core.attachGuidance(model, null), false);
+  assert.equal(core.graph(model, 'A').links.length, 2);
+});
+
 test('technique context supports name and tactic search without inventing group evidence', () => {
   const guide = { schema_version: 1, generated_at: '2026-11-29T00:00:00Z', techniques: {
     T1486: { name: 'Data Encrypted for Impact', tactics: ['impact'], platforms: ['Windows'] },

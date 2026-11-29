@@ -315,6 +315,8 @@
 
   const primarySourceLabel = (row) => {
     if (!row) return 'unknown';
+    const publishers = dashboardCore?.sourceProviders?.(row) || [];
+    if (publishers.length) return publishers.length === 1 ? publishers[0].label : `${publishers[0].label} +${publishers.length - 1}`;
     const list = Array.isArray(row.sourceList) ? row.sourceList : [];
     if (!list.length) return row.source || 'unknown';
     if (list.length === 1) return list[0];
@@ -543,23 +545,23 @@
           factors.confidence_base + ' + feed-name bonus ' +
           factors.corroboration_bonus + ', adjusted for ' + age +
           ' using a ' + Math.round(factors.half_life_hours / 24) +
-          '-day half-life. This older snapshot counted feed names; the next collection will use reporting groups.';
+          '-day half-life. This older snapshot counted feed names; the next collection will use reporting publishers.';
       }
       const groups = factors.reporting_groups.join(', ') || 'none';
       return 'Score ' + factors.score + ' = confidence base ' +
-        factors.confidence_base + ' + reporting-group bonus ' +
+        factors.confidence_base + ' + publisher bonus ' +
         factors.corroboration_bonus + ', adjusted for ' + age +
-        ' using a ' + Math.round(factors.half_life_hours / 24) + '-day half-life. Reporting groups: ' +
+        ' using a ' + Math.round(factors.half_life_hours / 24) + '-day half-life. Reporting publishers: ' +
         groups + '. Distinct groups do not prove independent observation. This score is not CVE severity, exploitation evidence, or an automatic block decision.';
     }
     const sourceText = (row?.sourceCount || 0) >= 2
-      ? 'listed by ' + row.sourceCount + ' reporting groups (not independent verification)'
+      ? 'listed by ' + row.sourceCount + ' reporting publishers (not independent verification)'
       : (row?.sourceCount || 0) === 1 ? 'listed by one reporting group' : 'listed by aggregate/context feeds only';
     const age = formatRelativeTimeFromNow(row?.bestTimestamp);
     const freshnessText = age ? ' and last seen ' + age : '';
     if (typeof row?.score === 'number') {
       return scoreBandLabel(row) + ' collector relevance: ' + sourceText + freshnessText +
-        '. Score combines source-assigned confidence, reporting groups, and freshness; it is not CVE severity, proof of exploitation, or a block decision.';
+        '. Score combines source-assigned confidence, reporting publishers, and freshness; it is not CVE severity, proof of exploitation, or a block decision.';
     }
     return scoreBandLabel(row) + ' source-assigned confidence; a numeric relevance score is not available for this legacy row.';
   };
@@ -666,7 +668,7 @@
         scoreBands.medium += 1;
       }
 
-      // Review subset: a reporting group plus high score or multi-group reporting.
+      // Review subset: a reporting group plus high score or multiple-publisher reporting.
       if (
         (row.sourceCount || 0) >= 1 && (
           (typeof row.score === 'number' && row.score >= 80) ||
@@ -1669,7 +1671,7 @@
     const bands = stats.reviewBasis || stats.scoreBands;
     const metaRows = stats.reviewBasis ? [
       { key: 'known_exploited', label: 'Known exploited CVEs', hint: 'CISA KEV evidence; verify local applicability' },
-      { key: 'multiple_reports', label: 'Multiple reporting groups', hint: 'Distinct publishers; not independent verification' },
+      { key: 'multiple_reports', label: 'Multiple reporting publishers', hint: 'Distinct publishers; not independent verification' },
       { key: 'single_report', label: 'Single reporting group', hint: 'A research lead, regardless of numeric score' },
       { key: 'vulnerability_metadata', label: 'CVE metadata', hint: 'No KEV exploitation evidence attached' },
       { key: 'context', label: 'Context', hint: 'Aggregate/context membership' },
@@ -1769,7 +1771,7 @@
     setStatText('high-confidence-caption', `${hcPct.toFixed(1)}% of the feed`);
     const corrPct =
       stats.total > 0 ? ((stats.corroborated ?? 0) / stats.total) * 100 : 0;
-    setStatText('corroborated-caption', `${corrPct.toFixed(1)}% multi-group reporting`);
+    setStatText('corroborated-caption', `${corrPct.toFixed(1)}% multiple-publisher reporting`);
 
     renderScoreDistribution(stats);
 
@@ -2279,6 +2281,7 @@
       const sourcesCell = document.createElement('td');
       sourcesCell.dataset.title = 'Sources';
       sourcesCell.textContent = primarySourceLabel(row);
+      sourcesCell.title = `Feed IDs: ${(row.sourceList || []).join(', ') || row.source || 'Not supplied'}`;
       tr.appendChild(sourcesCell);
 
       const seenCell = document.createElement('td');
@@ -4314,7 +4317,7 @@
     pills.className = 'threat-pills';
     pills.appendChild(makeThreatPill('type', row.type || 'unknown'));
     if ((row.sourceCount || 0) >= 2) {
-      const p = makeThreatPill('confirmed', `${row.sourceCount} reporting groups`);
+      const p = makeThreatPill('confirmed', `${row.sourceCount} reporting publishers`);
       if (Array.isArray(row.sourceList)) p.title = row.sourceList.join(', ');
       pills.appendChild(p);
     }

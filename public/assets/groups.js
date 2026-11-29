@@ -26,7 +26,7 @@
   let mapHover = '';
   let mapAllLinks = false;
   let renderedMapLayout = '';
-  let cveSignalsPromise;
+  let cveContextState = 'idle';
   let changeLimit = 30;
   const labels = { iocs: 'IOCs', cves: 'CVEs', ttps: 'ATT&CK techniques' };
   const coverageLabel = (record) => record.kind === 'ttps' ? 'Group behavior'
@@ -84,7 +84,42 @@
     details.appendChild(el('p', 'Local observation dates are not attack dates. This association does not establish current use, local compromise, or independent confirmation.', 'group-small'));
     return details;
   }
-  const recordLabel = (record) => record.name ? `${record.value} · ${record.name}` : record.value;
+  const recordLabel = (record) => record.name ? `${record.value} · ${record.name}`
+    : record.cveContext?.title && record.cveContext.title !== record.value ? `${record.value} · ${record.cveContext.title}` : record.value;
+  function cveSummary(record, compact = false) {
+    const host = el('div', '', 'group-cve-summary');
+    const info = record.cveContext;
+    if (!info) { host.appendChild(el('small', 'Provider descriptions not available here.', 'group-small')); return host; }
+    if (info.title !== record.value) host.appendChild(el('strong', info.title, 'group-cve-title'));
+    const signals = el('div', '', 'group-cve-signals');
+    signals.appendChild(el('span', info.knownExploited ? 'CISA KEV · known exploited' : 'Known exploitation not established here', info.knownExploited ? 'has-kev' : ''));
+    if (info.severity) signals.appendChild(el('span', `NVD severity: ${info.severity}`));
+    if (info.rejected) signals.appendChild(el('span', 'NVD record rejected'));
+    host.appendChild(signals);
+    if (!compact) {
+      if (info.product || info.vendor) host.appendChild(el('p', [info.vendor, info.product].filter(Boolean).join(' / '), 'group-small'));
+      const date = info.knownExploited ? info.catalogCheckedAt : info.checkedAt || info.snapshotAt;
+      const dateLabel = info.knownExploited ? 'KEV catalog checked' : info.checkedAt ? 'Detail retrieved' : 'Collection';
+      host.appendChild(el('small', `${info.sources} · ${dateLabel}: ${Number.isFinite(Date.parse(date)) ? new Date(date).toLocaleString() : 'Unknown'}${info.freshness !== 'current' ? ' · Retained context; freshness not established' : ''}`, 'group-small'));
+    }
+    return host;
+  }
+  function ensureCveContext() {
+    const needed = state.view === 'overview' || state.view === 'cves' || (state.view === 'graph' && state.mapKind === 'cves');
+    const note = $('[data-cve-context-status]');
+    note.hidden = !needed;
+    if (!needed) return;
+    if (cveContextState === 'idle') {
+      cveContextState = 'loading';
+      service.loadCveContext().then((result) => {
+        cveContextState = result.collectionAvailable || result.officialAvailable ? 'ready' : 'unavailable';
+        render();
+      }).catch(() => { cveContextState = 'unavailable'; render(); });
+    }
+    note.textContent = cveContextState === 'loading' ? 'Loading CVE descriptions; group evidence is already available.'
+      : cveContextState === 'unavailable' ? 'CVE descriptions are unavailable. Reported group associations remain available.'
+      : 'Exploitation evidence comes from CISA KEV; severity comes from NVD. Ransomware.live reports group links separately.';
+  }
   const plainText = (value) => String(value || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/\(Citation:[^)]+\)/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   function techniqueContext(record) {
@@ -164,9 +199,11 @@
       shortlist.appendChild(el('p', `Six groups with the most records shown. Search above to explore any of ${model.groups.size} groups. Record volume is not a risk ranking.`, 'group-small'));
     }
     const cveList = $('[data-overview-cves]'); cveList.replaceChildren();
-    const cves = records.filter((r) => r.kind === 'cves');
+    const cves = core.filter(model, { group: state.group, kind: 'cves' });
     cves.slice(0, 5).forEach((r) => {
-      const row = el('div', '', 'group-short-row'); row.append(button(r.value, () => navigate({ view: 'cves', q: r.value, coverage: 'all' })), el('span', coverageLabel(r), 'group-small')); cveList.appendChild(row);
+      const row = el('div', '', 'group-short-row');
+      row.append(button(r.value, () => navigate({ view: 'cves', q: r.value, coverage: 'all' })), cveSummary(r, true));
+      cveList.appendChild(row);
     });
     if (!cves.length) cveList.appendChild(el('p', 'No reported CVEs for this selection.', 'group-small'));
     else cveList.appendChild(button(`Explore ${cves.length} CVEs →`, () => navigate({ view: 'cves', q: '', coverage: 'all' })));
@@ -182,7 +219,7 @@
     $('[data-coverage-label]').hidden = kind === 'ttps'; $('[data-type-label]').hidden = kind !== 'iocs';
     $('[data-record-type]').value = state.type;
     $('[data-record-search]').value = state.q;
-    $('[data-record-search]').placeholder = kind === 'ttps' ? 'Technique name, ID or tactic…' : kind === 'cves' ? 'CVE ID…' : 'IP, domain, URL or hash…';
+    $('[data-record-search]').placeholder = kind === 'ttps' ? 'Technique name, ID or tactic…' : kind === 'cves' ? 'CVE, product, vendor or description…' : 'IP, domain, URL or hash…';
     const records = core.filter(model, { group: state.group, kind, query: state.q, coverage: state.coverage, type: kind === 'iocs' ? state.type : '' });
     const pages = Math.ceil(records.length / 20); page = Math.max(0, Math.min(page, pages - 1));
     $('[data-record-status]').textContent = `${records.length.toLocaleString()} ${labels[kind]}${state.group ? ` linked to ${state.group}` : ' across all groups'} · ${records.length ? '20 records per page.' : 'No matches. Try another group or clear the filters.'}`;
@@ -191,6 +228,7 @@
       const row = el('tr'); const value = el('td'); value.append(el('code', r.value), el('small', r.type, 'group-small'));
       if (r.name) value.appendChild(el('strong', r.name, 'group-technique-name'));
       if (r.kind === 'ttps') value.appendChild(techniqueContext(r));
+      if (r.kind === 'cves') value.appendChild(cveSummary(r));
       const groups = el('td'); groups.appendChild(groupLinks(r.groups));
       const actions = el('td'); actions.appendChild(investigate(r));
       actions.appendChild(button('Map connection', () => {
@@ -396,19 +434,7 @@
       const pair = el('div'); pair.append(el('dt', label), el('dd', value)); facts.appendChild(pair);
     }
     host.appendChild(facts);
-    if (record.kind === 'cves') {
-      const context = el('section', '', 'group-map-cve-context'); host.appendChild(context);
-      cveSignalsPromise ||= fetch('cve_signals.json', { cache: 'no-cache' })
-        .then((response) => { if (!response.ok) throw new Error('CVE context unavailable'); return response.json(); })
-        .catch((error) => { cveSignalsPromise = undefined; throw error; });
-      cveSignalsPromise.then((signals) => {
-        if (!context.isConnected) return;
-        const info = core.officialCveContext(signals, record.value);
-        if (!info) return;
-        context.append(el('span', 'OFFICIAL CVE CONTEXT', 'group-map-inspector-kicker'), el('strong', info.product),
-          el('p', info.description), el('small', `Detail last retrieved: ${info.checkedAt || 'unknown'} · ${info.freshness === 'current' ? 'Recently retrieved' : 'Retained context; freshness not established'}. Product context does not confirm named-group use.`));
-      }).catch(() => { context.remove(); });
-    }
+    if (record.kind === 'cves') host.appendChild(cveSummary(record));
     host.appendChild(el('h3', 'Where it is reported on this map', 'group-map-inspector-heading'));
     const mapped = [graph.group, ...graph.visibleGroups].filter((name) => record.groups.includes(name));
     const list = el('ul', '', 'group-map-group-list');
@@ -476,7 +502,10 @@
     else if (state.view === 'overview') renderOverview();
     else if (state.view === 'changes') renderChanges();
     else if (state.view !== 'graph') renderRecords();
+    ensureCveContext();
   }
+  window.addEventListener('swiftioc:technique-context', () => { if (model) render(); });
+  $('[data-page-retry]').addEventListener('click', () => location.reload());
   service.ready.then((result) => {
     model = result;
     const freshness = window.SwiftIOCCore.evidenceFreshness(model.generatedAt, 48);
@@ -538,5 +567,8 @@
         nodes, edges }, null, 2)], { type: 'application/json' });
       const href = URL.createObjectURL(blob); const a = link('', href); a.download = 'swiftioc-group-map.json'; a.click(); setTimeout(() => URL.revokeObjectURL(href), 1000);
     });
-  }).catch(() => { $('[data-page-status]').textContent = 'Group evidence could not be loaded. Reload this page to try again, or return to the intelligence desk.'; });
+  }).catch(() => {
+    $('[data-page-status]').textContent = 'Group evidence could not be loaded. Other intelligence remains available.';
+    $('[data-page-retry]').hidden = false;
+  });
 })();

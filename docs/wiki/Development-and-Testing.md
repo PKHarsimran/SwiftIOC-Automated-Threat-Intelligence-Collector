@@ -8,7 +8,7 @@ ruff check .
 pyright
 python -m swiftioc --self-test
 pytest -q
-node --test public/assets/dashboard-core.test.js public/assets/group-intel-core.test.js public/assets/snapshot-loader.test.js
+node --test public/assets/dashboard-core.test.js public/assets/group-intel-core.test.js public/assets/group-intel-loader.test.js public/assets/snapshot-loader.test.js
 ```
 
 Python 3.10+ is the project target. Frontend tests require Node.js. On Windows, use the corresponding executables under `.venv\Scripts\` if the environment is not activated.

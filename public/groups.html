@@ -7,8 +7,8 @@
     <title>Group intelligence — SwiftIOC</title>
     <meta name="description" content="Explore ransomware group associations with IOCs, CVEs and ATT&CK techniques. Trace shared reporting with the SwiftIOC evidence map." />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="assets/styles.css?v=62" />
-    <link rel="stylesheet" href="assets/groups.css?v=62" />
+    <link rel="stylesheet" href="assets/styles.css?v=63" />
+    <link rel="stylesheet" href="assets/groups.css?v=63" />
   </head>
   <body data-ioc-root=".">
     <a class="skip-link" href="#group-content">Skip to group evidence</a>
@@ -23,6 +23,7 @@
           <div class="group-hero-actions"><a class="button ghost" href="index.html">← Intelligence desk</a></div>
         </header>
         <div class="group-page-status" data-page-status role="status">Loading group evidence…</div>
+        <button type="button" class="button ghost" data-page-retry hidden>Reload group evidence</button>
         <noscript><p>Enable JavaScript to explore the map, or <a href="group_evidence.json">download the evidence snapshot</a>.</p></noscript>
         <div data-explorer hidden>
           <form class="group-picker" data-group-form>
@@ -41,6 +42,7 @@
             <button type="button" data-view="ttps" aria-pressed="false">Techniques</button>
             <button type="button" data-view="graph" aria-pressed="false">Evidence map</button>
           </nav>
+          <p class="group-small group-context-note" data-cve-context-status role="status" hidden></p>
           <section data-panel="overview" aria-label="Group intelligence overview">
             <div class="group-metrics" data-overview-metrics></div>
             <div class="group-overview-grid">
@@ -86,10 +88,10 @@
       <footer class="site-footer"><span>SwiftIOC / Open-source threat intelligence</span><a href="index.html">Back to the intelligence desk</a></footer>
     </div>
     <script defer src="assets/snapshot-loader.js?v=3"></script>
-    <script defer src="assets/dashboard-core.js?v=62"></script>
-    <script defer src="assets/group-intel-core.js?v=62"></script>
-    <script defer src="assets/group-intel.js?v=49"></script>
+    <script defer src="assets/dashboard-core.js?v=63"></script>
+    <script defer src="assets/group-intel-core.js?v=63"></script>
+    <script defer src="assets/group-intel.js?v=50"></script>
     <script defer src="assets/vendor/cytoscape-3.34.3/cytoscape.min.js"></script>
-    <script defer src="assets/groups.js?v=62"></script>
+    <script defer src="assets/groups.js?v=63"></script>
   </body>
 </html>

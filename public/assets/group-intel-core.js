@@ -46,12 +46,60 @@
     return { groups, records, byGroup, byIdentity, generatedAt: data.generated_at, history: data.evidence_history || null,
       groupsWithoutIocCollection: Number.isInteger(data.groups_without_ioc_endpoint) ? data.groups_without_ioc_endpoint : null };
   }
+  function attachGuidance(model, guidance) {
+    if (guidance?.schema_version !== 1 || !guidance.techniques || typeof guidance.techniques !== 'object') return false;
+    for (const record of model.records) if (record.kind === 'ttps') {
+      const detail = guidance.techniques[record.value];
+      record.name = typeof detail?.name === 'string' ? detail.name : '';
+      record.tactics = Array.isArray(detail?.tactics) ? detail.tactics.filter((value) => typeof value === 'string') : [];
+      record.detail = detail || null;
+      record.guidanceAt = guidance.generated_at || null;
+    }
+    return true;
+  }
+  function attachCveContext(model, collection, signals) {
+    const valid = collection?.schema_version === 1 && Array.isArray(collection.items) && collection.items.length <= 10000;
+    const items = new Map((valid ? collection.items : []).filter((item) => item && typeof item.cve_id === 'string'
+      && /^CVE-\d{4}-\d{4,19}$/.test(item.cve_id)).map((item) => [item.cve_id, item]));
+    const text = (value) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
+    const excerpt = (value) => value.length > 160 ? `${value.slice(0, 157).replace(/\s+\S*$/, '')}…` : value;
+    let detailed = 0;
+    for (const record of model.records) if (record.kind === 'cves') {
+      const item = items.get(record.value.toUpperCase());
+      const official = officialCveContext(signals, record.value.toUpperCase());
+      if (!item && !official) { record.cveContext = null; continue; }
+      const report = (value) => value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+      const kev = report(item?.reports?.cisa_kev);
+      const nvd = report(item?.reports?.nvd);
+      const title = text(item?.title);
+      const description = text(item?.description) || official?.description || '';
+      const knownExploited = item?.exploitation_status === 'known_exploited' && kev && typeof kev === 'object'
+        && !Array.isArray(kev) && Object.keys(kev).length > 0;
+      const facts = item ? evidence.vulnerabilityFacts(item) : null;
+      record.cveContext = {
+        title: title && title !== item?.cve_id ? title : excerpt(description) || record.value,
+        description, vendor: text(kev?.vendor), product: text(kev?.product), severity: text(nvd?.severity),
+        knownExploited: Boolean(knownExploited), added: facts?.added ?? null, rejected: facts?.rejected || false,
+        sources: item ? [kev ? 'CISA KEV' : '', nvd ? 'NVD' : ''].filter(Boolean).join(' / ') || 'Published CVE report' : 'Official CVE record',
+        snapshotAt: item ? collection.generated_at : null,
+        catalogCheckedAt: knownExploited ? text(kev.catalog_checked_at) || null : null,
+        checkedAt: !item ? official.checkedAt : null,
+        freshness: !item ? official.freshness : knownExploited ? evidence.evidenceFreshness(kev.catalog_checked_at, 48) : evidence.evidenceFreshness(collection.generated_at, 48),
+      };
+      detailed++;
+    }
+    return { collectionAvailable: valid, officialAvailable: signals?.schema_version === 1 && Boolean(signals.items), detailed };
+  }
+  const compareCves = (a, b) => Number(b.cveContext?.knownExploited || false) - Number(a.cveContext?.knownExploited || false)
+    || (b.cveContext?.knownExploited ? (b.cveContext.added ?? 0) - (a.cveContext?.added ?? 0) : 0)
+    || b.groups.length - a.groups.length || a.value.localeCompare(b.value);
   function filter(model, { group = '', kind = 'cves', query = '', coverage = 'all', type = '' } = {}) {
     const term = query.trim().toLowerCase();
-    return (group ? model.byGroup.get(group) || [] : model.records).filter((r) =>
+    const matches = (group ? model.byGroup.get(group) || [] : model.records).filter((r) =>
       r.kind === kind && (!type || r.type === type) && (!term || (kind === 'cves' && /^cve-\d{4}-\d{4,19}$/.test(term) ? r.value.toLowerCase() === term :
-        (kind === 'iocs' ? identity(r.value, r.type).includes(identity(query, r.type)) : `${r.value} ${r.name || ''} ${(r.tactics || []).join(' ')}`.toLowerCase().includes(term)))) &&
+        (kind === 'iocs' ? identity(r.value, r.type).includes(identity(query, r.type)) : `${r.value} ${r.name || ''} ${(r.tactics || []).join(' ')} ${r.cveContext?.title || ''} ${r.cveContext?.vendor || ''} ${r.cveContext?.product || ''} ${r.cveContext?.description || ''}`.toLowerCase().includes(term)))) &&
       (kind === 'ttps' || coverage === 'all' || (coverage === 'matched' ? r.matched : !r.matched)));
+    return kind === 'cves' ? matches.sort(compareCves) : matches;
   }
   function graph(model, group, kind = 'cves', selectedKey = '') {
     const all = filter(model, { group, kind });
@@ -92,5 +140,5 @@
     return { product: product || 'Official CVE record', description: excerpt,
       checkedAt: official.checked_at || null, freshness: evidence.evidenceFreshness(official.checked_at) };
   }
-  return { build, filter, graph, identity, receipt, officialCveContext };
+  return { build, filter, graph, identity, receipt, officialCveContext, attachGuidance, attachCveContext };
 });
