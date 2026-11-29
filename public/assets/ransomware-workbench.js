@@ -88,7 +88,7 @@
       let receiptText = '';
       if (item.record.kind === 'iocs') {
         const receipt = groupCore.receipt(model, item.record, item.record.groups[0]);
-        receiptText = receipt ? `Present in provider snapshots from ${receipt.first_observed || 'an unknown first date'} to ${receipt.last_observed || 'an unknown last date'}. These are collection receipts, not dated attack sightings.` : 'No local first/last collection receipt available.';
+        receiptText = receipt ? `First recorded ${receipt.first_observed || 'unknown'}. Provider confirmed ${receipt.provider_confirmed_at || model.generatedAt}. Local match checked ${receipt.last_match_checked_at || model.history?.checked_at || 'unknown'}. Provider confirmation and local checks have separate dates; neither dates an attack.` : 'No collection receipt available.';
       }
       const details = el('details'); details.append(el('summary', 'Why this score'), el('ul'));
       item.reasons.forEach((reason) => details.lastChild.appendChild(el('li', reason))); body.appendChild(details);
@@ -102,6 +102,7 @@
           const pack = workbench.casePack(model, item.record, {
             decision: candidateDecisions[item.record.key], signal: signals?.items?.[item.record.value],
             signalSnapshotAt: signals?.generated_at || null, buildSpl: window.SwiftIOCCore?.buildSplQuery,
+            publicationGeneration: window.SwiftIOCSnapshot?.generation || null,
           });
           download(pack, `swiftioc-case-${item.record.value.replace(/[^a-z0-9.-]/gi, '_').slice(0, 80)}.json`);
           $('[data-status]').textContent = 'Evidence case exported locally. It does not change the public feed or prove attribution.';

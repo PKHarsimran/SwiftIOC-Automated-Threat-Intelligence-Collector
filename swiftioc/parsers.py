@@ -21,6 +21,7 @@ import json
 import math
 import os
 import re
+import time
 from datetime import datetime, timedelta
 from importlib import import_module
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
@@ -143,7 +144,8 @@ def fetch_cisa_kev(url: str, ref_url: str, source: str, ws: datetime) -> List[In
 
 
 @register_parser("nvd", "nist_nvd", "nist_nvd_recent")
-def fetch_nvd_recent(url: str, ref_url: str, source: str, ws: datetime, *, api_key_env: Optional[str] = None) -> List[Indicator]:
+def fetch_nvd_recent(url: str, ref_url: str, source: str, ws: datetime, *, api_key_env: Optional[str] = None,
+                     page_delay_seconds: float = 0) -> List[Indicator]:
     now = now_utc()
     # The NVD 2.0 API returns the *oldest* CVEs first (startIndex 0), so an
     # unfiltered query yields 1999-era CVEs that the lookback window then drops,
@@ -167,19 +169,21 @@ def fetch_nvd_recent(url: str, ref_url: str, source: str, ws: datetime, *, api_k
             url = parsed._replace(query=urlencode(query, doseq=True)).geturl()
     api_key = os.environ.get(api_key_env) if api_key_env else None
     request_headers = {"apiKey": api_key} if api_key else None
+    if not 0 <= page_delay_seconds <= 10:
+        raise ValueError("NVD page delay must be between 0 and 10 seconds")
     text = ensure_text(_pkg.http_get(url, name=source, headers=request_headers))
     try:
         data = json.loads(text)
-    except json.JSONDecodeError:
-        logger.warning("%s returned invalid JSON", source)
-        return []
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{source} returned invalid JSON") from exc
     records = data.get("vulnerabilities") if isinstance(data, dict) else None
     if not isinstance(records, list):
-        return []
-    # NVD uses offset pagination. The configured page size is 200 but busy
-    # modification windows routinely exceed that, so only consuming the first
+        raise ValueError(f"{source} returned no vulnerability list")
+    # NVD uses offset pagination. Busy modification windows routinely exceed
+    # a single page, so only consuming the first
     # page silently dropped valid CVEs. Keep every page from this bounded time
-    # query while preserving the configured resultsPerPage value.
+    # query while preserving the configured resultsPerPage value. A partial
+    # result is a failed collection: silently publishing it hides missing CVEs.
     if is_nvd_host:
         page_url = urlparse(url)
         page_query = parse_qs(page_url.query)
@@ -188,23 +192,32 @@ def fetch_nvd_recent(url: str, ref_url: str, source: str, ws: datetime, *, api_k
             page_size = int(data.get("resultsPerPage") or page_query.get("resultsPerPage", [len(records)])[0])
             total_results = int(data.get("totalResults") or len(records))
         except (TypeError, ValueError):
-            start_index, page_size, total_results = 0, len(records), len(records)
+            raise ValueError(f"{source} returned invalid pagination metadata") from None
+        if start_index != 0 or total_results < 0 or (total_results and page_size <= 0):
+            raise ValueError(f"{source} cannot establish complete pagination")
         if page_size > 0:
             for next_index in range(start_index + page_size, start_index + total_results, page_size):
+                if page_delay_seconds:
+                    time.sleep(page_delay_seconds)
                 page_query["startIndex"] = [str(next_index)]
                 next_url = page_url._replace(query=urlencode(page_query, doseq=True)).geturl()
                 try:
                     next_data = json.loads(ensure_text(_pkg.http_get(next_url, name=source, headers=request_headers)))
                 except (json.JSONDecodeError, requests.exceptions.RequestException) as exc:
-                    logger.warning("%s pagination stopped at startIndex %d: %s", source, next_index, exc)
-                    break
+                    raise ValueError(f"{source} pagination incomplete at startIndex {next_index}") from exc
                 next_records = next_data.get("vulnerabilities") if isinstance(next_data, dict) else None
                 if not isinstance(next_records, list):
-                    logger.warning("%s returned no vulnerability list at startIndex %d", source, next_index)
-                    break
+                    raise ValueError(f"{source} returned no vulnerability list at startIndex {next_index}")
+                if next_data.get("startIndex", next_index) != next_index or next_data.get("totalResults", total_results) != total_results:
+                    raise ValueError(f"{source} pagination shifted during collection; retry the bounded window")
                 records.extend(next_records)
-                if not next_records:
-                    break
+                if not next_records and len(records) < total_results:
+                    raise ValueError(f"{source} returned an empty page before all results arrived")
+            if len(records) < total_results:
+                raise ValueError(f"{source} pagination incomplete: {len(records)} of {total_results} records")
+            ids = [entry.get("cve", {}).get("id") for entry in records if isinstance(entry, dict) and isinstance(entry.get("cve"), dict)]
+            if len(ids) != len(set(ids)):
+                raise ValueError(f"{source} pagination repeated CVE records")
     out: List[Indicator] = []
 
     def extract_severity(entry: Dict[str, Any]) -> Optional[str]:

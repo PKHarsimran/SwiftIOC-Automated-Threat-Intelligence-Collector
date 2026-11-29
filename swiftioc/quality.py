@@ -28,8 +28,15 @@ def publication_failures(
     stale: Dict[str, int],
     volume_drop: Dict[str, int],
     now: datetime,
+    source_coverage: Dict[str, Dict[str, Any]] | None = None,
+    complete: List[str] | None = None,
 ) -> List[Dict[str, Any]]:
     failures: List[Dict[str, Any]] = []
+    coverage = source_coverage or {}
+    for name in complete or []:
+        state = coverage.get(name, {}).get('state', 'missing')
+        if state not in ('collected', 'empty'):
+            failures.append({'source': name, 'reason': 'incomplete', 'state': state})
     for name in required:
         if counts.get(name, 0) == 0:
             failures.append({'source': name, 'reason': 'empty', 'count': 0})

@@ -29,3 +29,15 @@ def test_quality_checks_handle_time_boundaries_and_volume_baselines():
     assert check(fresh, {'feed': 1250}, {'feed': 2500}, {'feed': 50})[0]['reason'] == 'volume_drop'
     assert check(fresh, volume={'feed': 50}) == []
     assert check(fresh, volume={'typo': 50})[0]['reason'] == 'missing_source'
+
+
+def test_required_complete_source_keeps_previous_snapshot_on_partial_or_failed_run():
+    now = datetime(2026, 10, 6, tzinfo=timezone.utc)
+    def check(state):
+        return publication_failures({'nvd': 2800}, {}, {}, required=[], stale={},
+                                    volume_drop={}, now=now, complete=['nvd'],
+                                    source_coverage={'nvd': {'state': state}})
+    assert check('collected') == []
+    assert check('empty') == []  # A complete zero-result query is valid.
+    for state in ('failed', 'truncated'):
+        assert check(state) == [{'source': 'nvd', 'reason': 'incomplete', 'state': state}]

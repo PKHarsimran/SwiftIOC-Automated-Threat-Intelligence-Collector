@@ -29,6 +29,11 @@
   let cveSignalsPromise;
   let changeLimit = 30;
   const labels = { iocs: 'IOCs', cves: 'CVEs', ttps: 'ATT&CK techniques' };
+  const coverageLabel = (record) => record.kind === 'ttps' ? 'Group behavior'
+    : record.matchStatus === 'retained' ? 'In top feed'
+    : record.matchStatus === 'collected_not_retained' ? 'Collected · outside top feed'
+    : record.matchStatus === 'not_checked' ? 'Outside top feed · archive not checked'
+    : 'No eligible match here';
   function readLocation() {
     if (location.hash === '#group-content') { render(); return; }
     const p = new URLSearchParams(location.hash.slice(1));
@@ -68,12 +73,12 @@
   }
   function evidenceReceipt(record) {
     const details = el('details'); details.appendChild(el('summary', 'Evidence receipt'));
-    details.appendChild(el('p', `Source: ransomware.live · Provider snapshot: ${model.generatedAt}. ${record.kind === 'ttps' ? 'Group-level behavior only.' : record.matched ? 'Exact type/value match in the retained SwiftIOC feed; not independent corroboration.' : 'Research candidate; not automatically promoted into the feed.'}`, 'group-small'));
+    details.appendChild(el('p', `Source: ransomware.live · Provider snapshot: ${model.generatedAt}. ${record.kind === 'ttps' ? 'Group-level behavior only.' : record.matchStatus === 'retained' ? 'Exact type/value match in the retained SwiftIOC feed; not independent corroboration.' : record.matchStatus === 'collected_not_retained' ? 'Exact type/value was collected but fell outside the top-feed cutoff; not automatically promoted.' : record.matchStatus === 'not_checked' ? 'This older snapshot did not check the eligible archive; outside-top-feed status is unknown.' : 'No exact type/value in the retained feed or eligible archive. Source windows, filtering, age, and failures limit coverage.'}`, 'group-small'));
     const names = state.group && record.groups.includes(state.group) ? [state.group] : record.groups;
     names.forEach((name) => {
       const observation = core.receipt(model, record, name);
       const row = el('p', '', 'group-small'); row.appendChild(link(name, `https://ransomware.live/group/${encodeURIComponent(name)}`, true));
-      row.appendChild(document.createTextNode(observation ? ` · First observed locally: ${observation.first_observed} · Last local check: ${observation.last_observed}` : ' · Observation history not available yet.'));
+      row.appendChild(document.createTextNode(observation ? ` · First recorded: ${observation.first_observed} · Provider confirmed: ${observation.provider_confirmed_at || model.generatedAt} · Local match checked: ${observation.last_match_checked_at || model.history?.checked_at || 'unknown'}` : ' · Observation history not available yet.'));
       details.appendChild(row);
     });
     details.appendChild(el('p', 'Local observation dates are not attack dates. This association does not establish current use, local compromise, or independent confirmation.', 'group-small'));
@@ -111,11 +116,14 @@
     for (const kind of ['cves', 'iocs', 'ttps']) {
       const matches = records.filter((r) => r.kind === kind);
       const card = button('', () => navigate({ view: kind, q: '', coverage: 'all', type: '' }), 'group-metric');
-      card.append(el('strong', matches.length.toLocaleString()), el('span', labels[kind]), el('small', kind === 'ttps' ? 'Reported techniques' : `${matches.filter((r) => r.matched).length} also in SwiftIOC`)); metrics.appendChild(card);
+      card.append(el('strong', matches.length.toLocaleString()), el('span', labels[kind]), el('small', kind === 'ttps' ? 'Reported techniques' : `${matches.filter((r) => r.matched).length} in the top feed`)); metrics.appendChild(card);
     }
     const shortlist = $('[data-overview-groups]'); shortlist.replaceChildren();
     $('[data-overview-title]').textContent = state.group ? 'Reported techniques' : 'Start with a group';
     if (state.group) {
+      if (model.groups.get(state.group)?.ioc_endpoint_available === false) {
+        shortlist.appendChild(el('p', 'This group has no IOC endpoint in the provider snapshot. Missing IOCs are an evidence gap, not evidence of no activity.', 'group-small'));
+      }
       const ttps = records.filter((r) => r.kind === 'ttps');
       const chips = el('div', '', 'group-inline-links'); ttps.slice(0, 8).forEach((r) => chips.appendChild(link(r.value, `https://attack.mitre.org/techniques/${r.value.replace('.', '/')}/`, true)));
       shortlist.appendChild(chips);
@@ -134,7 +142,7 @@
     const cveList = $('[data-overview-cves]'); cveList.replaceChildren();
     const cves = records.filter((r) => r.kind === 'cves');
     cves.slice(0, 5).forEach((r) => {
-      const row = el('div', '', 'group-short-row'); row.append(button(r.value, () => navigate({ view: 'cves', q: r.value, coverage: 'all' })), el('span', r.matched ? 'In SwiftIOC' : 'Research candidate', 'group-small')); cveList.appendChild(row);
+      const row = el('div', '', 'group-short-row'); row.append(button(r.value, () => navigate({ view: 'cves', q: r.value, coverage: 'all' })), el('span', coverageLabel(r), 'group-small')); cveList.appendChild(row);
     });
     if (!cves.length) cveList.appendChild(el('p', 'No reported CVEs for this selection.', 'group-small'));
     else cveList.appendChild(button(`Explore ${cves.length} CVEs →`, () => navigate({ view: 'cves', q: '', coverage: 'all' })));
@@ -144,8 +152,8 @@
     const scoped = core.filter(model, { group: state.group, kind, query: state.q, type: kind === 'iocs' ? state.type : '' });
     const matched = scoped.filter((r) => r.matched).length;
     const coverage = $('[data-record-coverage]');
-    coverage.options[1].textContent = `In SwiftIOC (${matched})`; coverage.options[1].disabled = matched === 0;
-    coverage.options[2].textContent = `Research candidates (${scoped.length - matched})`; coverage.options[2].disabled = scoped.length === matched;
+    coverage.options[1].textContent = `In top feed (${matched})`; coverage.options[1].disabled = matched === 0;
+    coverage.options[2].textContent = `Outside top feed (${scoped.length - matched})`; coverage.options[2].disabled = scoped.length === matched;
     coverage.value = state.coverage;
     $('[data-coverage-label]').hidden = kind === 'ttps'; $('[data-type-label]').hidden = kind !== 'iocs';
     $('[data-record-type]').value = state.type;
@@ -163,7 +171,7 @@
         navigate({ view: 'graph', group: state.group || r.groups[0] || '', mapKind: r.kind, evidence: r.key });
       }));
       actions.appendChild(evidenceReceipt(r));
-      row.append(value, el('td', kind === 'ttps' ? 'Group behavior' : r.matched ? 'In SwiftIOC' : 'Research candidate'), groups, actions); body.appendChild(row);
+      row.append(value, el('td', coverageLabel(r)), groups, actions); body.appendChild(row);
     });
     $('[data-page-label]').textContent = `Page ${pages ? page + 1 : 0} of ${pages}`;
     $('[data-prev]').disabled = page === 0; $('[data-next]').disabled = !pages || page + 1 >= pages;
@@ -304,7 +312,7 @@
       const row = el('div', '', 'group-map-relationship-row');
       row.appendChild(button(record.value, () => selectEvidence(record.key), 'group-link-button'));
       const shown = record.groups.filter((name) => name === graph.group || graph.visibleGroups.includes(name));
-      row.appendChild(el('span', `${record.kind === 'ttps' ? 'Group-level technique' : record.matched ? 'In SwiftIOC' : 'Research candidate'} · Reported for ${shown.join(', ')}${record.groups.length > shown.length ? ` · +${record.groups.length - shown.length} outside this map` : ''}`, 'group-small'));
+      row.appendChild(el('span', `${coverageLabel(record)} · Reported for ${shown.join(', ')}${record.groups.length > shown.length ? ` · +${record.groups.length - shown.length} outside this map` : ''}`, 'group-small'));
       host.appendChild(row);
     });
   }
@@ -338,7 +346,7 @@
     const iocLabels = { ipv4: 'IPv4 IOC', ipv6: 'IPv6 IOC', domain: 'Domain IOC', url: 'URL IOC', sha256: 'SHA-256 IOC', sha1: 'SHA-1 IOC', md5: 'MD5 IOC' };
     const kindLabel = record.kind === 'cves' ? 'CVE' : record.kind === 'ttps' ? 'ATT&CK technique'
       : Object.hasOwn(iocLabels, record.type) ? iocLabels[record.type] : 'IOC';
-    const coverage = record.kind === 'ttps' ? 'Group-level behavior' : record.matched ? 'Exact SwiftIOC match' : 'No exact SwiftIOC match';
+    const coverage = coverageLabel(record);
     const receipt = core.receipt(model, record, graph.group);
     const shortDate = (value) => {
       const date = new Date(value || '');
@@ -352,7 +360,8 @@
     for (const [label, value] of [
       [record.kind === 'ttps' ? 'Evidence type' : 'Feed status', coverage], ['Reported groups', String(record.groups.length)],
       ['First tracked locally', shortDate(receipt?.first_observed)],
-      ['Last local check', shortDate(receipt?.last_observed)],
+      ['Provider confirmed', shortDate(receipt?.provider_confirmed_at || model.generatedAt)],
+      ['Local match checked', shortDate(receipt?.last_match_checked_at || model.history?.checked_at)],
     ]) {
       const pair = el('div'); pair.append(el('dt', label), el('dd', value)); facts.appendChild(pair);
     }
@@ -394,7 +403,7 @@
     if (!term || !model || state.view !== 'graph') return;
     const matches = core.filter(model, { group: state.group, kind: state.mapKind })
       .filter((record) => record.value.toLowerCase().replaceAll('[.]', '.').includes(term)).slice(0, 8);
-    matches.forEach((record) => host.appendChild(button(`${record.value} · ${record.kind === 'ttps' ? 'Group-level technique' : record.matched ? 'In SwiftIOC' : 'Research candidate'}`,
+    matches.forEach((record) => host.appendChild(button(`${record.value} · ${coverageLabel(record)}`,
       () => { input.value = ''; host.hidden = true; selectEvidence(record.key); }, 'group-map-result')));
     if (!matches.length) host.appendChild(el('p', 'No matching record for this group and evidence type.', 'group-small'));
   }
@@ -411,7 +420,7 @@
     renderMapSummary(graph);
     $('[data-map-legend]').classList.toggle('is-technique', state.mapKind === 'ttps');
     $('[data-map-legend-matched]').hidden = state.mapKind === 'ttps';
-    $('[data-map-legend-candidate]').textContent = state.mapKind === 'ttps' ? 'Group-level technique' : 'Research candidate';
+    $('[data-map-legend-candidate]').textContent = state.mapKind === 'ttps' ? 'Group-level technique' : 'Outside top feed';
     $('[data-map-status]').hidden = graph.total === 0;
     $('[data-map-status]').textContent = `${state.mapKind === 'ttps' ? '' : `${graph.links.length} direct reported links in this map. `}${graph.total > 12 ? 'Search above to bring other records into view. ' : ''}${denseMap && !mapAllLinks ? 'Dense map: focus and selected links are shown; hover a node or turn on All links to reveal the rest. ' : ''}Proximity does not imply collaboration.`;
     $('[data-map-toolbar]').hidden = !graph.total;

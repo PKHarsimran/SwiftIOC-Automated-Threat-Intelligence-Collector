@@ -38,3 +38,17 @@ def test_history_retention_expires_old_events_and_tombstones():
     update_history(empty, empty, "2026-09-01T00:00:00+00:00")
     assert empty["evidence_history"]["events"] == []
     assert empty["evidence_history"]["observations"] == {}
+
+
+def test_cache_rechecks_do_not_advance_provider_receipts_and_repair_legacy_dates():
+    data = snapshot()
+    data["generated_at"] = "2026-10-18T00:00:00+00:00"
+    update_history(data, None, "2026-10-18T00:00:00+00:00")
+    for item in data["evidence_history"]["observations"].values():
+        item["last_observed"] = "2026-11-29T00:00:00+00:00"
+    update_history(data, data, "2026-11-29T12:00:00+00:00", provider_refreshed=False)
+    for item in data["evidence_history"]["observations"].values():
+        assert item["last_observed"] == data["generated_at"]
+        assert item["provider_confirmed_at"] == data["generated_at"]
+        assert item["last_match_checked_at"] == "2026-11-29T12:00:00+00:00"
+    assert data["evidence_history"]["events"] == []

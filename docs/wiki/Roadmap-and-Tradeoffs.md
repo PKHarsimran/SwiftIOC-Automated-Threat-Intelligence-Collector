@@ -6,11 +6,11 @@ These are prioritized improvements, including bounded first versions now shipped
 
 | Priority | Improvement | Status / remaining acceptance evidence |
 | --- | --- | --- |
-| 1 | Immutable publication generations and one current-manifest pointer | Proposed. Interrupt publication at each write; readers must keep a coherent prior/current generation, including signatures. |
-| 2 | Feed contracts and explicit partial-coverage state | First version distinguishes failed, empty and cap-truncated sources in diagnostics and site health. Upstream pagination completeness and source-specific freshness still need explicit contracts and fixtures. |
+| 1 | Immutable publication generations and one current-manifest pointer | Implemented: hash-checked generations, pre-deployment signatures, pinned browser reads and interrupted-publication tests. Three recent generations retained when the Actions cache is available. |
+| 2 | Feed contracts and explicit partial-coverage state | NVD pagination completeness now gates scheduled publication. Ransomware refreshes have persistent cooldown/budget receipts and separate provider/local timestamps. Expand fixtures as additional adapters change. |
 | 3 | Provider-aware provenance in ranking | Bundled adapter aliases now count by publisher; aggregate/context lists add no bonus. Still measure score/rank changes and support explicit mappings for custom feeds. |
 | 4 | Measured frontend performance budgets | Proposed. Publish benchmark fixture, hardware/browser context, p50/p95 duration and main-thread blocking time. |
-| 5 | Evidence-linked case export | First version shipped for IOC/CVE priority cards, with local reopen and current-snapshot comparison. Immutable generation identity and full case-change history remain open. |
+| 5 | Evidence-linked case export | IOC/CVE exports include a publication-generation identity, separate provider/local receipt dates, local reopen and comparison. Full analyst case-change history remains open. |
 | 6 | Optional collaborative backend | Proposed only. Requires role, retention, privacy, migration and backup/recovery decisions before implementation. |
 
 ## A distinctive product direction

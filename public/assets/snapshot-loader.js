@@ -1,0 +1,74 @@
+/* Pin published data to one integrity-checked generation for this tab. */
+(() => {
+  'use strict';
+  const nativeFetch = window.fetch.bind(window);
+  const base = document.currentScript?.src ? new URL('../', document.currentScript.src) : new URL('./', document.baseURI);
+  const dataFiles = /^(?:iocs\/|collections\/|detections\/|misp\/|diagnostics\/(?:run\.json|collection-attempt\.json|ransomware-provider\.json)|(?:group_evidence|ransomware_context|cve_signals|attack_guidance|badge)\.json$|feed\.xml$)/;
+  const hash = async (bytes) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+    (n) => n.toString(16).padStart(2, '0')).join('');
+  let pinned;
+  const ready = (async () => {
+    const response = await nativeFetch(new URL('snapshot.json', base), { cache: 'no-store' });
+    if (response.status === 404) return null; // Older/local deployments.
+    if (!response.ok) throw new Error('Publication manifest unavailable; reload to retry.');
+    const pointer = await response.json();
+    if (!/^[a-f0-9]{64}$/.test(pointer.generation)
+      || pointer.manifest !== `snapshots/${pointer.generation}/manifest.json`) throw new Error('Invalid publication manifest.');
+    const manifestResponse = await nativeFetch(new URL(pointer.manifest, base), { cache: 'no-cache' });
+    if (!manifestResponse.ok) throw new Error('Pinned publication unavailable; reload to update.');
+    const bytes = await manifestResponse.arrayBuffer();
+    if (await hash(bytes) !== pointer.generation) throw new Error('Publication manifest integrity check failed.');
+    pinned = { ...pointer, files: JSON.parse(new TextDecoder().decode(bytes)).files };
+    return pinned;
+  })();
+  // Only same-origin published data reads are pinned; APIs and static assets
+  // keep the browser's original fetch behavior.
+  window.fetch = async (input, options) => {
+    const url = new URL(input instanceof Request ? input.url : input, document.baseURI);
+    const method = String(options?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+    const name = url.pathname.startsWith(base.pathname) ? url.pathname.slice(base.pathname.length) : '';
+    if (url.origin !== base.origin || method !== 'GET' || !dataFiles.test(name)) return nativeFetch(input, options);
+    const snapshot = await ready;
+    if (!snapshot) return nativeFetch(input, options);
+    const entry = snapshot.files[name];
+    if (!entry) return new Response('Not in this publication generation', { status: 404 });
+    const target = new URL(`snapshots/${snapshot.generation}/${name}`, base);
+    const response = await nativeFetch(input instanceof Request ? new Request(target, input) : target, options);
+    if (!response.ok) throw new Error('Pinned data unavailable; reload to update the publication.');
+    const bytes = await response.arrayBuffer();
+    const actual = await hash(bytes);
+    if (actual !== entry.sha256 && actual !== entry.uncompressed_sha256) throw new Error('Published data integrity check failed.');
+    return new Response(bytes, { status: response.status, statusText: response.statusText, headers: response.headers });
+  };
+  window.SwiftIOCSnapshot = { ready, get generation() { return pinned?.generation || null; } };
+  // Catch once for an accessible status; data fetches still fail closed.
+  ready.catch(() => {});
+  document.addEventListener('DOMContentLoaded', async () => {
+    const bar = document.createElement('p');
+    bar.className = 'publication-status';
+    bar.setAttribute('role', 'status');
+    const anchor = document.querySelector('main') || document.body;
+    anchor.prepend(bar);
+    try {
+      const snapshot = await ready;
+      if (!snapshot) { bar.textContent = 'Local/legacy publication · version manifest unavailable'; return; }
+      const date = (value) => value ? new Date(value).toLocaleString() : 'unavailable';
+      const groupDate = snapshot.components.ransomware_groups;
+      const stale = !groupDate || Date.now() - Date.parse(groupDate) > 48 * 3600000;
+      bar.classList.toggle('is-degraded', stale);
+      bar.textContent = `Feed: ${date(snapshot.generated_at)} · Ransomware evidence: ${date(groupDate)}${stale ? ' · Refresh delayed' : ''} · One publication pinned for this tab.`;
+      const reload = document.createElement('button');
+      reload.type = 'button'; reload.className = 'button ghost'; reload.textContent = 'Load latest publication';
+      reload.addEventListener('click', () => location.reload());
+      bar.append(' ', reload);
+      const response = await window.fetch(new URL('diagnostics/ransomware-provider.json', base));
+      if (response.ok) {
+        const state = await response.json();
+        if (state.retry_at && Date.parse(state.retry_at) > Date.now()) bar.append(` Provider retry after ${date(state.retry_at)}.`);
+      }
+    } catch (error) {
+      bar.classList.add('is-degraded');
+      bar.textContent = error.message || 'Publication unavailable. Reload to retry.';
+    }
+  });
+})();

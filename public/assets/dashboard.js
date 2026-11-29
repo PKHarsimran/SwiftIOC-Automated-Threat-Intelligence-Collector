@@ -927,7 +927,7 @@
         factors.confidence_base + ' + reporting-group bonus ' +
         factors.corroboration_bonus + ', adjusted for ' + age +
         ' using a ' + Math.round(factors.half_life_hours / 24) + '-day half-life. Reporting groups: ' +
-        groups + '. Distinct groups do not prove independent observation.';
+        groups + '. Distinct groups do not prove independent observation. This score is not CVE severity, exploitation evidence, or an automatic block decision.';
     }
     const sourceText = (row?.sourceCount || 0) >= 2
       ? 'listed by ' + row.sourceCount + ' reporting groups (not independent verification)'
@@ -935,10 +935,10 @@
     const age = formatRelativeTimeFromNow(row?.bestTimestamp);
     const freshnessText = age ? ' and last seen ' + age : '';
     if (typeof row?.score === 'number') {
-      return scoreBandLabel(row) + ' confidence: ' + sourceText + freshnessText +
-        '. Score combines source confidence, corroboration, and freshness.';
+      return scoreBandLabel(row) + ' collector relevance: ' + sourceText + freshnessText +
+        '. Score combines source-assigned confidence, reporting groups, and freshness; it is not CVE severity, proof of exploitation, or a block decision.';
     }
-    return scoreBandLabel(row) + ' confidence from the source; a numeric freshness score is not available for this legacy row.';
+    return scoreBandLabel(row) + ' source-assigned confidence; a numeric relevance score is not available for this legacy row.';
   };
 
   /* ==========================================================================
@@ -1730,6 +1730,7 @@
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') return null;
+      if (parsed.generation !== (window.SwiftIOCSnapshot?.generation || null)) return null;
       const { entries, fetchedAt, stats, diag } = parsed;
       if (!Array.isArray(entries) || typeof fetchedAt !== 'number') {
         return null;
@@ -1758,6 +1759,7 @@
       localStorage.setItem(
         DATASET_STORAGE_KEY,
         JSON.stringify({
+          generation: window.SwiftIOCSnapshot?.generation || null,
           entries,
           stats,
           diag: diag || null,
@@ -1877,6 +1879,7 @@
         if (diag.score_bands && typeof diag.score_bands === 'object') {
           stats.scoreBands = diag.score_bands;
         }
+        if (diag.review_basis_counts) stats.reviewBasis = diag.review_basis_counts;
         if (typeof diag.duplicates_removed === 'number') {
           stats.duplicatesRemoved = diag.duplicates_removed;
         }
@@ -2013,6 +2016,7 @@
     previewLimit = DEFAULT_PREVIEW_LIMIT,
     forceRefresh = false,
   } = {}) => {
+    if (window.SwiftIOCSnapshot) await window.SwiftIOCSnapshot.ready;
     const dataset = await resolveDataset({ forceRefresh });
 
     const previewEntries = dataset.previewEntries || [];
@@ -2039,9 +2043,18 @@
     const root = qs('[data-score-distribution]');
     if (!root) return;
 
-    const bands = stats.scoreBands;
+    const bands = stats.reviewBasis || stats.scoreBands;
+    const metaRows = stats.reviewBasis ? [
+      { key: 'known_exploited', label: 'Known exploited CVEs', hint: 'CISA KEV evidence; verify local applicability' },
+      { key: 'multiple_reports', label: 'Multiple reporting groups', hint: 'Distinct publishers; not independent verification' },
+      { key: 'single_report', label: 'Single reporting group', hint: 'A research lead, regardless of numeric score' },
+      { key: 'vulnerability_metadata', label: 'CVE metadata', hint: 'No KEV exploitation evidence attached' },
+      { key: 'context', label: 'Context', hint: 'Aggregate/context membership' },
+    ] : SCORE_BAND_META;
+    const title = qs('.score-distribution-title', root);
+    if (title) title.textContent = stats.reviewBasis ? 'Evidence behind the retained feed' : 'Collector relevance · not severity';
     const total = bands
-      ? SCORE_BAND_META.reduce((sum, b) => sum + (bands[b.key] || 0), 0)
+      ? metaRows.reduce((sum, b) => sum + (bands[b.key] || 0), 0)
       : 0;
 
     if (!bands || total === 0) {
@@ -2058,7 +2071,7 @@
     if (bar) {
       bar.setAttribute(
         'aria-label',
-        SCORE_BAND_META.map((meta) => {
+        metaRows.map((meta) => {
           const count = bands[meta.key] || 0;
           const percent = total ? ((count / total) * 100).toFixed(1) : '0.0';
           return `${meta.label}: ${formatNumber(count)} (${percent}%)`;
@@ -2066,7 +2079,7 @@
       );
     }
 
-    SCORE_BAND_META.forEach((meta, index) => {
+    metaRows.forEach((meta, index) => {
       const count = bands[meta.key] || 0;
       if (!count) return;
       const pct = (count / total) * 100;
@@ -2632,7 +2645,10 @@
         typeof row.score === 'number' ? String(row.score) : normaliseString(row.confidence) || '—';
       const band = document.createElement('span');
       band.className = 'score-band';
-      band.textContent = scoreBandLabel(row);
+      band.textContent = row.raw?.review_basis === 'known_exploited' ? 'KEV evidence'
+        : row.raw?.review_basis === 'vulnerability_metadata' ? 'CVE metadata'
+        : row.type === 'cve' ? 'CVE evidence'
+        : row.sourceCount >= 2 ? 'Multiple reports' : row.sourceCount === 1 ? 'Single report' : 'Context';
       scoreDisplay.append(number, band);
       scoreCell.appendChild(scoreDisplay);
       tr.appendChild(scoreCell);
@@ -5150,7 +5166,13 @@
     let lookupRequest = 0;
     let lookupController = null;
 
-    const normaliseQuery = (value) => refang(normaliseString(value)).toLowerCase();
+    const normaliseQuery = (value) => {
+      const text = refang(normaliseString(value));
+      return /^https?:\/\//i.test(text) ? text.replace(/^(https?:\/\/)([^/?#]*)(.*)$/i, (_, scheme, authority, tail) => {
+        const at = authority.lastIndexOf('@');
+        return scheme.toLowerCase() + authority.slice(0, at + 1) + authority.slice(at + 1).toLowerCase() + tail;
+      }) : text.toLowerCase();
+    };
 
     const renderResult = (state, row, checkedFull) => {
       if (!resultBox) return;
@@ -5269,12 +5291,12 @@
       }
       if (state === 'loading-full') {
         resultBox.textContent =
-          'Not in the top feed — checking the full archive (this downloads the full feed once)…';
+          'Checking the full retained feed and collected-but-not-retained archive…';
         return;
       }
       if (state === 'not-found') {
         resultBox.textContent = checkedFull
-          ? 'Not present in the current SwiftIOC feed. This is not a guarantee that the indicator is benign.'
+          ? 'No exact match in the retained feed or eligible archive for this publication. Source windows and filtering limit coverage; this does not mean safe.'
           : 'Not present in the compact dashboard feed.';
         return;
       }
@@ -5380,7 +5402,14 @@
         if (fullHit) {
           renderResult('found', fullHit, true);
         } else {
-          renderResult('not-found', null, true);
+          const archive = window.SwiftIOCArchive ? await window.SwiftIOCArchive.lookup(needle) : null;
+          if (currentRequest !== lookupRequest) return;
+          if (!archive) throw new Error('Archive coverage unavailable');
+          if (archive.matches.length) {
+            const match = archive.matches[0];
+            resultBox.dataset.state = 'archived';
+            resultBox.textContent = `Collected but not retained in the top feed: ${match.indicator} · ${match.type} · Sources: ${match.source} · Last listed: ${match.last_seen}. This is research evidence; it was not promoted into the review feed.`;
+          } else renderResult('not-found', null, true);
         }
       } catch (error) {
         if (error?.name !== 'AbortError') {

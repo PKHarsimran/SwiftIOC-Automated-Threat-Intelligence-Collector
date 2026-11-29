@@ -4221,3 +4221,16 @@ body:has(.workspace-dock:not([hidden])) .toast { bottom: 6rem; }
 .campaign-node.is-outside-focus, .campaign-edge.is-outside-focus { display: none; }
 .campaign-graph-section[data-campaign-lens="focused"] .campaign-edge.is-connected { stroke-width: 2.6; opacity: 1; }
 .campaign-edge { stroke-linecap: round; }
+.archive-search-form { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; margin: .8rem 0; }
+.archive-search-form label { display: grid; gap: .3rem; flex: 1 1 18rem; }
+.archive-search-form input { width: 100%; }
+.archive-results { display: grid; gap: .4rem; }
+.archive-results p { margin: 0; overflow-wrap: anywhere; }
+.archive-results small { color: var(--text-muted, #aab5ae); }
+.score-seg-known_exploited { background: #dc755d; }
+.score-seg-multiple_reports { background: #5bbbad; }
+.score-seg-single_report { background: #6f97d0; }
+.score-seg-vulnerability_metadata { background: #aa92c5; }
+.score-seg-context { background: #8e9b9b; }
+.publication-status { padding: .7rem 1rem; margin: .7rem 0; border: 1px solid var(--border, #536157); border-radius: .6rem; color: var(--text-muted, #aab5ae); font-size: .85rem; line-height: 1.5; }
+.publication-status.is-degraded { border-color: #c99f56; color: var(--text, #e8eadf); }

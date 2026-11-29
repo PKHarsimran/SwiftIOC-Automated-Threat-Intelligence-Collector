@@ -45,7 +45,9 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          node --test public/assets/dashboard-core.test.js public/assets/inventory-core.test.js public/assets/group-intel-core.test.js public/assets/ransomware-workbench-core.test.js public/assets/today-core.test.js public/assets/sbom-core.test.js
+          node --test public/assets/dashboard-core.test.js public/assets/inventory-core.test.js public/assets/group-intel-core.test.js public/assets/ransomware-workbench-core.test.js public/assets/today-core.test.js public/assets/sbom-core.test.js public/assets/snapshot-loader.test.js
+          node --check public/assets/snapshot-loader.js
+          node --check public/assets/archive-search.js
           node --check public/assets/today.js
           node --check public/assets/group-intel.js
           node --check public/assets/groups.js
@@ -117,6 +119,11 @@ jobs:
             --save-raw-dir _private/diagnostics/raw \
             --diag-json public/diagnostics/run.json \
             --report public/diagnostics/REPORT.md
+
+      - name: Verify coherent publication output
+        run: |
+          python -m swiftioc.snapshot --root public
+          python -m swiftioc.snapshot --root public --verify
 
       - name: Upload diagnostics
         if: always()

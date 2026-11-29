@@ -49,6 +49,14 @@ test('group graph uses direct reported links and keeps IOC, CVE and technique ev
   assert.equal(core.filter(model, { group: 'C', kind: 'ttps' }).length, 0);
   assert.equal(core.filter(model, { kind: 'iocs', coverage: 'matched' }).length, 0);
 });
+test('group evidence preserves collected-but-pruned status separately from feed matches', () => {
+  const data = fixture();
+  data.iocs[0].match_status = 'collected_not_retained';
+  const record = core.build(data).records.find((item) => item.kind === 'iocs');
+  assert.equal(record.matchStatus, 'collected_not_retained');
+  assert.equal(record.matched, false);
+  assert.equal(core.build(fixture()).records.find((item) => item.kind === 'iocs').matchStatus, 'not_checked');
+});
 test('exact lookup associations preserve URL path case', () => {
   const model = core.build(fixture());
   assert.ok(model.byIdentity.has('url:https://example.org/Case'));

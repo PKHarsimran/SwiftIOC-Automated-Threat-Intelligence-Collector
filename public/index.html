@@ -46,7 +46,7 @@
       });
     </script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="assets/styles.css?v=51" />
+    <link rel="stylesheet" href="assets/styles.css?v=60" />
     <link rel="stylesheet" href="assets/today.css?v=49" />
     <script type="application/ld+json">
       {
@@ -126,7 +126,7 @@
             data-fallback-caption="CSV · current snapshot"
             download
           >
-            <span>Download high-confidence CSV</span>
+            <span>Download review CSV</span>
             <small>Current snapshot ↗</small>
           </a>
         </div>
@@ -335,10 +335,10 @@
         </article>
 
         <article class="metric-card metric-card-accent">
-          <p class="metric-label">High-confidence</p>
+          <p class="metric-label">Review feed</p>
           <p class="metric-value" data-stat="high-confidence">—</p>
           <p class="metric-caption" data-stat="high-confidence-caption">
-            Score ≥80 or 2+ reporting groups
+            Stronger signals; NVD-only CVEs excluded
           </p>
         </article>
 
@@ -368,12 +368,13 @@
         aria-label="Score distribution"
       >
         <div class="score-distribution-head">
-          <span class="score-distribution-title">Threat score distribution</span>
+          <span class="score-distribution-title">Collector relevance score · not severity</span>
           <span class="score-legend" data-score-legend></span>
         </div>
         <div class="score-bar" data-score-bar role="img"
           aria-label="Proportion of indicators by score band"></div>
       </section>
+      <p class="discovery-scope">Collector relevance combines source-assigned confidence, reporting groups, and freshness. It is separate from CVE severity and exploitation evidence. “Review feed” means investigate in your own environment, not automatically block.</p>
 
       <section class="delta-strip" data-delta-root hidden aria-labelledby="delta-heading">
         <div class="delta-copy">
@@ -391,6 +392,18 @@
           <a class="button-link" href="iocs/delta.jsonl" download>Event stream</a>
         </div>
       </section>
+
+      <details class="collection-notes" data-archive-root>
+        <summary>Beyond the top feed · exact IOC lookup</summary>
+        <p>Search eligible observations that were collected but did not fit the 10,000-item feed. This archive is a research index, not a blocklist; it is loaded only when you search.</p>
+        <form class="archive-search-form" data-archive-form>
+          <label>Indicator <input data-archive-query maxlength="2048" placeholder="IP, domain, URL, hash, or CVE" autocomplete="off" required /></label>
+          <button type="submit" class="button ghost">Search archive</button>
+        </form>
+        <p data-archive-status role="status">The archive is not loaded until requested.</p>
+        <div data-archive-results class="archive-results"></div>
+        <a href="iocs/archive.jsonl.gz" download>Download compressed archive index</a>
+      </details>
 
       </details>
 
@@ -1143,7 +1156,7 @@
               rel="nofollow"
               download
               title="Review set: score ≥80 or 2+ reporting groups"
-              >★ High-confidence CSV</a>
+              >★ Review CSV</a>
             <a
               class="button-link exports-highlight"
               href="iocs/high_confidence.jsonl"
@@ -1152,7 +1165,7 @@
               rel="nofollow"
               download
               title="Review set: score ≥80 or 2+ reporting groups"
-              >★ High-confidence JSONL</a>
+              >★ Review JSONL</a>
             <a
               class="button-link"
               href="iocs/latest.csv"
@@ -1209,8 +1222,8 @@
             </a>
           </div>
           <p class="panel-footnote">
-            The ★ high-confidence feeds contain only indicators scoring ≥80 or
-            reported by 2+ distinct publisher groups. Review indicators against your
+            The ★ review feeds exclude NVD-only CVEs; NVD metadata alone is not exploitation evidence.
+            Other entries score ≥80 or have 2+ distinct reporting publisher groups. Review indicators against your
             environment before applying blocking rules. All files come from the same SwiftIOC collector run that
             powers the live dashboard above.
           </p>
@@ -1225,8 +1238,9 @@
     </div>
 
     <div class="toast" data-toast role="status" aria-live="polite" aria-atomic="true" hidden></div>
+    <script defer src="assets/snapshot-loader.js?v=1"></script>
     <script defer src="assets/dashboard-core.js?v=52"></script>
-    <script defer src="assets/group-intel-core.js?v=50"></script>
+    <script defer src="assets/group-intel-core.js?v=60"></script>
     <script defer src="assets/group-intel.js?v=48"></script>
     <script defer src="assets/today-core.js?v=50"></script>
     <script defer src="assets/today.js?v=50"></script>
@@ -1234,6 +1248,7 @@
     <script defer src="assets/inventory.js?v=46"></script>
     <script defer src="assets/sbom-core.js?v=1"></script>
     <script defer src="assets/sbom.js?v=1"></script>
-    <script defer src="assets/dashboard.js?v=54"></script>
+    <script defer src="assets/dashboard.js?v=60"></script>
+    <script defer src="assets/archive-search.js?v=2"></script>
   </body>
 </html>

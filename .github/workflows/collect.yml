@@ -47,11 +47,10 @@ jobs:
     name: Collect IOC feeds
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Only the auto-commit step needs write access; this job never touches
-    # Pages or requests an OIDC token — least-privilege vs. the third-party
-    # actions and external feed URLs it runs against.
+    # Sign the exact publication before uploading the Pages artifact.
     permissions:
       contents: write
+      id-token: write
 
     steps:
       - name: Checkout
@@ -66,6 +65,15 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: requirements.txt
+
+      - name: Restore recent immutable publication generations
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            public/snapshots
+            _private/ransomware-cache
+          key: publication-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: publication-v1-${{ github.ref_name }}-
 
       - name: Ensure runtime directories
         shell: bash
@@ -129,6 +137,7 @@ jobs:
         env:
           WINDOW_HOURS: ${{ github.event.inputs.window_hours || '48' }}
           URLHAUS_STATUS: ${{ github.event.inputs.urlhaus_status || 'online' }}
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
           ABUSECH_AUTH_KEY: ${{ secrets.ABUSECH_AUTH_KEY }}
         run: |
           set -Eeuo pipefail
@@ -152,6 +161,7 @@ jobs:
             --persist-feed \
             --max-age-days 30 \
             --max-store 10000 \
+            --fail-if-incomplete nist_nvd_recent \
             --log-file "$DIAG_DIR/run.log" \
             --log-format json \
             --log-file-level DEBUG \
@@ -175,6 +185,9 @@ jobs:
 
       - name: Refresh public CVE signals
         run: python -m swiftioc.cve_signals --feed "$IOC_DIR/latest.jsonl" --groups "$OUT_DIR/group_evidence.json" --output "$OUT_DIR/cve_signals.json"
+
+      - name: Report optional provider health
+        run: python -m swiftioc.provider_state >> "$GITHUB_STEP_SUMMARY"
 
       - name: Refresh ATT&CK detection guidance
         run: python -m swiftioc.attack_guidance --groups "$OUT_DIR/group_evidence.json" --output "$OUT_DIR/attack_guidance.json"
@@ -203,6 +216,30 @@ jobs:
           [ -f "$DIAG_DIR/run.log" ] && tail -n 200 "$DIAG_DIR/run.log" || true
           [ -f "$DIAG_DIR/REPORT.md" ] && tail -n 200 "$DIAG_DIR/REPORT.md" || true
           [ -f "$DIAG_DIR/summary.md" ] && tail -n 200 "$DIAG_DIR/summary.md" || true
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Sign feeds and freeze a coherent publication
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p public/signatures
+          for name in latest.csv latest.jsonl high_confidence.csv high_confidence.jsonl delta.json delta.jsonl; do
+            cosign sign-blob --yes --bundle "public/signatures/$name.sigstore.json" "public/iocs/$name"
+          done
+          python -m swiftioc.snapshot --root public
+          manifest="$(python -c "import json; print(json.load(open('public/snapshot.json'))['manifest'])")"
+          cosign sign-blob --yes --bundle "public/$manifest.sigstore.json" "public/$manifest"
+          python -m swiftioc.snapshot --root public --verify
+
+      - name: Cache complete publication generations
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            public/snapshots
+            _private/ransomware-cache
+          key: publication-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload diagnostics and outputs
         if: always()

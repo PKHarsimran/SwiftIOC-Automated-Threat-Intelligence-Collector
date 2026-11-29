@@ -74,17 +74,20 @@
       && (kind !== 'candidates' || review === 'all' || (decisions[record.key]?.status || 'pending') === review));
     return { records, decisionCounts };
   }
-  function casePack(model, record, { decision = null, signal = null, signalSnapshotAt = null, buildSpl = null } = {}, now = Date.now()) {
+  function casePack(model, record, { decision = null, signal = null, signalSnapshotAt = null, buildSpl = null, publicationGeneration = null } = {}, now = Date.now()) {
     if (!model.records.some((item) => item.key === record?.key) || !['iocs', 'cves'].includes(record.kind)) throw new Error('Select a current IOC or CVE.');
     const receipts = Object.values(model.history?.observations || {}).filter((item) => item.kind === record.kind
       && item.type === record.type && item.value === record.value && record.groups.includes(item.group)).slice(0, 100)
-      .map((item) => ({ group: item.group, first_observed: item.first_observed || null, last_observed: item.last_observed || null, present: item.present === true }));
+      .map((item) => ({ group: item.group, first_observed: item.first_observed || null, last_observed: item.provider_confirmed_at || model.generatedAt,
+        provider_confirmed_at: item.provider_confirmed_at || model.generatedAt,
+        last_match_checked_at: item.last_match_checked_at || model.history?.checked_at || null, present: item.present === true }));
     const ranked = priority(record, model);
     const local = normalizeDecisions({ [record.key]: decision }, now)[record.key] || null;
     const spl = record.kind === 'iocs' && typeof buildSpl === 'function'
       ? buildSpl({ type: record.type, indicator: record.value }, '*', '-7d') : null;
     return { schema_version: 1, case_kind: 'swiftioc-evidence-review', exported_at: new Date(now).toISOString(),
       group_snapshot_at: model.generatedAt, signal_snapshot_at: signalSnapshotAt,
+      publication_generation: publicationGeneration,
       record: { key: record.key, kind: record.kind, type: record.type, value: record.value,
         groups: record.groups.slice(0, 100), matched_retained_feed: record.matched },
       provider: 'ransomware.live', source_links: record.groups.slice(0, 100).map((group) => `https://ransomware.live/group/${encodeURIComponent(group)}`),

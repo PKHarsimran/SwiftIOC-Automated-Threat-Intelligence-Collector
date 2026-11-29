@@ -24,6 +24,8 @@
       if (typeof value !== 'string' || !Array.isArray(item.groups)) continue;
       records.push({ key: `${kind}:${item.type || 'cve'}:${value}`, kind, value,
         type: kind === 'cves' ? 'cve' : item.type, matched: item.in_swiftioc === true,
+        matchStatus: ['retained', 'collected_not_retained', 'not_collected', 'not_checked'].includes(item.match_status)
+          ? item.match_status : item.in_swiftioc === true ? 'retained' : 'not_checked',
         groups: [...new Set(item.groups.filter((name) => groups.has(name)))].sort() });
     }
     techniques.forEach((names, value) => records.push({ key: `ttps:${value}`, kind: 'ttps', type: 'technique', value, groups: [...names].sort(), matched: false }));
@@ -86,8 +88,10 @@
       limitations: ['Reported associations do not establish current use or local compromise.', 'Feed matches are not independent corroboration.',
         'Review field mappings and query cost before running. No results do not prove absence.', 'Techniques describe group behavior, not each IOC. This pack is not an automatic blocklist.'],
       ioc_hunts: records.filter((r) => r.kind === 'iocs').map((r) => ({ indicator: r.value, type: r.type, in_swiftioc: r.matched,
+        match_status: r.matchStatus,
         spl: buildSpl({ indicator: r.value, type: r.type }, index, earliest), evidence: receipt(model, r, group) })),
       cve_checklist: records.filter((r) => r.kind === 'cves').map((r) => ({ cve: r.value, in_swiftioc: r.matched,
+        match_status: r.matchStatus,
         steps: ['Confirm affected products and versions using authoritative advisories.', 'Check your asset inventory and exposure.', 'Verify remediation and investigate relevant logs.'], evidence: receipt(model, r, group) })),
       techniques: records.filter((r) => r.kind === 'ttps').map((r) => ({ id: r.value, reference: `https://attack.mitre.org/techniques/${r.value.replace('.', '/')}/`, evidence: receipt(model, r, group) })) };
   }
