@@ -1995,6 +1995,10 @@
     );
     const signalSelect = qs('[data-preview-highlight]', container);
     const limitSelect = qs('[data-preview-limit]', container);
+    const pageButtons = qs('[data-feed-pages]', container);
+    const previousPage = qs('[data-feed-previous]', container);
+    const nextPage = qs('[data-feed-next]', container);
+    const activeFilters = qs('[data-feed-active]', container);
     const sortSelect = qs('[data-preview-sort-select]', container);
     const searchInput = qs('[data-preview-search]', container);
     const clearButton = qs('[data-preview-clear]', container);
@@ -2036,6 +2040,7 @@
       minScore: 0,
       age: 'all',
       search: '',
+      page: 1,
       limit: defaultPreviewLimit,
       sort: 'score',
       direction: 'desc',
@@ -2048,7 +2053,7 @@
       matches: [],
     };
 
-    const urlKeys = ['type', 'source', 'tag', 'signal', 'score', 'age', 'rows', 'sort', 'dir'];
+    const urlKeys = ['type', 'source', 'tag', 'signal', 'score', 'age', 'rows', 'sort', 'dir', 'feed_page'];
     const readUrl = () => {
       if (dashboardCore) {
         Object.assign(
@@ -2056,12 +2061,14 @@
           dashboardCore.readViewState(
             window.location.search,
             window.location.hash,
-            state.limit
+            defaultPreviewLimit
           )
         );
         return;
       }
       const params = new URLSearchParams(window.location.search);
+      const page = Number(params.get('feed_page'));
+      state.page = Number.isSafeInteger(page) && page > 0 ? page : 1;
       state.type = params.get('type') || 'all';
       state.source = params.get('source') || 'all';
       state.tag = params.get('tag') || 'all';
@@ -2104,6 +2111,7 @@
       if (state.signal !== 'all') url.searchParams.set('signal', state.signal);
       if (state.minScore) url.searchParams.set('score', String(state.minScore));
       if (state.age !== 'all') url.searchParams.set('age', state.age);
+      if (state.page > 1 && (includeSearch || !state.search)) url.searchParams.set('feed_page', String(state.page));
       if (includeSearch || state.limit !== defaultPreviewLimit) {
         url.searchParams.set('rows', String(state.limit));
       }
@@ -2187,13 +2195,12 @@
       setText(qs('[data-preview-newest-relative]', container), newest?.relative ?? '—');
     };
 
-    const updateSummary = (matches, displayed) => {
+    const updateSummary = (matches) => {
       if (!summary.root) return;
       summary.root.hidden = !matches.length;
       if (!matches.length) return;
       const high = matches.filter((row) => effectiveScore(row) >= 80).length;
       const corroborated = matches.filter((row) => row.sourceCount >= 2).length;
-      setText(summary.visible, formatNumber(displayed.length));
       setText(summary.total, formatNumber(matches.length));
       setText(summary.high, formatNumber(high));
       setText(summary.highPct, ((high / matches.length) * 100).toFixed(1) + '%');
@@ -2530,10 +2537,15 @@
       ...(state.ageBands || []),
       state.signal !== 'all',
       Boolean(state.search.trim()),
+      Boolean(state.minScore),
+      state.age !== 'all',
     ].filter(Boolean).length;
 
     const updateActions = () => {
       const count = activeFilterCount();
+      const secondaryCount = count - Number(Boolean(state.search.trim()));
+      activeFilters.hidden = !secondaryCount;
+      activeFilters.textContent = secondaryCount ? secondaryCount + ' applied' : '';
       if (clearButton) clearButton.disabled = !state.rows.length || !count;
       if (filterCount) {
         filterCount.hidden = !count;
@@ -2559,15 +2571,36 @@
       }
     };
 
-    const apply = ({ sync = true } = {}) => {
+    const renderPage = () => {
+      const total = state.matches.length;
+      const pages = Math.max(1, Math.ceil(total / state.limit));
+      state.page = Math.min(state.page, pages);
+      const start = (state.page - 1) * state.limit;
+      const rows = state.matches.slice(start, start + state.limit);
+      render(rows);
+      setText(summary.visible, formatNumber(rows.length));
+      pageButtons.hidden = pages <= 1;
+      previousPage.disabled = state.page <= 1;
+      nextPage.disabled = state.page >= pages;
+      if (total) {
+        const cached = isCacheOrigin(state.origin);
+        setStatus(
+          'Showing ' + formatNumber(start + 1) + '–' + formatNumber(start + rows.length) +
+            ' of ' + formatNumber(total) + ' matching indicators.' + (cached ? ' Cached data is shown.' : ''),
+          cached ? 'stale' : 'ready'
+        );
+      }
+    };
+
+    const apply = ({ sync = true, page = 1 } = {}) => {
+      state.page = page;
       const matches = filteredRows().sort(compare);
       state.matches = matches;
       window.dispatchEvent(new CustomEvent('swiftioc:preview-filtered', {
         detail: { rows: matches, origin: state.origin },
       }));
-      const displayed = matches.slice(0, state.limit);
-      render(displayed);
-      updateSummary(matches, displayed);
+      renderPage();
+      updateSummary(matches);
       updateMeta();
       updateSort();
       updateActions();
@@ -2576,12 +2609,6 @@
         setStatus('No indicators match the current filters.', 'empty');
       } else {
         setView('ready');
-        const cacheNote = isCacheOrigin(state.origin) ? ' Cached data is shown.' : '';
-        setStatus(
-          'Showing ' + formatNumber(displayed.length) + ' of ' +
-            formatNumber(matches.length) + ' matching indicators.' + cacheNote,
-          isCacheOrigin(state.origin) ? 'stale' : 'ready'
-        );
       }
       if (sync) writeUrl();
     };
@@ -2696,7 +2723,7 @@
       state.sourcePool = sourceCount(state.rows);
       populateFacets();
       syncControls();
-      apply({ sync: false });
+      apply({ sync: false, page: state.page });
       if (dataset?.stats) applyStats(dataset.stats, dataset);
     };
 
@@ -2705,6 +2732,7 @@
       container.dataset.loading = 'true';
       container.setAttribute('aria-busy', 'true');
       setControlsDisabled(true);
+      pageButtons.hidden = true;
       setView('loading', forceRefresh ? 'Refreshing indicators…' : 'Loading the latest indicators…');
       setStatus(forceRefresh ? 'Refreshing the feed…' : 'Loading the feed…', 'loading');
       try {
@@ -2721,7 +2749,7 @@
           detail: { rows: [], error: true },
         }));
         render([]);
-        updateSummary([], []);
+        updateSummary([]);
         if (summary.meta) summary.meta.hidden = true;
         setView('error', 'The live feed could not be loaded. Retry or use the CSV export.');
         setStatus('Feed unavailable. Export links remain available.', 'error');
@@ -2776,6 +2804,19 @@
         menu.open = false;
       });
     });
+
+    const changePage = (step) => {
+      const trigger = step < 0 ? previousPage : nextPage;
+      const hadFocus = document.activeElement === trigger;
+      state.page += step;
+      renderPage();
+      writeUrl();
+      if (hadFocus && trigger.disabled) (step < 0 ? nextPage : previousPage).focus();
+      const wrapper = table?.closest('.preview-table-wrapper');
+      if (wrapper) wrapper.scrollTop = 0;
+    };
+    previousPage.addEventListener('click', () => changePage(-1));
+    nextPage.addEventListener('click', () => changePage(1));
 
     limitSelect?.addEventListener('change', () => {
       const limit = Number(limitSelect.value);
@@ -2874,7 +2915,7 @@
       readUrl();
       populateFacets();
       syncControls();
-      apply({ sync: false });
+      apply({ sync: false, page: state.page });
     });
 
     load();

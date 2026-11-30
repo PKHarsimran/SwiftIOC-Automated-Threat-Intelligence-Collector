@@ -1469,6 +1469,36 @@ input.lookup-input:focus-visible {
   justify-content: space-between;
 }
 
+.feed-options > summary {
+  width: fit-content;
+  min-height: 44px;
+  padding: .65rem .3rem;
+  color: var(--text-primary);
+  font-size: .95rem;
+  cursor: pointer;
+}
+.feed-options > summary::marker { color: var(--accent); }
+.feed-options > summary span {
+  margin-inline-start: .5rem;
+  color: var(--accent);
+  font-size: .875rem;
+}
+.feed-options[open] > .toolbar-controls { margin-top: .5rem; }
+.feed-page-bar, .feed-page-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.feed-page-bar { justify-content: space-between; }
+.feed-page-bar .preview-status { margin: 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.feed-page-buttons[hidden] { display: none; }
+.feed-page-buttons button { min-height: 44px; }
+.feed-page-buttons button:disabled { opacity: .55; }
+@media (max-width: 760px) {
+  .feed-options .facet-menu fieldset { position: static; width: 100%; min-width: 0; }
+}
+
 .preview-summary-main {
   display: flex;
   flex-wrap: wrap;

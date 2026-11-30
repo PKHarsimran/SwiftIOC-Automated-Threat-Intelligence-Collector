@@ -42,7 +42,7 @@
       });
     </script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="assets/styles.css?v=64" />
+    <link rel="stylesheet" href="assets/styles.css?v=65" />
     <link rel="stylesheet" href="assets/today.css?v=53" />
     <script type="application/ld+json">
       {
@@ -556,7 +556,7 @@
                 Live IOC preview
               </h2>
               <p class="panel-subtitle">
-                Filter and search the latest SwiftIOC feed.
+                Browse the indicators selected for the current feed preview.
               </p>
             </div>
             <button
@@ -588,127 +588,146 @@
                   autocomplete="off"
                 />
               </div>
-              <div class="toolbar-controls">
-                <details class="facet-menu" data-facet-menu="types">
-                  <summary>
-                    <span>Type</span>
-                    <strong data-facet-summary="types">All types</strong>
-                  </summary>
-                  <fieldset data-facet-options="types" disabled>
-                    <legend class="sr-only">Filter by one or more IOC types</legend>
-                  </fieldset>
-                </details>
+              <details class="feed-options" data-feed-options>
+                <summary>Filters &amp; view options <span data-feed-active hidden></span></summary>
+                <div class="toolbar-controls">
+                  <details class="facet-menu" data-facet-menu="types">
+                    <summary>
+                      <span>Type</span>
+                      <strong data-facet-summary="types">All types</strong>
+                    </summary>
+                    <fieldset data-facet-options="types" disabled>
+                      <legend class="sr-only">Filter by one or more IOC types</legend>
+                    </fieldset>
+                  </details>
 
-                <details class="facet-menu" data-facet-menu="sources">
-                  <summary>
-                    <span>Source</span>
-                    <strong data-facet-summary="sources">All sources</strong>
-                  </summary>
-                  <fieldset data-facet-options="sources" disabled>
-                    <legend class="sr-only">Filter by one or more sources</legend>
-                  </fieldset>
-                </details>
+                  <details class="facet-menu" data-facet-menu="sources">
+                    <summary>
+                      <span>Source</span>
+                      <strong data-facet-summary="sources">All sources</strong>
+                    </summary>
+                    <fieldset data-facet-options="sources" disabled>
+                      <legend class="sr-only">Filter by one or more sources</legend>
+                    </fieldset>
+                  </details>
 
-                <details class="facet-menu" data-facet-menu="tags">
-                  <summary>
-                    <span>Tag</span>
-                    <strong data-facet-summary="tags">All tags</strong>
-                  </summary>
-                  <fieldset data-facet-options="tags" disabled>
-                    <legend class="sr-only">Filter by one or more tags</legend>
-                  </fieldset>
-                </details>
+                  <details class="facet-menu" data-facet-menu="tags">
+                    <summary>
+                      <span>Tag</span>
+                      <strong data-facet-summary="tags">All tags</strong>
+                    </summary>
+                    <fieldset data-facet-options="tags" disabled>
+                      <legend class="sr-only">Filter by one or more tags</legend>
+                    </fieldset>
+                  </details>
 
-                <label class="toolbar-group" for="preview-highlight">
-                  <span>Signal</span>
-                  <select
-                    id="preview-highlight"
-                    data-preview-highlight
+                  <label class="toolbar-group" for="preview-highlight">
+                    <span>Signal</span>
+                    <select
+                      id="preview-highlight"
+                      data-preview-highlight
+                      disabled
+                    >
+                      <option value="all">Everything</option>
+                      <option value="high">High score (≥80)</option>
+                      <option value="corroborated">2+ reporting publishers</option>
+                      <option value="new">New (first seen in 48h)</option>
+                    </select>
+                  </label>
+
+                  <details class="facet-menu" data-facet-menu="scoreBands">
+                    <summary>
+                      <span>Score band</span>
+                      <strong data-facet-summary="scoreBands">Any score</strong>
+                    </summary>
+                    <fieldset data-facet-options="scoreBands" disabled>
+                      <legend class="sr-only">Filter by one or more score bands</legend>
+                      <label><input type="checkbox" value="high" /> High · 80–100</label>
+                      <label><input type="checkbox" value="elevated" /> Elevated · 60–79</label>
+                      <label><input type="checkbox" value="moderate" /> Moderate · 40–59</label>
+                      <label><input type="checkbox" value="aging" /> Aging · below 40</label>
+                    </fieldset>
+                  </details>
+
+                  <details class="facet-menu" data-facet-menu="ageBands">
+                    <summary>
+                      <span>Last seen</span>
+                      <strong data-facet-summary="ageBands">Any time</strong>
+                    </summary>
+                    <fieldset data-facet-options="ageBands" disabled>
+                      <legend class="sr-only">Filter by one or more age ranges</legend>
+                      <label><input type="checkbox" value="day" /> Last 24 hours</label>
+                      <label><input type="checkbox" value="week" /> 1–7 days ago</label>
+                      <label><input type="checkbox" value="month" /> 8–30 days ago</label>
+                      <label><input type="checkbox" value="older" /> More than 30 days</label>
+                      <label><input type="checkbox" value="unknown" /> Unknown age</label>
+                    </fieldset>
+                  </details>
+
+                  <label class="toolbar-group" for="preview-limit">
+                    <span>Rows per page</span>
+                    <select id="preview-limit" data-preview-limit>
+                      <option value="6">6</option>
+                      <option value="12" selected>12</option>
+                      <option value="25">25</option>
+                      <option value="50">50</option>
+                      <option value="100">100</option>
+                    </select>
+                  </label>
+                  <label class="toolbar-group mobile-sort" for="preview-sort-select">
+                    <span>Sort</span>
+                    <select id="preview-sort-select" data-preview-sort-select disabled>
+                      <option value="score:desc">Highest score</option>
+                      <option value="score:asc">Lowest score</option>
+                      <option value="lastSeen:desc">Newest sighting</option>
+                      <option value="lastSeen:asc">Oldest sighting</option>
+                      <option value="sources:desc">Most sources</option>
+                      <option value="sources:asc">Fewest sources</option>
+                      <option value="indicator:asc">Indicator A–Z</option>
+                      <option value="indicator:desc">Indicator Z–A</option>
+                      <option value="type:asc">Type A–Z</option>
+                      <option value="type:desc">Type Z–A</option>
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    class="button ghost clear-filters"
+                    data-preview-clear
                     disabled
                   >
-                    <option value="all">Everything</option>
-                    <option value="high">High score (≥80)</option>
-                    <option value="corroborated">2+ reporting publishers</option>
-                    <option value="new">New (first seen in 48h)</option>
-                  </select>
-                </label>
+                    Clear filters <span data-preview-filter-count hidden></span>
+                  </button>
+                  <button
+                    type="button"
+                    class="button ghost"
+                    data-preview-share
+                    disabled
+                  >
+                    Share view
+                  </button>
+                  <button
+                    type="button"
+                    class="button ghost"
+                    data-preview-download
+                    disabled
+                    title="Download every matching indicator currently loaded in the dashboard preview"
+                  >
+                    Download matching CSV
+                  </button>
+                  <span class="toolbar-export-note" data-preview-download-note>
+                    Exports matching indicators currently loaded in the preview.
+                  </span>
+                </div>
+              </details>
+            </div>
 
-                <details class="facet-menu" data-facet-menu="scoreBands">
-                  <summary>
-                    <span>Score band</span>
-                    <strong data-facet-summary="scoreBands">Any score</strong>
-                  </summary>
-                  <fieldset data-facet-options="scoreBands" disabled>
-                    <legend class="sr-only">Filter by one or more score bands</legend>
-                    <label><input type="checkbox" value="high" /> High · 80–100</label>
-                    <label><input type="checkbox" value="elevated" /> Elevated · 60–79</label>
-                    <label><input type="checkbox" value="moderate" /> Moderate · 40–59</label>
-                    <label><input type="checkbox" value="aging" /> Aging · below 40</label>
-                  </fieldset>
-                </details>
-
-                <details class="facet-menu" data-facet-menu="ageBands">
-                  <summary>
-                    <span>Last seen</span>
-                    <strong data-facet-summary="ageBands">Any time</strong>
-                  </summary>
-                  <fieldset data-facet-options="ageBands" disabled>
-                    <legend class="sr-only">Filter by one or more age ranges</legend>
-                    <label><input type="checkbox" value="day" /> Last 24 hours</label>
-                    <label><input type="checkbox" value="week" /> 1–7 days ago</label>
-                    <label><input type="checkbox" value="month" /> 8–30 days ago</label>
-                    <label><input type="checkbox" value="older" /> More than 30 days</label>
-                    <label><input type="checkbox" value="unknown" /> Unknown age</label>
-                  </fieldset>
-                </details>
-
-                <label class="toolbar-group" for="preview-limit">
-                  <span>Rows</span>
-                  <select id="preview-limit" data-preview-limit>
-                    <option value="6">6</option>
-                    <option value="12" selected>12</option>
-                    <option value="25">25</option>
-                    <option value="50">50</option>
-                    <option value="100">100</option>
-                  </select>
-                </label>
-                <label class="toolbar-group mobile-sort" for="preview-sort-select">
-                  <span>Sort</span>
-                  <select id="preview-sort-select" data-preview-sort-select disabled>
-                    <option value="score:desc">Highest score</option>
-                    <option value="lastSeen:desc">Newest sighting</option>
-                    <option value="sources:desc">Most sources</option>
-                    <option value="indicator:asc">Indicator A–Z</option>
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  class="button ghost clear-filters"
-                  data-preview-clear
-                  disabled
-                >
-                  Clear filters <span data-preview-filter-count hidden></span>
-                </button>
-                <button
-                  type="button"
-                  class="button ghost"
-                  data-preview-share
-                  disabled
-                >
-                  Share view
-                </button>
-                <button
-                  type="button"
-                  class="button ghost"
-                  data-preview-download
-                  disabled
-                  title="Download every matching indicator currently loaded in the dashboard preview"
-                >
-                  Download matching CSV
-                </button>
-                <span class="toolbar-export-note" data-preview-download-note>
-                  Exports matching indicators currently loaded in the preview.
-                </span>
+            <div class="feed-page-bar">
+              <p class="preview-status" data-preview-status role="status" aria-live="polite" aria-atomic="true">
+                Loading indicators…
+              </p>
+              <div class="feed-page-buttons" data-feed-pages role="group" aria-label="Indicator pages" hidden>
+                <button type="button" class="button ghost" data-feed-previous disabled>Previous</button>
+                <button type="button" class="button ghost" data-feed-next disabled>Next</button>
               </div>
             </div>
 
@@ -757,7 +776,7 @@
                     data-preview-total
                     >0</span
                   >
-                  highlighted
+                  on this page
                 </span>
                 <span class="preview-summary-pill">
                   <span data-preview-high>0</span> high-score
@@ -797,16 +816,7 @@
               </div>
             </div>
 
-            <p
-              class="preview-status"
-              data-preview-status
-              data-status="idle"
-              role="status"
-              aria-live="polite"
-              aria-atomic="true"
-            >
-              Preparing live preview…
-            </p>
+
           </div>
         </section>
 
@@ -1064,12 +1074,12 @@
 
     <div class="toast" data-toast role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <script defer src="assets/snapshot-loader.js?v=3"></script>
-    <script defer src="assets/dashboard-core.js?v=63"></script>
+    <script defer src="assets/dashboard-core.js?v=65"></script>
     <script defer src="assets/group-intel-core.js?v=64"></script>
     <script defer src="assets/group-intel.js?v=50"></script>
     <script defer src="assets/activity-core.js?v=1"></script>
     <script defer src="assets/intel-brief.js?v=4"></script>
-    <script defer src="assets/dashboard.js?v=64"></script>
+    <script defer src="assets/dashboard.js?v=65"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>
 </html>

@@ -607,10 +607,12 @@
 
   const readViewState = (search = '', hash = '', defaultLimit = 12) => {
     const params = new URLSearchParams(search);
+    const page = Number(params.get('feed_page'));
     const signal = lower(params.get('signal'));
     const score = Number(params.get('score')) || 0;
     const age = params.get('age') || 'all';
     const state = {
+      page: Number.isSafeInteger(page) && page > 0 ? page : 1,
       types: params.getAll('type').map(lower).filter(Boolean),
       sources: params.getAll('source').map(lower).filter(Boolean),
       tags: params.getAll('tag').map(lower).filter(Boolean),
@@ -650,7 +652,7 @@
 
   const writeViewUrl = (currentUrl, state, includeSearch = false, defaultLimit = 12) => {
     const url = new URL(currentUrl);
-    ['type', 'source', 'tag', 'score_band', 'age_band', 'signal', 'score', 'age', 'rows', 'sort', 'dir']
+    ['type', 'source', 'tag', 'score_band', 'age_band', 'signal', 'score', 'age', 'rows', 'sort', 'dir', 'feed_page']
       .forEach((key) => url.searchParams.delete(key));
     selectedValues(state.types, state.type).forEach((value) =>
       url.searchParams.append('type', value)
@@ -670,6 +672,7 @@
     if (state.signal !== 'all') url.searchParams.set('signal', state.signal);
     if (state.minScore) url.searchParams.set('score', String(state.minScore));
     if (state.age !== 'all') url.searchParams.set('age', state.age);
+    if (state.page > 1 && (includeSearch || !state.search)) url.searchParams.set('feed_page', String(state.page));
     if (includeSearch || state.limit !== defaultLimit) url.searchParams.set('rows', String(state.limit));
     if (state.sort !== 'score') url.searchParams.set('sort', state.sort);
     if (state.direction !== 'desc') url.searchParams.set('dir', state.direction);

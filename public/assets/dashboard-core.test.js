@@ -175,6 +175,16 @@ test('round-trips view state while preserving unrelated parameters', () => {
   assert.equal(parsed.sort, 'lastSeen');
 });
 
+test('shares the feed page with its search and ignores invalid page values', () => {
+  const state = { ...defaults, page: 3, search: 'fixture' };
+  const shared = core.writeViewUrl('https://example.test/', state, true);
+  assert.equal(core.readViewState(shared.search, shared.hash).page, 3);
+  assert.equal(core.writeViewUrl(shared.href, state).searchParams.has('feed_page'), false);
+  for (const value of ['0', '-2', '1.5', 'NaN', '1e100']) {
+    assert.equal(core.readViewState('?feed_page=' + value).page, 1);
+  }
+});
+
 test('round-trips repeated multi-select URL parameters', () => {
   const state = {
     ...defaults,
@@ -618,8 +628,8 @@ test('vulnerability aggregation ranks structured vendors and products determinis
 
 test('page references current asset cache keys', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-  for (const [asset, version] of Object.entries({ 'styles.css': 64, 'today.css': 53, 'intel-brief.js': 4, 'activity-core.js': 1,
-    'dashboard.js': 64, 'dashboard-core.js': 63, 'group-intel.js': 50, 'group-intel-core.js': 64,
+  for (const [asset, version] of Object.entries({ 'styles.css': 65, 'today.css': 53, 'intel-brief.js': 4, 'activity-core.js': 1,
+    'dashboard.js': 65, 'dashboard-core.js': 65, 'group-intel.js': 50, 'group-intel-core.js': 64,
     'snapshot-loader.js': 3, 'archive-search.js': 3 })) {
     assert.ok(html.includes(`assets/${asset}?v=${version}`));
   }
