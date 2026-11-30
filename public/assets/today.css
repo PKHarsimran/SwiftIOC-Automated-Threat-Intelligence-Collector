@@ -4,11 +4,21 @@
 .today-heading a, .today-desk a { color: var(--accent-soft); text-underline-offset: .2em; }
 .today-desk p { color: var(--text-muted); line-height: 1.6; overflow-wrap: anywhere; }
 .today-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: 1.2rem 0 0; }
-.intel-brief-card { min-width: 0; padding: 1.2rem; border: 1px solid var(--border-soft); border-radius: var(--radius-card, .5rem); background: var(--card-bg-soft); }
+.intel-brief-card { display: flex; flex-direction: column; min-width: 0; padding: 1.2rem; border: 1px solid var(--border-soft); border-radius: var(--radius-card, .5rem); background: var(--card-bg-soft); }
 .intel-brief-card h3 { font-size: 1rem; margin: 0 0 .8rem; }
 .intel-brief-card p, .intel-brief-card li { font-size: .9rem; line-height: 1.6; overflow-wrap: anywhere; }
 .intel-brief-card ul { padding-left: 1.2rem; }
 .intel-brief-card .intel-brief-count { color: var(--text-primary); font-weight: 600; }
+.intel-brief-body { display: flex; flex-direction: column; flex: 1; align-items: stretch; gap: .4rem; }
+.intel-brief-card .intel-brief-metric { display: grid; gap: .15rem; margin: .3rem 0 .65rem; line-height: 1.3; }
+.intel-brief-metric strong { color: var(--text-strong); font-size: clamp(2rem, 4vw, 2.6rem); font-weight: 600; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.intel-brief-metric span { color: var(--text-muted); font-size: .9rem; }
+.intel-brief-evidence { color: var(--text-muted); margin: .35rem 0 .6rem; font-size: .85rem; }
+.intel-brief-evidence summary { cursor: pointer; padding: .3rem 0; }
+.intel-brief-evidence p { padding-top: .4rem; }
+.intel-brief-body .intel-brief-action { display: block; margin-top: auto; min-height: 2.75rem; padding: .75rem 0 .2rem; border: 0; border-top: 1px solid var(--border-soft); background: transparent; color: var(--accent-soft); text-decoration: none; text-align: left; font: inherit; font-size: .9rem; cursor: pointer; }
+.intel-brief-action:hover { text-decoration: underline; }
+.intel-brief-action:focus-visible, .intel-brief-evidence summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .intel-brief-card .intel-sector-list { list-style: none; padding: 0; display: grid; gap: .7rem; }
 .intel-sector-list li { display: grid; gap: .25rem; }
 .intel-sector-list meter { width: 100%; height: .6rem; accent-color: var(--accent); }

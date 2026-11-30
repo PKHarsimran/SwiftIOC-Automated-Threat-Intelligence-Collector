@@ -12,11 +12,20 @@
   };
   const link = (parent, text, href) => { const node = add(parent, 'a', text); node.href = href; return node; };
   const timestamp = (value) => Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString() : 'date unavailable';
+  const metric = (parent, value, label, detail = '') => {
+    const node = add(parent, 'p', '', 'intel-brief-metric');
+    add(node, 'strong', value.toLocaleString()); add(node, 'span', label);
+    if (detail) add(parent, 'p', detail, 'intel-brief-count');
+  };
+  const metadata = (parent, text) => {
+    const details = add(parent, 'details', '', 'intel-brief-evidence');
+    add(details, 'summary', 'Evidence & dates'); add(details, 'p', text, 'vulnerability-meta');
+  };
   const cards = new Map();
   for (const [key, title] of [['cves', 'Known exploited vulnerabilities'], ['groups', 'Reported group evidence'], ['activity', 'Ransomware reporting sample']]) {
     const card = add(host, 'article', '', 'intel-brief-card');
     add(card, 'h3', title);
-    const body = add(card, 'div', 'Loading published evidence…');
+    const body = add(card, 'div', 'Loading published evidence…', 'intel-brief-body');
     body.setAttribute('role', 'status');
     cards.set(key, body);
   }
@@ -36,7 +45,7 @@
       .sort((a, b) => (Date.parse(b.reports.cisa_kev.date_added) || 0) - (Date.parse(a.reports.cisa_kev.date_added) || 0)
         || a.cve_id.localeCompare(b.cve_id));
     const recent = rows.filter((item) => { const time = Date.parse(item.reports.cisa_kev.date_added); return Number.isFinite(time) && time <= now && now - time <= 30 * 86400000; });
-    add(body, 'p', `${rows.length.toLocaleString()} retained KEV records · ${recent.length} added in the last 30 days`, 'intel-brief-count');
+    metric(body, rows.length, 'Retained KEV records', `${recent.length} added to KEV in the last 30 days`);
     const list = add(body, 'ul', '');
     rows.filter((item) => window.SwiftIOCCore.evidenceFreshness(item.reports.cisa_kev.date_added, Infinity, now) !== 'unavailable').slice(0, 3).forEach((item) => {
       const li = add(list, 'li', '');
@@ -44,8 +53,8 @@
       add(li, 'span', ` · ${item.reports.cisa_kev.product || item.title || 'Product not supplied'}`);
     });
     if (!rows.length) add(body, 'p', 'No known exploited records in this collection.');
-    add(body, 'p', `Collection: ${timestamp(snapshot.generated_at)}. Catalog addition dates are not attack dates.`, 'vulnerability-meta');
-    link(body, 'Browse vulnerabilities', '#vulnerabilities');
+    metadata(body, `Collection: ${timestamp(snapshot.generated_at)}. Catalog addition dates are not attack dates.`);
+    link(body, 'Browse vulnerabilities', '#vulnerabilities').className = 'intel-brief-action';
   });
   let groupModel;
   let refreshActivityLinks = () => {};
@@ -53,10 +62,11 @@
     groupModel = model; refreshActivityLinks();
     const body = cards.get('groups'); body.replaceChildren();
     const count = (kind) => model.records.filter((record) => record.kind === kind).length.toLocaleString();
-    add(body, 'p', `${model.groups.size.toLocaleString()} groups · ${count('cves')} CVEs · ${count('iocs')} IOCs`, 'intel-brief-count');
+    metric(body, model.groups.size, 'Reported groups', `${count('cves')} CVEs · ${count('iocs')} IOCs`);
     add(body, 'p', 'Explore reported links between groups, indicators, vulnerabilities and ATT&CK techniques.');
-    add(body, 'p', `Provider snapshot: ${timestamp(model.generatedAt)}. Associations do not establish current use or attribution.`, 'vulnerability-meta');
-    link(body, 'Explore group evidence', 'groups.html');
+    add(body, 'p', 'Reported links do not establish current use or attribution.', 'vulnerability-meta');
+    metadata(body, `Provider snapshot: ${timestamp(model.generatedAt)}. Techniques describe group-level behavior and are not automatically linked to each IOC.`);
+    link(body, 'Explore group evidence', 'groups.html').className = 'intel-brief-action';
   }).catch(() => { cards.get('groups').textContent = 'Group evidence is temporarily unavailable. Other intelligence views remain available.'; });
   const base = new URL(document.body.dataset.iocRoot || './', location.href);
   const controller = new AbortController();
@@ -67,7 +77,7 @@
   }).then((data) => {
     const sample = window.SwiftIOCActivity.build(data);
     const body = cards.get('activity'); body.replaceChildren();
-    add(body, 'p', `${sample.total.toLocaleString()} recent victim reports sampled`, 'intel-brief-count');
+    metric(body, sample.total, 'Sampled victim reports');
     const list = add(body, 'ul', '');
     list.className = 'intel-sector-list';
     sample.breakdowns.sectors.slice(0, 3).forEach((sector) => {
@@ -78,7 +88,8 @@
     });
     if (sample.firstDay) add(body, 'p', `Report dates in sample: ${sample.firstDay} to ${sample.lastDay}.`, 'vulnerability-meta');
     if (!sample.breakdowns.sectors.length) add(body, 'p', 'Sector breakdown unavailable in this sample.');
-    add(body, 'p', `Context snapshot: ${timestamp(data.generated_at)}. Reporting sample only; counts do not measure prevalence or forecast attacks.`, 'vulnerability-meta');
+    add(body, 'p', 'Reporting sample only; not a prevalence estimate or forecast.', 'vulnerability-meta');
+    metadata(body, `Context snapshot: ${timestamp(data.generated_at)}. Counts describe the bounded sample of published reports.`);
     const details = document.createElement('details'); details.className = 'intel-activity'; details.id = 'reporting-sample';
     const summary = add(details, 'summary', 'Explore the reporting sample');
     const intro = add(details, 'p', `${sample.total} sampled victim reports from ransomware.live${sample.firstDay ? ` · ${sample.firstDay} to ${sample.lastDay}` : ''}. Independent breakdowns of this sample; changing a view does not filter the other charts.`, 'intel-activity-note');
@@ -142,7 +153,7 @@
     add(details, 'p', 'Reported groups are not confirmed attribution. Group links open existing evidence where an exact group name is available. Sector and country counts describe this sample, not global exposure.', 'intel-activity-note');
     link(details, 'Read the aggregate JSON', 'ransomware_context.json');
     host.after(details);
-    const explore = add(body, 'button', 'Explore sectors, countries and groups', 'button ghost'); explore.type = 'button';
+    const explore = add(body, 'button', 'Explore the reporting sample', 'intel-brief-action'); explore.type = 'button';
     explore.addEventListener('click', () => { details.open = true; summary.focus(); details.scrollIntoView({ behavior: 'instant', block: 'nearest' }); });
   }).catch(() => { cards.get('activity').textContent = 'The reporting sample is temporarily unavailable. Group associations remain available in Groups.'; })
     .finally(() => clearTimeout(contextTimeout));

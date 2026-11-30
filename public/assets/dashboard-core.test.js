@@ -618,8 +618,8 @@ test('vulnerability aggregation ranks structured vendors and products determinis
 
 test('page references current asset cache keys', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-  for (const [asset, version] of Object.entries({ 'styles.css': 63, 'today.css': 52, 'intel-brief.js': 3, 'activity-core.js': 1,
-    'dashboard.js': 63, 'dashboard-core.js': 63, 'group-intel.js': 50, 'group-intel-core.js': 64,
+  for (const [asset, version] of Object.entries({ 'styles.css': 64, 'today.css': 53, 'intel-brief.js': 4, 'activity-core.js': 1,
+    'dashboard.js': 64, 'dashboard-core.js': 63, 'group-intel.js': 50, 'group-intel-core.js': 64,
     'snapshot-loader.js': 3, 'archive-search.js': 3 })) {
     assert.ok(html.includes(`assets/${asset}?v=${version}`));
   }

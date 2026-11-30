@@ -2942,10 +2942,10 @@
       || !groupStatus || !views.length || layoutButtons.length !== 2
       || !exportPack || !filterChips || !insights || !drawer) return;
     const viewHelp = {
-      exploited: 'Confirmed KEV records only, newest catalog additions first. An empty result means this collection has no matching KEV evidence; other CVEs are available in All CVEs.',
+      exploited: 'CISA KEV records, newest catalog additions first. Known exploitation does not establish a current attack.',
       'group-linked': 'CVEs reported by ransomware.live as associated with one or more tracked groups. Associations do not prove current exploitation or local exposure.',
       ransomware: 'CISA KEV records explicitly marked Known for ransomware campaign use. Unknown and unreported values do not qualify.',
-      priority: 'Known exploited first (newest KEV additions), then exploitation reports, then other CVEs. Publication dates order each remaining group.',
+      priority: 'Known exploitation first, then reported exploitation, then other CVEs.',
       kev30: 'Added to CISA KEV in the past 30 days, newest first. Catalog addition is not the date an attack occurred.',
       published7: 'NVD publication dates in the past 7 days, newest first. A newly published CVE is not necessarily exploited.',
       updated7: 'NVD record modifications in the past 7 days, newest first. An edit does not establish a new vulnerability or new exploitation.',
@@ -3048,7 +3048,7 @@
     };
     const renderFilterChips = () => {
       const chips = [];
-      if (view !== 'priority') chips.push(['view', `View: ${views.find((button) => button.dataset.vulnerabilityView === view)?.textContent.trim() || view}`]);
+      if (!['priority', 'exploited', 'group-linked'].includes(view)) chips.push(['view', `View: ${[...extraView.options].find((option) => option.value === view)?.textContent || view}`]);
       if (search.value.trim()) chips.push(['search', `Search: ${search.value.trim()}`]);
       if (filter.value !== 'all') chips.push(['exploitation', `Evidence: ${filter.options[filter.selectedIndex].textContent}`]);
       if (groupFilter.value) chips.push(['group', `Group: ${groupFilter.value}`]);
@@ -3059,6 +3059,9 @@
       if (severityFilter.value !== 'all') chips.push(['severity', `Severity: ${severityFilter.value}`]);
       if (vendorFilter) chips.push(['vendor', `Vendor: ${vendorFilter}`]);
       if (productFilter) chips.push(['product', `Product: ${productFilter}`]);
+      const additionalCount = chips.filter(([key]) => key !== 'view' && key !== 'search').length;
+      const filterCount = qs('[data-vulnerability-filter-count]', root);
+      if (filterCount) { filterCount.hidden = additionalCount === 0; filterCount.textContent = `${additionalCount} applied`; }
       filterChips.hidden = !chips.length;
       filterChips.replaceChildren(...chips.map(([key, label]) => {
         const button = addText(document.createDocumentFragment(), 'button', label, 'vulnerability-filter-chip');

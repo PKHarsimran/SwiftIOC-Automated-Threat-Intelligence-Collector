@@ -2,6 +2,8 @@
 
 SwiftIOC is a read-only intelligence site. Start with a topic or a value; the evidence is available immediately without setup or file imports.
 
+Indicator lookup sits directly below the homepage introduction. The briefing uses large counts for a quick scan; expand **Evidence & dates** on a card for its source timestamp and interpretation notes. On the vulnerability view, secondary controls live in **Filters & group evidence**, while search, applied filters, and results remain easy to reach.
+
 ## Choose a view
 
 | Question | Where to look |
