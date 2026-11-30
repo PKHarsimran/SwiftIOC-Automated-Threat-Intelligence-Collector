@@ -42,7 +42,7 @@
       });
     </script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="assets/styles.css?v=65" />
+    <link rel="stylesheet" href="assets/styles.css?v=66" />
     <link rel="stylesheet" href="assets/today.css?v=53" />
     <script type="application/ld+json">
       {
@@ -371,7 +371,14 @@
           <button type="button" class="button ghost" data-vulnerability-next disabled>Next</button>
         </div>
         <dialog class="vulnerability-drawer" data-vulnerability-drawer aria-labelledby="vulnerability-drawer-title">
-          <header><div><p class="eyebrow">CVE evidence</p><h3 id="vulnerability-drawer-title" data-vulnerability-drawer-title>Vulnerability details</h3></div><button type="button" class="button ghost" data-vulnerability-drawer-close aria-label="Close vulnerability details">Close</button></header>
+          <header>
+            <div><p class="eyebrow">CVE evidence</p><h3 id="vulnerability-drawer-title" data-vulnerability-drawer-title>Vulnerability details</h3></div>
+            <button type="button" class="button ghost" data-vulnerability-drawer-close aria-label="Close vulnerability details">Close</button>
+            <div class="vulnerability-drawer-actions">
+              <button type="button" class="button ghost" data-drawer-copy-id>Copy CVE</button>
+              <button type="button" class="button ghost" data-drawer-copy-link>Copy link</button>
+            </div>
+          </header>
           <div class="vulnerability-drawer-body" data-vulnerability-drawer-body></div>
           <footer><button type="button" class="button ghost" data-vulnerability-drawer-prev>Previous CVE</button><span data-vulnerability-drawer-position></span><button type="button" class="button ghost" data-vulnerability-drawer-next>Next CVE</button></footer>
         </dialog>
@@ -1074,12 +1081,12 @@
 
     <div class="toast" data-toast role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <script defer src="assets/snapshot-loader.js?v=3"></script>
-    <script defer src="assets/dashboard-core.js?v=65"></script>
+    <script defer src="assets/dashboard-core.js?v=66"></script>
     <script defer src="assets/group-intel-core.js?v=64"></script>
     <script defer src="assets/group-intel.js?v=50"></script>
     <script defer src="assets/activity-core.js?v=1"></script>
     <script defer src="assets/intel-brief.js?v=4"></script>
-    <script defer src="assets/dashboard.js?v=65"></script>
+    <script defer src="assets/dashboard.js?v=66"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>
 </html>

@@ -210,6 +210,8 @@
   const showToast = (message) => {
     const toast = qs('[data-toast]');
     if (!toast) return;
+    const host = document.querySelector('dialog[open]') || document.body;
+    if (toast.parentElement !== host) host.appendChild(toast);
     toast.textContent = message;
     toast.hidden = false;
     window.clearTimeout(showToast.timer);
@@ -230,7 +232,7 @@
     textarea.setAttribute('readonly', '');
     textarea.style.position = 'fixed';
     textarea.style.left = '-9999px';
-    document.body.appendChild(textarea);
+    (document.querySelector('dialog[open]') || document.body).appendChild(textarea);
     textarea.select();
     const success = document.execCommand('copy');
     textarea.remove();
@@ -3187,58 +3189,108 @@
         spreadsheetCell(Array.isArray(row[key]) ? row[key].join(';') : row[key])).join(','))].join('\r\n');
       return downloadDetection(csv, formatName === 'splunk' ? 'swiftioc-cve-splunk-lookup.csv' : 'swiftioc-cves.csv', 'text/csv');
     };
+    const groupMapUrl = (record) => {
+      const group = record.groups.includes(groupFilter.value) ? groupFilter.value : record.groups[0];
+      return 'groups.html#' + new URLSearchParams({ view: 'graph', group, mapKind: 'cves', evidence: record.key });
+    };
+    const renderDrawerSignals = (item, external) => {
+      const publicSignal = signalFor(item.cve_id);
+      external.hidden = !publicSignal;
+      if (!publicSignal) return;
+      external.replaceChildren();
+      addText(external, 'summary', 'Additional public CVE signals');
+      if (publicSignal.epss) addText(external, 'p', `FIRST EPSS: ${(publicSignal.epss.probability * 100).toFixed(1)}% estimated chance of observed exploitation activity in the next 30 days (${(publicSignal.epss.percentile * 100).toFixed(1)} percentile). Forecast only—not current exploitation, severity or local risk.`);
+      const official = publicSignal.official_cve;
+      if (official) {
+        const freshness = dashboardCore.evidenceFreshness(official.checked_at);
+        addText(external, 'p', `Official detail last retrieved: ${official.checked_at ? formatTimestampForDisplay(official.checked_at) : 'Unknown'} · ${freshness === 'current' ? 'Recently retrieved' : 'Retained context; freshness not established'}.`, freshness === 'current' ? 'vulnerability-meta' : 'vulnerability-caution');
+        addText(external, 'p', `Official CVE record: ${official.status || 'status unavailable'}${official.updated_at ? ` · updated ${official.updated_at}` : ''}. ${(official.affected || []).slice(0, 5).map((part) => [part.vendor, part.product].filter(Boolean).join(' / ')).filter(Boolean).join('; ') || 'Affected-product details not supplied.'}`);
+        const versions = (official.affected || []).slice(0, 5).flatMap((part) => (part.versions || []).slice(0, 4).map((version) => `${[part.vendor, part.product].filter(Boolean).join(' / ')}: ${version.status || 'status unknown'} ${version.version || ''}${version.lessThan ? ` to <${version.lessThan}` : ''}${version.lessThanOrEqual ? ` to ≤${version.lessThanOrEqual}` : ''}`));
+        if (versions.length) addText(external, 'p', `Reported version statements (verify conditions with vendor): ${versions.join('; ')}`);
+        if (official.cisa_ssvc?.options) addText(external, 'p', `CISA SSVC: ${Object.entries(official.cisa_ssvc.options).map(([key, value]) => `${key} ${value}`).join(' · ')}. This is a separate CISA assessment, not confirmation of the named-group report.`);
+        const officialLink = addText(external, 'a', 'Open official CVE record ↗'); officialLink.href = safeHttpUrl(official.source_url) || `https://www.cve.org/CVERecord?id=${encodeURIComponent(item.cve_id)}`; officialLink.target = '_blank'; officialLink.rel = 'noopener noreferrer';
+      }
+    };
+    const renderDrawerGroup = (item, section, timeline, heading) => {
+      const record = groupEvidence.get(item.cve_id.toLowerCase());
+      section.replaceChildren();
+      section.hidden = !record?.groups.length;
+      if (record?.groups.length) {
+        addText(section, 'h4', 'Reported ransomware groups');
+        const chips = document.createElement('div');
+        chips.className = 'vulnerability-group-chips';
+        record.groups.forEach((group) => {
+          const link = addText(chips, 'a', group);
+          link.href = window.SwiftIOCGroupIntel.url(group, 'cves');
+        });
+        section.appendChild(chips);
+        addText(section, 'p', 'These groups are linked to this CVE in ransomware.live reporting. Current use and local exposure require separate evidence.');
+        addText(section, 'a', 'View CVE on evidence map').href = groupMapUrl(record);
+      }
+      const events = dashboardCore.vulnerabilityTimeline(item, record, observationsFor(record));
+      heading.textContent = 'Evidence timeline · ' + events.length + (events.length === 1 ? ' event' : ' events');
+      timeline.replaceChildren();
+      events.forEach((event) => {
+        const date = new Date(event.time * 1000);
+        const li = document.createElement('li');
+        const time = addText(li, 'time', event.dateOnly || date.toLocaleString());
+        time.dateTime = event.dateOnly || date.toISOString();
+        addText(li, 'strong', event.label);
+        addText(li, 'span', ' · ' + event.source);
+        timeline.appendChild(li);
+      });
+      if (!events.length) addText(timeline, 'li', 'No dated evidence in the current publication.');
+    };
+    let updateOpenDrawerGroup, updateOpenDrawerSignals;
     const buildDrawer = (item) => {
       const facts = dashboardCore.vulnerabilityFacts(item);
-      const record = groupEvidence.get(item.cve_id.toLowerCase()) || null;
-      const publicSignal = signalFor(item.cve_id);
-      const observations = observationsFor(record);
       drawerTitle.textContent = item.cve_id;
       drawerBody.replaceChildren();
       addText(drawerBody, 'p', item.title && item.title !== item.cve_id ? item.title : 'Title not supplied.', 'vulnerability-title');
-      addPriority(drawerBody, item, Date.now() / 1000);
-      const grid = document.createElement('div'); grid.className = 'vulnerability-drawer-grid';
-      [['Severity', item.reports?.nvd?.severity || 'Not supplied'], ['Vendor', item.reports?.cisa_kev?.vendor || 'Not supplied'],
-        ['Product', item.reports?.cisa_kev?.product || 'Not supplied'], ['Exploitation', labels[item.exploitation_status]],
-        ['Reported groups', record?.groups?.length || 0]]
-        .forEach(([label, value]) => { const fact = document.createElement('div'); fact.className = 'vulnerability-drawer-fact'; addText(fact, 'span', label); addText(fact, 'strong', value); grid.appendChild(fact); });
+      const priority = document.createElement('div');
+      drawerBody.appendChild(priority);
+      if (facts.rejected) addText(drawerBody, 'p', 'NVD has rejected this record. Consult the provider record for details.', 'vulnerability-caution');
+      const grid = document.createElement('dl');
+      grid.className = 'vulnerability-drawer-grid';
+      const kev = item.reports?.cisa_kev;
+      const product = [kev?.vendor, kev?.product].filter(Boolean).join(' / ');
+      for (const [label, value] of [
+        ['Exploitation evidence', labels[item.exploitation_status]],
+        ['NVD severity', item.reports?.nvd?.severity || 'Not supplied'],
+        ['Vendor / product', product],
+        ['Added to KEV', kev?.date_added],
+      ]) {
+        if (!value) continue;
+        const fact = document.createElement('div');
+        addText(fact, 'dt', label);
+        addText(fact, 'dd', value);
+        grid.appendChild(fact);
+      }
       drawerBody.appendChild(grid);
-      const actions = document.createElement('div'); actions.className = 'vulnerability-drawer-actions';
-      const copy = addText(actions, 'button', 'Copy CVE', 'button ghost'); copy.type = 'button'; copy.addEventListener('click', () => copyOrPrompt(item.cve_id, 'CVE copied.', 'Copy CVE:'));
-      drawerBody.appendChild(actions);
-      if (facts.rejected) addText(drawerBody, 'p', 'Rejected NVD record: review the provider record before acting.', 'vulnerability-caution');
-      addText(drawerBody, 'h4', 'Description'); addText(drawerBody, 'p', item.description || 'No description supplied.');
-      if (item.reports?.cisa_kev?.required_action) { addText(drawerBody, 'h4', 'CISA required action'); addText(drawerBody, 'p', item.reports.cisa_kev.required_action); }
-      if (publicSignal) {
-        const external = document.createElement('section'); external.className = 'today-evidence-profile';
-        addText(external, 'h4', 'Additional public CVE signals');
-        if (publicSignal.epss) addText(external, 'p', `FIRST EPSS: ${(publicSignal.epss.probability * 100).toFixed(1)}% estimated chance of observed exploitation activity in the next 30 days (${(publicSignal.epss.percentile * 100).toFixed(1)} percentile). Forecast only—not current exploitation, severity or local risk.`);
-        const official = publicSignal.official_cve;
-        if (official) {
-          const freshness = dashboardCore.evidenceFreshness(official.checked_at);
-          addText(external, 'p', `Official detail last retrieved: ${official.checked_at ? formatTimestampForDisplay(official.checked_at) : 'Unknown'} · ${freshness === 'current' ? 'Recently retrieved' : 'Retained context; freshness not established'}.`, freshness === 'current' ? 'vulnerability-meta' : 'vulnerability-caution');
-          addText(external, 'p', `Official CVE record: ${official.status || 'status unavailable'}${official.updated_at ? ` · updated ${official.updated_at}` : ''}. ${(official.affected || []).slice(0, 5).map((part) => [part.vendor, part.product].filter(Boolean).join(' / ')).filter(Boolean).join('; ') || 'Affected-product details not supplied.'}`);
-          const versions = (official.affected || []).slice(0, 5).flatMap((part) => (part.versions || []).slice(0, 4).map((version) => `${[part.vendor, part.product].filter(Boolean).join(' / ')}: ${version.status || 'status unknown'} ${version.version || ''}${version.lessThan ? ` to <${version.lessThan}` : ''}${version.lessThanOrEqual ? ` to ≤${version.lessThanOrEqual}` : ''}`));
-          if (versions.length) addText(external, 'p', `Reported version statements (verify conditions with vendor): ${versions.join('; ')}`);
-          if (official.cisa_ssvc?.options) addText(external, 'p', `CISA SSVC: ${Object.entries(official.cisa_ssvc.options).map(([key, value]) => `${key} ${value}`).join(' · ')}. This is a separate CISA assessment, not confirmation of the named-group report.`);
-          const officialLink = addText(external, 'a', 'Open official CVE record ↗'); officialLink.href = safeHttpUrl(official.source_url) || `https://www.cve.org/CVERecord?id=${encodeURIComponent(item.cve_id)}`; officialLink.target = '_blank'; officialLink.rel = 'noopener noreferrer';
-        }
-        drawerBody.appendChild(external);
+      addText(drawerBody, 'h4', 'Description');
+      addText(drawerBody, 'p', item.description || 'No description supplied.');
+      const groupSection = document.createElement('section');
+      groupSection.className = 'drawer-group-evidence';
+      drawerBody.appendChild(groupSection);
+      if (kev?.required_action) {
+        addText(drawerBody, 'h4', 'CISA required action');
+        addText(drawerBody, 'p', kev.required_action);
       }
-      addText(drawerBody, 'h4', 'Evidence timeline');
-      const timeline = document.createElement('ol'); timeline.className = 'vulnerability-timeline';
-      dashboardCore.vulnerabilityTimeline(item, record, observations).forEach((event) => {
-        const li = document.createElement('li'); const time = addText(li, 'time', new Date(event.time * 1000).toLocaleString());
-        time.dateTime = new Date(event.time * 1000).toISOString(); addText(li, 'strong', event.label); addText(li, 'span', ` · ${event.source}`); timeline.appendChild(li);
-      });
-      if (!timeline.childElementCount) addText(timeline, 'li', 'No valid provider timeline dates are available.');
-      drawerBody.appendChild(timeline);
-      if (record?.groups?.length) {
-        addText(drawerBody, 'h4', 'Reported ransomware group associations');
-        const chips = document.createElement('div'); chips.className = 'vulnerability-group-chips';
-        record.groups.forEach((group) => { const link = addText(chips, 'a', group); link.href = window.SwiftIOCGroupIntel.url(group, 'cves'); });
-        drawerBody.appendChild(chips);
-        addText(drawerBody, 'p', 'Reported association only; this does not establish active exploitation, attribution, or exposure in your environment.');
-      }
+      const history = document.createElement('details');
+      const heading = addText(history, 'summary', 'Evidence timeline');
+      const timeline = document.createElement('ol');
+      timeline.className = 'vulnerability-timeline';
+      history.appendChild(timeline);
+      const external = document.createElement('details');
+      drawerBody.append(history, external);
+      updateOpenDrawerGroup = () => {
+        priority.replaceChildren();
+        addPriority(priority, item, Date.now() / 1000);
+        renderDrawerGroup(item, groupSection, timeline, heading);
+      };
+      updateOpenDrawerSignals = () => renderDrawerSignals(item, external);
+      updateOpenDrawerGroup();
+      updateOpenDrawerSignals();
       addReport(drawerBody, 'CISA KEV evidence & action', item.reports?.cisa_kev, [
         ['vendor', 'Vendor'], ['product', 'Product'], ['description', 'CISA description'], ['date_added', 'Added to catalog'],
         ['catalog_checked_at', 'Catalog checked'], ['required_action', 'Required action'], ['due_date', 'Federal directive due date'], ['ransomware_use', 'Known ransomware campaign use'], ['notes', 'Notes'],
@@ -3248,9 +3300,6 @@
       ]);
       if (!item.reports?.cisa_kev && !item.reports?.nvd && safeHttpUrl(item.reference)) {
         const link = addText(drawerBody, 'a', 'Open authoritative CVE record ↗'); link.href = safeHttpUrl(item.reference); link.target = '_blank'; link.rel = 'noopener noreferrer';
-      }
-      if (record) {
-        const link = addText(drawerBody, 'a', 'Open group evidence map ↗'); link.href = `groups.html#${new URLSearchParams({ view: 'cves', q: item.cve_id })}`;
       }
       addText(drawerBody, 'p', `Sources: ${(item.sources || []).join(', ') || 'Not supplied'}`, 'vulnerability-meta');
     };
@@ -3439,8 +3488,8 @@
           if (first.length || last.length) addText(evidence, 'p', `First observed locally: ${first.length ? new Date(Math.min(...first)).toLocaleString() : 'Unknown'} · Last confirmed in snapshot: ${last.length ? new Date(Math.max(...last)).toLocaleString() : 'Unknown'}.`);
           if (groupRecord.recentChange) addText(evidence, 'p', `${groupRecord.recentChange.action === 'returned' ? 'Association returned' : groupRecord.recentChange.action === 'added' ? 'Association added' : 'Now matches SwiftIOC'}: ${new Date(groupRecord.recentChange.at).toLocaleString()} (${groupRecord.recentChange.group}).`);
           addText(evidence, 'p', 'Reported association only; this does not establish active exploitation or exposure in your environment.');
-          const mapLink = addText(evidence, 'a', 'Open CVE in group evidence map ↗');
-          mapLink.href = `groups.html#${new URLSearchParams({ view: 'cves', q: item.cve_id })}`;
+          const mapLink = addText(evidence, 'a', 'View CVE on evidence map');
+          mapLink.href = groupMapUrl(groupRecord);
           [...evidence.children].filter((child) => child !== evidence.firstElementChild).forEach((child) => evidenceBody.appendChild(child));
           evidence.appendChild(evidenceBody);
           card.appendChild(evidence);
@@ -3607,6 +3656,14 @@
     };
     window.addEventListener('hashchange', reviewLinkedCve);
     qs('[data-vulnerability-drawer-close]', root).addEventListener('click', () => drawer.close());
+    qs('[data-drawer-copy-id]', drawer).addEventListener('click', () => {
+      copyOrPrompt(drawer.dataset.cveId, 'CVE copied.', 'Copy CVE:');
+    });
+    qs('[data-drawer-copy-link]', drawer).addEventListener('click', () => {
+      const url = new URL(window.location.pathname, window.location.origin);
+      url.hash = 'cve=' + drawer.dataset.cveId;
+      copyOrPrompt(url.href, 'CVE link copied.', 'Copy link:');
+    });
     drawerPrevious.addEventListener('click', () => { const index = Number(drawer.dataset.index); if (index > 0) openDrawer(drawerItems[index - 1]); });
     drawerNext.addEventListener('click', () => { const index = Number(drawer.dataset.index); if (index + 1 < drawerItems.length) openDrawer(drawerItems[index + 1]); });
     document.addEventListener('keydown', (event) => {
@@ -3674,13 +3731,16 @@
         select.disabled = false;
       });
       compareButton.disabled = false;
+      if (drawer.open) updateOpenDrawerGroup();
       render();
       reviewLinkedCve();
     }).catch(() => { groupFailed = true; render(); });
     fetch(resolveIocUrl('cve_signals.json'), { cache: 'no-cache' }).then((response) => response.ok ? response.json() : null).then((data) => {
       const age = Date.now() - Date.parse(data?.generated_at);
       if (data?.schema_version === 1 && data.items && typeof data.items === 'object' && Number.isFinite(age) && age >= 0 && age <= 72 * 3600000) {
-        publicCveSignals = data; render();
+        publicCveSignals = data;
+        if (drawer.open) updateOpenDrawerSignals();
+        render();
       }
     }).catch(() => { /* Public enrichment is optional. */ });
     load();

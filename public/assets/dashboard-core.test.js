@@ -612,6 +612,8 @@ test('vulnerability timeline orders provider and reported group observations', (
   const events = core.vulnerabilityTimeline(item, { recentChange: { action: 'added', group: 'akira', at: '2026-09-05T00:00:00Z' } }, [
     { group: 'akira', receipt: { first_observed: '2026-09-03T00:00:00Z', last_observed: '2026-09-06T00:00:00Z' } },
   ], triageNow);
+  assert.equal(events.find((event) => event.source === 'CISA').dateOnly, '2026-09-02');
+  assert.equal(events.find((event) => event.label === 'First observed for akira').dateOnly, undefined);
   assert.deepEqual(events.map((event) => event.label), [
     'Published by NVD', 'Added to CISA KEV', 'First observed for akira', 'NVD record updated', 'added: akira', 'Last confirmed for akira',
   ]);
@@ -628,8 +630,8 @@ test('vulnerability aggregation ranks structured vendors and products determinis
 
 test('page references current asset cache keys', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-  for (const [asset, version] of Object.entries({ 'styles.css': 65, 'today.css': 53, 'intel-brief.js': 4, 'activity-core.js': 1,
-    'dashboard.js': 65, 'dashboard-core.js': 65, 'group-intel.js': 50, 'group-intel-core.js': 64,
+  for (const [asset, version] of Object.entries({ 'styles.css': 66, 'today.css': 53, 'intel-brief.js': 4, 'activity-core.js': 1,
+    'dashboard.js': 66, 'dashboard-core.js': 66, 'group-intel.js': 50, 'group-intel-core.js': 64,
     'snapshot-loader.js': 3, 'archive-search.js': 3 })) {
     assert.ok(html.includes(`assets/${asset}?v=${version}`));
   }

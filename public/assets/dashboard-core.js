@@ -729,10 +729,15 @@
   const vulnerabilityTimeline = (item, group = null, observations = [], now = Date.now() / 1000) => {
     const facts = vulnerabilityFacts(item, now);
     const events = [];
-    const push = (time, label, source) => { if (time != null && Number.isFinite(time) && time >= 0 && time <= now) events.push({ time, label, source }); };
-    push(facts.published, 'Published by NVD', 'NVD');
-    push(facts.added, 'Added to CISA KEV', 'CISA');
-    push(facts.modified, 'NVD record updated', 'NVD');
+    const push = (time, label, source, rawDate) => {
+      if (time == null || !Number.isFinite(time) || time < 0 || time > now) return;
+      const event = { time, label, source };
+      if (typeof rawDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawDate)) event.dateOnly = rawDate;
+      events.push(event);
+    };
+    push(facts.published, 'Published by NVD', 'NVD', item.reports?.nvd?.published_at);
+    push(facts.added, 'Added to CISA KEV', 'CISA', item.reports?.cisa_kev?.date_added);
+    push(facts.modified, 'NVD record updated', 'NVD', item.reports?.nvd?.modified_at);
     observations.forEach((entry) => {
       const first = Date.parse(entry?.receipt?.first_observed) / 1000;
       const last = Date.parse(entry?.receipt?.last_observed) / 1000;
