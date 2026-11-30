@@ -69,7 +69,22 @@
         const type = kinds.get(row.type);
         counts.set(type, (counts.get(type) || 0) + 1);
       }
-      text(profile, 'p', [...counts].map(([type, count]) => count + ' ' + type.toLowerCase()).join(' · ') || 'No retained indicators for this label.');
+      const types = text(profile, 'div', '');
+      types.className = 'observable-fields';
+      for (const [type, count] of counts) {
+        const button = text(types, 'button', count + ' ' + type.toLowerCase());
+        button.type = 'button';
+        button.className = 'button ghost';
+        button.setAttribute('aria-pressed', String(kind.value === type && !view.value));
+        button.addEventListener('click', () => {
+          kind.value = type;
+          view.value = '';
+          page = 0;
+          render();
+          kind.focus();
+        });
+      }
+      if (!counts.size) text(types, 'p', 'No retained indicators for this label.');
       const feeds = new Set([...selected, ...changes].map((row) => row.feed).filter(Boolean));
       text(profile, 'p', 'Label sources: ' + [...feeds].join(', '));
       const latest = selected.filter((row) => row.last_seen).sort((a, b) => b.last_seen.localeCompare(a.last_seen)).slice(0, 3);
@@ -138,6 +153,14 @@
     if (!rows) return;
     const selected = rows.filter((row) => !label.value || row.label.toLowerCase() === label.value);
     const changes = evidence.changes.filter((row) => kinds.has(row.type) && (!label.value || row.label.toLowerCase() === label.value));
+    const url = new URL(location.pathname, location.origin);
+    for (const [key, control] of [['malware', label], ['indicator_type', kind], ['retention', view]]) {
+      if (control.value) url.searchParams.set(key, control.value);
+    }
+    url.hash = root.id;
+    const permalink = find('[data-observable-permalink]');
+    permalink.href = url.href;
+    permalink.hidden = false;
     profileFor(selected, changes);
     const pool = view.value ? changes.filter((row) => row.event === view.value) : selected;
     const matches = pool.filter((row) => !kind.value || kinds.get(row.type) === kind.value);
@@ -184,6 +207,16 @@
       }
       for (const [key, name] of [...labels].sort((a, b) => a[0].localeCompare(b[0]))) {
         label.add(new Option(name, key));
+      }
+      if (location.hash === '#' + root.id) {
+        const params = new URLSearchParams(location.search);
+        const name = (params.get('malware') || '').slice(0, 200).toLowerCase();
+        if (name && !labels.has(name)) label.add(new Option(name + ' (absent in this publication)', name));
+        label.value = name;
+        for (const [key, control] of [['indicator_type', kind], ['retention', view]]) {
+          const value = params.get(key);
+          if ([...control.options].some((option) => option.value === value)) control.value = value;
+        }
       }
       rows = parsed;
       render();
