@@ -4067,3 +4067,12 @@ input.lookup-input { border-radius: 0.3rem; background: var(--bg-color); }
 .publication-status { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .7rem 0; margin: .4rem 0; border: 0; border-bottom: 1px solid var(--border-soft); color: var(--text-muted); font-size: .875rem; line-height: 1.5; }
 .publication-status .button { margin-left: auto; background: transparent; }
 .publication-status.is-degraded { border-color: #c99f56; color: var(--text-primary); }
+.observable-browser { padding: 1rem; }
+.observable-fields, .observable-pages { display: flex; flex-wrap: wrap; gap: .75rem; }
+.observable-fields label { display: grid; gap: .3rem; min-width: 0; }
+.observable-fields select { max-width: 100%; min-height: 44px; }
+.observable-browser ul { padding: 0; list-style: none; }
+.observable-browser li { display: grid; gap: .2rem; padding: .65rem 0; border-top: 1px solid var(--border-soft); overflow-wrap: anywhere; }
+.observable-browser li a { color: var(--accent-soft); font-family: monospace; width: fit-content; max-width: 100%; }
+.observable-browser li span { color: var(--text-muted); font-size: .875rem; }
+.observable-pages[hidden] { display: none; }

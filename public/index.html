@@ -42,7 +42,7 @@
       });
     </script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="assets/styles.css?v=67" />
+    <link rel="stylesheet" href="assets/styles.css?v=68" />
     <link rel="stylesheet" href="assets/today.css?v=53" />
     <script type="application/ld+json">
       {
@@ -424,6 +424,25 @@
         <p class="discovery-empty" data-discovery-empty hidden>No leads match this lens. Try another lens or broaden the preview filters below.</p>
         <p class="discovery-scope">Observables from the compact preview, not the complete feed. CVEs are listed in the vulnerability collection above. Preview filters apply here. Nothing is uploaded when you explore or export.</p>
       </section>
+
+      <details class="tool-disclosure" id="observable-browser">
+        <summary><span><strong>IPs, domains &amp; malware</strong><small>Browse retained infrastructure and file indicators by reported label</small></span></summary>
+        <section class="panel-body observable-browser">
+          <p>Explore individual addresses, network ranges, domains, URLs and file hashes. Matching malware labels reflect provider reporting. A shared label alone cannot establish common ownership or an active infection.</p>
+          <div class="observable-fields">
+            <label>Indicator type <select data-observable-kind>
+              <option value="">All supported types</option><option>IP addresses</option><option>Network ranges</option>
+              <option>Domains</option><option>URLs</option><option>File hashes</option>
+            </select></label>
+            <label>Reported malware label <select data-observable-label><option value="">All labels and unlabeled records</option></select></label>
+          </div>
+          <p class="discovery-scope">Labels come from MalwareBazaar signatures or a ThreatFox record whose context matches one of its tags. Other records remain searchable by type.</p>
+          <p data-observable-status role="status"></p>
+          <button type="button" class="button ghost" data-observable-retry hidden>Retry loading indicators</button>
+          <ul data-observable-list></ul>
+          <div class="observable-pages" hidden><button type="button" class="button ghost" data-observable-prev>Previous</button><button type="button" class="button ghost" data-observable-next>Next</button></div>
+        </section>
+      </details>
 
       <details class="tool-disclosure" data-tool-disclosure>
         <summary><span><strong>Relationship graph</strong><small>Explore shared tags and reporting sources</small></span><span class="disclosure-symbol" aria-hidden="true">+</span></summary>
@@ -1086,6 +1105,7 @@
     <script defer src="assets/group-intel.js?v=50"></script>
     <script defer src="assets/activity-core.js?v=1"></script>
     <script defer src="assets/intel-brief.js?v=4"></script>
+    <script defer src="assets/observable-browser.js?v=1"></script>
     <script defer src="assets/dashboard.js?v=67"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>
