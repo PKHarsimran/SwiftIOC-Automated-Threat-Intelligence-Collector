@@ -3226,6 +3226,7 @@
         section.appendChild(chips);
         addText(section, 'p', 'These groups are linked to this CVE in ransomware.live reporting. Current use and local exposure require separate evidence.');
         addText(section, 'a', 'View CVE on evidence map').href = groupMapUrl(record);
+        window.SwiftIOCObservableEvidence?.cveChanges(section, item.cve_id);
       }
       const events = dashboardCore.vulnerabilityTimeline(item, record, observationsFor(record));
       heading.textContent = 'Evidence timeline · ' + events.length + (events.length === 1 ? ' event' : ' events');
@@ -4608,6 +4609,9 @@
       actions.append(makeAction('Copy indicator', () => copyOrPrompt(first.indicator, 'Indicator copied.', 'Copy this indicator:')),
         makeAction('Share result', () => shareLookup(first.indicator)));
       resultBox.appendChild(actions);
+      resultBox.dataset.iocType = first.type;
+      resultBox.dataset.iocValue = first.indicator;
+      window.SwiftIOCGroupIntel?.decorate(first.type, first.indicator, resultBox);
     };
 
     const renderResult = (state, row, checkedFull) => {

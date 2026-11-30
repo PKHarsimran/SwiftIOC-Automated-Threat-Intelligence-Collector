@@ -50,6 +50,11 @@
         link.title = `${record.groups.join(', ')} · Reported association; current use is not established.`;
         const params = new URLSearchParams({ view: type === 'cve' ? 'cves' : 'iocs', q: value });
         link.href = `groups.html#${params}`;
+        if (host.matches('[data-lookup-result]')) {
+          const source = host.dataset.state === 'archived' ? 'Collection archive' : 'Retained feed';
+          link.textContent = source + ' exact match · Reported groups: ' + record.groups.join(', ') +
+            ' · ransomware.live snapshot ' + (model.generatedAt || 'date unavailable');
+        }
         host.appendChild(link);
       }).catch(() => {});
     },

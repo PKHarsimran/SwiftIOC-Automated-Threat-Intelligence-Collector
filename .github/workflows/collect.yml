@@ -196,6 +196,9 @@ jobs:
       - name: Refresh public CVE signals
         run: python -m swiftioc.cve_signals --feed "$IOC_DIR/latest.jsonl" --groups "$OUT_DIR/group_evidence.json" --output "$OUT_DIR/cve_signals.json"
 
+      - name: Compare group-linked CVE evidence
+        run: python -m swiftioc.group_cve_changes
+
       - name: Report optional provider health
         run: python -m swiftioc.provider_state >> "$GITHUB_STEP_SUMMARY"
 

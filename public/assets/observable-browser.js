@@ -105,7 +105,67 @@
     } else if (!evidence.previous_at) text(profile, 'p', 'A comparable previous publication is unavailable.');
   }
 
-  window.SwiftIOCObservableEvidence = { attach(host, row) {
+  function loadDisclosure(panel, body, populate) {
+    let busy = false;
+    panel.addEventListener('toggle', async () => {
+      if (!panel.open || busy || panel.dataset.loaded) return;
+      busy = true;
+      body.textContent = 'Loading evidence…';
+      try {
+        await populate();
+        panel.dataset.loaded = 'true';
+      } catch { body.textContent = 'Evidence unavailable. Close and reopen to retry.'; }
+      finally { busy = false; }
+    });
+  }
+
+  const brief = document.querySelector('[data-publisher-brief]');
+  if (brief) {
+    const body = brief.querySelector('div');
+    loadDisclosure(brief, body, async () => {
+      const data = await json('collections/publisher-additions.json');
+      body.replaceChildren();
+      text(body, 'p', 'Latest staggered first collections from distinct reporting publishers for currently retained indicators. Earliest available receipt: ' + (data.tracking_since || 'unavailable') + '.');
+      if (!data.events.length) text(body, 'p', 'No staggered publisher additions in the tracked records.');
+      for (const event of data.events) {
+        const line = text(body, 'p', '');
+        lookup(line, event.indicator);
+        text(line, 'span', ' · ' + event.earlier + ' first collected ' + event.earlier_at +
+          ' · ' + event.added + ' first collected ' + event.added_at);
+      }
+    });
+  }
+
+  function cveChanges(host, id) {
+    const panel = document.createElement('details');
+    text(panel, 'summary', 'Changes in group-linked CVE evidence');
+    const body = document.createElement('div');
+    panel.appendChild(body);
+    host.appendChild(panel);
+    loadDisclosure(panel, body, async () => {
+      const data = await json('iocs/group-cve-changes.json');
+      const record = data.items[id];
+      body.replaceChildren();
+      if (!record) { text(body, 'p', 'No tracked group-linked comparison for this CVE.'); return; }
+      if (!Object.keys(record.changes).length) {
+        text(body, 'p', 'No value changes recorded across available comparisons. Publication: ' + data.generated_at);
+        return;
+      }
+      for (const [name, change] of Object.entries(record.changes)) {
+        text(body, 'h4', name);
+        for (const [key, title] of [['before', 'Previously observed'], ['after', 'Updated value']]) {
+          const { checked, value } = change[key];
+          text(body, 'strong', title + ' · ' + checked);
+          if (Array.isArray(value)) {
+            const list = text(body, 'ul', '');
+            for (const statement of value) text(list, 'li', statement);
+          } else text(body, 'p', typeof value === 'number' ? Number((value * 100).toFixed(5)) + '%' : value ? 'Listed' : 'No KEV evidence in retained record');
+        }
+      }
+    });
+  }
+
+  window.SwiftIOCObservableEvidence = { cveChanges, attach(host, row) {
     const panel = document.createElement('details');
     text(panel, 'summary', 'Reporting history & related indicators');
     host.appendChild(panel);

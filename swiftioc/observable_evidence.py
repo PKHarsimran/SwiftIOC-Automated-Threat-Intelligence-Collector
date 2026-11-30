@@ -5,6 +5,7 @@ from collections import defaultdict
 from urllib.parse import urlsplit
 
 from .models import refang
+from .provenance import source_provenance
 from .writers import write_json_document
 
 
@@ -81,6 +82,26 @@ def write_observable_evidence(root, rows, previous, fresh, stamp, baseline):
         if receipts:
             history[identity] = receipts
     write_json_document(history_path, {"generated_at": stamp, "items": history})
+    additions = []
+    for (kind, value), row in current.items():
+        receipts = history.get(f"{kind}:{value}", {})
+        first = {}
+        for source, (seen, _) in receipts.items():
+            for publisher in source_provenance(source)["reporting_groups"]:
+                if not publisher.startswith("unmapped:"):
+                    first[publisher] = min(first.get(publisher, seen), seen)
+        if len(first) < 2:
+            continue
+        for publisher, seen in first.items():
+            earlier = sorted((date, name) for name, date in first.items() if date < seen)
+            if earlier:
+                date, name = earlier[0]
+                additions.append(dict(indicator=value, earlier=name, earlier_at=date, added=publisher, added_at=seen))
+    additions.sort(key=lambda entry: entry["added_at"], reverse=True)
+    write_json_document(root / "collections/publisher-additions.json", {
+        "generated_at": stamp, "events": additions[:10],
+        "tracking_since": min((dates[0] for feeds in history.values() for dates in feeds.values()), default=None),
+    })
     relations = relationships(current.values())
     targets = {value for values in relations.values() for value in values}
     write_json_document(root / "collections/observable-evidence.json", {
