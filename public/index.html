@@ -435,8 +435,13 @@
               <option>Domains</option><option>URLs</option><option>File hashes</option>
             </select></label>
             <label>Reported malware label <select data-observable-label><option value="">All labels and unlabeled records</option></select></label>
+            <label>Collection view <select data-observable-view>
+              <option value="">Retained now</option><option value="Entered">Entered retained feed</option>
+              <option value="Left">Left retained feed</option>
+            </select></label>
           </div>
           <p class="discovery-scope">Labels come from MalwareBazaar signatures or a ThreatFox record whose context matches one of its tags. Other records remain searchable by type.</p>
+          <div data-malware-profile></div>
           <p data-observable-status role="status"></p>
           <button type="button" class="button ghost" data-observable-retry hidden>Retry loading indicators</button>
           <ul data-observable-list></ul>
@@ -1105,8 +1110,8 @@
     <script defer src="assets/group-intel.js?v=50"></script>
     <script defer src="assets/activity-core.js?v=1"></script>
     <script defer src="assets/intel-brief.js?v=4"></script>
-    <script defer src="assets/observable-browser.js?v=1"></script>
-    <script defer src="assets/dashboard.js?v=67"></script>
+    <script defer src="assets/observable-browser.js?v=2"></script>
+    <script defer src="assets/dashboard.js?v=68"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>
 </html>

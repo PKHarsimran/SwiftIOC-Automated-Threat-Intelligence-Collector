@@ -16,6 +16,7 @@ import yaml
 from . import http_client
 from .archive import write_archive
 from .collect import collect_from_yaml, parse_name_int_pairs, top_tags, type_breakdown
+from .observable_evidence import write_observable_evidence
 from .collections import write_collections
 from .detections import write_detection_pack
 from .http_client import UA_POOL, get_fetch_metrics, logger
@@ -323,6 +324,7 @@ def main() -> int:
     # Living feed: merge the previously published feed so indicators persist
     # across runs. Re-observed entries refresh (score resets to full); entries
     # no longer being reported decay by age until they expire below --min-score.
+    fresh_sources = {r.key(): tuple(filter(None, r.source.split(","))) for r in rows if r.type != "cve"}
     carried_forward = 0
     if args.persist_feed:
         rows, carried_forward = merge_with_previous(rows, previous_rows)
@@ -385,6 +387,8 @@ def main() -> int:
         len(high_conf), len(rows), args.high_confidence_score,
     )
 
+    write_observable_evidence(out_dir, rows, previous_rows, fresh_sources, run_ts,
+                              previous_generated_at if baseline_available else None)
     collection_counts = write_collections(out_dir / "collections", rows, generated_at=run_ts)
     detection_manifest = write_detection_pack(
         out_dir / "detections", high_conf, generated_at=run_ts

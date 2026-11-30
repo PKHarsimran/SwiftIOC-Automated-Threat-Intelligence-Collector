@@ -20,6 +20,12 @@ Indicator lookup sits directly below the homepage introduction. The briefing use
 
 Use **Previous** and **Next** to browse the full set of matches in the compact preview. The range above the table shows your position. Open **Filters & view options** to change the page size, narrow the results, share the current view, or download every matching row as CSV. For an exact check across the wider archive, use **Lookup**.
 
+## Explore IPs, domains and malware
+
+Open **IPs, domains & malware** under Discover. Choose a reported label to see its source, indicator types, latest observations and changes since the previous comparable publication. **Collection view** switches between current records and records that entered or left retention. A removal can reflect feed capacity or expiry.
+
+Open an indicator and expand **Reporting history & related indicators**. Feed receipts show when SwiftIOC retrieved the value during its tracked retention period. Carried-forward rows keep their previous receipt dates. Historical snapshots can supply an earlier first appearance. Domain relationships use exact URL hostnames, and IP relationships use containment in published network ranges. Each match includes the feed source.
+
 ## Read a result
 
 1. Check the source and snapshot date.

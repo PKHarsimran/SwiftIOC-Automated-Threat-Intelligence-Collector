@@ -18,23 +18,129 @@
   const pageSize = 10;
   let rows, loading = false, page = 0;
 
-  function malwareLabel(row) {
-    const context = (row.context || '').trim();
-    const sources = row.source.split(',');
-    let value = '';
-    if (sources.includes('malwarebazaar_recent') && context.startsWith('MalwareBazaar:')) {
-      value = context.slice('MalwareBazaar:'.length).trim();
-    } else if (sources.length === 1 && sources[0] === 'threatfox_export_json' &&
-        row.tags.split(',').some((tag) => tag.trim().toLowerCase() === context.toLowerCase())) {
-      value = context;
+  const view = find('[data-observable-view]');
+  const profile = find('[data-malware-profile]');
+  let evidence;
+  const cache = new Map();
+  function json(path) {
+    if (!cache.has(path)) {
+      const request = fetch(path, { signal: AbortSignal.timeout(30000) }).then((response) => {
+        if (!response.ok) throw new Error('Publication unavailable');
+        return response.json();
+      }).catch((error) => { cache.delete(path); throw error; });
+      cache.set(path, request);
     }
-    return /^(unknown\b|n\/a$|none$|malware$|threatfox\b)/i.test(value) ? '' : value;
+    return cache.get(path);
   }
+  const evidenceFile = 'collections/observable-evidence.json';
+  function text(parent, tag, value) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    parent.appendChild(node);
+    return node;
+  }
+  function lookup(parent, value) {
+    const link = text(parent, 'a', value);
+    link.href = '#ioc=' + encodeURIComponent(value);
+  }
+  function profileLink(parent, name) {
+    const button = text(parent, 'button', 'Explore ' + name);
+    button.className = 'button ghost';
+    button.type = 'button';
+    button.addEventListener('click', async () => {
+      root.open = true;
+      await load();
+      if (!rows) return;
+      label.value = name.toLowerCase();
+      view.value = '';
+      kind.value = '';
+      page = 0;
+      render();
+      label.focus();
+      root.scrollIntoView({ block: 'start' });
+    });
+  }
+  function profileFor(selected, changes) {
+    profile.replaceChildren();
+    if (label.value) {
+      text(profile, 'h3', label.selectedOptions[0].textContent);
+      const counts = new Map();
+      for (const row of selected) {
+        const type = kinds.get(row.type);
+        counts.set(type, (counts.get(type) || 0) + 1);
+      }
+      text(profile, 'p', [...counts].map(([type, count]) => count + ' ' + type.toLowerCase()).join(' · ') || 'No retained indicators for this label.');
+      const feeds = new Set([...selected, ...changes].map((row) => row.feed).filter(Boolean));
+      text(profile, 'p', 'Label sources: ' + [...feeds].join(', '));
+      const latest = selected.filter((row) => row.last_seen).sort((a, b) => b.last_seen.localeCompare(a.last_seen)).slice(0, 3);
+      if (latest.length) {
+        const recent = document.createElement('details');
+        text(recent, 'summary', 'Latest retained observations');
+        for (const row of latest) {
+          const line = text(recent, 'p', row.last_seen + ' · ');
+          lookup(line, row.indicator);
+        }
+        profile.appendChild(recent);
+      }
+    }
+    if (evidence.previous_at && (label.value || view.value)) {
+      const entered = changes.filter((row) => row.event === 'Entered').length;
+      text(profile, 'p', entered + ' entered · ' + (changes.length - entered) + ' left between publications ' +
+        evidence.previous_at + ' and ' + evidence.generated_at + '. Counts cover all supported types.');
+    } else if (!evidence.previous_at) text(profile, 'p', 'A comparable previous publication is unavailable.');
+  }
+
+  window.SwiftIOCObservableEvidence = { attach(host, row) {
+    const panel = document.createElement('details');
+    text(panel, 'summary', 'Reporting history & related indicators');
+    host.appendChild(panel);
+    let pending = false;
+    panel.addEventListener('toggle', async () => {
+      if (!panel.open || pending || panel.dataset.loaded) return;
+      pending = true;
+      const body = panel.querySelector('div') || document.createElement('div');
+      panel.appendChild(body);
+      body.textContent = 'Loading evidence…';
+      try {
+        const [context, history] = await Promise.all([json(evidenceFile), json('iocs/observable-history.json')]);
+        body.replaceChildren();
+        const key = row.type + ':' + row.indicator;
+        if (context.labels[key]) profileLink(body, context.labels[key][0]);
+        const receipts = Object.entries(history.items[key] || {}).sort((a, b) => a[1][0].localeCompare(b[1][0]));
+        text(body, 'h4', 'Feed collection history');
+        text(body, 'p', 'First and latest collection runs that retrieved this indicator from each feed during its tracked retention period. Older provider activity can predate tracking.');
+        for (const [source, [first, latest]] of receipts) {
+          const publisher = window.SwiftIOCCore?.sourceProviders({source})[0]?.label || source;
+          text(body, 'p', publisher + ' · ' + source + ' · first collected ' + first + ' · latest ' + latest);
+        }
+        if (!receipts.length) text(body, 'p', 'No dated feed receipts yet for this retained record.');
+        const related = context.relationships[key] || [];
+        if (related.length) {
+          text(body, 'h4', row.type === 'domain' ? 'Retained URLs with this exact hostname' : 'Retained network ranges containing this IP');
+          const links = document.createElement('ul');
+          for (const value of related) {
+            const item = text(links, 'li', '');
+            lookup(item, value);
+            text(item, 'small', ' · ' + context.related_sources[value]);
+          }
+          body.appendChild(links);
+          text(body, 'p', 'Open a match for its reporting sources and dates.');
+        } else if (['domain','ipv4','ipv6'].includes(row.type)) {
+          text(body, 'p', 'No matching URL hostname or containing range in the retained collection.');
+        }
+        panel.dataset.loaded = 'true';
+      } catch { body.textContent = 'Evidence unavailable. Close and reopen to retry.'; }
+      finally { pending = false; }
+    });
+  } };
 
   function render() {
     if (!rows) return;
-    const matches = rows.filter((row) => (!kind.value || kinds.get(row.type) === kind.value) &&
-      (!label.value || row.label.toLowerCase() === label.value));
+    const selected = rows.filter((row) => !label.value || row.label.toLowerCase() === label.value);
+    const changes = evidence.changes.filter((row) => kinds.has(row.type) && (!label.value || row.label.toLowerCase() === label.value));
+    profileFor(selected, changes);
+    const pool = view.value ? changes.filter((row) => row.event === view.value) : selected;
+    const matches = pool.filter((row) => !kind.value || kinds.get(row.type) === kind.value);
     const start = page * pageSize;
     list.replaceChildren();
     for (const row of matches.slice(start, start + pageSize)) {
@@ -43,13 +149,14 @@
       link.textContent = row.indicator;
       link.href = '#ioc=' + encodeURIComponent(row.indicator);
       const detail = document.createElement('span');
-      detail.textContent = [row.type, row.label, row.source.split(',').join(', ')].filter(Boolean).join(' · ');
+      detail.textContent = [row.type, row.label, row.source.split(',').join(', '), row.event && ('Last listed: ' + row.last_seen)].filter(Boolean).join(' · ');
       item.append(link, detail);
+      if (row.label && !label.value) profileLink(item, row.label);
       list.appendChild(item);
     }
     status.textContent = matches.length
-      ? 'Showing ' + (start + 1) + '–' + Math.min(start + pageSize, matches.length) + ' of ' + matches.length.toLocaleString() + ' retained indicators'
-      : 'No retained indicators match this type and label.';
+      ? 'Showing ' + (start + 1) + '–' + Math.min(start + pageSize, matches.length) + ' of ' + matches.length.toLocaleString() + (view.value ? ' retention changes' : ' retained indicators')
+      : 'No records match these filters.';
     previous.disabled = page === 0;
     next.disabled = start + pageSize >= matches.length;
     pages.hidden = matches.length <= pageSize;
@@ -65,10 +172,14 @@
     try {
       const response = await fetch('collections/observables.jsonl', { signal: controller.signal });
       if (!response.ok) throw new Error('Unavailable collection');
+      evidence = await json(evidenceFile);
       const parsed = (await response.text()).split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line))
-        .filter((row) => kinds.has(row.type)).map((row) => ({ ...row, label: malwareLabel(row) }));
+        .filter((row) => kinds.has(row.type)).map((row) => {
+          const [name, feed] = evidence.labels[row.type + ':' + row.indicator] || ['', ''];
+          return { ...row, label: name, feed };
+        });
       const labels = new Map();
-      for (const row of parsed) {
+      for (const row of [...parsed, ...evidence.changes]) {
         if (row.label) labels.set(row.label.toLowerCase(), row.label);
       }
       for (const [key, name] of [...labels].sort((a, b) => a[0].localeCompare(b[0]))) {
@@ -82,7 +193,7 @@
     } finally { clearTimeout(timer); loading = false; }
   }
 
-  for (const control of [label, kind]) control.addEventListener('change', () => { page = 0; render(); });
+  for (const control of [label, kind, view]) control.addEventListener('change', () => { page = 0; render(); });
   previous.addEventListener('click', () => { page--; render(); });
   next.addEventListener('click', () => { page++; render(); });
   root.addEventListener('toggle', () => { if (root.open) load(); });

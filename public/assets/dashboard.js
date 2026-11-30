@@ -4697,6 +4697,7 @@
           actions.appendChild(reference);
         }
         resultBox.appendChild(actions);
+        if (row.type !== 'cve') window.SwiftIOCObservableEvidence?.attach(resultBox, row);
         window.SwiftIOCGroupIntel?.decorate(row.type, row.indicator, resultBox);
         return;
       }
