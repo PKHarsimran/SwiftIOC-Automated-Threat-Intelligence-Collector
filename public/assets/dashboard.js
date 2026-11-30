@@ -4545,6 +4545,71 @@
 
     const normaliseQuery = (value) => dashboardCore.canonicalIndicator(value);
 
+    const makeAction = (label, handler) => {
+      const action = document.createElement('button');
+      action.type = 'button';
+      action.className = 'button ghost';
+      action.textContent = label;
+      action.addEventListener('click', handler);
+      return action;
+    };
+
+    const appendDetail = (details, label, value) => {
+      const wrapper = document.createElement('div');
+      const term = document.createElement('dt');
+      const description = document.createElement('dd');
+      term.textContent = label;
+      description.textContent = normaliseString(value) || '—';
+      wrapper.append(term, description);
+      details.appendChild(wrapper);
+    };
+    const shareLookup = (value) => {
+      const url = new URL(window.location.pathname, window.location.origin);
+      url.hash = 'ioc=' + encodeURIComponent(value);
+      return copyOrPrompt(url.href, 'Lookup link copied.', 'Copy this lookup link:');
+    };
+
+    const renderArchive = (matches) => {
+      const first = matches[0];
+      resultBox.replaceChildren();
+      resultBox.dataset.state = 'archived';
+      const heading = document.createElement('strong');
+      heading.textContent = 'Found in the collection archive';
+      const indicator = document.createElement('code');
+      indicator.className = 'lookup-indicator';
+      indicator.textContent = first.indicator;
+      const scope = document.createElement('p');
+      scope.textContent = 'SwiftIOC collected this indicator and kept it outside the retained feed for this publication.';
+      resultBox.append(heading, indicator, scope);
+      const observation = (row) => {
+        const facts = document.createElement('dl');
+        facts.className = 'lookup-detail-grid';
+        appendDetail(facts, 'Type', row.type);
+        appendDetail(facts, 'Sources', row.source);
+        appendDetail(facts, 'First seen', formatTimestampForDisplay(row.first_seen));
+        appendDetail(facts, 'Last seen', formatTimestampForDisplay(row.last_seen));
+        return facts;
+      };
+      resultBox.appendChild(observation(first));
+      if (matches.length > 1) {
+        const more = document.createElement('details');
+        const label = document.createElement('summary');
+        label.textContent = 'Additional observations (' + (matches.length - 1) + ')';
+        more.appendChild(label);
+        more.addEventListener('toggle', () => {
+          if (more.open && more.childElementCount === 1) {
+            for (const row of matches.slice(1)) more.appendChild(observation(row));
+          }
+        });
+        resultBox.appendChild(more);
+      }
+      const actions = document.createElement('div');
+      actions.className = 'lookup-actions';
+      actions.append(makeAction('Copy indicator', () => copyOrPrompt(first.indicator, 'Indicator copied.', 'Copy this indicator:')),
+        makeAction('Share result', () => shareLookup(first.indicator)));
+      resultBox.appendChild(actions);
+    };
+
     const renderResult = (state, row, checkedFull) => {
       if (!resultBox) return;
       resultBox.hidden = false;
@@ -4561,7 +4626,7 @@
         head.className = 'lookup-hit-header';
         const badge = document.createElement('span');
         badge.className = 'lookup-hit-badge';
-        badge.textContent = 'Found in SwiftIOC';
+        badge.textContent = 'Found in the retained feed';
         const score = document.createElement('span');
         score.className = `lookup-hit-score ${scoreClass || ''}`;
         score.textContent =
@@ -4576,24 +4641,15 @@
 
         const details = document.createElement('dl');
         details.className = 'lookup-detail-grid';
-        const appendDetail = (label, value) => {
-          const wrapper = document.createElement('div');
-          const term = document.createElement('dt');
-          const description = document.createElement('dd');
-          term.textContent = label;
-          description.textContent = normaliseString(value) || '—';
-          wrapper.append(term, description);
-          details.appendChild(wrapper);
-        };
-        appendDetail('Type', row.type || 'unknown');
-        appendDetail(
+        appendDetail(details, 'Type', row.type || 'unknown');
+        appendDetail(details,
           'Sources',
           row.sourceList?.length ? row.sourceList.join(', ') : row.source
         );
-        appendDetail('First seen', row.firstSeenDisplay);
-        appendDetail('Last seen', row.lastSeenDisplay);
+        appendDetail(details, 'First seen', row.firstSeenDisplay);
+        appendDetail(details, 'Last seen', row.lastSeenDisplay);
         if (typeof row.sightings === 'number' && row.sightings > 0) {
-          appendDetail(
+          appendDetail(details,
             'Sightings',
             `${formatNumber(row.sightings)} collection run${row.sightings === 1 ? '' : 's'}`
           );
@@ -4603,23 +4659,19 @@
         // Optional "time machine" enrichment: how long this indicator has been
         // in the published feed's git history. Appended async so it never
         // blocks the main result; silently absent if the index isn't built.
-        enrichWithHistory(row, details, appendDetail);
+        enrichWithHistory(row, details, (label, value) => appendDetail(details, label, value));
 
         const rationale = document.createElement('p');
         rationale.className = 'score-explanation';
         rationale.textContent = explainScore(row);
-        resultBox.appendChild(rationale);
+        const scoreDetails = document.createElement('details');
+        const scoreSummary = document.createElement('summary');
+        scoreSummary.textContent = 'How this score was calculated';
+        scoreDetails.append(scoreSummary, rationale);
+        resultBox.appendChild(scoreDetails);
 
         const actions = document.createElement('div');
         actions.className = 'lookup-actions';
-        const makeAction = (label, handler) => {
-          const action = document.createElement('button');
-          action.type = 'button';
-          action.className = 'button ghost';
-          action.textContent = label;
-          action.addEventListener('click', handler);
-          return action;
-        };
         actions.appendChild(
           makeAction('Copy indicator', async () => {
             await copyOrPrompt(row.indicator, 'Indicator copied to clipboard.', 'Copy this indicator:');
@@ -4632,12 +4684,7 @@
           makeAction('Download JSON', () => downloadJson(row))
         );
         actions.appendChild(
-          makeAction('Share result', async () => {
-            const url = new URL(window.location.href);
-            url.hash = `ioc=${encodeURIComponent(row.indicator)}`;
-            window.history.replaceState(null, '', url);
-            await copyOrPrompt(url.toString(), 'Shareable IOC lookup copied.', 'Copy this shareable link:');
-          })
+          makeAction('Share result', () => shareLookup(row.indicator))
         );
         const sourceUrl = safeHttpUrl(row.reference);
         if (sourceUrl) {
@@ -4781,9 +4828,7 @@
           if (currentRequest !== lookupRequest) return;
           if (!archive) throw new Error('Archive coverage unavailable');
           if (archive.matches.length) {
-            const match = archive.matches[0];
-            resultBox.dataset.state = 'archived';
-            resultBox.textContent = `Collected but not retained in the top feed: ${match.indicator} · ${match.type} · Sources: ${match.source} · Last listed: ${match.last_seen}. This is research evidence; it was not promoted into the review feed.`;
+            renderArchive(archive.matches);
           } else renderResult('not-found', null, true);
         }
       } catch (error) {
@@ -4809,6 +4854,7 @@
       if (!window.location.hash.startsWith('#ioc=')) return;
       try {
         input.value = decodeURIComponent(window.location.hash.slice(5));
+        form.closest('section')?.scrollIntoView({ block: 'start' });
         runLookup();
       } catch (error) {
         console.warn('Invalid IOC lookup link ignored', error);

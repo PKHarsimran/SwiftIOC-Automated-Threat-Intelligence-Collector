@@ -953,6 +953,10 @@ input.lookup-input:focus-visible {
   color: var(--text-primary);
 }
 
+.lookup-result[data-state='archived'] { border-inline-start: 3px solid var(--accent); }
+.lookup-result > details > summary { cursor: pointer; padding-block: .65rem; color: var(--text-primary); }
+.lookup-result > details > summary::marker { color: var(--accent); }
+.lookup-result .lookup-detail-grid dd { overflow-wrap: anywhere; }
 .lookup-result[data-state='not-found'] {
   border-color: rgba(34, 197, 94, 0.45);
   background: rgba(34, 197, 94, 0.08);
