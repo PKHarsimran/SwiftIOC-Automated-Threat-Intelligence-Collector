@@ -27,6 +27,8 @@
   let mapAllLinks = false;
   let renderedMapLayout = '';
   let cveContextState = 'idle';
+  let kevContextAvailable = false;
+  const directoryState = { query: '', kind: '', sort: 'name', page: 0 };
   let changeLimit = 30;
   const labels = { iocs: 'IOCs', cves: 'CVEs', ttps: 'ATT&CK techniques' };
   const coverageLabel = (record) => record.kind === 'ttps' ? 'Group behavior'
@@ -112,6 +114,7 @@
     if (cveContextState === 'idle') {
       cveContextState = 'loading';
       service.loadCveContext().then((result) => {
+        kevContextAvailable = result.collectionAvailable;
         cveContextState = result.collectionAvailable || result.officialAvailable ? 'ready' : 'unavailable';
         render();
       }).catch(() => { cveContextState = 'unavailable'; render(); });
@@ -169,6 +172,45 @@
     const href = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }));
     const a = link('', href); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(href), 1000);
   }
+  function renderDirectory() {
+    const rows = core.directory(model, directoryState);
+    const pages = Math.max(1, Math.ceil(rows.length / 6));
+    directoryState.page = Math.max(0, Math.min(directoryState.page, pages - 1));
+    $('[data-directory-kind] option[value="kev"]').disabled = !kevContextAvailable;
+    const status = $('[data-directory-status]');
+    status.textContent = `${rows.length} of ${model.groups.size} groups${directoryState.query ? ' match your search' : ''}.${cveContextState === 'loading' || cveContextState === 'idle' ? ' Product details are still loading.' : ''}`;
+    const list = $('[data-directory-rows]'); list.replaceChildren();
+    rows.slice(directoryState.page * 6, directoryState.page * 6 + 6).forEach((group) => {
+      const row = el('article', '', 'group-directory-row');
+      const title = el('h3'); title.appendChild(button(group.name, () => selectGroup(group.name))); row.appendChild(title);
+      const counts = el('div', '', 'group-directory-counts');
+      for (const kind of ['cves', 'iocs', 'ttps']) {
+        const count = button(`${group[kind]} ${labels[kind]}`, () => navigate({ group: group.name, view: kind, q: '', coverage: 'all', type: '' }), 'group-directory-chip');
+        count.disabled = group[kind] === 0;
+        count.setAttribute('aria-label', `${group.name}: ${group[kind]} ${labels[kind]}`); counts.appendChild(count);
+      }
+      row.appendChild(counts);
+      if (group.match) {
+        const match = button(`Matched ${recordLabel(group.match)}`, () => navigate({ group: group.name, view: group.match.kind, q: group.match.value, coverage: 'all', type: '' }), 'group-directory-match');
+        row.appendChild(match);
+      }
+      if (kevContextAvailable && group.kev) row.appendChild(el('p', `${group.kev} reported CVE${group.kev === 1 ? '' : 's'} also in CISA KEV`, 'group-directory-kev'));
+      if (group.iocEndpointAvailable === false) row.appendChild(el('p', 'No IOC collection available in this provider snapshot.', 'group-small'));
+      else if (!group.total) row.appendChild(el('p', 'No associations published for this group in this snapshot.', 'group-small'));
+      list.appendChild(row);
+    });
+    if (!rows.length) list.appendChild(el('p', 'No matching groups in the published evidence. Try a shorter name, a CVE ID, or clear the filters.', 'group-small'));
+    $('[data-directory-page]').textContent = rows.length ? `Page ${directoryState.page + 1} of ${pages}` : 'No results';
+    $('[data-directory-prev]').disabled = directoryState.page === 0;
+    $('[data-directory-next]').disabled = directoryState.page >= pages - 1;
+    $('[data-directory-reset]').hidden = !directoryState.query && !directoryState.kind && directoryState.sort === 'name';
+  }
+  function moveDirectoryPage(offset) {
+    directoryState.page += offset;
+    renderDirectory();
+    $('[data-directory-rows] h3 button')?.focus({ preventScroll: true });
+    $('[data-directory-rows]').scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
   function renderOverview() {
     const records = state.group ? model.byGroup.get(state.group) : model.records;
     const metrics = $('[data-overview-metrics]'); metrics.replaceChildren();
@@ -178,7 +220,8 @@
       card.append(el('strong', matches.length.toLocaleString()), el('span', labels[kind]), el('small', kind === 'ttps' ? 'Reported techniques' : `${matches.filter((r) => r.matched).length} in the top feed`)); metrics.appendChild(card);
     }
     const shortlist = $('[data-overview-groups]'); shortlist.replaceChildren();
-    $('[data-overview-title]').textContent = state.group ? 'Reported techniques' : 'Start with a group';
+    $('[data-overview-title]').textContent = state.group ? 'Reported techniques' : 'Browse groups';
+    $('[data-group-directory]').hidden = Boolean(state.group);
     if (state.group) {
       if (model.groups.get(state.group)?.ioc_endpoint_available === false) {
         shortlist.appendChild(el('p', 'This group has no IOC endpoint in the provider snapshot. Missing IOCs are an evidence gap, not evidence of no activity.', 'group-small'));
@@ -191,12 +234,7 @@
       shortlist.appendChild(button('Open the evidence map →', () => navigate({ view: 'graph' })));
       shortlist.appendChild(link('Group source ↗', `https://ransomware.live/group/${encodeURIComponent(state.group)}`, true));
     } else {
-      const ranked = [...model.groups.keys()].sort((a, b) => model.byGroup.get(b).length - model.byGroup.get(a).length || a.localeCompare(b));
-      ranked.slice(0, 6).forEach((name) => {
-        const row = el('div', '', 'group-short-row'); const records = model.byGroup.get(name);
-        row.append(button(name, () => selectGroup(name)), el('span', `${records.filter((r) => r.kind === 'cves').length} CVEs · ${records.filter((r) => r.kind === 'iocs').length} IOCs · ${records.filter((r) => r.kind === 'ttps').length} techniques`, 'group-small')); shortlist.appendChild(row);
-      });
-      shortlist.appendChild(el('p', `Six groups with the most records shown. Search above to explore any of ${model.groups.size} groups. Record volume is not a risk ranking.`, 'group-small'));
+      renderDirectory();
     }
     const cveList = $('[data-overview-cves]'); cveList.replaceChildren();
     const cves = core.filter(model, { group: state.group, kind: 'cves' });
@@ -522,11 +560,21 @@
       const match = [...model.groups.keys()].find((name) => name.toLowerCase() === value.toLowerCase());
       if (!value) navigate({ group: '', view: state.view === 'graph' ? 'overview' : state.view });
       else if (match) { if (state.group !== match) selectGroup(match); }
-      else $('[data-group-help]').textContent = 'No exact group found. Choose a name from the suggestions.';
+      else $('[data-group-help]').textContent = 'No exact group found. Choose a suggestion, or use All groups to search the directory.';
     };
     $('[data-group-form]').addEventListener('submit', (event) => { event.preventDefault(); applyGroup(); });
     $('[data-group-choice]').addEventListener('change', applyGroup);
-    $('[data-clear-group]').addEventListener('click', () => { $('[data-group-help]').textContent = 'Select a suggestion to focus the evidence.'; navigate({ group: '', view: state.view === 'graph' ? 'overview' : state.view, q: '', coverage: 'all', type: '' }); });
+    $('[data-clear-group]').addEventListener('click', () => { $('[data-group-help]').textContent = 'Browse the directory below, or select a suggestion to focus the evidence.'; navigate({ group: '', view: 'overview', q: '', coverage: 'all', type: '' }); });
+    $('[data-directory-search]').addEventListener('input', (event) => { directoryState.query = event.target.value.slice(0, 2048); directoryState.page = 0; renderDirectory(); });
+    $('[data-directory-kind]').addEventListener('change', (event) => { directoryState.kind = event.target.value; directoryState.page = 0; renderDirectory(); });
+    $('[data-directory-sort]').addEventListener('change', (event) => { directoryState.sort = event.target.value; directoryState.page = 0; renderDirectory(); });
+    $('[data-directory-prev]').addEventListener('click', () => moveDirectoryPage(-1));
+    $('[data-directory-next]').addEventListener('click', () => moveDirectoryPage(1));
+    $('[data-directory-reset]').addEventListener('click', () => {
+      Object.assign(directoryState, { query: '', kind: '', sort: 'name', page: 0 });
+      $('[data-directory-search]').value = ''; $('[data-directory-kind]').value = ''; $('[data-directory-sort]').value = 'name'; renderDirectory();
+      $('[data-directory-search]').focus();
+    });
     $('[data-record-search]').addEventListener('input', (event) => navigate({ q: event.target.value }, true));
     $('[data-record-coverage]').addEventListener('change', (event) => navigate({ coverage: event.target.value }));
     $('[data-record-type]').addEventListener('change', (event) => navigate({ type: event.target.value }));

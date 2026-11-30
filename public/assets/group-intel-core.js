@@ -95,8 +95,9 @@
     || b.groups.length - a.groups.length || a.value.localeCompare(b.value);
   function filter(model, { group = '', kind = 'cves', query = '', coverage = 'all', type = '' } = {}) {
     const term = query.trim().toLowerCase();
+    const exact = kind === 'cves' && /^cve-\d{4}-\d{4,19}$/.test(term) || kind === 'ttps' && /^t\d{4}(?:\.\d{3})?$/.test(term);
     const matches = (group ? model.byGroup.get(group) || [] : model.records).filter((r) =>
-      r.kind === kind && (!type || r.type === type) && (!term || (kind === 'cves' && /^cve-\d{4}-\d{4,19}$/.test(term) ? r.value.toLowerCase() === term :
+      r.kind === kind && (!type || r.type === type) && (!term || (exact ? r.value.toLowerCase() === term :
         (kind === 'iocs' ? identity(r.value, r.type).includes(identity(query, r.type)) : `${r.value} ${r.name || ''} ${(r.tactics || []).join(' ')} ${r.cveContext?.title || ''} ${r.cveContext?.vendor || ''} ${r.cveContext?.product || ''} ${r.cveContext?.description || ''}`.toLowerCase().includes(term)))) &&
       (kind === 'ttps' || coverage === 'all' || (coverage === 'matched' ? r.matched : !r.matched)));
     return kind === 'cves' ? matches.sort(compareCves) : matches;
@@ -125,6 +126,28 @@
       summary: { exactFeedMatches: evidence.filter((record) => record.matched).length,
         sharedRecords: evidence.filter((record) => record.groups.length > 1).length } };
   }
+  function directory(model, { query = '', kind = '', sort = 'name' } = {}) {
+    const term = query.trim().toLowerCase();
+    const exact = /^cve-\d{4}-\d{4,19}$/.test(term) || /^t\d{4}(?:\.\d{3})?$/.test(term);
+    const rows = [];
+    model.groups.forEach((group, name) => {
+      const records = model.byGroup.get(name) || [];
+      const counts = { cves: 0, iocs: 0, ttps: 0, kev: 0 };
+      records.forEach((record) => {
+        counts[record.kind]++;
+        if (record.kind === 'cves' && record.cveContext?.knownExploited && !record.cveContext.rejected) counts.kev++;
+      });
+      if (['cves', 'iocs', 'ttps', 'kev'].includes(kind) && !counts[kind]) return;
+      const match = term ? records.find((record) => record.kind !== 'iocs' && (exact
+        ? record.value.toLowerCase() === term
+        : `${record.value} ${record.name || ''} ${record.cveContext?.title || ''} ${record.cveContext?.vendor || ''} ${record.cveContext?.product || ''}`.toLowerCase().includes(term))) : null;
+      if (term && !match && (exact || !name.toLowerCase().includes(term))) return;
+      rows.push({ name, ...counts, total: records.length, match: match || null,
+        iocEndpointAvailable: group.ioc_endpoint_available });
+    });
+    const field = ['cves', 'iocs', 'ttps', 'kev', 'total'].includes(sort) ? sort : '';
+    return rows.sort((a, b) => (field ? b[field] - a[field] : 0) || a.name.localeCompare(b.name));
+  }
   function receipt(model, record, group) {
     return Object.values(model.history?.observations || {}).find((item) => item.group === group && item.kind === record.kind && item.type === record.type && item.value === record.value) || null;
   }
@@ -140,5 +163,5 @@
     return { product: product || 'Official CVE record', description: excerpt,
       checkedAt: official.checked_at || null, freshness: evidence.evidenceFreshness(official.checked_at) };
   }
-  return { build, filter, graph, identity, receipt, officialCveContext, attachGuidance, attachCveContext };
+  return { build, filter, graph, identity, receipt, officialCveContext, attachGuidance, attachCveContext, directory };
 });

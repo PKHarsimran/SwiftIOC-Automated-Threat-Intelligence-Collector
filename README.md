@@ -51,6 +51,7 @@ The same CVE may contain separate CISA KEV and NVD reports. Different CVE IDs re
 | Area | Information available |
 | --- | --- |
 | **Latest intelligence** | Automatic summaries of retained known exploited CVEs and group associations. Expand the ransomware reporting sample for sector, country, group and daily breakdowns, with explicit sample coverage. |
+| **Group directory** | Browse groups by partial name, CVE, product, or technique. Filter by available evidence and open matching records directly. |
 | **IOC feed and lookup** | Raw or defanged values, source evidence, relevance scores, observation dates, exact archive matches, and group links. |
 | **Vulnerabilities** | CISA exploitation evidence, NVD severity, official CVE details, EPSS forecasts, remediation text, and group-linked CVE filters. |
 | **Groups and graphs** | Reported IOC/CVE/ATT&CK associations, collection coverage, evidence timelines, and interactive relationship maps. |

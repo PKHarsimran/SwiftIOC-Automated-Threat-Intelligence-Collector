@@ -53,6 +53,8 @@ For CVEs, CISA KEV says exploitation is known in general; ransomware.live suppli
 
 ## Choose the right page
 
+The **Groups → Overview** directory browses every published group, six at a time. Search a partial group name, CVE ID, product/vendor, or ATT&CK technique name/ID. A matching evidence link explains the result and opens that record in its group's view. Structured CVE and technique IDs use exact matches. Filter by available CVEs, IOCs, techniques, or reported CVEs that also have retained CISA KEV evidence; the KEV filter becomes available after vulnerability context loads. Sort alphabetically or by record counts. Counts describe published coverage, not group activity or risk. Empty groups and unavailable IOC collections remain labeled, and **All groups** returns to the directory. These controls only read published files and use no PRO API calls.
+
 | Question | Page and action |
 | --- | --- |
 | “What has this group been reported with?” | [Groups](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/groups.html): choose a group, then inspect CVEs, IOCs, techniques, receipts, and the evidence map. |

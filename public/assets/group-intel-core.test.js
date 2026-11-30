@@ -26,6 +26,41 @@ const fixture = () => ({ schema_version: 1, generated_at: '2026-09-22T00:00:00Z'
   cves: [{ cve_id: 'CVE-2025-1234', groups: ['A', 'B'], in_swiftioc: true }],
   iocs: [{ type: 'url', indicator: 'https://example.org/Case', groups: ['A', 'C'], in_swiftioc: false }],
 });
+
+test('directory finds partial names and exact reported CVE or technique links with evidence reasons', () => {
+  const data = fixture();
+  data.groups.push({ name: 'Alpha', ttps: ['T1059'] });
+  data.cves.push({ cve_id: 'CVE-2025-12345', groups: ['C'] });
+  const model = core.build(data);
+  assert.deepEqual(core.directory(model, { query: 'alp' }).map((g) => g.name), ['Alpha']);
+  assert.deepEqual(core.directory(model, { query: 'CVE-2025-1234' }).map((g) => g.name), ['A', 'B']);
+  const technique = core.directory(model, { query: 'T1059' });
+  assert.deepEqual(technique.map((g) => g.name), ['Alpha']);
+  assert.equal(technique[0].match.value, 'T1059');
+  assert.deepEqual(core.filter(model, { kind: 'ttps', query: 'T1059' }).map((r) => r.value), ['T1059']);
+});
+
+test('directory joins readable context without promoting group claims to KEV or feed matches', () => {
+  const model = core.build(fixture(), { schema_version: 1, techniques: { T1486: { name: 'Data Encrypted for Impact' } } });
+  core.attachCveContext(model, { schema_version: 1, items: [{ cve_id: 'CVE-2025-1234', title: 'Example Gateway flaw',
+    exploitation_status: 'known_exploited', reports: { cisa_kev: { vendor: 'Example', product: 'Gateway' } } }] }, null);
+  assert.deepEqual(core.directory(model, { query: 'Gateway', kind: 'kev' }).map((g) => g.name), ['A', 'B']);
+  assert.deepEqual(core.directory(model, { query: 'Encrypted' }).map((g) => g.name), ['A', 'B']);
+  assert.equal(core.directory(model, { query: 'Gateway' })[0].match.cveContext.title, 'Example Gateway flaw');
+  core.attachCveContext(model, null, { items: { 'CVE-2025-1234': { official_cve: { description: 'Gateway flaw' } } } });
+  assert.equal(core.directory(model, { kind: 'kev' }).length, 0);
+  assert.equal(model.records.find((r) => r.kind === 'iocs').matched, false);
+});
+
+test('directory includes empty groups and limits availability to published records', () => {
+  const data = fixture();
+  data.groups.push({ name: 'Empty', ttps: [], ioc_endpoint_available: false });
+  const model = core.build(data);
+  assert.equal(core.directory(model).find((g) => g.name === 'Empty').total, 0);
+  assert.equal(core.directory(model).find((g) => g.name === 'Empty').iocEndpointAvailable, false);
+  assert.deepEqual(core.directory(model, { kind: 'iocs' }).map((g) => g.name), ['A', 'C']);
+  assert.deepEqual(core.directory(model, { sort: 'ttps' }).map((g) => g.name), ['B', 'A', 'C', 'Empty']);
+});
 test('group graph uses direct reported links and keeps IOC, CVE and technique evidence distinct', () => {
   const model = core.build(fixture());
   assert.deepEqual(core.graph(model, 'A', 'cves').related, ['B']);

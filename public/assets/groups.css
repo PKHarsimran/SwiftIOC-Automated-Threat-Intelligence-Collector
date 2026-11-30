@@ -49,6 +49,22 @@
 .group-surface { padding: 1.25rem; border: 1px solid var(--border-soft); border-radius: .65rem; }
 .group-surface h2 { font-size: 1rem; margin: 0 0 .85rem; }
 .group-shortlist { display: grid; gap: .7rem; }
+.group-directory-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.group-directory-search { grid-column: 1 / -1; }
+.group-directory-controls input, .group-directory-controls select { width: 100%; }
+.group-directory-list { display: grid; scroll-margin-top: 8rem; }
+.group-directory-row { padding: .9rem 0; border-bottom: 1px solid var(--border-soft); min-width: 0; }
+.group-directory-row h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
+.group-directory-row h3 button { font-weight: 600; min-height: 2rem; }
+.group-directory-counts { display: flex; flex-wrap: wrap; gap: .4rem; }
+.group-directory-chip { padding: .45rem .6rem; min-height: 2.3rem; border: 1px solid var(--border-soft); border-radius: .35rem; color: var(--text-primary); background: var(--card-bg-soft); cursor: pointer; font-size: .85rem; }
+.group-directory-chip:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.group-directory-chip:disabled { color: var(--text-muted); opacity: .65; cursor: default; }
+.group-directory-match { display: block; padding: .5rem 0; border: 0; background: transparent; color: var(--accent-soft); text-align: left; font-size: .85rem; line-height: 1.6; overflow-wrap: anywhere; cursor: pointer; }
+.group-directory-row .group-directory-kev { font-size: .85rem; color: #f0c898; margin: .5rem 0 0; }
+.group-directory-row .group-small { margin-bottom: 0; line-height: 1.5; }
+.group-directory-chip:focus-visible, .group-directory-match:focus-visible, .group-link-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 420px) { .group-directory-controls { grid-template-columns: minmax(0, 1fr); } }
 .group-short-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem; padding-bottom: .65rem; border-bottom: 1px solid var(--border-soft); }
 .group-link-button { padding: .2rem 0; border: 0; background: transparent; color: var(--accent); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .group-link-button:hover, .groups-page a:hover { text-decoration: underline; }

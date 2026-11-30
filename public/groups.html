@@ -8,7 +8,7 @@
     <meta name="description" content="Explore ransomware group associations with IOCs, CVEs and ATT&CK techniques. Trace shared reporting with the SwiftIOC evidence map." />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/styles.css?v=63" />
-    <link rel="stylesheet" href="assets/groups.css?v=63" />
+    <link rel="stylesheet" href="assets/groups.css?v=64" />
   </head>
   <body data-ioc-root=".">
     <a class="skip-link" href="#group-content">Skip to group evidence</a>
@@ -27,7 +27,7 @@
         <noscript><p>Enable JavaScript to explore the map, or <a href="group_evidence.json">download the evidence snapshot</a>.</p></noscript>
         <div data-explorer hidden>
           <form class="group-picker" data-group-form>
-            <label for="group-choice">Find a group<input id="group-choice" data-group-choice type="search" list="group-suggestions" placeholder="Start typing a group name…" autocomplete="off" spellcheck="false" aria-describedby="group-choice-help" /></label>
+            <label for="group-choice">Jump to a group<input id="group-choice" data-group-choice type="search" list="group-suggestions" placeholder="Choose a group name…" autocomplete="off" spellcheck="false" aria-describedby="group-choice-help" /></label>
             <datalist id="group-suggestions"></datalist>
             <button class="button ghost" type="submit">Explore</button>
             <button class="button ghost" type="button" data-clear-group>All groups</button>
@@ -46,8 +46,22 @@
           <section data-panel="overview" aria-label="Group intelligence overview">
             <div class="group-metrics" data-overview-metrics></div>
             <div class="group-overview-grid">
-              <section class="group-surface"><h2 data-overview-title>Groups with reported evidence</h2><div class="group-shortlist" data-overview-groups></div></section>
-              <section class="group-surface"><h2>Reported vulnerabilities</h2><p class="group-small">SwiftIOC matches first. Read provider details in the CVE view.</p><div class="group-shortlist" data-overview-cves></div></section>
+              <section class="group-surface"><h2 data-overview-title>Browse groups</h2>
+                <div data-group-directory>
+                  <div class="group-directory-controls">
+                    <label class="group-directory-search">Filter group directory<input type="search" data-directory-search placeholder="Group, CVE, product or technique…" autocomplete="off" aria-describedby="directory-help" /></label>
+                    <label>Evidence available<select data-directory-kind><option value="">All groups</option><option value="cves">With reported CVEs</option><option value="kev" disabled>With CISA KEV CVEs</option><option value="iocs">With reported IOCs</option><option value="ttps">With techniques</option></select></label>
+                    <label>Order groups<select data-directory-sort><option value="name">Name A–Z</option><option value="cves">Most CVEs</option><option value="iocs">Most IOCs</option><option value="ttps">Most techniques</option></select></label>
+                  </div>
+                  <p id="directory-help" class="group-small">Search published group associations. Record counts describe coverage, not a risk ranking.</p>
+                  <p class="group-small" data-directory-status role="status"></p>
+                  <div class="group-directory-list" data-directory-rows></div>
+                  <div class="group-pagination"><button type="button" class="button ghost" data-directory-prev aria-label="Previous groups">Previous</button><span data-directory-page role="status"></span><button type="button" class="button ghost" data-directory-next aria-label="Next groups">Next</button></div>
+                  <button type="button" class="group-link-button" data-directory-reset hidden>Clear directory filters</button>
+                </div>
+                <div class="group-shortlist" data-overview-groups></div>
+              </section>
+              <section class="group-surface"><h2>Reported vulnerabilities</h2><p class="group-small">CISA KEV evidence first, newest catalog additions at the top. Read provider details in the CVE view.</p><div class="group-shortlist" data-overview-cves></div></section>
             </div>
           </section>
           <section data-panel="changes" class="group-surface" aria-label="Evidence changes" hidden>
@@ -89,9 +103,9 @@
     </div>
     <script defer src="assets/snapshot-loader.js?v=3"></script>
     <script defer src="assets/dashboard-core.js?v=63"></script>
-    <script defer src="assets/group-intel-core.js?v=63"></script>
+    <script defer src="assets/group-intel-core.js?v=64"></script>
     <script defer src="assets/group-intel.js?v=50"></script>
     <script defer src="assets/vendor/cytoscape-3.34.3/cytoscape.min.js"></script>
-    <script defer src="assets/groups.js?v=63"></script>
+    <script defer src="assets/groups.js?v=64"></script>
   </body>
 </html>
