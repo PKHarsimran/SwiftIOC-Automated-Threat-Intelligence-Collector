@@ -1,23 +1,23 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-11-30T02:47:48Z_
+_Generated 2026-11-30T05:51:01Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-11-30T02:47:48Z |
+| Generated | 2026-11-30T05:51:01Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3889 |
+| Duplicates removed | 3860 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 868 |
 | Score (min / avg / max) | 58 / 78.9 / 96 |
-| High-score indicators (≥80) | 9092 |
+| High-score indicators (≥80) | 9091 |
 | 2+ reporting groups | 868 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-11-30T02:47:41Z |
+| Newest first_seen | 2026-11-30T05:50:54Z |
 
 ## Top indicators by score
 
@@ -39,39 +39,39 @@ _Generated 2026-11-30T02:47:48Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| blocklist_de_ssh | 4259 |
-| threatfox_export_json | 4000 |
-| greensnow_blocklist | 2912 |
+| blocklist_de_ssh | 4258 |
+| threatfox_export_json | 3945 |
+| greensnow_blocklist | 2920 |
 | ipsum_level5 | 2682 |
-| urlhaus_recent_urls | 2224 |
+| urlhaus_recent_urls | 2183 |
 | cisa_kev | 1808 |
 | spamhaus_drop | 1727 |
-| tor_exit_nodes | 1259 |
+| tor_exit_nodes | 1257 |
 | binarydefense_banlist | 929 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| url | 2172 |
-| sha256 | 2139 |
-| cve | 2020 |
+| cve | 2191 |
+| sha256 | 2142 |
+| url | 2020 |
 | ipv4_cidr | 1758 |
-| ipv4 | 1120 |
-| domain | 356 |
+| ipv4 | 1098 |
+| domain | 355 |
 | md5 | 158 |
 | sha1 | 158 |
 | ja3 | 97 |
-| ipv6 | 22 |
+| ipv6 | 23 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| threatfox | 3026 |
-| malware | 2461 |
-| cve | 2020 |
-| malware_download | 1907 |
+| threatfox | 2970 |
+| malware | 2350 |
+| cve | 2191 |
+| malware_download | 1809 |
 | exploited-in-the-wild | 1808 |
 | drop | 1726 |
 | spamhaus | 1726 |
@@ -89,9 +89,9 @@ _Generated 2026-11-30T02:47:48Z_
 | ipv4: 109[.]205[.]211[.]34 | binarydefense_banlist, blocklist_de_ssh, ci_army_list, greensnow_blocklist, ipsum_level5 |
 | ipv4: 18[.]218[.]118[.]203 | binarydefense_banlist, blocklist_de_ssh, ci_army_list, greensnow_blocklist, ipsum_level5 |
 | ipv4: 193[.]47[.]62[.]152 | binarydefense_banlist, blocklist_de_ssh, ci_army_list, et_compromised, ipsum_level5 |
+| ipv4: 193[.]47[.]62[.]153 | blocklist_de_ssh, ci_army_list, et_compromised, greensnow_blocklist, ipsum_level5 |
 | ipv4: 211[.]230[.]3[.]71 | blocklist_de_ssh, ci_army_list, et_compromised, ipsum_level5, threatfox_export_json |
 | ipv4: 80[.]94[.]92[.]179 | binarydefense_banlist, blocklist_de_ssh, greensnow_blocklist, ipsum_level5, threatfox_export_json |
 | ipv4: 102[.]220[.]161[.]171 | blocklist_de_ssh, et_compromised, greensnow_blocklist, ipsum_level5 |
-| ipv4: 102[.]220[.]161[.]85 | blocklist_de_ssh, et_compromised, greensnow_blocklist, ipsum_level5 |
 
 For more detail see [diagnostics/REPORT.md](diagnostics/REPORT.md) and the machine-readable feeds in [iocs/](iocs/).
