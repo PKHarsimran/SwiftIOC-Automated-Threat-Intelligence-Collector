@@ -1,20 +1,20 @@
 {
   "phase": "quality_checks",
-  "ts": "2026-11-30T19:55:25Z",
+  "ts": "2026-11-30T20:45:48Z",
   "status": "accepted",
   "counts": {
-    "cisa_kev": 1808,
-    "nist_nvd_recent": 2952,
-    "urlhaus_recent_urls": 1932,
-    "malwarebazaar_recent": 744,
-    "threatfox_export_json": 4496,
+    "cisa_kev": 1810,
+    "nist_nvd_recent": 3029,
+    "urlhaus_recent_urls": 1945,
+    "malwarebazaar_recent": 708,
+    "threatfox_export_json": 4554,
     "feodo_ipblocklist": 5,
-    "sslbl_ja3": 97,
+    "sslbl_ja3": 0,
     "openphish_feed": 300,
     "spamhaus_drop": 1727,
     "dshield_block": 20,
-    "blocklist_de_ssh": 4352,
-    "greensnow_blocklist": 2309,
+    "blocklist_de_ssh": 4360,
+    "greensnow_blocklist": 2316,
     "ci_army_list": 15000,
     "tor_exit_nodes": 1259,
     "et_compromised": 577,
@@ -22,59 +22,63 @@
     "ipsum_level5": 2682
   },
   "source_newest_first_seen": {
-    "cisa_kev": "2026-11-27T00:00:00Z",
-    "nist_nvd_recent": "2026-11-30T19:17:59Z",
-    "urlhaus_recent_urls": "2026-11-30T19:26:22Z",
-    "malwarebazaar_recent": "2026-11-30T19:34:09Z",
-    "threatfox_export_json": "2026-11-30T19:46:21Z",
+    "cisa_kev": "2026-11-30T00:00:00Z",
+    "nist_nvd_recent": "2026-11-30T20:17:58Z",
+    "urlhaus_recent_urls": "2026-11-30T20:28:07Z",
+    "malwarebazaar_recent": "2026-11-30T20:27:17Z",
+    "threatfox_export_json": "2026-11-30T20:37:34Z",
     "feodo_ipblocklist": "2026-03-04T14:28:39Z",
-    "sslbl_ja3": "2020-12-27T16:53:04Z",
-    "openphish_feed": "2026-11-30T19:55:16Z",
-    "spamhaus_drop": "2026-11-30T19:55:15Z",
-    "dshield_block": "2026-11-30T19:55:15Z",
-    "blocklist_de_ssh": "2026-11-30T19:55:15Z",
-    "greensnow_blocklist": "2026-11-30T19:55:16Z",
-    "ci_army_list": "2026-11-30T19:55:15Z",
-    "tor_exit_nodes": "2026-11-30T19:55:16Z",
-    "et_compromised": "2026-11-30T19:55:16Z",
-    "binarydefense_banlist": "2026-11-30T19:55:16Z",
-    "ipsum_level5": "2026-11-30T19:55:16Z"
+    "openphish_feed": "2026-11-30T20:44:23Z",
+    "spamhaus_drop": "2026-11-30T20:44:22Z",
+    "dshield_block": "2026-11-30T20:44:23Z",
+    "blocklist_de_ssh": "2026-11-30T20:44:23Z",
+    "greensnow_blocklist": "2026-11-30T20:44:28Z",
+    "ci_army_list": "2026-11-30T20:44:23Z",
+    "tor_exit_nodes": "2026-11-30T20:44:23Z",
+    "et_compromised": "2026-11-30T20:44:23Z",
+    "binarydefense_banlist": "2026-11-30T20:44:24Z",
+    "ipsum_level5": "2026-11-30T20:44:23Z"
   },
   "quality_failures": [],
-  "source_failures": [],
+  "source_failures": [
+    {
+      "source": "sslbl_ja3",
+      "error": "HTTPSConnectionPool(host='sslbl.abuse.ch', port=443): Max retries exceeded with url: /blacklist/ja3_fingerprints.csv (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='sslbl.abuse.ch', port=443): Read timed out. (read timeout=20)\"))"
+    }
+  ],
   "source_coverage": {
     "cisa_kev": {
       "state": "collected",
-      "returned": 1808,
-      "eligible_before_cap": 1808,
+      "returned": 1810,
+      "eligible_before_cap": 1810,
       "configured_cap": null,
       "graceful_failure": false
     },
     "nist_nvd_recent": {
       "state": "collected",
-      "returned": 2952,
-      "eligible_before_cap": 2952,
+      "returned": 3029,
+      "eligible_before_cap": 3029,
       "configured_cap": null,
       "graceful_failure": false
     },
     "urlhaus_recent_urls": {
       "state": "collected",
-      "returned": 1932,
-      "eligible_before_cap": 1932,
+      "returned": 1945,
+      "eligible_before_cap": 1945,
       "configured_cap": null,
       "graceful_failure": false
     },
     "malwarebazaar_recent": {
       "state": "collected",
-      "returned": 744,
-      "eligible_before_cap": 744,
+      "returned": 708,
+      "eligible_before_cap": 708,
       "configured_cap": null,
       "graceful_failure": false
     },
     "threatfox_export_json": {
       "state": "collected",
-      "returned": 4496,
-      "eligible_before_cap": 4496,
+      "returned": 4554,
+      "eligible_before_cap": 4554,
       "configured_cap": null,
       "graceful_failure": false
     },
@@ -86,9 +90,9 @@
       "graceful_failure": false
     },
     "sslbl_ja3": {
-      "state": "collected",
-      "returned": 97,
-      "eligible_before_cap": 97,
+      "state": "failed",
+      "returned": 0,
+      "eligible_before_cap": 0,
       "configured_cap": null,
       "graceful_failure": false
     },
@@ -115,15 +119,15 @@
     },
     "blocklist_de_ssh": {
       "state": "collected",
-      "returned": 4352,
-      "eligible_before_cap": 4352,
+      "returned": 4360,
+      "eligible_before_cap": 4360,
       "configured_cap": null,
       "graceful_failure": false
     },
     "greensnow_blocklist": {
       "state": "collected",
-      "returned": 2309,
-      "eligible_before_cap": 2309,
+      "returned": 2316,
+      "eligible_before_cap": 2316,
       "configured_cap": null,
       "graceful_failure": false
     },

@@ -2,24 +2,24 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-11-30T19:55:29Z_
+_Generated 2026-11-30T20:45:57Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-11-30T19:55:29Z |
+| Generated | 2026-11-30T20:45:57Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3266 |
-| Sources reporting | 17 |
+| Duplicates removed | 3223 |
+| Sources reporting | 16 |
 | Indicator types | 10 |
-| Multi-group overlaps | 875 |
+| Multi-group overlaps | 876 |
 | Score (min / avg / max) | 55 / 78.9 / 96 |
 | High-score indicators (≥80) | 9086 |
-| 2+ reporting groups | 875 |
+| 2+ reporting groups | 876 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-11-30T19:55:16Z |
+| Newest first_seen | 2026-11-30T20:44:28Z |
 
 ## Top indicators by score
 
@@ -41,13 +41,13 @@ _Generated 2026-11-30T19:55:29Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4496 |
-| blocklist_de_ssh | 4352 |
-| nist_nvd_recent | 2952 |
+| threatfox_export_json | 4554 |
+| blocklist_de_ssh | 4360 |
+| nist_nvd_recent | 3029 |
 | ipsum_level5 | 2682 |
-| greensnow_blocklist | 2309 |
-| urlhaus_recent_urls | 1932 |
-| cisa_kev | 1808 |
+| greensnow_blocklist | 2316 |
+| urlhaus_recent_urls | 1945 |
+| cisa_kev | 1810 |
 | spamhaus_drop | 1727 |
 | tor_exit_nodes | 1259 |
 
@@ -55,14 +55,14 @@ _Generated 2026-11-30T19:55:29Z_
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3620 |
-| url | 1916 |
+| cve | 3607 |
+| url | 1934 |
 | ipv4_cidr | 1759 |
-| ipv4 | 1198 |
-| sha256 | 628 |
-| domain | 472 |
-| md5 | 141 |
-| sha1 | 141 |
+| ipv4 | 1248 |
+| sha256 | 594 |
+| domain | 473 |
+| md5 | 130 |
+| sha1 | 130 |
 | ja3 | 97 |
 | ipv6 | 28 |
 
@@ -70,16 +70,16 @@ _Generated 2026-11-30T19:55:29Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3620 |
-| nvd | 2264 |
-| malware | 2159 |
-| exploited-in-the-wild | 1808 |
+| cve | 3607 |
+| nvd | 2250 |
+| malware | 2147 |
+| exploited-in-the-wild | 1810 |
 | drop | 1726 |
 | spamhaus | 1726 |
-| threatfox | 1680 |
-| malware_download | 1672 |
-| github | 1284 |
-| js | 901 |
+| threatfox | 1684 |
+| malware_download | 1683 |
+| github | 1293 |
+| VSCode | 901 |
 
 ## Multi-group reporting overlaps
 
