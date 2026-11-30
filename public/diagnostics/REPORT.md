@@ -4,19 +4,19 @@
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-11-30T13:42:18Z |
+| Generated | 2026-11-30T13:52:31Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3461 |
-| Carried forward | 338 |
+| Duplicates removed | 3456 |
+| Carried forward | 198 |
 | Expired (score < 20) | 0 |
 | Aged out (> 30d) | 0 |
-| Pruned over cap (10000) | 24356 |
+| Pruned over cap (10000) | 24232 |
 | Stored | 10000 |
 | Score (min / avg / max) | 56 / 78.9 / 96 |
 | High-confidence indicators | 8937 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-11-30T13:42:09Z |
+| Newest first_seen | 2026-11-30T13:52:22Z |
 
 ## Per-source coverage
 
@@ -25,31 +25,31 @@ Collected means records returned in the configured window, not a guarantee of co
 | Source | Indicators | State |
 | --- | ---: | --- |
 | binarydefense_banlist | 929 | collected |
-| blocklist_de_ssh | 4250 | collected |
+| blocklist_de_ssh | 4260 | collected |
 | ci_army_list | 15000 | collected |
 | cisa_kev | 1808 | collected |
 | dshield_block | 20 | collected |
 | et_compromised | 577 | collected |
 | feodo_ipblocklist | 5 | collected |
-| greensnow_blocklist | 2306 | collected |
+| greensnow_blocklist | 2300 | collected |
 | ipsum_level5 | 2682 | collected |
 | malwarebazaar_recent | 675 | collected |
-| nist_nvd_recent | 636 | collected |
+| nist_nvd_recent | 637 | collected |
 | openphish_feed | 300 | collected |
 | spamhaus_drop | 1726 | collected |
 | sslbl_ja3 | 97 | collected |
-| threatfox_export_json | 4007 | collected |
-| tor_exit_nodes | 1255 | collected |
-| urlhaus_recent_urls | 1206 | collected |
+| threatfox_export_json | 4009 | collected |
+| tor_exit_nodes | 1257 | collected |
+| urlhaus_recent_urls | 1208 | collected |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
 | cve | 2330 |
-| sha256 | 2270 |
+| sha256 | 2275 |
 | ipv4_cidr | 1758 |
-| url | 1571 |
+| url | 1566 |
 | ipv4 | 1259 |
 | domain | 375 |
 | md5 | 158 |
