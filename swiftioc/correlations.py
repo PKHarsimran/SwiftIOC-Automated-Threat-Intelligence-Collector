@@ -27,6 +27,7 @@ def identity(kind, value):
 def hash_audit(rows, aliases, current):
     candidates = defaultdict(set)
     for sha, record in aliases.items():
+        candidates["sha256", sha].add(sha)
         for kind, values in record["aliases"].items():
             for value in values:
                 candidates[kind, value].add(sha)
@@ -53,6 +54,31 @@ def hash_audit(rows, aliases, current):
     return dict(group_hashes_checked=len(checked), resolved_group_hashes=len(resolved),
                 unique_matched_files=len(matched), new_via_alias=len(new),
                 ambiguous_excluded=len(ambiguous), links=links)
+
+
+HASH_LENGTH = {"md5": 32, "sha1": 40, "sha256": 64}
+
+
+def lookup_sample(session, value, key):
+    kind, digest = value.split(":", 1)
+    response = session.post("https://mb-api.abuse.ch/api/v1/", data={"query": "get_info", "hash": digest},
+                            headers={"Auth-Key": key}, timeout=10, allow_redirects=False)
+    response.raise_for_status()
+    doc = response.json()
+    if doc.get("query_status") == "hash_not_found":
+        return []
+    if doc.get("query_status") != "ok":
+        raise ValueError("Unexpected MalwareBazaar response")
+    matches = []
+    for row in doc["data"]:
+        hashes = {k: row[k + "_hash"].lower() for k, size in HASH_LENGTH.items()
+                  if re.fullmatch(rf"[0-9a-fA-F]{{{size}}}", str(row.get(k + "_hash")))}
+        if hashes.get(kind) != digest or "sha256" not in hashes:
+            raise ValueError("MalwareBazaar response did not identify the requested sample")
+        matches.append(hashes)
+    if not matches:
+        raise ValueError("Missing MalwareBazaar sample metadata")
+    return matches
 
 
 def lookup_urls(session, value, key):
@@ -105,7 +131,7 @@ def refresh(cache, values, lookup, stamp, budget):
     return status
 
 
-def build(root, cache_dir, url_budget=12, network_budget=12):
+def build(root, cache_dir, url_budget=12, network_budget=12, sample_budget=12):
     folder = root / "collections"
     receipts = read(folder / "source-observations.json")
     stamp = receipts["generated_at"]
@@ -128,6 +154,30 @@ def build(root, cache_dir, url_budget=12, network_budget=12):
                 bucket = item["aliases"].setdefault(kind, [])
                 if value not in bucket:
                     bucket.append(value)
+    # Positive alias observations outlive the response cache. Negative results
+    # expire after seven days so newly added provider records can be discovered.
+    group_hashes = {identity(r["type"], r["indicator"]) for r in groups if r["type"] in HASH_LENGTH}
+    known = {identity("sha256", sha) for sha in aliases}
+    known.update(identity(kind, digest) for item in aliases.values()
+                 for kind, values in item["aliases"].items() for digest in values)
+    pending = group_hashes - known - {k for k in current if k.startswith("sha256:")}
+    key = os.getenv("ABUSECH_AUTH_KEY")
+    samples = state.get("samples", {})
+    with requests.Session() as session:
+        sample_status = refresh(samples, pending, lambda v: lookup_sample(session, v, key),
+                                stamp, sample_budget if key else 0)
+    if not key:
+        sample_status["status"] = "missing authentication"
+    for digest in group_hashes & samples.keys():
+        response = samples[digest]
+        if response["checked_at"] < cutoff:
+            continue
+        for hashes in response["result"]:
+            item = aliases.setdefault(hashes["sha256"], {"aliases": {}, "at": response["checked_at"]})
+            item["at"] = max(item["at"], response["checked_at"])
+            for kind, value in hashes.items():
+                if kind != "sha256" and value not in item["aliases"].get(kind, []):
+                    item["aliases"].setdefault(kind, []).append(value)
     audit = hash_audit(groups, aliases, current)
     seen = {k: v for k, v in state.get("seen", {}).items() if v[1] >= cutoff}
     for key, feeds in read(root / "iocs/observable-history.json").get("items", {}).items():
@@ -174,7 +224,7 @@ def build(root, cache_dir, url_budget=12, network_budget=12):
         if not key:
             url_status["status"] = "missing authentication"
         net_status = refresh(net_cache, ips, lambda v: lookup_network(session, v), stamp, network_budget)
-    for cache in [url_cache, net_cache]:
+    for cache in [url_cache, net_cache, samples]:
         for value in list(cache):
             if cache[value]["checked_at"] < cutoff:
                 del cache[value]
@@ -185,11 +235,11 @@ def build(root, cache_dir, url_budget=12, network_budget=12):
     write_json_document(folder / "ioc-correlations.json", dict(schema_version=1, generated_at=stamp,
                         group_snapshot_at=group_doc.get("generated_at"), hash_audit=audit, delivery=payloads,
                         delayed_matches=delayed, daily_additions=daily, routing=networks,
-                        coverage={"urlhaus": url_status, "ripestat": net_status}))
+                        coverage={"malwarebazaar": sample_status, "urlhaus": url_status, "ripestat": net_status}))
     write_json_document(state_path, dict(aliases=aliases, seen=seen, delayed=events if groups else previous,
-                                       day=today, daily=daily, urls=url_cache, networks=net_cache))
+                                       day=today, daily=daily, samples=samples, urls=url_cache, networks=net_cache))
     print("Hash audit:", {k:v for k,v in audit.items() if k != "links"})
-    print("Metadata lookup coverage:", url_status, net_status)
+    print("Metadata lookup coverage:", sample_status, url_status, net_status)
 
 
 if __name__ == "__main__":
