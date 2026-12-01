@@ -1,0 +1,196 @@
+"""Build defensive evidence exports from published metadata and bounded provider lookups."""
+import ipaddress
+import json
+import os
+import re
+from collections import defaultdict
+from datetime import timedelta
+from pathlib import Path
+
+import requests
+
+from .models import defang_min, iso, normalize_value, parse_dt, refang
+from .writers import write_json_document
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def identity(kind, value):
+    value = normalize_value(kind, refang(value))
+    if kind in {"md5", "sha1", "sha256"}:
+        value = value.lower()
+    return kind + ":" + defang_min(value)
+
+
+def hash_audit(rows, aliases, current):
+    candidates = defaultdict(set)
+    for sha, record in aliases.items():
+        for kind, values in record["aliases"].items():
+            for value in values:
+                candidates[kind, value].add(sha)
+    checked, resolved, ambiguous, matched, new = set(), set(), set(), set(), set()
+    links = []
+    for row in rows:
+        kind, value = row["type"], row["indicator"].lower()
+        if kind not in {"md5", "sha1", "sha256"}:
+            continue
+        key = kind, value
+        checked.add(key)
+        values = candidates[key]
+        if len(values) > 1:
+            ambiguous.add(key)
+        elif len(values) == 1 or (kind == "sha256" and identity(kind, value) in current):
+            sha = next(iter(values)) if values else value
+            resolved.add(key)
+            if identity("sha256", sha) in current:
+                matched.add(sha)
+                if identity(kind, value) not in current:
+                    new.add(sha)
+            links.append(dict(type=kind, indicator=value, sha256=sha, groups=row["groups"],
+                              basis="exact SHA-256" if kind == "sha256" else "MalwareBazaar same-file hashes"))
+    return dict(group_hashes_checked=len(checked), resolved_group_hashes=len(resolved),
+                unique_matched_files=len(matched), new_via_alias=len(new),
+                ambiguous_excluded=len(ambiguous), links=links)
+
+
+def lookup_urls(session, value, key):
+    response = session.post("https://urlhaus-api.abuse.ch/v1/url/", data={"url": refang(value)},
+                            headers={"Auth-Key": key}, timeout=10, allow_redirects=False)
+    response.raise_for_status()
+    data = response.json()
+    if data.get("query_status") == "no_results":
+        return []
+    if data.get("query_status") != "ok" or refang(value) != data.get("url"):
+        raise ValueError("Unexpected URLhaus response")
+    return [{"sha256": p["response_sha256"].lower(), "first_seen": p.get("firstseen"),
+             "last_seen": p.get("lastseen")} for p in (data.get("payloads") or [])
+            if re.fullmatch("[a-fA-F0-9]{64}", str(p.get("response_sha256")))]
+
+
+def lookup_network(session, value):
+    addr = ipaddress.ip_address(refang(value))
+    response = session.get("https://stat.ripe.net/data/network-info/data.json",
+                           params={"resource": str(addr)}, timeout=10)
+    response.raise_for_status()
+    doc = response.json()
+    if doc.get("status") != "ok":
+        raise ValueError("Unexpected RIPEstat response")
+    data = doc["data"]
+    if not data.get("prefix") and not data.get("asns"):
+        return {}
+    net = ipaddress.ip_network(data["prefix"])
+    if addr not in net:
+        raise ValueError("Prefix does not contain queried IP")
+    return {"prefix": str(net), "origin_asns": sorted(map(int, data["asns"]))}
+
+
+def refresh(cache, values, lookup, stamp, budget):
+    cutoff = iso(parse_dt(stamp) - timedelta(days=7))
+    values = set(values)
+    due = sorted((v for v in values if cache.get(v, {}).get("checked_at", "") < cutoff),
+                 key=lambda v: (cache.get(v, {}).get("checked_at", ""), v))
+    status = {"eligible": len(values), "due": len(due), "requests": 0}
+    for value in due[:budget]:
+        status["requests"] += 1
+        try:
+            result = lookup(value)
+        except (requests.RequestException, KeyError, ValueError, TypeError) as exc:
+            status["error"] = type(exc).__name__
+            if isinstance(exc, requests.HTTPError) and exc.response is not None:
+                status["http_status"] = exc.response.status_code
+            break
+        cache[value] = {"checked_at": stamp, "result": result}
+    return status
+
+
+def build(root, cache_dir, url_budget=12, network_budget=12):
+    folder = root / "collections"
+    receipts = read(folder / "source-observations.json")
+    stamp = receipts["generated_at"]
+    cutoff = iso(parse_dt(stamp) - timedelta(days=90))
+    group_doc = read(root / "group_evidence.json")
+    groups = group_doc.get("iocs", [])
+    current = {}
+    with (folder / "observables.jsonl").open(encoding="utf-8") as stream:
+        for line in stream:
+            row = json.loads(line)
+            current[identity(row["type"], row["indicator"])] = row
+    state_path = cache_dir / "state.json"
+    state = read(state_path)
+    aliases = {k: v for k, v in state.get("aliases", {}).items() if v["at"] >= cutoff}
+    for row in receipts["items"]:
+        if row.get("aliases"):
+            item = aliases.setdefault(row["indicator"], {"aliases": {}})
+            item["at"] = stamp
+            for kind, value in row["aliases"].items():
+                bucket = item["aliases"].setdefault(kind, [])
+                if value not in bucket:
+                    bucket.append(value)
+    audit = hash_audit(groups, aliases, current)
+    seen = {k: v for k, v in state.get("seen", {}).items() if v[1] >= cutoff}
+    for key, feeds in read(root / "iocs/observable-history.json").get("items", {}).items():
+        kind, value = key.split(":", 1)
+        key = identity(kind, value)
+        for dates in feeds.values():
+            if dates[1] >= cutoff:
+                old = seen.get(key, dates)
+                seen[key] = [min(old[0], dates[0]), max(old[1], dates[1])]
+    aligned = {(x["type"], x["indicator"]): x for x in audit["links"]}
+    delayed = []
+    for obs in group_doc.get("evidence_history", {}).get("observations", {}).values():
+        if obs.get("kind") != "iocs" or not obs.get("present"):
+            continue
+        key = identity(obs["type"], obs["value"])
+        basis = "exact indicator"
+        if key not in seen:
+            link = aligned.get((obs["type"], obs["value"].lower()))
+            if not link:
+                continue
+            key = identity("sha256", link["sha256"])
+            basis = link["basis"]
+        dates = seen.get(key)
+        first = parse_dt(obs.get("first_observed"))
+        if dates and first and parse_dt(dates[0]) < first:
+            delayed.append(dict(group=obs["group"], indicator=defang_min(refang(obs["value"])),
+                                matched_record=key, basis=basis, first_feed_observation=dates[0],
+                                first_group_observation=iso(first)))
+    previous = state.get("delayed", {})
+    events = {json.dumps([d["group"], d["matched_record"], d["indicator"]]): d for d in delayed}
+    today = stamp[:10]
+    daily = list(state.get("daily", [])) if state.get("day") == today else []
+    if "delayed" in state and group_doc.get("generated_at"):
+        daily.extend(e for k,e in events.items() if k not in previous and e not in daily)
+    url_cache, net_cache = state.get("urls", {}), state.get("networks", {})
+    urls = [r["indicator"] for r in current.values() if r["type"] == "url" and
+            "urlhaus_recent_urls" in r["source"].split(",")]
+    ips = [defang_min(str(addr)) for r in groups if r["type"] in {"ipv4", "ipv6"}
+           and (addr := ipaddress.ip_address(refang(r["indicator"]))).is_global]
+    key = os.getenv("ABUSECH_AUTH_KEY")
+    with requests.Session() as session:
+        url_status = refresh(url_cache, urls, lambda v: lookup_urls(session, v, key), stamp,
+                             url_budget if key else 0)
+        if not key:
+            url_status["status"] = "missing authentication"
+        net_status = refresh(net_cache, ips, lambda v: lookup_network(session, v), stamp, network_budget)
+    for cache in [url_cache, net_cache]:
+        for value in list(cache):
+            if cache[value]["checked_at"] < cutoff:
+                del cache[value]
+    payloads = [dict(url=url, checked_at=url_cache[url]["checked_at"],
+                     in_feed=identity("sha256", p["sha256"]) in current, **p)
+                for url in sorted(set(urls) & url_cache.keys()) for p in url_cache[url]["result"]]
+    networks = [dict(ip=ip, **net_cache[ip]) for ip in sorted(set(ips) & net_cache.keys())]
+    write_json_document(folder / "ioc-correlations.json", dict(schema_version=1, generated_at=stamp,
+                        group_snapshot_at=group_doc.get("generated_at"), hash_audit=audit, delivery=payloads,
+                        delayed_matches=delayed, daily_additions=daily, routing=networks,
+                        coverage={"urlhaus": url_status, "ripestat": net_status}))
+    write_json_document(state_path, dict(aliases=aliases, seen=seen, delayed=events if groups else previous,
+                                       day=today, daily=daily, urls=url_cache, networks=net_cache))
+    print("Hash audit:", {k:v for k,v in audit.items() if k != "links"})
+    print("Metadata lookup coverage:", url_status, net_status)
+
+
+if __name__ == "__main__":
+    build(Path("public"), Path("_private/ransomware-cache/correlations"))

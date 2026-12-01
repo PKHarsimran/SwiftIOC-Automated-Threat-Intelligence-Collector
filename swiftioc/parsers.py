@@ -344,6 +344,12 @@ def fetch_urlhaus_csv(
     return out
 
 
+class SampleIndicator(Indicator):
+    """Parser-only metadata captured before indicators are merged and exported."""
+
+    aliases: Dict[str, str]
+
+
 @register_parser("malwarebazaar")
 def fetch_malwarebazaar_csv(
     url: str,
@@ -393,19 +399,20 @@ def fetch_malwarebazaar_csv(
             sig = ""
         if first_seen and first_seen < ws:
             continue
-        out.append(
-            Indicator(
-                indicator=sha256.lower(), type="sha256", source=source,
-                first_seen=iso(first_seen or now), last_seen=iso(now),
-                # A confirmed malware-sample hash from MalwareBazaar is a
-                # high-confidence, directly block-ready artifact — not a
-                # medium-confidence heuristic. Keeping it "medium" floored it
-                # below retention's cut and evicted scarce hash IOCs.
-                confidence="high", tlp="CLEAR",
-                tags=",".join(filter(None, ["malware", sig])),
-                reference=ref_url or "", context=f"MalwareBazaar: {sig}",
-            )
+        sample = SampleIndicator(
+            indicator=sha256.lower(), type="sha256", source=source,
+            first_seen=iso(first_seen or now), last_seen=iso(now),
+            # A confirmed malware-sample hash from MalwareBazaar is a
+            # high-confidence, directly block-ready artifact — not a
+            # medium-confidence heuristic. Keeping it "medium" floored it
+            # below retention's cut and evicted scarce hash IOCs.
+            confidence="high", tlp="CLEAR",
+            tags=",".join(filter(None, ["malware", sig])),
+            reference=ref_url or "", context=f"MalwareBazaar: {sig}",
         )
+        sample.aliases = {kind: row[i].strip().lower() for i, kind, size in [(2, "md5", 32), (3, "sha1", 40)]
+                          if len(row) > i and re.fullmatch(rf"[a-fA-F0-9]{{{size}}}", row[i].strip())}
+        out.append(sample)
     return out
 
 

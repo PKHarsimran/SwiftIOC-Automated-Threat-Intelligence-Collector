@@ -151,3 +151,12 @@ node --test public/assets/dashboard-core.test.js public/assets/group-intel-core.
 ```
 
 Browser tests use Playwright with synthetic snapshots; see [Development and testing](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Development-and-Testing). Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. SwiftIOC is MIT-licensed; upstream feed rights remain with their providers.
+
+### IOC evidence correlations
+
+The collector publishes two metadata exports under `collections/`.
+
+- `source-observations.json` preserves retained public IOC reports before cross-feed merging, including source, reference, context, tags, and available same-file hashes. Parser timestamps retain the underlying feed's semantics.
+- `ioc-correlations.json` contains a hash audit, URLhaus URL-to-file observations, delayed group matches and their UTC daily additions, RIPEstat routing observations, and lookup coverage. Exact hashes and provider-backed aliases are distinguished. Ambiguous aliases are excluded. The first run establishes the daily-delta baseline.
+
+The job uses the existing ransomware.live snapshot. Each collection makes at most 12 URLhaus metadata requests and 12 RIPEstat requests. Successful responses, including empty results, are cached for seven days. A provider error stops that provider's batch and is reported in coverage. Historical feed sightings, aliases, and lookup results are retained for up to 90 days in the workflow cache. A cold cache resets historical coverage. A routing prefix describes the network at lookup time and a returned payload hash describes observed content. Neither establishes ransomware attribution.
