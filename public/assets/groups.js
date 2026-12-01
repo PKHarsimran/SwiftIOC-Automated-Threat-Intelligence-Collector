@@ -44,7 +44,9 @@
       coverage: ['matched', 'new'].includes(p.get('coverage')) ? p.get('coverage') : 'all', type: p.get('type') || '',
       mapKind: ['iocs', 'ttps'].includes(p.get('mapKind')) ? p.get('mapKind') : 'cves',
       layout: p.get('layout') === 'orbit' ? 'orbit' : 'lanes', evidence: p.get('evidence') || '' };
-    page = 0; selectedKey = state.evidence;
+    const requestedPage = Number(p.get('page'));
+    page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage - 1 : 0;
+    selectedKey = state.evidence;
     render();
   }
   function navigate(change, replace = false) {
@@ -294,7 +296,13 @@
     const records = core.filter(model, { group: state.group, kind, query: state.q, coverage: state.coverage, type: kind === 'iocs' ? state.type : '' });
     const pages = Math.ceil(records.length / 20); page = Math.max(0, Math.min(page, pages - 1));
     $('[data-record-status]').textContent = `${records.length.toLocaleString()} ${labels[kind]}${state.group ? ` linked to ${state.group}` : ' across all groups'} · ${records.length ? '20 records per page.' : 'No matches. Try another group or clear the filters.'}`;
-    const body = $('[data-record-rows]'); body.replaceChildren();
+    const body = $('[data-record-rows]');
+    const scope = JSON.stringify([kind, state.group, state.coverage, state.type, state.q, page]);
+    const expanded = new Set(body.dataset.scope === scope
+      ? [...body.querySelectorAll('button[aria-expanded="true"][aria-controls]')].map(b => b.getAttribute('aria-controls'))
+      : []);
+    body.dataset.scope = scope;
+    body.replaceChildren();
     body.closest('table').classList.toggle('cve-record-table', kind === 'cves');
     records.slice(page * 20, page * 20 + 20).forEach((r) => {
       const row = el('tr'); const value = el('td'); value.appendChild(el('code', r.value));
@@ -323,6 +331,11 @@
         });
         toggle.setAttribute('aria-controls', extra.id);
         toggle.setAttribute('aria-expanded', 'false');
+        if (expanded.has(extra.id)) {
+          cell.appendChild(receiptPanel(r));
+          extra.hidden = false;
+          toggle.setAttribute('aria-expanded', 'true');
+        }
         actions.appendChild(toggle);
       }
     });
@@ -550,7 +563,6 @@
     if (!matches.length) host.appendChild(el('p', 'No matching record for this group and evidence type.', 'group-small'));
   }
   function renderGraph() {
-    if (!state.group) state.group = [...model.groups.keys()].sort((a, b) => core.filter(model, { group: b, kind: state.mapKind }).length - core.filter(model, { group: a, kind: state.mapKind }).length)[0] || '';
     const graph = core.graph(model, state.group, state.mapKind, selectedKey); currentMap = graph; selectedKey = graph.selected?.key || '';
     $('[data-map-kind]').value = state.mapKind;
     $('[data-map-layout]').value = state.layout;
@@ -577,7 +589,17 @@
   }
   function render() {
     if (state.view === 'graph' && !state.group && model) {
-      state.group = [...model.groups.keys()].sort((a, b) => core.filter(model, { group: b, kind: state.mapKind }).length - core.filter(model, { group: a, kind: state.mapKind }).length)[0] || '';
+      const counts = new Map();
+      for (const record of model.records) {
+        if (record.kind === state.mapKind) {
+          for (const name of record.groups) counts.set(name, (counts.get(name) || 0) + 1);
+        }
+      }
+      let highest = -1;
+      for (const name of model.groups.keys()) {
+        const count = counts.get(name) || 0;
+        if (count > highest) { highest = count; state.group = name; }
+      }
     }
     $('[data-group-choice]').value = state.group;
     const active = $('[data-active-group]'); active.replaceChildren();
@@ -627,8 +649,16 @@
     $('[data-record-search]').addEventListener('input', (event) => navigate({ q: event.target.value }, true));
     $('[data-record-coverage]').addEventListener('change', (event) => navigate({ coverage: event.target.value }));
     $('[data-record-type]').addEventListener('change', (event) => navigate({ type: event.target.value }));
-    $('[data-prev]').addEventListener('click', () => { page--; renderRecords(); });
-    $('[data-next]').addEventListener('click', () => { page++; renderRecords(); });
+    function turnPage(offset) {
+      page += offset;
+      renderRecords();
+      const params = new URLSearchParams(location.hash.slice(1));
+      if (page) params.set('page', String(page + 1));
+      else params.delete('page');
+      history.pushState(null, '', '#' + params);
+    }
+    $('[data-prev]').addEventListener('click', () => turnPage(-1));
+    $('[data-next]').addEventListener('click', () => turnPage(1));
     $('[data-change-days]').addEventListener('change', () => { changeLimit = 30; renderChanges(); });
     $('[data-change-more]').addEventListener('click', () => { changeLimit += 30; renderChanges(); });
     $('[data-map-kind]').addEventListener('change', (event) => { $('[data-map-search]').value = ''; navigate({ mapKind: event.target.value }); });
