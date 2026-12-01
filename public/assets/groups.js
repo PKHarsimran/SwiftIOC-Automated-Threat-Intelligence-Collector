@@ -73,6 +73,40 @@
     return link(record.kind === 'cves' ? 'Review CVE →' : 'Check feed →',
       `index.html#${record.kind === 'cves' ? 'cve' : 'ioc'}=${encodeURIComponent(record.value)}`);
   }
+  const receiptDate = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC'
+  });
+  function receiptTime(value) {
+    if (!Number.isFinite(Date.parse(value))) return el('span', 'Unavailable');
+    const time = el('time', receiptDate.format(new Date(value)) + ' UTC');
+    time.dateTime = value;
+    time.title = value;
+    return time;
+  }
+  function cveReceiptPanel(record) {
+    const panel = el('div', '', 'cve-receipt-panel');
+    const source = el('p', 'ransomware.live snapshot · ');
+    source.appendChild(receiptTime(model.generatedAt));
+    panel.appendChild(source);
+    const names = state.group && record.groups.includes(state.group) ? [state.group] : record.groups;
+    names.forEach(name => {
+      const observation = core.receipt(model, record, name);
+      const group = el('div', '', 'cve-receipt-group');
+      group.appendChild(link(name, 'https://ransomware.live/group/' + encodeURIComponent(name), true));
+      if (observation) {
+        const dates = el('dl');
+        for (const [label, value] of [['First recorded', observation.first_observed],
+          ['Provider confirmed', observation.provider_confirmed_at], ['Match checked', observation.last_match_checked_at]]) {
+          const pair = el('div'), date = el('dd');
+          date.appendChild(receiptTime(value)); pair.append(el('dt', label), date); dates.appendChild(pair);
+        }
+        group.appendChild(dates);
+      } else group.appendChild(el('span', 'Observation history unavailable.'));
+      panel.appendChild(group);
+    });
+    panel.appendChild(el('small', 'Dates track reporting and feed checks. Group association alone does not confirm current exploitation or local compromise.'));
+    return panel;
+  }
   function evidenceReceipt(record) {
     const details = el('details'); details.appendChild(el('summary', 'Evidence receipt'));
     details.appendChild(el('p', `Source: ransomware.live · Provider snapshot: ${model.generatedAt}. ${record.kind === 'ttps' ? 'Group-level behavior only.' : record.matchStatus === 'retained' ? 'Exact type/value match in the retained SwiftIOC feed; not independent corroboration.' : record.matchStatus === 'collected_not_retained' ? 'Exact type/value was collected but fell outside the top-feed cutoff; not automatically promoted.' : record.matchStatus === 'not_checked' ? 'This older snapshot did not check the eligible archive; outside-top-feed status is unknown.' : 'No exact type/value in the retained feed or eligible archive. Source windows, filtering, age, and failures limit coverage.'}`, 'group-small'));
@@ -262,8 +296,10 @@
     const pages = Math.ceil(records.length / 20); page = Math.max(0, Math.min(page, pages - 1));
     $('[data-record-status]').textContent = `${records.length.toLocaleString()} ${labels[kind]}${state.group ? ` linked to ${state.group}` : ' across all groups'} · ${records.length ? '20 records per page.' : 'No matches. Try another group or clear the filters.'}`;
     const body = $('[data-record-rows]'); body.replaceChildren();
+    body.closest('table').classList.toggle('cve-record-table', kind === 'cves');
     records.slice(page * 20, page * 20 + 20).forEach((r) => {
-      const row = el('tr'); const value = el('td'); value.append(el('code', r.value), el('small', r.type, 'group-small'));
+      const row = el('tr'); const value = el('td'); value.appendChild(el('code', r.value));
+      if (kind !== 'cves') value.appendChild(el('small', r.type, 'group-small'));
       if (r.name) value.appendChild(el('strong', r.name, 'group-technique-name'));
       if (r.kind === 'ttps') value.appendChild(techniqueContext(r));
       if (r.kind === 'cves') value.appendChild(cveSummary(r));
@@ -272,10 +308,24 @@
       actions.appendChild(button('Map connection', () => {
         navigate({ view: 'graph', group: state.group || r.groups[0] || '', mapKind: r.kind, evidence: r.key });
       }));
-      actions.appendChild(evidenceReceipt(r));
+      if (kind !== 'cves') actions.appendChild(evidenceReceipt(r));
       row.append(value, el('td', coverageLabel(r)), groups, actions);
       ['Evidence', 'Coverage', 'Reported groups', 'Details'].forEach((label, index) => { row.cells[index].dataset.label = label; });
       body.appendChild(row);
+      if (kind === 'cves') {
+        const extra = el('tr', '', 'cve-receipt-row');
+        extra.hidden = true;
+        extra.id = 'receipt-' + r.value;
+        const cell = el('td'); cell.colSpan = 4; extra.appendChild(cell); body.appendChild(extra);
+        const toggle = button('Evidence receipt', () => {
+          if (!cell.firstChild) cell.appendChild(cveReceiptPanel(r));
+          extra.hidden = !extra.hidden;
+          toggle.setAttribute('aria-expanded', String(!extra.hidden));
+        });
+        toggle.setAttribute('aria-controls', extra.id);
+        toggle.setAttribute('aria-expanded', 'false');
+        actions.appendChild(toggle);
+      }
     });
     $('[data-page-label]').textContent = `Page ${pages ? page + 1 : 0} of ${pages}`;
     $('[data-prev]').disabled = page === 0; $('[data-next]').disabled = !pages || page + 1 >= pages;
