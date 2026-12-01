@@ -2,16 +2,16 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-01T16:44:56Z_
+_Generated 2026-12-01T16:48:45Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-01T16:44:56Z |
+| Generated | 2026-12-01T16:48:45Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3180 |
+| Duplicates removed | 3177 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 877 |
@@ -19,7 +19,7 @@ _Generated 2026-12-01T16:44:56Z_
 | High-score indicators (≥80) | 9092 |
 | 2+ reporting groups | 877 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-01T16:44:40Z |
+| Newest first_seen | 2026-12-01T16:48:30Z |
 
 ## Top indicators by score
 
@@ -42,11 +42,11 @@ _Generated 2026-12-01T16:44:56Z_
 | --- | ---: |
 | ci_army_list | 15000 |
 | blocklist_de_ssh | 4436 |
-| nist_nvd_recent | 3759 |
-| urlhaus_recent_urls | 3511 |
+| nist_nvd_recent | 3760 |
+| urlhaus_recent_urls | 3551 |
 | threatfox_export_json | 3489 |
 | ipsum_level5 | 2454 |
-| greensnow_blocklist | 2341 |
+| greensnow_blocklist | 2340 |
 | cisa_kev | 1810 |
 | spamhaus_drop | 1756 |
 | tor_exit_nodes | 1265 |
@@ -55,12 +55,12 @@ _Generated 2026-12-01T16:44:56Z_
 
 | Type | Indicators |
 | --- | ---: |
-| url | 2916 |
+| url | 2835 |
 | cve | 2338 |
-| ipv4_cidr | 1697 |
-| ipv4 | 1288 |
-| sha256 | 975 |
-| domain | 426 |
+| ipv4_cidr | 1790 |
+| ipv4 | 1285 |
+| sha256 | 972 |
+| domain | 420 |
 | md5 | 122 |
 | sha1 | 122 |
 | ja3 | 97 |
@@ -70,16 +70,16 @@ _Generated 2026-12-01T16:44:56Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 3204 |
-| malware_download | 2608 |
+| malware | 3120 |
+| malware_download | 2527 |
 | cve | 2338 |
-| github | 1988 |
-| threatfox | 1955 |
+| threatfox | 1946 |
+| github | 1905 |
 | exploited-in-the-wild | 1810 |
-| drop | 1662 |
-| spamhaus | 1662 |
-| js | 1567 |
-| VSCode | 1562 |
+| drop | 1755 |
+| spamhaus | 1755 |
+| js | 1538 |
+| VSCode | 1533 |
 
 ## Multi-group reporting overlaps
 
