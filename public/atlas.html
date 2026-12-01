@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian Atlas · SwiftIOC</title>
+<style>
+*{box-sizing:border-box}body{--paper:#f6f2ed;--ink:#282128;--rule:#c9c0ba;margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}body.night{--paper:#271e29;--ink:#f6eee8;--rule:#645661}main{max-width:1440px;margin:auto;padding:22px clamp(16px,4vw,64px)}header,.bar,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid var(--rule);padding-bottom:15px}strong{font-size:22px}h1{font-size:clamp(34px,5vw,70px);letter-spacing:-.065em;margin:.38em 0}button,select{border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;padding:7px 12px;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #c77241}section{display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,1fr);gap:32px}#map{position:relative;background:#29182d;border-radius:20px;height:clamp(330px,56vh,620px);overflow:hidden}#graph,svg{position:absolute;inset:0;width:100%;height:100%}svg{pointer-events:none}.controls{position:absolute;bottom:12px;right:12px}.controls button{background:#39283d;color:#fff;border-color:#78667b}aside{align-self:center}h2{overflow-wrap:anywhere;letter-spacing:-.04em}small{color:inherit}dt{margin-top:16px;opacity:.8}dd{margin:0;font-weight:600}select{max-width:100%}@media(max-width:740px){section{grid-template-columns:1fr;gap:12px}aside{padding-bottom:20px}.bar{flex-wrap:wrap}}
+
+#space{position:absolute;inset:0;perspective:900px;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 56%,#463048,#241627 72%)}
+#space:active{cursor:grabbing}
+#scene,.plane,.ring,.spoke,.anchor{position:absolute;transform-style:preserve-3d}
+#scene{left:50%;top:50%}
+.ring{border:2px solid #b69cae;border-radius:50%;pointer-events:none}
+.plane.ip .ring{border-style:dashed;border-color:#9d93ad}
+.spoke{height:2px;background:#ffaf85;transform-origin:left center;pointer-events:none}
+.marker{position:absolute;white-space:nowrap;transform-origin:0 0;background:#352237;color:#f7ece9;border:1px solid #877284;font-size:14px}
+.marker[aria-pressed=true]{color:#241627;background:#ffb38b;border-color:#ffd2b7}
+.hub{position:absolute;white-space:nowrap;padding:8px 15px;border-radius:20px;background:#514054;color:white;border:1px solid #a18e9e}
+#viewMode{position:absolute;top:12px;left:12px}
+#hint{position:absolute;left:14px;bottom:16px;color:#e5d7df;font-size:12px;pointer-events:none}
+@media(max-width:450px){#hint{bottom:58px}}
+
+.legend{position:absolute;top:17px;right:14px;display:flex;gap:14px;color:#f1e5ee;font-size:12px;pointer-events:none}
+.legend span:before{content:"";display:inline-block;width:17px;margin:0 5px 3px 0;border-top:2px solid #b69cae}
+.legend span+span:before{border-top-style:dashed}
+aside{border-left:1px solid var(--rule);padding-left:24px}aside h2{margin-bottom:0}
+@media(max-width:740px){aside{border:0;padding-left:0}}
+
+.controls{gap:0;background:#352438;border:1px solid #796879;border-radius:24px;padding:2px}
+.controls button{border:0;background:transparent;border-radius:22px;min-height:38px}
+.controls button:hover,#viewMode:hover{background:#584459}
+#viewMode{background:#352438;color:#fff1e9;border-color:#796879;border-radius:22px}
+.marker:focus-visible,#space:focus-visible{outline:3px solid #ffd4ad;outline-offset:3px}
+aside{align-self:start;padding-top:12px}
+aside select{display:block;width:100%;margin:6px 0 28px}
+aside dl{border-top:1px solid var(--rule);margin-top:24px}
+aside dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--rule);padding:12px 0}
+aside dt{margin:0}aside dd{text-align:right}
+#title{font-size:clamp(24px,2.4vw,36px);line-height:1.2}
+#theme{border-radius:24px}
+@media(max-width:740px){aside select{margin-bottom:16px}}
+ .selectors{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.selectors label{font-size:14px}.selectors [hidden]{display:none}
+#space{background:radial-gradient(ellipse at 50% 45%,#473448,#2d202f 57%,#211823)}
+#map{box-shadow:0 14px 36px -24px #43243f;border:1px solid #574159}
+.hub{background:#39293d;border:1px solid #ac879e;font-weight:650;box-shadow:0 0 0 5px #be9db410}
+.marker{font:13px/1.35 ui-monospace,monospace;border-radius:20px;padding:7px 10px;background:#312436;color:#ece3eb}
+.marker[aria-pressed=true]{background:#ffd0ad;border-color:#ffd0ad;box-shadow:0 0 0 4px #ffb18c20}
+.ring{border-width:1.5px}.spoke{background:linear-gradient(90deg,#b98783,#ffc39e)}
+.view-switch{position:absolute;top:12px;left:12px;display:flex;background:#211924;border:1px solid #70566c;padding:3px;border-radius:20px}
+.view-switch button{font-size:13px;background:transparent;border:0;color:#decedd;padding:5px 12px;border-radius:16px}
+.view-switch button[aria-pressed=true]{background:#f2e5ed;color:#302333}
+aside{background:color-mix(in srgb,var(--paper) 94%,var(--ink));border:1px solid var(--rule);border-radius:16px;padding:20px;min-width:0}
+aside select{width:100%;min-width:0}aside h2{font-family:ui-monospace,monospace;font-size:clamp(18px,2vw,29px)}
+.selectors label{display:grid;gap:3px}.selectors select{max-width:min(70vw,240px)}
+
+#findRecord{width:100%;padding:9px 12px;margin:5px 0 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;box-sizing:border-box}
+#hits a{display:block;overflow-wrap:anywhere;padding:4px 0;color:inherit}
+#hits:not(:empty){padding-bottom:15px}.copy-actions{display:flex;gap:6px;flex-wrap:wrap}.copy-actions button{font-size:14px}
+#links{margin-top:14px}#links a{color:inherit}
+
+.brand{font-size:22px;font-weight:720;letter-spacing:-.05em;color:inherit;text-decoration:none}
+.map-column{min-width:0}
+#pageNav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 2px;font-size:14px}
+#pageNav span{margin-right:auto;font-weight:550}
+#pageNav a{color:inherit;text-underline-offset:4px}
+a:focus-visible,input:focus-visible{outline:3px solid #a96b4d;outline-offset:3px}
+@media(max-width:740px){#map{height:clamp(320px,48vh,450px)}.selectors select{max-width:calc(100vw - 40px)}}
+[hidden]{display:none!important}#loadState a{color:inherit}</style>
+<main><header><a class="brand" href="index.html" aria-label="SwiftIOC home">SwiftIOC</a><button id="theme"></button></header><div class="bar"><h1>Meridian Atlas</h1><div class="selectors"><label>Atlas data <select id="dataset"><option value="source">Sources &amp; IOCs</option><option value="family">Malware family IOCs</option><option value="ioc">Group-linked IOCs</option><option value="cve">Group-linked CVEs</option></select></label> <label id="groupLabel"><span id="hubKind">Group</span> <select id="groupChoice"></select></label></div></div>
+<p id="loadState" role="status">Loading published evidence…</p><section hidden><div class="map-column"><div id="map"><svg aria-hidden="true"><g id="tracks" fill="none" stroke="#947d94" stroke-width="1"><ellipse rx="215" ry="78"/><ellipse rx="270" ry="140" stroke-dasharray="5 6"/></g></svg><div id="graph" aria-label="Indicator relationship map"></div><div id="space" tabindex="0" aria-label="3D atlas. Use arrow keys to rotate."><div id="scene"></div></div><div class="view-switch" role="group" aria-label="Map perspective"><button id="flat" aria-pressed="false">2D</button><button id="depth" aria-pressed="true">3D</button></div><div class="legend"><span>Domains</span><span>IP addresses</span></div><span id="hint">Drag to rotate · Arrow keys</span><div class="controls"><button id="minus" aria-label="Zoom out">−</button><button id="reset" title="Restore overview">Overview</button><button id="plus" aria-label="Zoom in">+</button></div></div><nav id="pageNav" aria-label="Collection pages"></nav></div>
+<aside><label for="findRecord">Find in this collection</label><input id="findRecord" type="search" placeholder="Indicator, hash or CVE"><div id="hits"></div><label for="record">Record on map</label><select id="record"></select><div aria-live="polite"><h2 id="title"></h2><p id="description"></p><dl><div><dt>Record type</dt><dd id="kind"></dd></div><div><dt>Reporting source</dt><dd>Loading…</dd></div><div><dt>Last seen</dt><dd id="date"></dd></div></dl><div class="copy-actions"><button id="copyId">Copy value</button><button id="copyUrl">Copy record link</button></div><small id="copyStatus" role="status"></small><div id="links"></div></div></aside></section></main>
+<script src="assets/vendor/cytoscape-3.34.3/cytoscape.min.js"></script><script type="module" src="assets/atlas.js"></script></html>

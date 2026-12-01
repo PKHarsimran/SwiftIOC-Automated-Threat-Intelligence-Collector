@@ -1,0 +1,10 @@
+
+body[data-ioc-root]{--accent:#ffbd99;--accent-soft:#ffd4b8;--accent-subtle:#493443;--surface-gradient:linear-gradient(135deg,#302533,#251e29);--surface-raised-gradient:linear-gradient(135deg,#453547,#332735);--text-primary:#f3eaf0;--text-muted:#cdbfcb;--border-soft:#665768;background:#241d27;color:var(--text-primary)}
+body[data-ioc-root] .top-nav{background:#2c222f;border-color:#665768}
+body[data-ioc-root] .top-nav a{color:#f4eaf0}
+body[data-ioc-root] .page-header{background:#f6f1eb;color:#302432;border:1px solid #e3d6d0;border-radius:1.15rem;padding:clamp(1.25rem,3vw,3rem)}
+body[data-ioc-root] .page-header .section-title{color:#302432;letter-spacing:-.05em}
+body[data-ioc-root] .page-header .page-header-subtitle,body[data-ioc-root] .page-header .eyebrow{color:#61505e}
+body[data-ioc-root] .page-header .hero-download{background:#37283a;color:#fff3ea;border-color:#614962}
+body[data-ioc-root] .page-header .hero-download small{color:#f1d7ce}
+body[data-ioc-root] .nav-links .atlas-link{color:#ffd0b1;border-bottom:2px solid #dc9877}
