@@ -2,13 +2,13 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-01T17:09:06Z_
+_Generated 2026-12-01T17:17:14Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-01T17:09:06Z |
+| Generated | 2026-12-01T17:17:14Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
 | Duplicates removed | 3111 |
@@ -19,7 +19,7 @@ _Generated 2026-12-01T17:09:06Z_
 | High-score indicators (≥80) | 9092 |
 | 2+ reporting groups | 877 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-01T17:08:30Z |
+| Newest first_seen | 2026-12-01T17:16:53Z |
 
 ## Top indicators by score
 
@@ -46,7 +46,7 @@ _Generated 2026-12-01T17:09:06Z_
 | urlhaus_recent_urls | 3531 |
 | threatfox_export_json | 3490 |
 | ipsum_level5 | 2454 |
-| greensnow_blocklist | 2334 |
+| greensnow_blocklist | 2335 |
 | cisa_kev | 1810 |
 | spamhaus_drop | 1756 |
 | tor_exit_nodes | 1265 |
@@ -70,16 +70,16 @@ _Generated 2026-12-01T17:09:06Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 3109 |
+| malware | 3112 |
 | malware_download | 2514 |
 | cve | 2338 |
 | threatfox | 1967 |
-| github | 1894 |
+| github | 1893 |
 | exploited-in-the-wild | 1810 |
 | drop | 1755 |
 | spamhaus | 1755 |
-| js | 1527 |
-| VSCode | 1522 |
+| js | 1526 |
+| VSCode | 1521 |
 
 ## Multi-group reporting overlaps
 
