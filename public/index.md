@@ -2,16 +2,16 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-01T16:59:11Z_
+_Generated 2026-12-01T17:03:26Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-01T16:59:11Z |
+| Generated | 2026-12-01T17:03:26Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3173 |
+| Duplicates removed | 3181 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 877 |
@@ -19,7 +19,7 @@ _Generated 2026-12-01T16:59:11Z_
 | High-score indicators (≥80) | 9092 |
 | 2+ reporting groups | 877 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-01T16:58:42Z |
+| Newest first_seen | 2026-12-01T17:02:47Z |
 
 ## Top indicators by score
 
@@ -42,11 +42,11 @@ _Generated 2026-12-01T16:59:11Z_
 | --- | ---: |
 | ci_army_list | 15000 |
 | blocklist_de_ssh | 4436 |
-| nist_nvd_recent | 3770 |
+| nist_nvd_recent | 3778 |
 | urlhaus_recent_urls | 3549 |
-| threatfox_export_json | 3489 |
+| threatfox_export_json | 3490 |
 | ipsum_level5 | 2454 |
-| greensnow_blocklist | 2332 |
+| greensnow_blocklist | 2331 |
 | cisa_kev | 1810 |
 | spamhaus_drop | 1756 |
 | tor_exit_nodes | 1265 |
@@ -55,11 +55,11 @@ _Generated 2026-12-01T16:59:11Z_
 
 | Type | Indicators |
 | --- | ---: |
-| url | 2833 |
+| url | 2831 |
 | cve | 2338 |
 | ipv4_cidr | 1790 |
-| ipv4 | 1285 |
-| sha256 | 974 |
+| ipv4 | 1286 |
+| sha256 | 975 |
 | domain | 420 |
 | md5 | 122 |
 | sha1 | 122 |
@@ -70,16 +70,16 @@ _Generated 2026-12-01T16:59:11Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 3120 |
-| malware_download | 2525 |
+| malware | 3118 |
+| malware_download | 2523 |
 | cve | 2338 |
-| threatfox | 1946 |
-| github | 1902 |
+| threatfox | 1958 |
+| github | 1901 |
 | exploited-in-the-wild | 1810 |
 | drop | 1755 |
 | spamhaus | 1755 |
-| js | 1535 |
-| VSCode | 1530 |
+| js | 1534 |
+| VSCode | 1529 |
 
 ## Multi-group reporting overlaps
 
