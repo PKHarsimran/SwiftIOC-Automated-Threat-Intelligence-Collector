@@ -1,23 +1,23 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-01T13:54:39Z_
+_Generated 2026-12-01T16:44:56Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-01T13:54:39Z |
+| Generated | 2026-12-01T16:44:56Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3193 |
+| Duplicates removed | 3180 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 876 |
+| Multi-group overlaps | 877 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
-| High-score indicators (≥80) | 9090 |
-| 2+ reporting groups | 876 |
+| High-score indicators (≥80) | 9092 |
+| 2+ reporting groups | 877 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-01T13:54:23Z |
+| Newest first_seen | 2026-12-01T16:44:40Z |
 
 ## Top indicators by score
 
@@ -39,45 +39,45 @@ _Generated 2026-12-01T13:54:39Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| blocklist_de_ssh | 4414 |
-| nist_nvd_recent | 3539 |
-| urlhaus_recent_urls | 3342 |
-| threatfox_export_json | 3229 |
+| blocklist_de_ssh | 4436 |
+| nist_nvd_recent | 3759 |
+| urlhaus_recent_urls | 3511 |
+| threatfox_export_json | 3489 |
 | ipsum_level5 | 2454 |
-| greensnow_blocklist | 2339 |
+| greensnow_blocklist | 2341 |
 | cisa_kev | 1810 |
-| spamhaus_drop | 1755 |
+| spamhaus_drop | 1756 |
 | tor_exit_nodes | 1265 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3541 |
-| url | 3239 |
-| ipv4 | 1392 |
-| sha256 | 791 |
-| domain | 502 |
-| ipv4_cidr | 173 |
+| url | 2916 |
+| cve | 2338 |
+| ipv4_cidr | 1697 |
+| ipv4 | 1288 |
+| sha256 | 975 |
+| domain | 426 |
 | md5 | 122 |
 | sha1 | 122 |
 | ja3 | 97 |
-| ipv6 | 21 |
+| ipv6 | 19 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 3575 |
-| cve | 3541 |
-| malware_download | 2923 |
-| github | 2386 |
-| nvd | 2185 |
-| js | 1944 |
-| VSCode | 1939 |
-| threatfox | 1863 |
+| malware | 3204 |
+| malware_download | 2608 |
+| cve | 2338 |
+| github | 1988 |
+| threatfox | 1955 |
 | exploited-in-the-wild | 1810 |
-| blocklist | 788 |
+| drop | 1662 |
+| spamhaus | 1662 |
+| js | 1567 |
+| VSCode | 1562 |
 
 ## Multi-group reporting overlaps
 
