@@ -1,15 +1,15 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-01T17:20:37Z_
+_Generated 2026-12-01T17:26:25Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-01T17:20:37Z |
+| Generated | 2026-12-01T17:26:25Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3113 |
+| Duplicates removed | 3145 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 877 |
@@ -17,7 +17,7 @@ _Generated 2026-12-01T17:20:37Z_
 | High-score indicators (≥80) | 9092 |
 | 2+ reporting groups | 877 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-01T17:20:24Z |
+| Newest first_seen | 2026-12-01T17:26:04Z |
 
 ## Top indicators by score
 
@@ -39,10 +39,10 @@ _Generated 2026-12-01T17:20:37Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| blocklist_de_ssh | 4436 |
+| blocklist_de_ssh | 4453 |
 | nist_nvd_recent | 3871 |
-| urlhaus_recent_urls | 3531 |
-| threatfox_export_json | 3491 |
+| urlhaus_recent_urls | 3522 |
+| threatfox_export_json | 3518 |
 | ipsum_level5 | 2454 |
 | greensnow_blocklist | 2335 |
 | cisa_kev | 1810 |
@@ -53,11 +53,11 @@ _Generated 2026-12-01T17:20:37Z_
 
 | Type | Indicators |
 | --- | ---: |
-| url | 2799 |
+| url | 2797 |
 | cve | 2368 |
 | ipv4_cidr | 1790 |
-| ipv4 | 1287 |
-| sha256 | 974 |
+| ipv4 | 1290 |
+| sha256 | 973 |
 | domain | 422 |
 | md5 | 122 |
 | sha1 | 122 |
@@ -68,16 +68,16 @@ _Generated 2026-12-01T17:20:37Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 3082 |
-| malware_download | 2489 |
+| malware | 3079 |
+| malware_download | 2487 |
 | cve | 2368 |
-| threatfox | 1962 |
-| github | 1871 |
+| threatfox | 1964 |
+| github | 1869 |
 | exploited-in-the-wild | 1810 |
 | drop | 1755 |
 | spamhaus | 1755 |
-| js | 1504 |
-| VSCode | 1499 |
+| js | 1502 |
+| VSCode | 1497 |
 
 ## Multi-group reporting overlaps
 
