@@ -83,11 +83,18 @@
     time.title = value;
     return time;
   }
-  function cveReceiptPanel(record) {
+  function receiptPanel(record) {
     const panel = el('div', '', 'cve-receipt-panel');
     const source = el('p', 'ransomware.live snapshot · ');
     source.appendChild(receiptTime(model.generatedAt));
     panel.appendChild(source);
+    const coverage = {
+      retained: 'Exact match in the retained feed.',
+      collected_not_retained: 'Collected, outside the top-feed cutoff.',
+      not_checked: 'Archive coverage unavailable for this snapshot.'
+    };
+    panel.appendChild(el('small', record.kind === 'ttps' ? 'Group-level technique.' :
+      coverage[record.matchStatus] || 'No exact match in the retained feed or eligible archive.'));
     const names = state.group && record.groups.includes(state.group) ? [state.group] : record.groups;
     names.forEach(name => {
       const observation = core.receipt(model, record, name);
@@ -95,8 +102,8 @@
       group.appendChild(link(name, 'https://ransomware.live/group/' + encodeURIComponent(name), true));
       if (observation) {
         const dates = el('dl');
-        for (const [label, value] of [['First recorded', observation.first_observed],
-          ['Provider confirmed', observation.provider_confirmed_at], ['Match checked', observation.last_match_checked_at]]) {
+        for (const [label, value] of [['First recorded by SwiftIOC', observation.first_observed],
+          ['Confirmed by provider', observation.provider_confirmed_at], ['SwiftIOC match checked', observation.last_match_checked_at]]) {
           const pair = el('div'), date = el('dd');
           date.appendChild(receiptTime(value)); pair.append(el('dt', label), date); dates.appendChild(pair);
         }
@@ -109,15 +116,7 @@
   }
   function evidenceReceipt(record) {
     const details = el('details'); details.appendChild(el('summary', 'Evidence receipt'));
-    details.appendChild(el('p', `Source: ransomware.live · Provider snapshot: ${model.generatedAt}. ${record.kind === 'ttps' ? 'Group-level behavior only.' : record.matchStatus === 'retained' ? 'Exact type/value match in the retained SwiftIOC feed; not independent corroboration.' : record.matchStatus === 'collected_not_retained' ? 'Exact type/value was collected but fell outside the top-feed cutoff; not automatically promoted.' : record.matchStatus === 'not_checked' ? 'This older snapshot did not check the eligible archive; outside-top-feed status is unknown.' : 'No exact type/value in the retained feed or eligible archive. Source windows, filtering, age, and failures limit coverage.'}`, 'group-small'));
-    const names = state.group && record.groups.includes(state.group) ? [state.group] : record.groups;
-    names.forEach((name) => {
-      const observation = core.receipt(model, record, name);
-      const row = el('p', '', 'group-small'); row.appendChild(link(name, `https://ransomware.live/group/${encodeURIComponent(name)}`, true));
-      row.appendChild(document.createTextNode(observation ? ` · First recorded: ${observation.first_observed} · Provider confirmed: ${observation.provider_confirmed_at || model.generatedAt} · Local match checked: ${observation.last_match_checked_at || model.history?.checked_at || 'unknown'}` : ' · Observation history not available yet.'));
-      details.appendChild(row);
-    });
-    details.appendChild(el('p', 'Local observation dates are not attack dates. This association does not establish current use, local compromise, or independent confirmation.', 'group-small'));
+    details.appendChild(receiptPanel(record));
     return details;
   }
   const recordLabel = (record) => record.name ? `${record.value} · ${record.name}`
@@ -318,7 +317,7 @@
         extra.id = 'receipt-' + r.value;
         const cell = el('td'); cell.colSpan = 4; extra.appendChild(cell); body.appendChild(extra);
         const toggle = button('Evidence receipt', () => {
-          if (!cell.firstChild) cell.appendChild(cveReceiptPanel(r));
+          if (!cell.firstChild) cell.appendChild(receiptPanel(r));
           extra.hidden = !extra.hidden;
           toggle.setAttribute('aria-expanded', String(!extra.hidden));
         });
@@ -516,7 +515,7 @@
     for (const [label, value] of [
       [record.kind === 'ttps' ? 'Evidence type' : 'Feed status', coverage], ['Reported groups', String(record.groups.length)],
       ['First tracked locally', shortDate(receipt?.first_observed)],
-      ['Provider confirmed', shortDate(receipt?.provider_confirmed_at || model.generatedAt)],
+      ['Confirmed by provider', shortDate(receipt?.provider_confirmed_at || model.generatedAt)],
       ['Local match checked', shortDate(receipt?.last_match_checked_at || model.history?.checked_at)],
     ]) {
       const pair = el('div'); pair.append(el('dt', label), el('dd', value)); facts.appendChild(pair);
