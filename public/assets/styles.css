@@ -4076,3 +4076,10 @@ input.lookup-input { border-radius: 0.3rem; background: var(--bg-color); }
 .observable-browser li a { color: var(--accent-soft); font-family: monospace; width: fit-content; max-width: 100%; }
 .observable-browser li span { color: var(--text-muted); font-size: .875rem; }
 .observable-pages[hidden] { display: none; }
+
+
+/* Lead with lookup and keep collection downloads together under Exports. */
+#main-content > .ioc-lookup:first-child { margin-block: 1rem; padding: clamp(.85rem, 2vw, 1.25rem); }
+#ioc-lookup-heading { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.15; letter-spacing: -.03em; }
+#ioc-lookup .lookup-heading { margin-bottom: .6rem; }
+#today .today-heading h2, #group-intel .discovery-heading h2, #discovery .discovery-heading h2 { margin-top: 0; }
