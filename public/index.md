@@ -2,16 +2,16 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-03T14:42:42Z_
+_Generated 2026-12-03T14:48:43Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T14:42:42Z |
+| Generated | 2026-12-03T14:48:43Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 4012 |
+| Duplicates removed | 4009 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 880 |
@@ -19,7 +19,7 @@ _Generated 2026-12-03T14:42:42Z_
 | High-score indicators (≥80) | 9084 |
 | 2+ reporting groups | 880 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T14:42:22Z |
+| Newest first_seen | 2026-12-03T14:48:22Z |
 
 ## Top indicators by score
 
@@ -41,12 +41,12 @@ _Generated 2026-12-03T14:42:42Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4816 |
-| nist_nvd_recent | 4452 |
-| blocklist_de_ssh | 4187 |
+| threatfox_export_json | 4817 |
+| nist_nvd_recent | 4464 |
+| blocklist_de_ssh | 4186 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2110 |
-| greensnow_blocklist | 2053 |
+| urlhaus_recent_urls | 2114 |
+| greensnow_blocklist | 2048 |
 | cisa_kev | 1810 |
 | spamhaus_drop | 1759 |
 | malwarebazaar_recent | 1491 |
@@ -55,12 +55,12 @@ _Generated 2026-12-03T14:42:42Z_
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3349 |
+| cve | 3338 |
 | ipv4_cidr | 1801 |
-| url | 1617 |
-| sha256 | 1566 |
+| url | 1626 |
+| sha256 | 1567 |
 | ipv4 | 1154 |
-| domain | 152 |
+| domain | 153 |
 | md5 | 121 |
 | sha1 | 121 |
 | ja3 | 97 |
@@ -70,14 +70,14 @@ _Generated 2026-12-03T14:42:42Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3349 |
-| malware | 2394 |
-| nvd | 1997 |
-| threatfox | 1912 |
+| cve | 3338 |
+| malware | 2404 |
+| nvd | 1986 |
+| threatfox | 1913 |
 | exploited-in-the-wild | 1810 |
 | drop | 1758 |
 | spamhaus | 1758 |
-| malware_download | 1422 |
+| malware_download | 1431 |
 | blocklist | 786 |
 | github | 534 |
 
