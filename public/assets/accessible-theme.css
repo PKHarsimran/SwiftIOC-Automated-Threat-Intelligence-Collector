@@ -237,3 +237,13 @@ body { font-family: Inter, "Segoe UI", system-ui, sans-serif; line-height:1.55; 
 }
 
 #group-intel, #discovery { position:relative; }
+
+/* The brighter part of the rail tracks the reader's position. */
+#main-content::before { background:#426274; }
+#main-content::after { content:''; position:absolute; left:0; top:1rem; bottom:1rem; width:2px; background:#a2e8dc; transform:scaleY(var(--story-progress,0)); transform-origin:top; pointer-events:none; }
+.story-marker { z-index:1; }
+.story-marker strong { display:block; letter-spacing:-.02em; }
+.story-visible > .story-marker strong, .story-visible > summary .story-marker strong { color:#a2e8dc; }
+@media (prefers-reduced-motion:no-preference) {
+ #main-content::after { transition:transform 120ms linear; }
+}

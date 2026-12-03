@@ -5100,6 +5100,25 @@
     guideSections.forEach((section) => guideObserver.observe(section));
   }
 
+  const storyMain = document.getElementById('main-content');
+  if (storyMain && guideSections.length) {
+    let progressFrame = 0;
+    const updateProgress = () => {
+      progressFrame = 0;
+      const bounds = storyMain.getBoundingClientRect();
+      const end = guideSections[guideSections.length - 1].getBoundingClientRect().top - bounds.top;
+      const progress = Math.max(0, Math.min(1, (window.innerHeight * .3 - bounds.top) / Math.max(1, end)));
+      storyMain.style.setProperty('--story-progress', String(progress));
+    };
+    const scheduleProgress = () => {
+      if (!progressFrame) progressFrame = requestAnimationFrame(updateProgress);
+    };
+    window.addEventListener('scroll', scheduleProgress, { passive: true });
+    window.addEventListener('resize', scheduleProgress, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(scheduleProgress).observe(storyMain);
+    updateProgress();
+  }
+
   initialiseSectionNavigation();
   initialiseTableToggles();
   initialiseStatusBanner();
