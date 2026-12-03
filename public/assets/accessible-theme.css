@@ -235,3 +235,5 @@ body { font-family: Inter, "Segoe UI", system-ui, sans-serif; line-height:1.55; 
  #main-content::before { content:''; position:absolute; left:0; top:1rem; bottom:1rem; width:2px; background:linear-gradient(#a2e8dc,#568d90 85%,transparent); pointer-events:none; }
  .story-marker { left:calc(-1rem - .4rem); width:.8rem; height:.8rem; }
 }
+
+#group-intel, #discovery { position:relative; }

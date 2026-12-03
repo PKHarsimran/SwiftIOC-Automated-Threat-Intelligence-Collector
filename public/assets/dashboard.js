@@ -5092,7 +5092,7 @@
    *  BOOTSTRAP
    * ========================================================================= */
 
-  const guideSections = qsa('#ioc-lookup, #today, #vulnerabilities, .story-sources');
+  const guideSections = qsa('#ioc-lookup, #today, #vulnerabilities, #group-intel, #discovery, .story-sources');
   if ('IntersectionObserver' in window) {
     const guideObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => entry.target.classList.toggle('story-visible', entry.isIntersecting));
