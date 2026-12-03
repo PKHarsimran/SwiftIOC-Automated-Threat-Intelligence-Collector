@@ -2,16 +2,16 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-03T15:53:18Z_
+_Generated 2026-12-03T16:02:30Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T15:53:18Z |
+| Generated | 2026-12-03T16:02:30Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3993 |
+| Duplicates removed | 3989 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 877 |
@@ -19,7 +19,7 @@ _Generated 2026-12-03T15:53:18Z_
 | High-score indicators (≥80) | 9084 |
 | 2+ reporting groups | 877 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T15:52:56Z |
+| Newest first_seen | 2026-12-03T16:02:01Z |
 
 ## Top indicators by score
 
@@ -41,28 +41,28 @@ _Generated 2026-12-03T15:53:18Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4759 |
-| nist_nvd_recent | 4458 |
-| blocklist_de_ssh | 4180 |
+| threatfox_export_json | 4793 |
+| nist_nvd_recent | 4471 |
+| blocklist_de_ssh | 4185 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2138 |
+| urlhaus_recent_urls | 2143 |
 | greensnow_blocklist | 2059 |
 | cisa_kev | 1810 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1518 |
+| malwarebazaar_recent | 1492 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3297 |
+| cve | 3279 |
 | ipv4_cidr | 1801 |
-| sha256 | 1598 |
-| url | 1595 |
-| ipv4 | 1109 |
-| md5 | 165 |
+| url | 1590 |
+| sha256 | 1584 |
+| ipv4 | 1111 |
+| md5 | 202 |
 | sha1 | 160 |
-| domain | 156 |
+| domain | 154 |
 | ja3 | 97 |
 | ipv6 | 22 |
 
@@ -70,16 +70,16 @@ _Generated 2026-12-03T15:53:18Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3297 |
-| malware | 2416 |
-| threatfox | 1986 |
-| nvd | 1945 |
+| cve | 3279 |
+| malware | 2404 |
+| threatfox | 2013 |
+| nvd | 1927 |
 | exploited-in-the-wild | 1810 |
 | drop | 1758 |
 | spamhaus | 1758 |
-| malware_download | 1412 |
+| malware_download | 1407 |
 | blocklist | 784 |
-| github | 551 |
+| github | 554 |
 
 ## Multi-group reporting overlaps
 
