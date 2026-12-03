@@ -204,3 +204,19 @@ body { font-family: Inter, "Segoe UI", system-ui, sans-serif; line-height:1.55; 
 #group-intel .intel-brief-metric strong { font-size:1.5rem; }
 #group-intel .intel-sector-list { display:flex; flex-wrap:wrap; gap:.35rem 1rem; list-style:none; padding:0; }
 #group-intel .intel-sector-list meter { display:none; }
+
+/* The guide follows the current section without obscuring the content. */
+#main-content { border-image:linear-gradient(180deg,#a2e8dc,#568d90 85%,transparent) 1; }
+.story-marker { pointer-events:none; }
+.story-marker strong { color:#e7f3f1; }
+.story-marker span { max-width:9rem; }
+@media (min-width:1000px) {
+ .story-marker::after { width:.8rem; height:.8rem; right:-1.4rem; }
+ .story-visible > .story-marker::after, .story-visible > summary .story-marker::after { background:#a2e8dc; box-shadow:0 0 0 .3rem rgba(162,232,220,.14); }
+}
+@media (max-width:999px) {
+ .story-visible > .story-marker, .story-visible > summary .story-marker { background:#a2e8dc; box-shadow:0 0 0 .25rem rgba(162,232,220,.14); }
+}
+@media (prefers-reduced-motion:no-preference) {
+ .story-marker, .story-marker::after { transition:background-color 180ms ease, box-shadow 180ms ease; }
+}
