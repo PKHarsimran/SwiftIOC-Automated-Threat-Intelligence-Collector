@@ -601,6 +601,15 @@
         if (count > highest) { highest = count; state.group = name; }
       }
     }
+    const explanations = {
+      overview: 'Browse groups and open a group to see its reported connections.',
+      changes: 'See when SwiftIOC first observed a change in reported connections.',
+      cves: 'Browse security flaws that the source associates with these groups.',
+      iocs: 'Browse addresses, websites and files reported in connection with these groups.',
+      ttps: 'Explore attack methods reported for these groups.',
+      graph: 'Select a connected item to see which groups reported it and inspect the source.'
+    };
+    $('[data-view-explainer]').textContent = explanations[state.view];
     $('[data-group-choice]').value = state.group;
     const active = $('[data-active-group]'); active.replaceChildren();
     active.append(el('h2', state.group || 'All groups'), el('span', 'Reported connections · current use is not established', 'group-small'));

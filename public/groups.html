@@ -8,7 +8,7 @@
     <meta name="description" content="Explore ransomware group associations with IOCs, CVEs and ATT&CK techniques. Trace shared reporting with the SwiftIOC evidence map." />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/styles.css?v=68" />
-    <link rel="stylesheet" href="assets/groups.css?v=67" />
+    <link rel="stylesheet" href="assets/groups.css?v=68" />
     <link rel="stylesheet" href="assets/accessible-theme.css?v=1" />
   </head>
   <body data-ioc-root=".">
@@ -43,7 +43,7 @@
             <button type="button" data-view="ttps" aria-pressed="false">Techniques</button>
             <button type="button" data-view="graph" aria-pressed="false">Evidence map</button>
           </nav>
-          <p class="group-small group-context-note" data-cve-context-status role="status" hidden></p>
+          <p class="group-view-explainer" data-view-explainer></p><p class="group-small group-context-note" data-cve-context-status role="status" hidden></p>
           <section data-panel="overview" aria-label="Group intelligence overview">
             <div class="group-metrics" data-overview-metrics></div>
             <div class="group-overview-grid">
@@ -107,6 +107,6 @@
     <script defer src="assets/group-intel-core.js?v=64"></script>
     <script defer src="assets/group-intel.js?v=51"></script>
     <script defer src="assets/vendor/cytoscape-3.34.3/cytoscape.min.js"></script>
-    <script defer src="assets/groups.js?v=68"></script>
+    <script defer src="assets/groups.js?v=69"></script>
   </body>
 </html>

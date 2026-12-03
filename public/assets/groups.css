@@ -230,3 +230,17 @@
 .group-story-label span { color:var(--text-muted); font-size:.85rem; }
 .group-story-last { padding-bottom:.5rem; }
 @media(max-width:700px) { [data-explorer] { padding-left:1rem; } .group-story-dot { left:-1.46rem; } }
+
+/* A focused reading path keeps labels and evidence visible together. */
+[data-explorer] { border-image:linear-gradient(#a2e8dc,#568d90 85%,transparent) 1; }
+.group-story-label { max-width:46rem; padding:.2rem 0 .15rem; }
+.group-story-label strong { font-size:1.05rem; letter-spacing:-.015em; }
+.group-story-dot { box-shadow:0 0 0 .22rem rgba(162,232,220,.12); }
+.group-view-explainer { margin:-.5rem 0 1rem; padding:.7rem .9rem; border-left:3px solid #84d8ca; border-radius:0 .45rem .45rem 0; background:#20394a; color:#ecf5f3; font-size:.9rem; }
+.group-views button[aria-pressed=true] { color:#10272b; background:#a2e8dc; border-color:#a2e8dc; font-weight:700; }
+.group-views button:focus-visible { outline:3px solid #ffe099; outline-offset:2px; }
+.group-evidence-notes { background:#1b3040; border:1px solid #5a7885; border-radius:.7rem; padding:.8rem 1rem; }
+.group-evidence-notes summary { cursor:pointer; color:#edf8f5; font-weight:650; }
+@media(prefers-reduced-motion:no-preference) {
+ .group-views button { transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease; }
+}
