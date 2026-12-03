@@ -4,19 +4,19 @@
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T22:02:52Z |
+| Generated | 2026-12-03T23:28:11Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3792 |
-| Carried forward | 46 |
+| Duplicates removed | 3675 |
+| Carried forward | 51 |
 | Expired (score < 20) | 0 |
 | Aged out (> 30d) | 0 |
-| Pruned over cap (10000) | 29966 |
+| Pruned over cap (10000) | 30037 |
 | Stored | 10000 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
-| High-confidence indicators | 7842 |
+| High-confidence indicators | 7855 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T22:02:30Z |
+| Newest first_seen | 2026-12-03T23:27:41Z |
 
 ## Per-source coverage
 
@@ -25,34 +25,34 @@ Collected means records returned in the configured window, not a guarantee of co
 | Source | Indicators | State |
 | --- | ---: | --- |
 | binarydefense_banlist | 1220 | collected |
-| blocklist_de_ssh | 4201 | collected |
+| blocklist_de_ssh | 4172 | collected |
 | ci_army_list | 15000 | collected |
 | cisa_kev | 1811 | collected |
 | dshield_block | 20 | collected |
-| et_compromised | 618 | collected |
+| et_compromised | 622 | collected |
 | feodo_ipblocklist | 5 | collected |
-| greensnow_blocklist | 2011 | collected |
+| greensnow_blocklist | 2003 | collected |
 | ipsum_level5 | 2764 | collected |
-| malwarebazaar_recent | 1675 | collected |
-| nist_nvd_recent | 4216 | collected |
+| malwarebazaar_recent | 1670 | collected |
+| nist_nvd_recent | 4178 | collected |
 | openphish_feed | 300 | collected |
 | spamhaus_drop | 1759 | collected |
 | sslbl_ja3 | 97 | collected |
-| threatfox_export_json | 4622 | collected |
+| threatfox_export_json | 4620 | collected |
 | tor_exit_nodes | 1282 | collected |
-| urlhaus_recent_urls | 2111 | collected |
+| urlhaus_recent_urls | 2138 | collected |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3425 |
+| cve | 3411 |
 | ipv4_cidr | 1798 |
-| url | 1691 |
-| sha256 | 1332 |
-| ipv4 | 1196 |
-| domain | 193 |
+| url | 1723 |
+| sha256 | 1305 |
+| ipv4 | 1198 |
+| domain | 199 |
 | md5 | 121 |
 | sha1 | 121 |
 | ja3 | 97 |
-| ipv6 | 26 |
+| ipv6 | 27 |

@@ -3,305 +3,305 @@
   <title>SwiftIOC — Newest High-Confidence IOCs</title>
   <link>https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector</link>
   <description>Freshest scored indicators of compromise with publisher-aware provenance.</description>
-  <lastBuildDate>Thu, 03 Dec 2026 22:02:56 +0000</lastBuildDate>
+  <lastBuildDate>Thu, 03 Dec 2026 23:28:16 +0000</lastBuildDate>
     <item>
-      <title>[68] ipv4: 216[.]180[.]246[.]41</title>
+      <title>[76] ipv4: 133[.]88[.]107[.]91</title>
+      <description>Score 76, confidence medium, sources: blocklist_de_ssh, et_compromised, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">0dbd2597-0bbe-58f9-aeae-ba0a66e7c807</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[76] ipv4: 171[.]231[.]194[.]18</title>
+      <description>Score 76, confidence medium, sources: binarydefense_banlist, blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,binarydefense,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,scanner,ssh</description>
+      <guid isPermaLink="false">905c4fcc-ca39-5a05-93d3-dcdcc0388b8b</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[76] ipv4: 35[.]206[.]139[.]131</title>
+      <description>Score 76, confidence medium, sources: blocklist_de_ssh, ci_army_list, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,cins,compromised,emerging-threats,ipsum,multi-list,scanner,ssh</description>
+      <guid isPermaLink="false">2da043aa-380d-5275-80a5-ca76d489761b</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[76] ipv4: 37[.]221[.]79[.]38</title>
+      <description>Score 76, confidence medium, sources: blocklist_de_ssh, ci_army_list, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,cins,compromised,emerging-threats,ipsum,multi-list,scanner,ssh</description>
+      <guid isPermaLink="false">c115cebd-1ba3-502f-8ba7-d5c5f93f22cf</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[76] ipv4: 77[.]239[.]124[.]45</title>
+      <description>Score 76, confidence medium, sources: binarydefense_banlist, blocklist_de_ssh, greensnow_blocklist, tags: binarydefense,blocklist,bruteforce,greensnow,scanner,ssh</description>
+      <guid isPermaLink="false">ef3ec2df-350d-5275-99ee-25a0afa68fbc</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 216[.]180[.]246[.]146</title>
       <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
-      <guid isPermaLink="false">cb18110f-8653-56b6-8a53-5bbc4a2a3aa2</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">b7274ca9-b737-5015-93d2-f0e8224c4567</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 50[.]6[.]206[.]9</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">92e6c05b-62d4-5c39-89ae-4f8b47b6bda5</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <title>[68] ipv4: 216[.]180[.]246[.]160</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
+      <guid isPermaLink="false">eea6aba9-5b27-5455-b0d7-8e1243b252cc</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 50[.]84[.]211[.]204</title>
+      <title>[68] ipv4: 216[.]180[.]246[.]216</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
+      <guid isPermaLink="false">3718b899-172c-5392-a587-bc48329003d9</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 216[.]180[.]246[.]42</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
+      <guid isPermaLink="false">ff7da790-dbf4-5c8b-b7f0-781ec241e989</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 59[.]15[.]58[.]148</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">140dacc5-2092-55b3-ba7d-918b962619e9</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">7d72c8fd-2c7d-568f-a5ab-a99002847381</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 51[.]75[.]247[.]232</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">fcf95941-66ec-5962-81fd-68e5b1f604ca</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <title>[68] ipv4: 59[.]179[.]31[.]238</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">1a771cd2-c4d7-5aba-81c5-f7ac3ff3ab8d</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 51[.]75[.]253[.]68</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">d31187b9-5e27-53aa-b86e-019fa78508bc</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 52[.]165[.]83[.]18</title>
+      <title>[68] ipv4: 59[.]63[.]163[.]2</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
-      <guid isPermaLink="false">c28c2107-4d48-5c53-afaf-abdafb110051</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">e8e82de0-d93c-5acb-a675-0fca096bcac9</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 54[.]205[.]9[.]119</title>
+      <title>[68] ipv4: 5[.]252[.]83[.]127</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
-      <guid isPermaLink="false">a4e5973c-3359-5aa4-b2d9-0c36d20b4cd2</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">33c32352-ea2e-5c9f-ae91-1769bf4267a3</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 54[.]234[.]62[.]208</title>
+      <title>[68] ipv4: 5[.]252[.]83[.]146</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
-      <guid isPermaLink="false">606c708f-92f7-5960-8219-7fbfe01a50e6</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">1476d450-cfdc-52a7-9c37-0eb4507b63bd</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 57[.]128[.]214[.]238</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">a946e5f7-23cf-5889-a1e6-538ebe86b7b0</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <title>[68] ipv4: 5[.]252[.]83[.]38</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">cd73c2b7-13a3-5245-85fa-a1452b438de8</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 58[.]209[.]234[.]84</title>
+      <title>[68] ipv4: 62[.]150[.]237[.]107</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">164a5fea-3c66-5ba1-9210-f4ccbc313212</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">a4bd181c-3e3e-5ea7-a002-bdbe3652e96a</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 58[.]222[.]244[.]226</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">97b015f7-f5a4-5ada-a9ae-c43a78cf1637</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 58[.]49[.]26[.]202</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">a4849988-ad83-57fa-a134-fea8d319cfff</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 58[.]69[.]56[.]44</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">fa511e67-2244-5034-adc3-26b224a29cf0</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 58[.]87[.]104[.]7</title>
+      <title>[68] ipv4: 62[.]193[.]91[.]121</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">abcce2c2-7ca9-5bc5-83ea-e5c618f992e0</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">aca07d4d-2e8f-5808-8597-ac8de129434b</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 61[.]220[.]235[.]10</title>
+      <title>[68] ipv4: 66[.]132[.]172[.]198</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">535ff26a-3642-5299-95e9-de4e0f7532f5</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 66[.]132[.]195[.]125</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">0734d319-9366-5879-8a1c-cbcc8a858c27</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 66[.]132[.]224[.]224</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">237b73e2-e1ca-5d1b-9c16-269d48e28e28</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">8354ea2f-c589-5c7b-88b3-e9bb11ce5269</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 61[.]240[.]17[.]66</title>
+      <title>[68] ipv4: 66[.]132[.]224[.]232</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
-      <guid isPermaLink="false">3649b1f0-4245-5a18-b1b5-7e71180be2a9</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">a7f067b0-bc5a-51d0-9e78-65e442cacd8c</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 61[.]76[.]38[.]54</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">69177567-e06f-571b-ba46-24511a6d7528</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 64[.]205[.]72[.]152</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, ipsum_level5, tags: aggregated,blocklist,bruteforce,cins,ipsum,multi-list,scanner,ssh</description>
-      <guid isPermaLink="false">9cf05351-9bc9-5658-b3f4-66bf7406f007</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 65[.]181[.]127[.]40</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">ba5b47c8-54e8-54a2-8a7f-8948036f941a</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 66[.]116[.]224[.]33</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">8936b4c5-66cc-5d90-bd20-ccf8db67c343</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 66[.]116[.]237[.]85</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">fe143e98-f00f-55aa-869e-aea561cf4ee7</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 66[.]116[.]253[.]148</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">60e93339-1b5a-5436-a1db-5b945c0659ac</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 66[.]116[.]253[.]243</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">88d62629-e33b-5a11-989f-eba63536da09</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 66[.]132[.]172[.]202</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">c636e241-3a1d-5e2c-bc6d-cf60eecce509</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 66[.]228[.]62[.]150</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">b85c9697-d822-5682-8852-7cd4b59ef716</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 67[.]205[.]135[.]127</title>
+      <title>[68] ipv4: 68[.]183[.]107[.]224</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
-      <guid isPermaLink="false">6146ab2c-ce76-507e-887e-dfc5126b6953</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">a6f7cc43-5d11-539d-aba8-68e2ab9e0183</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 67[.]215[.]249[.]166</title>
+      <title>[68] ipv4: 69[.]181[.]53[.]193</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">66d350c5-42c9-54d7-89fb-4cd815e58cb2</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">2c932223-8b4a-5872-a670-009bf2d57d83</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 69[.]73[.]187[.]130</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">cd4bea93-c4f0-5ae1-bdf3-cceb90130000</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 70[.]81[.]127[.]119</title>
+      <title>[68] ipv4: 69[.]6[.]207[.]8</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">7494de04-1c98-514f-9879-fbbafefd322f</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">80929733-885e-518b-85a1-0b1709ceafe9</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 77[.]239[.]124[.]148</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">ef303f7f-ad9e-5157-933c-50fc014ce9c8</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <title>[68] ipv4: 74[.]225[.]156[.]91</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, tags: blocklist,bruteforce,compromised,emerging-threats,ssh</description>
+      <guid isPermaLink="false">97736a10-e2e6-5848-8344-28baf84c9191</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 77[.]239[.]124[.]155</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">41b3d939-073f-558f-843f-1eb96ffc3342</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 77[.]239[.]124[.]161</title>
+      <title>[68] ipv4: 77[.]239[.]124[.]31</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">7a5a1d6f-b6d3-53b2-b1e7-efe894a2050e</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">d899fb05-9b5b-5b0e-9274-ed199121c644</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 77[.]239[.]124[.]212</title>
+      <title>[68] ipv4: 77[.]239[.]124[.]39</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">6214c2f4-213e-52b4-b8ec-0efbb811eff1</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">6864e009-3e51-5695-9848-5511369b9cbe</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 77[.]239[.]124[.]36</title>
+      <title>[68] ipv4: 77[.]239[.]124[.]42</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">9dcf3453-08a2-5bfb-a7cf-7ef0e5fc938e</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 77[.]239[.]124[.]62</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">38969a23-0873-5731-895e-8991ce2db2c3</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">44665b2f-7bff-57c0-96bc-ad23c299b688</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 77[.]239[.]124[.]38</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">a40b5607-5052-5fc6-bb3c-e500581f1a01</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 77[.]239[.]124[.]41</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">51ff0807-6a99-591d-9daa-501d5afb0d90</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 77[.]239[.]124[.]48</title>
+      <title>[68] ipv4: 77[.]239[.]124[.]69</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">f3bea576-62d6-5a53-be21-7b1bd5d37aef</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">f6c412c6-8539-580d-9a12-1ed41eaf6f65</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 77[.]239[.]124[.]61</title>
+      <title>[68] ipv4: 77[.]239[.]124[.]71</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">52b6df65-cc3c-5b2e-b7aa-6b41c5b759be</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">f15ee039-b153-56f5-be0c-98105976280c</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 77[.]239[.]124[.]80</title>
+      <title>[68] ipv4: 77[.]239[.]124[.]75</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">75c8c413-87a2-5048-bd9b-597b149fa5ad</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">fb7d494c-ec73-5b79-92f3-9c78c5b82b77</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 78[.]138[.]168[.]46</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">7db13ec9-1374-589e-baac-b6e0dc14f6f5</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <title>[68] ipv4: 77[.]67[.]26[.]177</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">8bd2ae15-f937-5e74-bd69-b4923f695204</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 81[.]218[.]86[.]52</title>
+      <title>[68] ipv4: 78[.]135[.]111[.]47</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">2e7b7087-2e4f-519a-8783-9175d0e6c67d</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">4f895e1c-a9a5-503f-acce-55e58c1c381e</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 83[.]194[.]35[.]192</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">347b3f9b-e2aa-5cad-b866-54f451d47e4d</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <title>[68] ipv4: 79[.]124[.]59[.]82</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">723bed59-ba7c-52b9-8d5c-2d6179d2af87</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 85[.]198[.]19[.]251</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">105de406-9f02-5e20-9d4a-eacc7d1368c2</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 85[.]217[.]140[.]52</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">9974b3c7-380f-53a4-87ed-a284cdce7d4f</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 85[.]30[.]212[.]24</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">c62c16e7-c9c2-5cd8-b4d5-cd9a79126c6d</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 85[.]95[.]166[.]40</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">6d433bae-1c58-5a3a-9251-c5ad4ec86dbb</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 88[.]205[.]172[.]170</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">674edae5-c9eb-523f-a1e6-8881f8c46db9</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 88[.]96[.]39[.]28</title>
+      <title>[68] ipv4: 79[.]72[.]59[.]54</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">476bf05a-73ba-561c-822b-ceaea5ec88d9</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">8f399972-256e-535d-bc12-37b240f2e73a</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 88[.]99[.]144[.]178</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
-      <guid isPermaLink="false">0878aecc-50b6-5b2c-b9c3-ef59ed6c9cf3</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <title>[68] ipv4: 80[.]94[.]92[.]142</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">327b88c5-1739-5681-a3d3-09a97ae1952a</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 8[.]130[.]126[.]61</title>
+      <title>[68] ipv4: 81[.]192[.]46[.]49</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">c1353ed4-a232-5988-8e28-2449d9e7449e</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 82[.]151[.]209[.]10</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
-      <guid isPermaLink="false">cb2fd809-dba6-52f2-befd-5ce5b51611e1</guid>
-      <pubDate>Thu, 03 Dec 2026 22:02:30 +0000</pubDate>
+      <guid isPermaLink="false">73af25bf-a3c4-576b-8ff9-8b3b7e1db3d0</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 83[.]235[.]21[.]125</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">163de1aa-04e2-58b8-a704-4f8d2d4cb58c</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 84[.]200[.]80[.]6</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">d7f917d3-a255-58a6-bebf-c37bf755930a</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 85[.]217[.]140[.]24</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">85da7bb3-51fe-53b7-847e-de26105f233e</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 85[.]217[.]140[.]36</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">a1c2fe19-a72c-5588-8c75-26ad52b1975e</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 85[.]240[.]193[.]104</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">31f31bf6-6cce-5ad0-bebf-886d6caa6f5d</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 86[.]62[.]112[.]66</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">41b19e94-8180-5286-b47a-6de0bb7241c4</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 89[.]21[.]67[.]148</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">0ce0b901-d03b-5c28-bae9-ec762ac70fe6</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 8[.]130[.]162[.]112</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">a2812dd3-201a-5f8f-a380-5be2b39b6fa6</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 8[.]138[.]155[.]88</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">a0dca06f-39a6-5aa5-901b-c1436b9c9c83</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 8[.]218[.]122[.]215</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">d4e97806-38f4-580a-b9a1-4564e38f0218</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 8[.]218[.]26[.]254</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">08446509-cedf-577a-944a-63b58f0c515c</guid>
+      <pubDate>Thu, 03 Dec 2026 23:27:41 +0000</pubDate>
     </item>
 </channel></rss>

@@ -1,23 +1,23 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-03T22:02:52Z_
+_Generated 2026-12-03T23:28:11Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T22:02:52Z |
+| Generated | 2026-12-03T23:28:11Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3792 |
+| Duplicates removed | 3675 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 879 |
+| Multi-group overlaps | 878 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
 | High-score indicators (≥80) | 9084 |
-| 2+ reporting groups | 879 |
+| 2+ reporting groups | 878 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T22:02:30Z |
+| Newest first_seen | 2026-12-03T23:27:41Z |
 
 ## Top indicators by score
 
@@ -39,45 +39,45 @@ _Generated 2026-12-03T22:02:52Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4622 |
-| nist_nvd_recent | 4216 |
-| blocklist_de_ssh | 4201 |
+| threatfox_export_json | 4620 |
+| nist_nvd_recent | 4178 |
+| blocklist_de_ssh | 4172 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2111 |
-| greensnow_blocklist | 2011 |
+| urlhaus_recent_urls | 2138 |
+| greensnow_blocklist | 2003 |
 | cisa_kev | 1811 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1675 |
+| malwarebazaar_recent | 1670 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3425 |
+| cve | 3411 |
 | ipv4_cidr | 1798 |
-| url | 1691 |
-| sha256 | 1332 |
-| ipv4 | 1196 |
-| domain | 193 |
+| url | 1723 |
+| sha256 | 1305 |
+| ipv4 | 1198 |
+| domain | 199 |
 | md5 | 121 |
 | sha1 | 121 |
 | ja3 | 97 |
-| ipv6 | 26 |
+| ipv6 | 27 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3425 |
-| malware | 2235 |
-| nvd | 2073 |
-| threatfox | 1835 |
+| cve | 3411 |
+| malware | 2231 |
+| nvd | 2059 |
+| threatfox | 1855 |
 | exploited-in-the-wild | 1811 |
 | drop | 1758 |
 | spamhaus | 1758 |
-| malware_download | 1377 |
+| malware_download | 1409 |
 | blocklist | 787 |
-| github | 600 |
+| github | 617 |
 
 ## Multi-group reporting overlaps
 
