@@ -45,13 +45,17 @@
       .sort((a, b) => (Date.parse(b.reports.cisa_kev.date_added) || 0) - (Date.parse(a.reports.cisa_kev.date_added) || 0)
         || a.cve_id.localeCompare(b.cve_id));
     const recent = rows.filter((item) => { const time = Date.parse(item.reports.cisa_kev.date_added); return Number.isFinite(time) && time <= now && now - time <= 30 * 86400000; });
-    metric(body, rows.length, 'security flaws in the current collection', `${recent.length} added to the US CISA list in the last 30 days`);
-    const list = add(body, 'ul', '');
+    const list = add(body, 'ul', '', 'latest-report-list');
     rows.filter((item) => window.SwiftIOCCore.evidenceFreshness(item.reports.cisa_kev.date_added, Infinity, now) !== 'unavailable').slice(0, 3).forEach((item) => {
-      const li = add(list, 'li', '');
-      link(li, item.cve_id, `#cve=${encodeURIComponent(item.cve_id)}`);
-      add(li, 'span', ` · ${item.reports.cisa_kev.product || item.title || 'Product not supplied'}`);
+      const li = add(list, 'li', '', 'latest-report-row');
+      const entry = link(li, '', '#cve=' + encodeURIComponent(item.cve_id));
+      add(entry, 'strong', item.cve_id);
+      add(entry, 'span', item.reports.cisa_kev.product || item.title || 'Product not supplied');
+      const date = add(li, 'time', new Date(item.reports.cisa_kev.date_added + 'T12:00:00Z').toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric', timeZone:'UTC'}));
+      date.dateTime = item.reports.cisa_kev.date_added;
+      add(li, 'small', 'US CISA list');
     });
+    add(body, 'p', rows.length.toLocaleString() + ' security flaws in this collection · ' + recent.length + ' added to the US CISA list in the last 30 days', 'intel-brief-count');
     if (!rows.length) add(body, 'p', 'No known exploited records in this collection.');
     metadata(body, `Collection: ${timestamp(snapshot.generated_at)}. The date added to the list may differ from the date of an attack.`);
     link(body, 'Browse vulnerabilities', '#vulnerabilities').className = 'intel-brief-action';

@@ -44,7 +44,7 @@
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/styles.css?v=69" />
     <link rel="stylesheet" href="assets/today.css?v=53" />
-    <link rel="stylesheet" href="assets/accessible-theme.css?v=4" />
+    <link rel="stylesheet" href="assets/accessible-theme.css?v=5" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -143,6 +143,110 @@
         <noscript>Browse the published feeds in Downloads below.</noscript>
       </section>
 
+      <section class="discovery-desk vulnerability-desk" id="vulnerabilities" aria-labelledby="vulnerability-heading" data-vulnerability-root>
+        <div class="story-marker" aria-hidden="true"><strong>Security flaws</strong><span>Understand what attackers can exploit.</span></div>
+        <div class="discovery-heading">
+          <div>
+            
+            <h2 id="vulnerability-heading">Security flaws to watch</h2>
+            <p>Published evidence, with sources and reporting dates.</p>
+          </div>
+        </div>
+        <div class="discovery-lenses vulnerability-views" role="group" aria-label="Vulnerability view">
+          <button type="button" data-vulnerability-view="exploited" aria-pressed="true">Known exploited</button>
+          <button type="button" data-vulnerability-view="group-linked" aria-pressed="false">Group-linked CVEs <span data-group-linked-count></span></button>
+          <button type="button" data-vulnerability-view="priority" aria-pressed="false">All CVEs</button>
+          <select data-vulnerability-extra-view aria-label="Additional vulnerability views"><option value="">More views…</option><option value="ransomware">Ransomware evidence</option><option value="kev30">Added to KEV · 30 days</option><option value="published7">Published · 7 days</option><option value="updated7">Updated · 7 days</option></select>
+        </div>
+        <p class="discovery-scope" data-vulnerability-view-help>CISA KEV records, newest catalog additions first. Known exploitation does not establish a current attack.</p>
+        <div class="vulnerability-toolbar">
+          <label>Find a vulnerability
+            <input type="search" data-vulnerability-search placeholder="CVE, vendor, product, or description" autocomplete="off" />
+          </label>
+          <button type="button" class="button ghost" data-vulnerability-refresh aria-label="Refresh collection">Refresh</button>
+        </div>
+        <details class="vulnerability-filter-panel" data-vulnerability-filters>
+          <summary><span>Filters &amp; group evidence</span><span data-vulnerability-filter-count hidden></span></summary>
+          <div class="vulnerability-filter-content">
+            <div class="vulnerability-secondary-filters">
+          <label>Exploitation evidence
+            <select data-vulnerability-status-filter>
+              <option value="all">All vulnerabilities</option>
+              <option value="known_exploited">CISA KEV · known exploited</option>
+              <option value="reported_exploitation">Reported · without structured KEV evidence</option>
+              <option value="not_established">Not established by this feed</option>
+            </select>
+          </label>
+              <label>Severity<select data-vulnerability-severity><option value="all">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="unknown">Not supplied</option></select></label>
+            </div>
+        <div class="vulnerability-group-tools" data-vulnerability-group-tools>
+          <label>Reported ransomware group
+            <select data-vulnerability-group-filter disabled><option value="">All reported groups</option></select>
+          </label>
+          <label class="vulnerability-group-only"><input type="checkbox" data-vulnerability-group-only disabled /> Only show group-linked CVEs in this view</label>
+          <button type="button" class="button ghost" data-vulnerability-group-export disabled>Export filtered group CVEs</button>
+          <p data-vulnerability-group-status role="status">Loading the published ransomware.live evidence snapshot…</p>
+        </div>
+        <div class="vulnerability-tier-strip" data-vulnerability-tiers role="group" aria-label="Review priority"></div>
+        <details class="collection-notes vulnerability-analyst-tools">
+          <summary>Explore vendors, products &amp; group overlap</summary>
+          <div class="vulnerability-insights" data-vulnerability-insights></div>
+          <div class="vulnerability-compare-controls">
+            <label>Compare group A<select data-vulnerability-compare-a disabled><option value="">Choose a group</option></select></label>
+            <label>Compare group B<select data-vulnerability-compare-b disabled><option value="">Choose a group</option></select></label>
+            <label>Group C (optional)<select data-vulnerability-compare-c disabled><option value="">Choose a group</option></select></label>
+            <button type="button" class="button ghost" data-vulnerability-compare disabled>Compare groups</button>
+          </div>
+          <div class="vulnerability-compare-result" data-vulnerability-compare-result aria-live="polite"></div>
+          <p class="discovery-scope">Use J/K to browse focused results and Enter to read details. Escape closes details. Priority reflects published evidence, not exposure in your environment.</p>
+        </details>
+        <label class="vulnerability-rejected-control"><input type="checkbox" data-vulnerability-include-rejected /> Include NVD rejected records</label>
+          </div>
+        </details>
+        <div class="vulnerability-display-bar" aria-label="Vulnerability display controls">
+          <div class="vulnerability-layout-toggle" role="group" aria-label="Results layout">
+            <button type="button" class="button ghost" data-vulnerability-layout="cards" aria-pressed="true">Cards</button>
+            <button type="button" class="button ghost" data-vulnerability-layout="table" aria-pressed="false">Table</button>
+          </div>
+          <details class="vulnerability-tools-menu"><summary>Downloads</summary><div class="vulnerability-tools-content">
+          <a class="button ghost" href="collections/vulnerabilities.json" data-vulnerability-download>Collection JSON ↗</a>
+          <label class="vulnerability-export-label">Export
+            <select data-vulnerability-export-format><option value="json">Analyst JSON</option><option value="csv">CSV</option><option value="markdown">Markdown brief</option><option value="splunk">Splunk lookup</option></select>
+          </label>
+          <button type="button" class="button ghost" data-vulnerability-export-pack disabled>Export results</button>
+          </div></details>
+        </div>
+        <div class="vulnerability-filter-chips" data-vulnerability-filter-chips aria-label="Active filters" hidden></div>
+        <p class="vulnerability-freshness" data-vulnerability-freshness role="status" hidden></p>
+        <p class="discovery-status" data-vulnerability-status role="status">Loading the vulnerability collection…</p>
+        <div class="discovery-cards vulnerability-cards" data-vulnerability-cards></div>
+        <div class="vulnerability-pagination">
+          <button type="button" class="button ghost" data-vulnerability-prev disabled>Previous</button>
+          <span data-vulnerability-page>Page 0 of 0</span>
+          <button type="button" class="button ghost" data-vulnerability-next disabled>Next</button>
+        </div>
+        <dialog class="vulnerability-drawer" data-vulnerability-drawer aria-labelledby="vulnerability-drawer-title">
+          <header>
+            <div><p class="eyebrow">CVE evidence</p><h3 id="vulnerability-drawer-title" data-vulnerability-drawer-title>Vulnerability details</h3></div>
+            <button type="button" class="button ghost" data-vulnerability-drawer-close aria-label="Close vulnerability details">Close</button>
+            <div class="vulnerability-drawer-actions">
+              <button type="button" class="button ghost" data-drawer-copy-id>Copy CVE</button>
+              <button type="button" class="button ghost" data-drawer-copy-link>Copy link</button>
+            </div>
+          </header>
+          <div class="vulnerability-drawer-body" data-vulnerability-drawer-body></div>
+          <footer><button type="button" class="button ghost" data-vulnerability-drawer-prev>Previous CVE</button><span data-vulnerability-drawer-position></span><button type="button" class="button ghost" data-vulnerability-drawer-next>Next CVE</button></footer>
+        </dialog>
+        <p class="discovery-scope">KEV records known exploitation; it does not confirm an attack is happening now.</p>
+        <details class="collection-notes">
+          <summary>Coverage, evidence &amp; integration notes</summary>
+        <p class="discovery-scope">Coverage depends on collection windows, source availability, and retention. Severity alone does not establish exploitation.</p>
+        
+        </details>
+      </section>
+
+      <details class="tool-disclosure technical-overview" data-tool-disclosure>
+        <summary><span><strong>Collection status and statistics</strong><small>Update times, source health, scores, and changes</small></span><span class="disclosure-symbol" aria-hidden="true">+</span></summary>
       <section
         class="status-banner"
         data-site-status-root
@@ -269,107 +373,7 @@
 
       </details>
 
-      <section class="discovery-desk vulnerability-desk" id="vulnerabilities" aria-labelledby="vulnerability-heading" data-vulnerability-root>
-        <div class="story-marker" aria-hidden="true"><strong>Security flaws</strong><span>Understand what attackers can exploit.</span></div>
-        <div class="discovery-heading">
-          <div>
-            
-            <h2 id="vulnerability-heading">Security flaws to watch</h2>
-            <p>Published evidence, with sources and reporting dates.</p>
-          </div>
-        </div>
-        <div class="discovery-lenses vulnerability-views" role="group" aria-label="Vulnerability view">
-          <button type="button" data-vulnerability-view="exploited" aria-pressed="true">Known exploited</button>
-          <button type="button" data-vulnerability-view="group-linked" aria-pressed="false">Group-linked CVEs <span data-group-linked-count></span></button>
-          <button type="button" data-vulnerability-view="priority" aria-pressed="false">All CVEs</button>
-          <select data-vulnerability-extra-view aria-label="Additional vulnerability views"><option value="">More views…</option><option value="ransomware">Ransomware evidence</option><option value="kev30">Added to KEV · 30 days</option><option value="published7">Published · 7 days</option><option value="updated7">Updated · 7 days</option></select>
-        </div>
-        <p class="discovery-scope" data-vulnerability-view-help>CISA KEV records, newest catalog additions first. Known exploitation does not establish a current attack.</p>
-        <div class="vulnerability-toolbar">
-          <label>Find a vulnerability
-            <input type="search" data-vulnerability-search placeholder="CVE, vendor, product, or description" autocomplete="off" />
-          </label>
-          <button type="button" class="button ghost" data-vulnerability-refresh aria-label="Refresh collection">Refresh</button>
-        </div>
-        <details class="vulnerability-filter-panel" data-vulnerability-filters>
-          <summary><span>Filters &amp; group evidence</span><span data-vulnerability-filter-count hidden></span></summary>
-          <div class="vulnerability-filter-content">
-            <div class="vulnerability-secondary-filters">
-          <label>Exploitation evidence
-            <select data-vulnerability-status-filter>
-              <option value="all">All vulnerabilities</option>
-              <option value="known_exploited">CISA KEV · known exploited</option>
-              <option value="reported_exploitation">Reported · without structured KEV evidence</option>
-              <option value="not_established">Not established by this feed</option>
-            </select>
-          </label>
-              <label>Severity<select data-vulnerability-severity><option value="all">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="unknown">Not supplied</option></select></label>
-            </div>
-        <div class="vulnerability-group-tools" data-vulnerability-group-tools>
-          <label>Reported ransomware group
-            <select data-vulnerability-group-filter disabled><option value="">All reported groups</option></select>
-          </label>
-          <label class="vulnerability-group-only"><input type="checkbox" data-vulnerability-group-only disabled /> Only show group-linked CVEs in this view</label>
-          <button type="button" class="button ghost" data-vulnerability-group-export disabled>Export filtered group CVEs</button>
-          <p data-vulnerability-group-status role="status">Loading the published ransomware.live evidence snapshot…</p>
-        </div>
-        <div class="vulnerability-tier-strip" data-vulnerability-tiers role="group" aria-label="Review priority"></div>
-        <details class="collection-notes vulnerability-analyst-tools">
-          <summary>Explore vendors, products &amp; group overlap</summary>
-          <div class="vulnerability-insights" data-vulnerability-insights></div>
-          <div class="vulnerability-compare-controls">
-            <label>Compare group A<select data-vulnerability-compare-a disabled><option value="">Choose a group</option></select></label>
-            <label>Compare group B<select data-vulnerability-compare-b disabled><option value="">Choose a group</option></select></label>
-            <label>Group C (optional)<select data-vulnerability-compare-c disabled><option value="">Choose a group</option></select></label>
-            <button type="button" class="button ghost" data-vulnerability-compare disabled>Compare groups</button>
-          </div>
-          <div class="vulnerability-compare-result" data-vulnerability-compare-result aria-live="polite"></div>
-          <p class="discovery-scope">Use J/K to browse focused results and Enter to read details. Escape closes details. Priority reflects published evidence, not exposure in your environment.</p>
-        </details>
-        <label class="vulnerability-rejected-control"><input type="checkbox" data-vulnerability-include-rejected /> Include NVD rejected records</label>
-          </div>
-        </details>
-        <div class="vulnerability-display-bar" aria-label="Vulnerability display controls">
-          <div class="vulnerability-layout-toggle" role="group" aria-label="Results layout">
-            <button type="button" class="button ghost" data-vulnerability-layout="cards" aria-pressed="true">Cards</button>
-            <button type="button" class="button ghost" data-vulnerability-layout="table" aria-pressed="false">Table</button>
-          </div>
-          <details class="vulnerability-tools-menu"><summary>Downloads</summary><div class="vulnerability-tools-content">
-          <a class="button ghost" href="collections/vulnerabilities.json" data-vulnerability-download>Collection JSON ↗</a>
-          <label class="vulnerability-export-label">Export
-            <select data-vulnerability-export-format><option value="json">Analyst JSON</option><option value="csv">CSV</option><option value="markdown">Markdown brief</option><option value="splunk">Splunk lookup</option></select>
-          </label>
-          <button type="button" class="button ghost" data-vulnerability-export-pack disabled>Export results</button>
-          </div></details>
-        </div>
-        <div class="vulnerability-filter-chips" data-vulnerability-filter-chips aria-label="Active filters" hidden></div>
-        <p class="vulnerability-freshness" data-vulnerability-freshness role="status" hidden></p>
-        <p class="discovery-status" data-vulnerability-status role="status">Loading the vulnerability collection…</p>
-        <div class="discovery-cards vulnerability-cards" data-vulnerability-cards></div>
-        <div class="vulnerability-pagination">
-          <button type="button" class="button ghost" data-vulnerability-prev disabled>Previous</button>
-          <span data-vulnerability-page>Page 0 of 0</span>
-          <button type="button" class="button ghost" data-vulnerability-next disabled>Next</button>
-        </div>
-        <dialog class="vulnerability-drawer" data-vulnerability-drawer aria-labelledby="vulnerability-drawer-title">
-          <header>
-            <div><p class="eyebrow">CVE evidence</p><h3 id="vulnerability-drawer-title" data-vulnerability-drawer-title>Vulnerability details</h3></div>
-            <button type="button" class="button ghost" data-vulnerability-drawer-close aria-label="Close vulnerability details">Close</button>
-            <div class="vulnerability-drawer-actions">
-              <button type="button" class="button ghost" data-drawer-copy-id>Copy CVE</button>
-              <button type="button" class="button ghost" data-drawer-copy-link>Copy link</button>
-            </div>
-          </header>
-          <div class="vulnerability-drawer-body" data-vulnerability-drawer-body></div>
-          <footer><button type="button" class="button ghost" data-vulnerability-drawer-prev>Previous CVE</button><span data-vulnerability-drawer-position></span><button type="button" class="button ghost" data-vulnerability-drawer-next>Next CVE</button></footer>
-        </dialog>
-        <p class="discovery-scope">KEV records known exploitation; it does not confirm an attack is happening now.</p>
-        <details class="collection-notes">
-          <summary>Coverage, evidence &amp; integration notes</summary>
-        <p class="discovery-scope">Coverage depends on collection windows, source availability, and retention. Severity alone does not establish exploitation.</p>
-        
-        </details>
-      </section>
+      </details>
 
       <section class="discovery-desk group-intel-desk group-summary" id="group-intel" aria-labelledby="group-intel-heading">
         <div class="discovery-heading">
@@ -1093,7 +1097,7 @@
     <script defer src="assets/group-intel-core.js?v=64"></script>
     <script defer src="assets/group-intel.js?v=51"></script>
     <script defer src="assets/activity-core.js?v=1"></script>
-    <script defer src="assets/intel-brief.js?v=5"></script>
+    <script defer src="assets/intel-brief.js?v=6"></script>
     <script defer src="assets/observable-browser.js?v=5"></script>
     <script defer src="assets/dashboard.js?v=73"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
