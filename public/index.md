@@ -2,16 +2,16 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-03T13:27:39Z_
+_Generated 2026-12-03T13:38:01Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T13:27:39Z |
+| Generated | 2026-12-03T13:38:01Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 4060 |
+| Duplicates removed | 4059 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 880 |
@@ -19,7 +19,7 @@ _Generated 2026-12-03T13:27:39Z_
 | High-score indicators (≥80) | 9084 |
 | 2+ reporting groups | 880 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T13:27:17Z |
+| Newest first_seen | 2026-12-03T13:37:35Z |
 
 ## Top indicators by score
 
@@ -41,12 +41,12 @@ _Generated 2026-12-03T13:27:39Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4946 |
-| nist_nvd_recent | 4498 |
-| blocklist_de_ssh | 4199 |
+| threatfox_export_json | 4953 |
+| nist_nvd_recent | 4486 |
+| blocklist_de_ssh | 4195 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2057 |
-| greensnow_blocklist | 2056 |
+| urlhaus_recent_urls | 2088 |
+| greensnow_blocklist | 2055 |
 | cisa_kev | 1810 |
 | spamhaus_drop | 1759 |
 | malwarebazaar_recent | 1504 |
@@ -55,12 +55,12 @@ _Generated 2026-12-03T13:27:39Z_
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3553 |
-| sha256 | 2110 |
-| url | 2091 |
-| ipv4 | 1383 |
-| domain | 262 |
-| ipv4_cidr | 240 |
+| cve | 3341 |
+| ipv4_cidr | 1801 |
+| url | 1613 |
+| sha256 | 1578 |
+| ipv4 | 1152 |
+| domain | 154 |
 | md5 | 121 |
 | sha1 | 121 |
 | ja3 | 97 |
@@ -70,16 +70,16 @@ _Generated 2026-12-03T13:27:39Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3553 |
-| malware | 3085 |
-| threatfox | 2736 |
-| nvd | 2201 |
+| cve | 3341 |
+| malware | 2394 |
+| nvd | 1989 |
+| threatfox | 1916 |
 | exploited-in-the-wild | 1810 |
-| malware_download | 1766 |
+| drop | 1758 |
+| spamhaus | 1758 |
+| malware_download | 1418 |
 | blocklist | 786 |
-| github | 714 |
-| medium | 552 |
-| high | 535 |
+| github | 551 |
 
 ## Multi-group reporting overlaps
 
