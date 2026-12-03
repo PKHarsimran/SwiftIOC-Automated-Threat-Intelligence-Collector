@@ -1,23 +1,23 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-03T16:02:30Z_
+_Generated 2026-12-03T16:27:54Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T16:02:30Z |
+| Generated | 2026-12-03T16:27:54Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3989 |
+| Duplicates removed | 3920 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 877 |
+| Multi-group overlaps | 878 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
 | High-score indicators (≥80) | 9084 |
-| 2+ reporting groups | 877 |
+| 2+ reporting groups | 878 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T16:02:01Z |
+| Newest first_seen | 2026-12-03T16:27:30Z |
 
 ## Top indicators by score
 
@@ -25,6 +25,7 @@ _Generated 2026-12-03T16:02:30Z_
 | --- | ---: |
 | ipv4: `195[.]178[.]110[.]78` | score 96, 5 reporting groups |
 | ipv4: `103[.]248[.]120[.]6` | score 96, 4 reporting groups |
+| ipv4: `109[.]160[.]32[.]131` | score 96, 4 reporting groups |
 | ipv4: `211[.]230[.]3[.]71` | score 96, 4 reporting groups |
 | ipv4: `77[.]90[.]185[.]34` | score 96, 4 reporting groups |
 | ipv4: `80[.]94[.]92[.]179` | score 96, 4 reporting groups |
@@ -32,35 +33,34 @@ _Generated 2026-12-03T16:02:30Z_
 | ipv4: `115[.]191[.]79[.]153` | score 96, 3 reporting groups |
 | ipv4: `154[.]116[.]254[.]157` | score 96, 3 reporting groups |
 | ipv4: `165[.]154[.]162[.]74` | score 96, 3 reporting groups |
-| ipv4: `165[.]154[.]227[.]8` | score 96, 3 reporting groups |
 
 ## Per-source totals
 
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4793 |
-| nist_nvd_recent | 4471 |
-| blocklist_de_ssh | 4185 |
+| threatfox_export_json | 4777 |
+| nist_nvd_recent | 4399 |
+| blocklist_de_ssh | 4194 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2143 |
-| greensnow_blocklist | 2059 |
+| urlhaus_recent_urls | 2156 |
+| greensnow_blocklist | 2051 |
 | cisa_kev | 1810 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1492 |
+| malwarebazaar_recent | 1511 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3279 |
+| cve | 3271 |
 | ipv4_cidr | 1801 |
-| url | 1590 |
-| sha256 | 1584 |
-| ipv4 | 1111 |
+| sha256 | 1609 |
+| url | 1533 |
+| ipv4 | 1148 |
 | md5 | 202 |
 | sha1 | 160 |
-| domain | 154 |
+| domain | 157 |
 | ja3 | 97 |
 | ipv6 | 22 |
 
@@ -68,14 +68,14 @@ _Generated 2026-12-03T16:02:30Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3279 |
-| malware | 2404 |
-| threatfox | 2013 |
-| nvd | 1927 |
+| cve | 3271 |
+| malware | 2371 |
+| threatfox | 2072 |
+| nvd | 1919 |
 | exploited-in-the-wild | 1810 |
 | drop | 1758 |
 | spamhaus | 1758 |
-| malware_download | 1407 |
+| malware_download | 1349 |
 | blocklist | 784 |
 | github | 554 |
 
