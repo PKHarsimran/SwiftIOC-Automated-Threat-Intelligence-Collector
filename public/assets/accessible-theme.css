@@ -197,3 +197,10 @@ body { font-family: Inter, "Segoe UI", system-ui, sans-serif; line-height:1.55; 
  .top-nav .nav-links { gap:.15rem .45rem; }
  #ioc-lookup, #today, #vulnerabilities, #sources { padding:1rem; }
 }
+
+#today .today-cards { display:block; }
+#group-intel .intel-brief-card-activity { margin-top:1rem; padding:1rem; }
+#group-intel .intel-brief-metric { display:flex; align-items:baseline; flex-wrap:wrap; gap:.4rem; margin:.3rem 0; }
+#group-intel .intel-brief-metric strong { font-size:1.5rem; }
+#group-intel .intel-sector-list { display:flex; flex-wrap:wrap; gap:.35rem 1rem; list-style:none; padding:0; }
+#group-intel .intel-sector-list meter { display:none; }

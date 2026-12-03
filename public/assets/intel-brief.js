@@ -22,8 +22,9 @@
     add(details, 'summary', 'Evidence & dates'); add(details, 'p', text, 'vulnerability-meta');
   };
   const cards = new Map();
-  for (const [key, title] of [['cves', 'Security flaws attackers have used'], ['groups', 'Ransomware group reports'], ['activity', 'Recent ransomware reports']]) {
-    const card = add(host, 'article', '', 'intel-brief-card intel-brief-card-' + key);
+  for (const [key, title] of [['cves', 'Security flaws attackers have used'], ['activity', 'Recent ransomware reports']]) {
+    const parent = key === 'activity' ? document.querySelector('#group-intel') || host : host;
+    const card = add(parent, 'article', '', 'intel-brief-card intel-brief-card-' + key);
     add(card, 'h3', title);
     const body = add(card, 'div', 'Loading published evidence…', 'intel-brief-body');
     body.setAttribute('role', 'status');
@@ -66,14 +67,7 @@
   let refreshActivityLinks = () => {};
   window.SwiftIOCGroupIntel?.ready.then((model) => {
     groupModel = model; refreshActivityLinks();
-    const body = cards.get('groups'); body.replaceChildren();
-    const count = (kind) => model.records.filter((record) => record.kind === kind).length.toLocaleString();
-    metric(body, model.groups.size, 'groups in the published data', `${count('cves')} CVEs · ${count('iocs')} IOCs`);
-    add(body, 'p', 'Explore reported links between groups, addresses, files, security flaws, and attack methods.');
-    add(body, 'p', 'Reported links do not establish current use or attribution.', 'vulnerability-meta');
-    metadata(body, `Provider snapshot: ${timestamp(model.generatedAt)}. Techniques describe group-level behavior and are not automatically linked to each IOC.`);
-    link(body, 'Explore ransomware groups', 'groups.html').className = 'intel-brief-action';
-  }).catch(() => { cards.get('groups').textContent = 'Group evidence is temporarily unavailable. Other intelligence views remain available.'; });
+  }).catch(() => {});
   const base = new URL(document.body.dataset.iocRoot || './', location.href);
   const controller = new AbortController();
   const contextTimeout = setTimeout(() => controller.abort(), 12000);
@@ -158,7 +152,7 @@
     } else add(dailyPanel, 'p', 'Report dates unavailable in this sample.', 'intel-activity-note');
     add(details, 'p', 'groups in the published data are not confirmed attribution. Group links open existing evidence where an exact group name is available. Sector and country counts describe this sample, not global exposure.', 'intel-activity-note');
     link(details, 'Read the aggregate JSON', 'ransomware_context.json');
-    host.after(details);
+    cards.get('activity').closest('article').after(details);
     const explore = add(body, 'button', 'Explore the reporting sample', 'intel-brief-action'); explore.type = 'button';
     explore.addEventListener('click', () => { details.open = true; summary.focus(); details.scrollIntoView({ behavior: 'instant', block: 'nearest' }); });
   }).catch(() => { cards.get('activity').textContent = 'The reporting sample is temporarily unavailable. Group associations remain available in Groups.'; })
