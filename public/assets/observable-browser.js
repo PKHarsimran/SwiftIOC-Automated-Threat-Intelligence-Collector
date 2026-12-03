@@ -160,6 +160,32 @@
     const body = document.createElement('div');
     panel.appendChild(body);
     host.appendChild(panel);
+    const advisories = document.createElement('details');
+    text(advisories, 'summary', 'Related public advisories');
+    const advisoryBody = document.createElement('div');
+    advisories.appendChild(advisoryBody);
+    host.appendChild(advisories);
+    loadDisclosure(advisories, advisoryBody, async () => {
+      const data = await json('iocs/advisory-context.json');
+      advisoryBody.replaceChildren();
+      const record = data.items[id] || {};
+      if (!record.github && !record.cert_eu?.length) {
+        text(advisoryBody, 'p', 'No related advisory found in the checked sources. Coverage is limited to recent advisories.');
+        return;
+      }
+      if (record.github) {
+        const a = text(advisoryBody, 'a', 'GitHub security advisory ↗');
+        a.href = record.github.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        for (const pkg of record.github.packages || []) {
+          text(advisoryBody, 'p', [pkg.ecosystem, pkg.name, pkg.affected && 'Affected: ' + pkg.affected,
+            pkg.fixed && 'Fixed: ' + pkg.fixed].filter(Boolean).join(' · '));
+        }
+      }
+      for (const report of record.cert_eu || []) {
+        const a = text(advisoryBody, 'a', 'CERT-EU advisory ↗');
+        a.href = report.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      }
+    });
     loadDisclosure(panel, body, async () => {
       const data = await json('iocs/group-cve-changes.json');
       const record = data.items[id];

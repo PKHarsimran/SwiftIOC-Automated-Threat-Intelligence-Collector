@@ -201,6 +201,9 @@ jobs:
       - name: Refresh public CVE signals
         run: python -m swiftioc.cve_signals --feed "$IOC_DIR/latest.jsonl" --groups "$OUT_DIR/group_evidence.json" --output "$OUT_DIR/cve_signals.json"
 
+      - name: Collect advisory context
+        run: python -m swiftioc.advisory_context
+
       - name: Compare group-linked CVE evidence
         run: python -m swiftioc.group_cve_changes
 
