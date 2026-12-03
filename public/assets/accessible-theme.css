@@ -220,3 +220,18 @@ body { font-family: Inter, "Segoe UI", system-ui, sans-serif; line-height:1.55; 
 @media (prefers-reduced-motion:no-preference) {
  .story-marker, .story-marker::after { transition:background-color 180ms ease, box-shadow 180ms ease; }
 }
+
+/* Keep the guide aligned with the content edge at every viewport width. */
+@media (min-width:1000px) {
+ #main-content { border-left:0; position:relative; }
+ #main-content::before { content:''; position:absolute; left:0; top:1rem; bottom:1rem; width:2px; background:linear-gradient(#a2e8dc,#568d90 85%,transparent); pointer-events:none; }
+ .story-marker { right:calc(100% + 3rem); text-align:right; }
+ .story-marker span { margin-left:auto; }
+ .story-marker::after { right:-1.45rem; }
+ .story-visible > .story-marker strong, .story-visible > summary .story-marker strong { color:#a2e8dc; }
+}
+@media (max-width:999px) {
+ #main-content { border-left:0; position:relative; }
+ #main-content::before { content:''; position:absolute; left:0; top:1rem; bottom:1rem; width:2px; background:linear-gradient(#a2e8dc,#568d90 85%,transparent); pointer-events:none; }
+ .story-marker { left:calc(-1rem - .4rem); width:.8rem; height:.8rem; }
+}
