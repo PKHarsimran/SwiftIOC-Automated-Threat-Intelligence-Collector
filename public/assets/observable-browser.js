@@ -136,12 +136,14 @@
     });
   }
 
-  function cveChanges(host, id) {
+  const timestampForAdvisory = value => Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString() : 'Unknown';
+  function cveChanges(host, id, includeChanges = true, includeAdvisories = true) {
     const panel = document.createElement('details');
     text(panel, 'summary', 'Changes in group-linked CVE evidence');
     const body = document.createElement('div');
     panel.appendChild(body);
     host.appendChild(panel);
+    if (includeAdvisories) {
     const advisories = document.createElement('details');
     text(advisories, 'summary', 'Related public advisories');
     const advisoryBody = document.createElement('div');
@@ -158,6 +160,7 @@
       if (record.github) {
         const a = text(advisoryBody, 'a', 'GitHub security advisory ↗');
         a.href = record.github.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        text(advisoryBody, 'p', 'Last checked: ' + timestampForAdvisory(record.github.checked_at));
         for (const pkg of record.github.packages || []) {
           text(advisoryBody, 'p', [pkg.ecosystem, pkg.name, pkg.affected && 'Affected: ' + pkg.affected,
             pkg.fixed && 'Fixed: ' + pkg.fixed].filter(Boolean).join(' · '));
@@ -168,6 +171,8 @@
         a.href = report.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       }
     });
+    }
+    if (!includeChanges) { panel.remove(); return; }
     loadDisclosure(panel, body, async () => {
       const data = await json('iocs/group-cve-changes.json');
       const record = data.items[id];

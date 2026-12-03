@@ -64,7 +64,7 @@ def build(root):
                 packages = [{"ecosystem": x.get("package", {}).get("ecosystem"),
                              "name": x.get("package", {}).get("name"),
                              "affected": x.get("vulnerable_version_range"),
-                             "fixed": x.get("first_patched_version")}
+                             "fixed": (x.get("first_patched_version") or {}).get("identifier")}
                             for x in advisory.get("vulnerabilities", [])[:10]]
                 output["items"].setdefault(cve, {})["github"] = {
                     "url": advisory["html_url"], "updated_at": advisory.get("updated_at"),
@@ -85,11 +85,14 @@ def build(root):
             output["providers"]["cert_eu"] = {"status": "ok", "scope": "current advisory index"}
         except (requests.RequestException, ValueError):
             output["providers"]["cert_eu"] = {"status": "unavailable"}
-    for name in ("github", "cert_eu"):
-        if output["providers"][name]["status"] != "ok":
-            for cve, fields in previous.get("items", {}).items():
-                if cve in wanted and name in fields:
-                    output["items"].setdefault(cve, {})[name] = fields[name]
+    # Preserve previously observed advisory links outside the latest page.
+    # The checked_at timestamp remains the date of the original observation.
+    for cve, fields in previous.get("items", {}).items():
+        if cve not in wanted:
+            continue
+        for name in ("github", "cert_eu"):
+            if name in fields and name not in output["items"].get(cve, {}):
+                output["items"].setdefault(cve, {})[name] = fields[name]
     write_json_document(previous_path, output)
     print("Advisory matches:", len(output["items"]), output["providers"])
 

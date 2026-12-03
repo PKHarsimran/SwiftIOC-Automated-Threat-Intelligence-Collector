@@ -1,9 +1,10 @@
+import json
 from unittest.mock import patch
 
 import pytest
 import requests
 
-from swiftioc.abuseipdb_check import check
+from swiftioc.abuseipdb_check import check, local_matches
 
 
 def test_check_validates_input_and_provider_identity():
@@ -22,8 +23,6 @@ def test_provider_error_propagates():
     with patch("swiftioc.abuseipdb_check.requests.get", side_effect=requests.Timeout):
         with pytest.raises(requests.Timeout):
             check("8.8.8.8", "secret")
-import json
-from swiftioc.abuseipdb_check import local_matches
 
 
 def test_local_matches_distinguishes_exact_and_containing_ranges(tmp_path):

@@ -3252,7 +3252,7 @@
         section.appendChild(chips);
         addText(section, 'p', 'These groups are linked to this CVE in ransomware.live reporting. Current use and local exposure require separate evidence.');
         addText(section, 'a', 'View CVE on evidence map').href = groupMapUrl(record);
-        window.SwiftIOCObservableEvidence?.cveChanges(section, item.cve_id);
+        window.SwiftIOCObservableEvidence?.cveChanges(section, item.cve_id, true, false);
       }
       const events = dashboardCore.vulnerabilityTimeline(item, record, observationsFor(record));
       heading.textContent = 'Evidence timeline · ' + events.length + (events.length === 1 ? ' event' : ' events');
@@ -3303,6 +3303,7 @@
         addText(drawerBody, 'h4', 'CISA required action');
         addText(drawerBody, 'p', kev.required_action);
       }
+      window.SwiftIOCObservableEvidence?.cveChanges(drawerBody, item.cve_id, false);
       const history = document.createElement('details');
       const heading = addText(history, 'summary', 'Evidence timeline');
       const timeline = document.createElement('ol');
