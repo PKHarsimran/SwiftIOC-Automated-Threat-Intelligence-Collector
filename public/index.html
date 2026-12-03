@@ -404,22 +404,22 @@
       </section>
 
       <details class="tool-disclosure" id="observable-browser">
-        <summary><span><strong>IPs, domains &amp; malware</strong><small>Browse retained infrastructure and file indicators by reported label</small></span></summary>
+        <summary><span><strong>IPs, domains &amp; malware</strong><small>Explore addresses, websites, and files reported by security sources</small></span></summary>
         <section class="panel-body observable-browser">
-          <p>Explore individual addresses, network ranges, domains, URLs and file hashes. Matching malware labels reflect provider reporting. A shared label alone cannot establish common ownership or an active infection.</p>
+          <p>Browse reports and select an item to see its sources and details. Malware names come from the reporting sources.</p>
           <div class="observable-fields">
-            <label>Indicator type <select data-observable-kind>
+            <label>Type of item <select data-observable-kind>
               <option value="">All supported types</option><option>IP addresses</option><option>Network ranges</option>
               <option>Domains</option><option>URLs</option><option>File hashes</option>
             </select></label>
-            <label>Reported malware label <select data-observable-label><option value="">All labels and unlabeled records</option></select></label>
-            <label>Collection view <select data-observable-view>
+            <label>Malware name <select data-observable-label><option value="">All labels and unlabeled records</option></select></label>
+            <label>When listed <select data-observable-view>
               <option value="">Retained now</option><option value="Entered">Entered retained feed</option>
               <option value="Left">Left retained feed</option>
             </select></label>
           </div>
           <p class="discovery-scope">Labels come from MalwareBazaar signatures or a ThreatFox record whose context matches one of its tags. Other records remain searchable by type.</p>
-          <a data-observable-permalink hidden>Permalink to these filters</a>
+          <a data-observable-permalink hidden>Share these filters</a>
           <div data-malware-profile></div>
           <p data-observable-status role="status"></p>
           <button type="button" class="button ghost" data-observable-retry hidden>Retry loading indicators</button>
@@ -1090,7 +1090,7 @@
     <script defer src="assets/group-intel.js?v=51"></script>
     <script defer src="assets/activity-core.js?v=1"></script>
     <script defer src="assets/intel-brief.js?v=5"></script>
-    <script defer src="assets/observable-browser.js?v=4"></script>
+    <script defer src="assets/observable-browser.js?v=5"></script>
     <script defer src="assets/dashboard.js?v=71"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>

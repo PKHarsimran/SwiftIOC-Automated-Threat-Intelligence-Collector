@@ -231,9 +231,35 @@
       const link = document.createElement('a');
       link.textContent = row.indicator;
       link.href = '#ioc=' + encodeURIComponent(row.indicator);
-      const detail = document.createElement('span');
-      detail.textContent = [row.type, row.label, row.source.split(',').join(', '), row.event && ('Last listed: ' + row.last_seen)].filter(Boolean).join(' · ');
-      item.append(link, detail);
+      const top = document.createElement('div');
+      top.className = 'observable-result-top';
+      const type = document.createElement('span');
+      type.className = 'observable-type';
+      type.textContent = kinds.get(row.type) || row.type;
+      top.append(type, link);
+      const summary = document.createElement('div');
+      summary.className = 'observable-result-meta';
+      const sources = [...new Set(String(row.source || '').split(',').map(value => value.trim()).filter(Boolean))];
+      const providers = window.SwiftIOCCore?.sourceProviders({source: row.source}) || [];
+      const names = [...new Set(providers.map(provider => provider.label).filter(Boolean))];
+      const reporting = text(summary, 'span', sources.length
+        ? 'Reported by ' + (names.length ? names.join(', ') : sources.join(', '))
+        : 'Reporting source unavailable');
+      reporting.className = 'observable-source';
+      if (row.label) text(summary, 'span', 'Malware label: ' + row.label);
+      if (row.last_seen && Number.isFinite(Date.parse(row.last_seen))) {
+        const date = document.createElement('time');
+        date.dateTime = row.last_seen;
+        date.textContent = (row.event === 'Left' ? 'Last listed: ' : 'Last seen: ') +
+          new Date(row.last_seen).toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'});
+        summary.appendChild(date);
+      }
+      const action = document.createElement('a');
+      action.href = link.href;
+      action.className = 'observable-details';
+      action.textContent = 'View details';
+      action.setAttribute('aria-label', 'View details for ' + row.indicator);
+      item.append(top, summary, action);
       if (row.label && !label.value) profileLink(item, row.label);
       list.appendChild(item);
     }
