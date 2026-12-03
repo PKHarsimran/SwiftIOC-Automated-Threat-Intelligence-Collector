@@ -2,16 +2,16 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-03T16:27:54Z_
+_Generated 2026-12-03T16:44:19Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T16:27:54Z |
+| Generated | 2026-12-03T16:44:19Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3920 |
+| Duplicates removed | 3914 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 878 |
@@ -19,7 +19,7 @@ _Generated 2026-12-03T16:27:54Z_
 | High-score indicators (≥80) | 9084 |
 | 2+ reporting groups | 878 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T16:27:30Z |
+| Newest first_seen | 2026-12-03T16:44:04Z |
 
 ## Top indicators by score
 
@@ -41,43 +41,43 @@ _Generated 2026-12-03T16:27:54Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4777 |
-| nist_nvd_recent | 4399 |
-| blocklist_de_ssh | 4194 |
+| threatfox_export_json | 4753 |
+| nist_nvd_recent | 4492 |
+| blocklist_de_ssh | 4211 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2156 |
-| greensnow_blocklist | 2051 |
+| urlhaus_recent_urls | 2123 |
+| greensnow_blocklist | 2041 |
 | cisa_kev | 1810 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1511 |
+| malwarebazaar_recent | 1513 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3271 |
+| cve | 3307 |
 | ipv4_cidr | 1801 |
-| sha256 | 1609 |
-| url | 1533 |
-| ipv4 | 1148 |
+| sha256 | 1611 |
+| url | 1495 |
+| ipv4 | 1146 |
 | md5 | 202 |
 | sha1 | 160 |
-| domain | 157 |
+| domain | 158 |
 | ja3 | 97 |
-| ipv6 | 22 |
+| ipv6 | 23 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3271 |
-| malware | 2371 |
-| threatfox | 2072 |
-| nvd | 1919 |
+| cve | 3307 |
+| malware | 2343 |
+| threatfox | 2056 |
+| nvd | 1955 |
 | exploited-in-the-wild | 1810 |
 | drop | 1758 |
 | spamhaus | 1758 |
-| malware_download | 1349 |
+| malware_download | 1324 |
 | blocklist | 784 |
 | github | 554 |
 
