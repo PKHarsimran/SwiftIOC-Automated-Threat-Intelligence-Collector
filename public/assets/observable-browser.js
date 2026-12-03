@@ -237,6 +237,33 @@
         try {
           const correlations = await json('collections/ioc-correlations.json');
           const canonical = (value) => String(value).replaceAll('[.]', '.').replace(/^hxxps:/i, 'https:').replace(/^hxxp:/i, 'http:');
+          const normalized = canonical(row.indicator).toLowerCase();
+          const hashLinks = (correlations.hash_audit?.links || []).filter(item =>
+            (row.type === 'sha256' && item.sha256.toLowerCase() === normalized) ||
+            (item.type === row.type && item.indicator.toLowerCase() === normalized));
+          if (hashLinks.length) {
+            text(body, 'h4', 'Reported ransomware-group connections');
+            text(body, 'p', 'The group association comes from ransomware.live. File aliases are linked only where MalwareBazaar reports the hashes for the same file.');
+            const groupList = text(body, 'ul', '');
+            for (const match of hashLinks.slice(0, 10)) {
+              const item = text(groupList, 'li', '');
+              text(item, 'span', match.groups.join(', ') + ' · ' + match.basis);
+              if (match.indicator.toLowerCase() !== normalized) {
+                text(item, 'span', ' · Related hash: ');
+                lookup(item, match.indicator);
+              }
+            }
+            if (hashLinks.length > 10) text(body, 'p', 'Showing 10 of ' + hashLinks.length + ' reported connections.');
+          }
+          if (row.type === 'ipv4' || row.type === 'ipv6') {
+            const routing = (correlations.routing || []).find(item => canonical(item.ip) === canonical(row.indicator));
+            if (routing?.result?.prefix) {
+              text(body, 'h4', 'Network information');
+              text(body, 'p', 'RIPEstat reported prefix ' + routing.result.prefix +
+                (routing.result.origin_asns?.length ? ' · Origin network: ' + routing.result.origin_asns.map(asn => 'AS' + asn).join(', ') : '') +
+                ' · checked ' + timestampForAdvisory(routing.checked_at) + '.');
+            }
+          }
           const matches = (correlations.delivery || []).filter((item) =>
             row.type === 'url' ? canonical(item.url) === canonical(row.indicator)
               : row.type === 'sha256' && item.sha256.toLowerCase() === row.indicator.toLowerCase());
