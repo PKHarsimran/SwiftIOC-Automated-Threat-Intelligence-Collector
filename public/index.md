@@ -2,13 +2,13 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-03T21:58:33Z_
+_Generated 2026-12-03T22:02:52Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T21:58:33Z |
+| Generated | 2026-12-03T22:02:52Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
 | Duplicates removed | 3792 |
@@ -19,7 +19,7 @@ _Generated 2026-12-03T21:58:33Z_
 | High-score indicators (≥80) | 9084 |
 | 2+ reporting groups | 879 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T21:58:07Z |
+| Newest first_seen | 2026-12-03T22:02:30Z |
 
 ## Top indicators by score
 
@@ -41,15 +41,15 @@ _Generated 2026-12-03T21:58:33Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4625 |
-| nist_nvd_recent | 4215 |
+| threatfox_export_json | 4622 |
+| nist_nvd_recent | 4216 |
 | blocklist_de_ssh | 4201 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2115 |
-| greensnow_blocklist | 2010 |
+| urlhaus_recent_urls | 2111 |
+| greensnow_blocklist | 2011 |
 | cisa_kev | 1811 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1677 |
+| malwarebazaar_recent | 1675 |
 
 ## Indicator types
 
