@@ -1,4 +1,6 @@
-from swiftioc.correlations import hash_audit, refresh
+import requests
+
+from swiftioc.correlations import hash_audit, refresh, refresh_url_batch
 
 
 def test_alias_audit_distinguishes_collisions_and_distinct_files():
@@ -19,3 +21,22 @@ def test_lookup_budget_and_cache_reuse():
     assert refresh(cache, ["a", "b"], str.upper, stamp, 1)["requests"] == 1
     assert refresh(cache, ["a", "b"], str.upper, stamp, 1)["requests"] == 0
     assert cache["b"]["result"] == "B"
+
+
+def test_url_batches_prioritize_without_starving_and_report_original_due():
+    cache = {}
+    status = refresh_url_batch(cache, ["a", "b", "c", "d"], {"d"}, str.upper,
+                               "2026-10-01T12:00:00Z", 2)
+    assert set(cache) == {"a", "d"}
+    assert status == {"eligible": 4, "due": 4, "requests": 2}
+
+
+def test_url_batch_stops_immediately_on_provider_error():
+    calls = []
+    def fail(value):
+        calls.append(value)
+        raise requests.Timeout()
+    status = refresh_url_batch({}, ["a", "b"], {"b"}, fail, "2026-10-01T12:00:00Z", 4)
+    assert calls == ["b"]
+    assert status["requests"] == 1
+    assert status["error"] == "Timeout"

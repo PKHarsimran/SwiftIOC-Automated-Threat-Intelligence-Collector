@@ -298,7 +298,7 @@
               : row.type === 'sha256' && item.sha256.toLowerCase() === row.indicator.toLowerCase());
           if (matches.length) {
             text(body, 'h4', row.type === 'url' ? 'Files observed at this URL' : 'URLs reported serving this file');
-            text(body, 'p', 'URLhaus reported these observations. Content at a URL can change over time.');
+            text(body, 'p', 'URLhaus reported these observations. A URL can serve different files over time, and an observed file is not necessarily malicious.');
             const results = text(body, 'ul', '');
             for (const match of matches.slice(0, 10)) {
               const item = text(results, 'li', '');

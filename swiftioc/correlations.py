@@ -161,7 +161,25 @@ def refresh(cache, values, lookup, stamp, budget, priority=None):
     return status
 
 
-def build(root, cache_dir, url_budget=12, network_budget=12, sample_budget=12):
+def refresh_url_batch(cache, urls, priority_urls, lookup, stamp, budget):
+    """Reserve capacity for exact group-linked URLs without starving other URLs."""
+    urls = set(urls)
+    priority_urls = set(priority_urls) & urls
+    if not priority_urls or budget < 2:
+        return refresh(cache, urls, lookup, stamp, budget, priority_urls)
+    # Record the total due before the first pass changes the cache.
+    initial = refresh(cache, urls, lookup, stamp, 0)
+    priority_status = refresh(cache, priority_urls, lookup, stamp, budget // 2)
+    if priority_status.get("error"):
+        initial.update({k: v for k, v in priority_status.items() if k not in {"eligible", "due"}})
+        return initial
+    remainder = refresh(cache, urls, lookup, stamp, budget - priority_status["requests"])
+    initial.update({k: v for k, v in remainder.items() if k not in {"eligible", "due", "requests"}})
+    initial["requests"] = priority_status["requests"] + remainder["requests"]
+    return initial
+
+
+def build(root, cache_dir, url_budget=24, network_budget=12, sample_budget=12):
     folder = root / "collections"
     receipts = read(folder / "source-observations.json")
     stamp = receipts["generated_at"]
@@ -258,19 +276,9 @@ def build(root, cache_dir, url_budget=12, network_budget=12, sample_budget=12):
     priority_urls = {r["indicator"] for r in groups if r["type"] == "url"} & set(urls)
     key = os.getenv("ABUSECH_AUTH_KEY")
     with requests.Session() as session:
-        url_status = refresh(url_cache, urls, lambda v: lookup_urls(session, v, key), stamp,
-                             0)
-        if key and not priority_urls:
-            url_status = refresh(url_cache, urls, lambda v: lookup_urls(session, v, key), stamp, url_budget)
-        if key and priority_urls and url_budget:
-            priority_status = refresh(url_cache, priority_urls, lambda v: lookup_urls(session, v, key),
-                                      stamp, url_budget // 2)
-            url_status = refresh(url_cache, urls, lambda v: lookup_urls(session, v, key),
-                                 stamp, url_budget - priority_status["requests"])
-            url_status["requests"] += priority_status["requests"]
-            priority_error = priority_status.get("error")
-            if priority_error:
-                url_status["priority_error"] = priority_error
+        url_status = refresh_url_batch(url_cache, urls, priority_urls,
+                                       lambda v: lookup_urls(session, v, key), stamp,
+                                       url_budget if key else 0)
         if not key:
             url_status["status"] = "missing authentication"
         net_status = refresh(net_cache, ips, lambda v: lookup_network(session, v), stamp, network_budget)
