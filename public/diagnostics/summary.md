@@ -1,15 +1,15 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-03T19:30:54Z_
+_Generated 2026-12-03T20:00:09Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T19:30:54Z |
+| Generated | 2026-12-03T20:00:09Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3842 |
+| Duplicates removed | 3834 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 879 |
@@ -17,7 +17,7 @@ _Generated 2026-12-03T19:30:54Z_
 | High-score indicators (≥80) | 9084 |
 | 2+ reporting groups | 879 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T19:30:03Z |
+| Newest first_seen | 2026-12-03T19:59:46Z |
 
 ## Top indicators by score
 
@@ -39,15 +39,15 @@ _Generated 2026-12-03T19:30:54Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4502 |
-| nist_nvd_recent | 4475 |
-| blocklist_de_ssh | 4190 |
+| nist_nvd_recent | 4490 |
+| threatfox_export_json | 4466 |
+| blocklist_de_ssh | 4188 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2060 |
-| greensnow_blocklist | 2046 |
+| urlhaus_recent_urls | 2068 |
+| greensnow_blocklist | 2042 |
 | cisa_kev | 1811 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1537 |
+| malwarebazaar_recent | 1541 |
 
 ## Indicator types
 
@@ -55,11 +55,11 @@ _Generated 2026-12-03T19:30:54Z_
 | --- | ---: |
 | cve | 3378 |
 | ipv4_cidr | 1801 |
-| url | 1582 |
-| sha256 | 1439 |
-| ipv4 | 1155 |
+| url | 1601 |
+| sha256 | 1392 |
+| ipv4 | 1181 |
 | md5 | 202 |
-| domain | 163 |
+| domain | 165 |
 | sha1 | 160 |
 | ja3 | 97 |
 | ipv6 | 23 |
@@ -69,13 +69,13 @@ _Generated 2026-12-03T19:30:54Z_
 | Tag | Indicators |
 | --- | ---: |
 | cve | 3378 |
-| malware | 2323 |
+| malware | 2299 |
 | nvd | 2026 |
-| threatfox | 1860 |
+| threatfox | 1836 |
 | exploited-in-the-wild | 1811 |
 | drop | 1758 |
 | spamhaus | 1758 |
-| malware_download | 1402 |
+| malware_download | 1419 |
 | blocklist | 784 |
 | github | 587 |
 
