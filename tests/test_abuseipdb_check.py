@@ -83,3 +83,17 @@ def test_top_candidates_deduplicate_rank_and_rotate(tmp_path):
     assert daily_candidates(candidates, 0, 1)[0]["ip"] == "8.8.8.8"
     assert daily_candidates(candidates, 1, 1)[0]["ip"] == "9.9.9.9"
     assert daily_candidates([], 0, 25) == []
+
+
+def test_private_evidence_summary_separates_provider_and_local_context():
+    from swiftioc.abuseipdb_check import enrich_result
+    provider = {"ipAddress": "8.8.8.8", "abuseConfidenceScore": 40,
+                "totalReports": 3, "lastReportedAt": "2026-12-01T00:00:00Z"}
+    local = {"available": True, "exact": [{"source": "feed"}], "ranges": [{"source": "network"}]}
+    result = enrich_result(provider, local, ["example"], 30)
+    summary = result["evidence_summary"]
+    assert summary["abuseipdb"]["total_reports"] == 3
+    assert summary["abuseipdb"]["distinct_reporters"] is None
+    assert summary["exact_feed_matches"] == summary["containing_network_matches"] == 1
+    assert summary["reported_ransomware_groups"] == ["example"]
+    assert result["abuseipdb"] is provider

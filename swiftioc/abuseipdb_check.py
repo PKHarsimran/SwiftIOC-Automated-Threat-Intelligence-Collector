@@ -100,6 +100,32 @@ def daily_candidates(candidates: list[dict], day: int, limit: int) -> list[dict]
     return (pool[start:] + pool[:start])[:min(limit, len(pool))]
 
 
+def evidence_summary(provider: dict, local: dict, groups: list, lookback: int) -> dict:
+    """Keep provider claims separate from exact and network-level local matches."""
+    return {
+        "abuseipdb": {
+            "report_lookback_days": lookback,
+            "abuse_confidence_score": provider.get("abuseConfidenceScore"),
+            "total_reports": provider.get("totalReports"),
+            "distinct_reporters": provider.get("numDistinctUsers"),
+            "last_reported_at": provider.get("lastReportedAt"),
+            "usage_type": provider.get("usageType"),
+            "isp": provider.get("isp"),
+            "country_code": provider.get("countryCode"),
+        },
+        "swiftioc_feed_available": local.get("available", False),
+        "exact_feed_matches": len(local.get("exact", [])),
+        "containing_network_matches": len(local.get("ranges", [])),
+        "reported_ransomware_groups": groups,
+        "interpretation": "Reports and group associations are separate claims. A network match does not identify the IP as malicious, and none of these fields proves current abuse or attribution.",
+    }
+
+
+def enrich_result(provider: dict, local: dict, groups: list, lookback: int) -> dict:
+    return {"abuseipdb": provider, "swiftioc": local, "reported_groups": groups,
+            "evidence_summary": evidence_summary(provider, local, groups, lookback)}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ip", help="Public IP address, group-ips, or top-ips")
@@ -126,10 +152,10 @@ def main() -> int:
             for candidate in chosen:
                 try:
                     address = candidate["ip"]
-                    results.append({"abuseipdb": check(address, key, args.max_age),
-                                    "reported_groups": candidate["reported_groups"],
-                                    "feed_score": candidate["score"],
-                                    "swiftioc": local_matches(address, args.feed)})
+                    item = enrich_result(check(address, key, args.max_age), local_matches(address, args.feed),
+                                         candidate["reported_groups"], args.max_age)
+                    item["feed_score"] = candidate["score"]
+                    results.append(item)
                 except (requests.RequestException, ValueError, KeyError, TypeError) as error:
                     stopped = "Provider request failed or returned invalid data"
                     if isinstance(error, requests.HTTPError) and error.response is not None:
@@ -153,23 +179,21 @@ def main() -> int:
             stopped = None
             for address in sorted(addresses)[args.offset:args.offset + args.limit]:
                 try:
-                    results.append({"abuseipdb": check(address, key, args.max_age),
-                                    "reported_groups": sorted(addresses[address]),
-                                    "swiftioc": local_matches(address, args.feed)})
-                except requests.RequestException as error:
-                    stopped = "Provider request failed or quota reached"
-                    if error.response is not None:
+                    results.append(enrich_result(check(address, key, args.max_age),
+                                                 local_matches(address, args.feed),
+                                                 sorted(addresses[address]), args.max_age))
+                except (requests.RequestException, ValueError, KeyError, TypeError) as error:
+                    stopped = "Provider request failed or returned invalid data"
+                    if isinstance(error, requests.HTTPError) and error.response is not None:
                         stopped += " (HTTP " + str(error.response.status_code) + ")"
                     break
             result = {"group_snapshot_at": group_data.get("generated_at"), "eligible": len(addresses),
                       "offset": args.offset, "scope": "Reported group associations and network matches do not prove current use or attribution.",
                       "checked": len(results), "stopped": stopped, "results": results}
         else:
-            result = {
-                "abuseipdb": check(args.ip, key, args.max_age),
-                "swiftioc": local_matches(args.ip, args.feed),
-                "scope": "A containing network range does not attribute every address in it.",
-            }
+            result = enrich_result(check(args.ip, key, args.max_age), local_matches(args.ip, args.feed), [], args.max_age)
+        result["checked_at"] = datetime.now(timezone.utc).isoformat()
+        result["report_lookback_days"] = args.max_age
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     except (ValueError, KeyError, OSError, TypeError, requests.RequestException):
