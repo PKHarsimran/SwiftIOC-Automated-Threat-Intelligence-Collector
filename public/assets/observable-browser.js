@@ -113,24 +113,6 @@
       body.textContent = 'Loading evidence…';
       try {
         await populate();
-        try {
-          const correlations = await json('collections/ioc-correlations.json');
-          const canonical = (value) => String(value).replaceAll('[.]', '.').replace(/^hxxps:/i, 'https:').replace(/^hxxp:/i, 'http:');
-          const matches = (correlations.delivery || []).filter((item) =>
-            row.type === 'url' ? canonical(item.url) === canonical(row.indicator)
-              : row.type === 'sha256' && item.sha256.toLowerCase() === row.indicator.toLowerCase());
-          if (matches.length) {
-            text(body, 'h4', row.type === 'url' ? 'Files observed at this URL' : 'URLs reported serving this file');
-            text(body, 'p', 'URLhaus reported these observations. Content at a URL can change over time.');
-            const results = text(body, 'ul', '');
-            for (const match of matches.slice(0, 10)) {
-              const item = text(results, 'li', '');
-              lookup(item, row.type === 'url' ? match.sha256 : match.url);
-              text(item, 'small', ' · checked ' + (match.checked_at || 'date unavailable'));
-            }
-            if (matches.length > 10) text(body, 'p', 'Showing 10 of ' + matches.length + ' observations.');
-          }
-        } catch { text(body, 'p', 'URL-to-file observations are currently unavailable.'); }
         panel.dataset.loaded = 'true';
       } catch { body.textContent = 'Evidence unavailable. Close and reopen to retry.'; }
       finally { busy = false; }
@@ -247,6 +229,24 @@
         } else if (['domain','ipv4','ipv6'].includes(row.type)) {
           text(body, 'p', 'No matching URL hostname or containing range in the retained collection.');
         }
+        try {
+          const correlations = await json('collections/ioc-correlations.json');
+          const canonical = (value) => String(value).replaceAll('[.]', '.').replace(/^hxxps:/i, 'https:').replace(/^hxxp:/i, 'http:');
+          const matches = (correlations.delivery || []).filter((item) =>
+            row.type === 'url' ? canonical(item.url) === canonical(row.indicator)
+              : row.type === 'sha256' && item.sha256.toLowerCase() === row.indicator.toLowerCase());
+          if (matches.length) {
+            text(body, 'h4', row.type === 'url' ? 'Files observed at this URL' : 'URLs reported serving this file');
+            text(body, 'p', 'URLhaus reported these observations. Content at a URL can change over time.');
+            const results = text(body, 'ul', '');
+            for (const match of matches.slice(0, 10)) {
+              const item = text(results, 'li', '');
+              lookup(item, row.type === 'url' ? match.sha256 : match.url);
+              text(item, 'small', ' · checked ' + (match.checked_at || 'date unavailable'));
+            }
+            if (matches.length > 10) text(body, 'p', 'Showing 10 of ' + matches.length + ' observations.');
+          }
+        } catch { text(body, 'p', 'URL-to-file observations are currently unavailable.'); }
         panel.dataset.loaded = 'true';
       } catch { body.textContent = 'Evidence unavailable. Close and reopen to retry.'; }
       finally { pending = false; }

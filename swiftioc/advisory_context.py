@@ -1,5 +1,6 @@
 """Collect bounded, source-linked advisory context for existing CVEs."""
 import json
+import os
 import re
 from datetime import datetime, timezone
 from html.parser import HTMLParser
@@ -48,9 +49,13 @@ def build(root):
     with requests.Session() as session:
         session.headers["User-Agent"] = "SwiftIOC advisory collector"
         try:
+            token = os.environ.get("GH_ADVISORY_TOKEN")
+            headers = {"Accept": "application/vnd.github+json"}
+            if token:
+                headers["Authorization"] = "Bearer " + token
             response = session.get("https://api.github.com/advisories",
                                    params={"type": "reviewed", "per_page": 100},
-                                   headers={"Accept": "application/vnd.github+json"}, timeout=20)
+                                   headers=headers, timeout=20)
             response.raise_for_status()
             for advisory in response.json():
                 cve = advisory.get("cve_id")
