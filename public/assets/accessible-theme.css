@@ -108,3 +108,25 @@ a { text-underline-offset: .18em; }
  .latest-report-row { grid-template-columns:minmax(0,1fr); }
  .latest-report-row time, .latest-report-row small { grid-column:1; grid-row:auto; text-align:left; }
 }
+
+/* Responsive feedback for the guided reading path. */
+#ioc-lookup, #today, #vulnerabilities, #sources {
+  box-shadow: 0 12px 32px rgba(3, 11, 22, .14);
+}
+.latest-report-row { border-radius:.5rem; padding-inline:.65rem; }
+.latest-report-row:focus-within { background:#294151; }
+.latest-report-row a { border-radius:.25rem; }
+.story-marker strong { letter-spacing:-.01em; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .latest-report-row { transition:background-color 180ms ease, transform 180ms ease; }
+  .latest-report-row:hover { background:#263e4f; transform:translateX(3px); }
+  .discovery-card, .vulnerability-card { transition:border-color 180ms ease, box-shadow 180ms ease; }
+  .discovery-card:hover, .vulnerability-card:hover { box-shadow:0 10px 24px rgba(3, 11, 22, .2); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .latest-report-row { animation: report-appear 240ms ease-out both; }
+  .latest-report-row:nth-child(2) { animation-delay:35ms; }
+  .latest-report-row:nth-child(3) { animation-delay:70ms; }
+  @keyframes report-appear { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+  details[open] > .cve-receipt-panel { animation: report-appear 180ms ease-out; }
+}
