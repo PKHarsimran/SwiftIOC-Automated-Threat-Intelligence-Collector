@@ -72,3 +72,23 @@ a { text-underline-offset: .18em; }
   .story-guide a { display:block; flex:0 0 auto; padding:.55rem .7rem; }
   .story-guide a::before, .story-guide span { display:none; }
 }
+
+/* Mark each stage beside its content as readers move down the page. */
+@media (min-width: 1000px) {
+  #main-content { margin-left: 12rem; border-left: 2px solid #78cdbf; padding-left: 2rem; }
+  #ioc-lookup, #today, #vulnerabilities, .story-sources { position:relative; }
+  .story-marker { position:absolute; right:calc(100% + 2.9rem); top:1.25rem; width:9rem; color:#eff8f5; line-height:1.35; }
+  .story-marker::after { content:''; position:absolute; right:-1.45rem; top:.25rem; width:.9rem; height:.9rem; border:2px solid #9ae4d7; border-radius:50%; background:#111d2a; }
+  .story-marker strong,.story-marker span { display:block; }
+  .story-marker span { color:#c4d3d7; font-size:.82rem; margin-top:.2rem; }
+}
+@media (max-width: 999px) {
+  #main-content { margin-left:.45rem; padding-left:1rem; border-left:2px solid #78cdbf; }
+  #ioc-lookup, #today, #vulnerabilities, .story-sources { position:relative; }
+  .story-marker { position:absolute; left:-1.45rem; top:1.1rem; width:.8rem; height:.8rem; border:2px solid #9ae4d7; border-radius:50%; background:#111d2a; }
+  .story-marker strong,.story-marker span { display:none; }
+}
+#ioc-lookup, #today, #vulnerabilities, #sources { background:#1a2940; border:1px solid #536879; border-radius:1rem; padding:clamp(1rem,2vw,1.5rem); margin-block:1rem; }
+#today .today-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.75rem; }
+#today .intel-brief-card { min-height:0; border-radius:.7rem; }
+#today .intel-brief-card ul { padding-left:1.15rem; }

@@ -44,7 +44,7 @@
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/styles.css?v=69" />
     <link rel="stylesheet" href="assets/today.css?v=53" />
-    <link rel="stylesheet" href="assets/accessible-theme.css?v=3" />
+    <link rel="stylesheet" href="assets/accessible-theme.css?v=4" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -98,21 +98,14 @@
         </div>
       </nav>
 
-      <div class="story-layout">
-      <nav class="story-guide" aria-label="Explore this page">
-        <a href="#ioc-lookup"><strong>Search</strong><span>Find a report</span></a>
-        <a href="#today"><strong>Latest reports</strong><span>See what is new</span></a>
-        <a href="#vulnerabilities"><strong>Security flaws</strong><span>Understand the risk</span></a>
-        <a href="#discovery"><strong>Evidence</strong><span>Explore reported items</span></a>
-        <a href="#sources"><strong>Sources</strong><span>See who reported it</span></a>
-      </nav>
       <main id="main-content">
       <section id="ioc-lookup" class="ioc-lookup" aria-labelledby="ioc-lookup-heading">
+        <div class="story-marker" aria-hidden="true"><strong>Search</strong><span>Find a report and see who published it.</span></div>
         <div class="lookup-heading">
           <div>
-            <h1 id="ioc-lookup-heading">Search security reports</h1>
+            <h1 id="ioc-lookup-heading">Find security reports quickly</h1>
           </div>
-          <p id="ioc-lookup-help">Search an IP address, website, file hash, or vulnerability ID. You can paste addresses written with [.] as well.</p>
+          <p id="ioc-lookup-help">Find a report and see who published it. Search an IP address, domain, URL, file hash, or CVE ID.</p>
         </div>
         <form class="lookup-form" data-lookup-form role="search">
           <label class="sr-only" for="ioc-lookup-input">Indicator to check</label>
@@ -142,6 +135,7 @@
       </section>
 
       <section id="today" class="today-desk" data-intel-brief aria-labelledby="today-heading">
+        <div class="story-marker" aria-hidden="true"><strong>Latest reports</strong><span>See recent security reports.</span></div>
         <header class="today-heading"><div><h2 id="today-heading">Latest security reports</h2></div><a href="#vulnerabilities">Browse CVEs</a></header>
         
         <div class="today-cards" data-intel-brief-cards><p role="status">Loading intelligence summary…</p></div>
@@ -276,6 +270,7 @@
       </details>
 
       <section class="discovery-desk vulnerability-desk" id="vulnerabilities" aria-labelledby="vulnerability-heading" data-vulnerability-root>
+        <div class="story-marker" aria-hidden="true"><strong>Security flaws</strong><span>Understand what attackers can exploit.</span></div>
         <div class="discovery-heading">
           <div>
             
@@ -838,7 +833,8 @@
           </div>
         </section>
 
-        <details class="tool-disclosure" data-tool-disclosure>
+        <details class="tool-disclosure story-sources" data-tool-disclosure>
+        <div class="story-marker" aria-hidden="true"><strong>Sources</strong><span>See who reported the information.</span></div>
         <summary><span><strong>Sources &amp; feed composition</strong><small>Source contributions, indicator types, and tags</small></span><span class="disclosure-symbol" aria-hidden="true">+</span></summary>
         <section
           class="panel"
@@ -1089,7 +1085,6 @@
         <div><a href="diagnostics/summary.html">Collection diagnostics</a><a href="https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector">Source code ↗</a></div>
       </footer>
       </main>
-      </div>
     </div>
 
     <div class="toast" data-toast role="status" aria-live="polite" aria-atomic="true" hidden></div>
