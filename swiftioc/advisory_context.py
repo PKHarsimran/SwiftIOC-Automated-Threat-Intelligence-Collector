@@ -64,7 +64,7 @@ def build(root):
                 packages = [{"ecosystem": x.get("package", {}).get("ecosystem"),
                              "name": x.get("package", {}).get("name"),
                              "affected": x.get("vulnerable_version_range"),
-                             "fixed": (x.get("first_patched_version") or {}).get("identifier")}
+                             "fixed": x.get("first_patched_version", {}).get("identifier") if isinstance(x.get("first_patched_version"), dict) else x.get("first_patched_version")}
                             for x in advisory.get("vulnerabilities", [])[:10]]
                 output["items"].setdefault(cve, {})["github"] = {
                     "url": advisory["html_url"], "updated_at": advisory.get("updated_at"),
