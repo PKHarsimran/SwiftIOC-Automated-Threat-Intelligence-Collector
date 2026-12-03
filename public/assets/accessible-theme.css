@@ -167,3 +167,12 @@ a { text-underline-offset: .18em; }
  #today .intel-brief-card-groups, #today .intel-brief-card-activity { animation:report-appear 240ms ease-out both; }
  #today .intel-brief-card-activity { animation-delay:60ms; }
 }
+
+#today .latest-report-list { display:grid; gap:.45rem; }
+#today .latest-report-row { background:#203447; border:1px solid #4e6977; border-radius:.65rem; padding:.8rem 1rem; }
+#today .latest-report-row a { gap:.25rem; }
+#today .latest-report-row a strong { font-size:.98rem; line-height:1.35; }
+#today .latest-report-description { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; line-height:1.45; max-width:55rem; }
+#today .latest-report-row time { font-weight:650; color:#f0f6f5; }
+#today .latest-report-row small { max-width:10rem; line-height:1.3; }
+#today .latest-report-row:focus-within { outline:2px solid #a2e8dc; outline-offset:2px; }

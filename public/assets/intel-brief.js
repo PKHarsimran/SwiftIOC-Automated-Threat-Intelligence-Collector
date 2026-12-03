@@ -49,11 +49,13 @@
     rows.filter((item) => window.SwiftIOCCore.evidenceFreshness(item.reports.cisa_kev.date_added, Infinity, now) !== 'unavailable').slice(0, 3).forEach((item) => {
       const li = add(list, 'li', '', 'latest-report-row');
       const entry = link(li, '', '#cve=' + encodeURIComponent(item.cve_id));
-      add(entry, 'strong', item.cve_id);
-      add(entry, 'span', item.reports.cisa_kev.product || item.title || 'Product not supplied');
+      const report = item.reports.cisa_kev;
+      add(entry, 'strong', report.title || item.title || item.cve_id);
+      add(entry, 'span', [item.cve_id, report.product].filter(Boolean).join(' · '));
+      if (report.description) add(entry, 'span', report.description, 'latest-report-description');
       const date = add(li, 'time', new Date(item.reports.cisa_kev.date_added + 'T12:00:00Z').toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric', timeZone:'UTC'}));
       date.dateTime = item.reports.cisa_kev.date_added;
-      add(li, 'small', 'US CISA list');
+      add(li, 'small', 'Added to US CISA list');
     });
     add(body, 'p', rows.length.toLocaleString() + ' security flaws in this collection · ' + recent.length + ' added to the US CISA list in the last 30 days', 'intel-brief-count');
     if (!rows.length) add(body, 'p', 'No known exploited records in this collection.');
