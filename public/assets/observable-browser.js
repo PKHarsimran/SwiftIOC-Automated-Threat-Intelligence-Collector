@@ -220,6 +220,34 @@
           text(body, 'p', publisher + ' · ' + source + ' · first collected ' + first + ' · latest ' + latest);
         }
         if (!receipts.length) text(body, 'p', 'No dated feed receipts yet for this retained record.');
+        try {
+          const observations = await json('collections/source-observations.json');
+          const reports = (observations.items || []).filter(item => item.type === row.type && item.indicator === row.indicator);
+          if (reports.length) {
+            const reportsPanel = document.createElement('details');
+            text(reportsPanel, 'summary', 'What each source reported (' + reports.length + ')');
+            text(reportsPanel, 'p', 'Details below are from the latest collection and may differ between sources.');
+            for (const report of reports) {
+              const block = document.createElement('div');
+              text(block, 'strong', report.source);
+              if (report.context) text(block, 'p', report.context);
+              if (report.tags) text(block, 'p', 'Labels: ' + report.tags);
+              if (report.reference) {
+                try {
+                  const url = new URL(report.reference);
+                  if (url.protocol === 'https:' || url.protocol === 'http:') {
+                    const source = text(block, 'a', 'Open source ↗');
+                    source.href = url.href; source.target = '_blank'; source.rel = 'noopener noreferrer';
+                  }
+                } catch { /* Keep the source description if its link is invalid. */ }
+              }
+              reportsPanel.appendChild(block);
+            }
+            body.appendChild(reportsPanel);
+          }
+        } catch {
+          text(body, 'p', 'Source-specific descriptions are currently unavailable.');
+        }
         const related = context.relationships[key] || [];
         if (related.length) {
           text(body, 'h4', row.type === 'domain' ? 'Retained URLs with this exact hostname' : 'Retained network ranges containing this IP');
