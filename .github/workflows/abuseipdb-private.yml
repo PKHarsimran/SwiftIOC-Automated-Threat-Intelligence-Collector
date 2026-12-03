@@ -3,7 +3,17 @@ on:
   workflow_dispatch:
     inputs:
       ip:
-        description: Public IPv4 or IPv6 address to check
+        description: Public IP address or group-ips for group-linked IPs
+        required: true
+        type: string
+      limit:
+        description: Maximum group IP checks (1–1000)
+        default: "25"
+        required: true
+        type: string
+      offset:
+        description: Number of group IPs to skip (for the next batch)
+        default: "0"
         required: true
         type: string
       max_age:
@@ -16,7 +26,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -29,6 +39,8 @@ jobs:
           ABUSEIPDB_API_KEY: ${{ secrets.ABUSEIPDB_API_KEY }}
           CHECK_ENCRYPTION_PASSWORD: ${{ secrets.ABUSEIPDB_RESULT_PASSWORD }}
           CHECK_IP: ${{ inputs.ip }}
+          CHECK_LIMIT: ${{ inputs.limit }}
+          CHECK_OFFSET: ${{ inputs.offset }}
           CHECK_MAX_AGE: ${{ inputs.max_age }}
         run: |
           set -euo pipefail
@@ -38,7 +50,7 @@ jobs:
           fi
           result="$(mktemp)"
           trap 'rm -f "$result"' EXIT
-          python -m swiftioc.abuseipdb_check "$CHECK_IP" --max-age "$CHECK_MAX_AGE" --output "$result"
+          python -m swiftioc.abuseipdb_check "$CHECK_IP" --max-age "$CHECK_MAX_AGE" --limit "$CHECK_LIMIT" --offset "$CHECK_OFFSET" --output "$result"
           openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt             -in "$result" -out abuseipdb-result.json.enc -pass env:CHECK_ENCRYPTION_PASSWORD
       - uses: actions/upload-artifact@v7
         with:

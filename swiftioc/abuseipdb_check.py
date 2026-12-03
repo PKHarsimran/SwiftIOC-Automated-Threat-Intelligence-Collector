@@ -57,7 +57,9 @@ def local_matches(address: str, feed: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("ip", help="Public IPv4 or IPv6 address")
+    parser.add_argument("ip", help="Public IP address or group-ips")
+    parser.add_argument("--limit", type=int, default=25, help="Maximum group IP checks, 1–1000")
+    parser.add_argument("--offset", type=int, default=0, help="Skip this many eligible group IPs")
     parser.add_argument("--max-age", type=int, default=30, choices=range(1, 366), metavar="DAYS")
     parser.add_argument("--output", type=Path, required=True, help="Private output JSON path")
     parser.add_argument("--feed", type=Path, default=Path("public/iocs/latest.jsonl"), help="Existing SwiftIOC feed")
@@ -66,11 +68,42 @@ def main() -> int:
     if not key:
         parser.error("Set the ABUSEIPDB_API_KEY environment variable.")
     try:
-        result = {
-            "abuseipdb": check(args.ip, key, args.max_age),
-            "swiftioc": local_matches(args.ip, args.feed),
-            "scope": "A containing network range does not attribute every address in it.",
-        }
+        if not 1 <= args.limit <= 1000:
+            raise ValueError("Limit must be between 1 and 1000.")
+        if args.offset < 0:
+            raise ValueError("Offset must not be negative.")
+        if args.ip == "group-ips":
+            group_data = json.loads(Path("public/group_evidence.json").read_text(encoding="utf-8"))
+            addresses = {}
+            for row in group_data.get("iocs", []):
+                if row.get("type") in {"ipv4", "ipv6"}:
+                    try:
+                        address = ipaddress.ip_address(refang(row["indicator"]))
+                        if address.is_global:
+                            addresses.setdefault(str(address), set()).update(row.get("groups") or [])
+                    except (ValueError, KeyError, TypeError):
+                        continue
+            results = []
+            stopped = None
+            for address in sorted(addresses)[args.offset:args.offset + args.limit]:
+                try:
+                    results.append({"abuseipdb": check(address, key, args.max_age),
+                                    "reported_groups": sorted(addresses[address]),
+                                    "swiftioc": local_matches(address, args.feed)})
+                except requests.RequestException as error:
+                    stopped = "Provider request failed or quota reached"
+                    if error.response is not None:
+                        stopped += " (HTTP " + str(error.response.status_code) + ")"
+                    break
+            result = {"group_snapshot_at": group_data.get("generated_at"), "eligible": len(addresses),
+                      "offset": args.offset, "scope": "Reported group associations and network matches do not prove current use or attribution.",
+                      "checked": len(results), "stopped": stopped, "results": results}
+        else:
+            result = {
+                "abuseipdb": check(args.ip, key, args.max_age),
+                "swiftioc": local_matches(args.ip, args.feed),
+                "scope": "A containing network range does not attribute every address in it.",
+            }
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     except (ValueError, KeyError, OSError, TypeError, requests.RequestException):

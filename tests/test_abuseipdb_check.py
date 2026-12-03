@@ -37,3 +37,29 @@ def test_local_matches_distinguishes_exact_and_containing_ranges(tmp_path):
     assert [row["source"] for row in result["exact"]] == ["a"]
     assert [row["source"] for row in result["ranges"]] == ["b"]
     assert not local_matches("8.8.8.8", tmp_path / "missing")["available"]
+
+
+def test_group_batch_deduplicates_and_keeps_group_evidence(tmp_path, monkeypatch):
+    from swiftioc.abuseipdb_check import main
+
+    public = tmp_path / "public"
+    public.mkdir()
+    (public / "group_evidence.json").write_text(json.dumps({
+        "generated_at": "snapshot",
+        "iocs": [
+            {"type": "ipv4", "indicator": "8.8.8.8", "groups": ["alpha"]},
+            {"type": "ipv4", "indicator": "8[.]8[.]8[.]8", "groups": ["beta"]},
+            {"type": "ipv4", "indicator": "127.0.0.1", "groups": ["ignored"]},
+            {"type": "ipv4", "indicator": "9.9.9.9", "groups": ["gamma"]},
+        ],
+    }), encoding="utf8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("ABUSEIPDB_API_KEY", "secret")
+    monkeypatch.setattr("sys.argv", ["check", "group-ips", "--limit", "1", "--output", "result.json"])
+    with patch("swiftioc.abuseipdb_check.check", side_effect=lambda ip, *_: {"ipAddress": ip}) as api:
+        assert main() == 0
+    result = json.loads((tmp_path / "result.json").read_text())
+    assert result["eligible"] == 2
+    assert result["checked"] == 1
+    assert result["results"][0]["reported_groups"] == ["alpha", "beta"]
+    assert api.call_count == 1
