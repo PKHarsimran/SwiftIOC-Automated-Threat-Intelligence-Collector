@@ -44,6 +44,7 @@
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/styles.css?v=69" />
     <link rel="stylesheet" href="assets/today.css?v=53" />
+    <link rel="stylesheet" href="assets/accessible-theme.css?v=1" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -79,7 +80,7 @@
     </script>
   </head>
   <body data-ioc-root=".">
-    <a class="skip-link" href="#live-preview">Skip to IOC results</a>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <div class="page-wrapper">
       <nav class="top-nav" aria-label="SwiftIOC navigation">
         <a class="brand" href="index.html">
@@ -88,11 +89,11 @@
         </a>
         <div class="nav-links">
           <a href="#ioc-lookup">Lookup</a>
-          <a href="#today">Today</a>
-          <a href="#vulnerabilities">CVEs</a>
+          <a href="#today">Latest</a>
+          <a href="#vulnerabilities">Vulnerabilities</a>
           <a href="groups.html">Groups</a>
           <a href="#live-preview">IOC feed</a>
-          <a href="#discovery">Discover</a>
+          <a href="#discovery">Evidence</a>
           <a href="#exports">Downloads</a>
         </div>
       </nav>
@@ -101,9 +102,9 @@
       <section id="ioc-lookup" class="ioc-lookup" aria-labelledby="ioc-lookup-heading">
         <div class="lookup-heading">
           <div>
-            <h1 id="ioc-lookup-heading">Indicator lookup</h1>
+            <h1 id="ioc-lookup-heading">Search threat intelligence</h1>
           </div>
-          <p id="ioc-lookup-help">Accepts raw or defanged values.</p>
+          <p id="ioc-lookup-help">Search IPs, domains, URLs, hashes, or CVEs. Raw and defanged values are supported.</p>
         </div>
         <form class="lookup-form" data-lookup-form role="search">
           <label class="sr-only" for="ioc-lookup-input">Indicator to check</label>

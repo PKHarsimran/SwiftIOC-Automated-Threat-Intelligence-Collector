@@ -1,0 +1,38 @@
+
+/* Shared high-contrast slate theme */
+:root {
+  --bg-color: #111d2a;
+  --bg-gradient: none;
+  --card-bg-soft: #1b2b3b;
+  --card-bg-strong: #203345;
+  --surface: #182839;
+  --surface-color: #1b2b3b;
+  --surface-gradient: linear-gradient(135deg, #203547, #1a2b3a);
+  --surface-raised-gradient: linear-gradient(135deg, #293f50, #203345);
+  --border-soft: #647b88;
+  --border-control: #91a7b3;
+  --accent: #84d8ca;
+  --accent-soft: #a2e8dc;
+  --accent-subtle: rgba(132, 216, 202, .16);
+  --text-primary: #f1f5f4;
+  --text-strong: #ffffff;
+  --text-muted: #c4d3d7;
+  --text-soft: #c4d3d7;
+}
+body { background: #111d2a; color: var(--text-primary); }
+.top-nav { background: #162535; border-color: var(--border-soft); }
+.top-nav .nav-links a { color: #eef7f5; }
+.top-nav .nav-links a[aria-current] { background: #284b4d; color: #fff; }
+.ioc-lookup { background: #203547; border: 1px solid #78939a; border-radius: 1rem; }
+.lookup-input { background: #111d2a; color: #fff; border: 1px solid #a9c2c6; min-height: 3rem; }
+.lookup-input::placeholder { color: #c6d5d9; opacity: 1; }
+.button, .button-link, button, select { min-height: 2.75rem; }
+:focus-visible { outline: 3px solid #ffe099; outline-offset: 3px; }
+.discovery-desk, .panel, .today-desk { border-color: var(--border-soft); }
+.intel-brief-card { background: #1a2b3b; border-color: #647b88; }
+a { text-underline-offset: .18em; }
+@media (max-width: 650px) {
+  .top-nav .nav-links { gap: .3rem .7rem; flex-wrap: wrap; overflow: visible; }
+  .top-nav .nav-links a { padding: .55rem .2rem; }
+  .lookup-form { gap: .65rem; }
+}
