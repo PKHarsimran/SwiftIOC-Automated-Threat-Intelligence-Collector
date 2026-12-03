@@ -6,11 +6,40 @@ import re
 from collections import defaultdict
 from datetime import timedelta
 from pathlib import Path
+from typing import TypedDict
 
 import requests
 
 from .models import defang_min, iso, normalize_value, parse_dt, refang
 from .writers import write_json_document
+
+
+class HashAudit(TypedDict):
+    group_hashes_checked: int
+    resolved_group_hashes: int
+    unique_matched_files: int
+    new_via_alias: int
+    ambiguous_excluded: int
+    links: list[dict]
+
+
+class LookupCounts(TypedDict):
+    eligible: int
+    due: int
+    requests: int
+
+
+class LookupCoverage(LookupCounts, total=False):
+    error: str
+    http_status: int
+    status: str
+
+
+def cutoff_at(stamp, days):
+    parsed = parse_dt(stamp)
+    if parsed is None:
+        raise ValueError("Invalid correlation snapshot timestamp")
+    return iso(parsed - timedelta(days=days))
 
 
 def read(path):
@@ -24,7 +53,7 @@ def identity(kind, value):
     return kind + ":" + defang_min(value)
 
 
-def hash_audit(rows, aliases, current):
+def hash_audit(rows, aliases, current) -> HashAudit:
     candidates = defaultdict(set)
     for sha, record in aliases.items():
         candidates["sha256", sha].add(sha)
@@ -51,7 +80,7 @@ def hash_audit(rows, aliases, current):
                     new.add(sha)
             links.append(dict(type=kind, indicator=value, sha256=sha, groups=row["groups"],
                               basis="exact SHA-256" if kind == "sha256" else "MalwareBazaar same-file hashes"))
-    return dict(group_hashes_checked=len(checked), resolved_group_hashes=len(resolved),
+    return HashAudit(group_hashes_checked=len(checked), resolved_group_hashes=len(resolved),
                 unique_matched_files=len(matched), new_via_alias=len(new),
                 ambiguous_excluded=len(ambiguous), links=links)
 
@@ -113,13 +142,13 @@ def lookup_network(session, value):
 
 
 def refresh(cache, values, lookup, stamp, budget):
-    cutoff = iso(parse_dt(stamp) - timedelta(days=7))
+    cutoff = cutoff_at(stamp, 7)
     values = set(values)
     due = sorted((v for v in values if cache.get(v, {}).get("checked_at", "") < cutoff),
                  key=lambda v: (cache.get(v, {}).get("checked_at", ""), v))
-    status = {"eligible": len(values), "due": len(due), "requests": 0}
-    for value in due[:budget]:
-        status["requests"] += 1
+    status = LookupCoverage(eligible=len(values), due=len(due), requests=0)
+    for attempt, value in enumerate(due[:budget], 1):
+        status["requests"] = attempt
         try:
             result = lookup(value)
         except (requests.RequestException, KeyError, ValueError, TypeError) as exc:
@@ -135,7 +164,7 @@ def build(root, cache_dir, url_budget=12, network_budget=12, sample_budget=12):
     folder = root / "collections"
     receipts = read(folder / "source-observations.json")
     stamp = receipts["generated_at"]
-    cutoff = iso(parse_dt(stamp) - timedelta(days=90))
+    cutoff = cutoff_at(stamp, 90)
     group_doc = read(root / "group_evidence.json")
     groups = group_doc.get("iocs", [])
     current = {}
@@ -202,7 +231,8 @@ def build(root, cache_dir, url_budget=12, network_budget=12, sample_budget=12):
             basis = link["basis"]
         dates = seen.get(key)
         first = parse_dt(obs.get("first_observed"))
-        if dates and first and parse_dt(dates[0]) < first:
+        feed_date = parse_dt(dates[0]) if dates else None
+        if dates and feed_date and first and feed_date < first:
             delayed.append(dict(group=obs["group"], indicator=defang_min(refang(obs["value"])),
                                 matched_record=key, basis=basis, first_feed_observation=dates[0],
                                 first_group_observation=iso(first)))
