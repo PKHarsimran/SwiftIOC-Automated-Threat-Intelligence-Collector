@@ -303,7 +303,20 @@
             for (const match of matches.slice(0, 10)) {
               const item = text(results, 'li', '');
               lookup(item, row.type === 'url' ? match.sha256 : match.url);
-              text(item, 'small', ' · checked ' + (match.checked_at || 'date unavailable'));
+              text(item, 'small', ' · URLhaus checked ' + timestampForAdvisory(match.checked_at));
+              if (match.first_seen) text(item, 'small', ' · first observed ' + timestampForAdvisory(match.first_seen));
+              if (row.type === 'url') {
+                const fileLabel = context.labels['sha256:' + match.sha256];
+                if (fileLabel) text(item, 'p', fileLabel[1] + ' reports malware label: ' + fileLabel[0]);
+                const fileGroups = (correlations.hash_audit?.links || []).filter(link =>
+                  link.sha256.toLowerCase() === match.sha256.toLowerCase());
+                if (fileGroups.length) {
+                  const names = [...new Set(fileGroups.flatMap(link => link.groups))];
+                  text(item, 'p', 'ransomware.live reports a file hash for: ' + names.join(', ') +
+                    '. The group-to-file connection does not establish a group-to-URL connection.');
+                }
+                if (!match.in_feed) text(item, 'p', 'This file is outside the current retained feed.');
+              }
             }
             if (matches.length > 10) text(body, 'p', 'Showing 10 of ' + matches.length + ' observations.');
           }
