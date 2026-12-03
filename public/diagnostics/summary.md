@@ -1,23 +1,23 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-03T17:45:50Z_
+_Generated 2026-12-03T18:47:10Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T17:45:50Z |
+| Generated | 2026-12-03T18:47:10Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3845 |
+| Duplicates removed | 3841 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 878 |
+| Multi-group overlaps | 879 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
 | High-score indicators (≥80) | 9084 |
-| 2+ reporting groups | 878 |
+| 2+ reporting groups | 879 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T17:45:21Z |
+| Newest first_seen | 2026-12-03T18:46:41Z |
 
 ## Top indicators by score
 
@@ -39,28 +39,28 @@ _Generated 2026-12-03T17:45:50Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4725 |
-| nist_nvd_recent | 4442 |
-| blocklist_de_ssh | 4192 |
+| threatfox_export_json | 4511 |
+| nist_nvd_recent | 4397 |
+| blocklist_de_ssh | 4181 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2220 |
-| greensnow_blocklist | 2048 |
-| cisa_kev | 1810 |
+| urlhaus_recent_urls | 2134 |
+| greensnow_blocklist | 2046 |
+| cisa_kev | 1811 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1526 |
+| malwarebazaar_recent | 1528 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3293 |
+| cve | 3314 |
 | ipv4_cidr | 1801 |
-| url | 1566 |
-| sha256 | 1559 |
+| url | 1612 |
+| sha256 | 1481 |
 | ipv4 | 1150 |
 | md5 | 202 |
+| domain | 160 |
 | sha1 | 160 |
-| domain | 149 |
 | ja3 | 97 |
 | ipv6 | 23 |
 
@@ -68,14 +68,14 @@ _Generated 2026-12-03T17:45:50Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3293 |
-| malware | 2402 |
-| threatfox | 1978 |
-| nvd | 1941 |
-| exploited-in-the-wild | 1810 |
+| cve | 3314 |
+| malware | 2378 |
+| nvd | 1962 |
+| threatfox | 1911 |
+| exploited-in-the-wild | 1811 |
 | drop | 1758 |
 | spamhaus | 1758 |
-| malware_download | 1391 |
+| malware_download | 1431 |
 | blocklist | 784 |
 | github | 577 |
 
