@@ -33,6 +33,7 @@ class LookupCoverage(LookupCounts, total=False):
     error: str
     http_status: int
     status: str
+    priority_error: str
 
 
 def cutoff_at(stamp, days):
@@ -141,11 +142,11 @@ def lookup_network(session, value):
     return {"prefix": str(net), "origin_asns": sorted(map(int, data["asns"]))}
 
 
-def refresh(cache, values, lookup, stamp, budget):
+def refresh(cache, values, lookup, stamp, budget, priority=None):
     cutoff = cutoff_at(stamp, 7)
     values = set(values)
     due = sorted((v for v in values if cache.get(v, {}).get("checked_at", "") < cutoff),
-                 key=lambda v: (cache.get(v, {}).get("checked_at", ""), v))
+                 key=lambda v: (0 if priority and v in priority else 1, cache.get(v, {}).get("checked_at", ""), v))
     status = LookupCoverage(eligible=len(values), due=len(due), requests=0)
     for attempt, value in enumerate(due[:budget], 1):
         status["requests"] = attempt
@@ -216,6 +217,12 @@ def build(root, cache_dir, url_budget=12, network_budget=12, sample_budget=12):
             if dates[1] >= cutoff:
                 old = seen.get(key, dates)
                 seen[key] = [min(old[0], dates[0]), max(old[1], dates[1])]
+    for link in audit["links"]:
+        historical = seen.get(identity("sha256", link["sha256"]))
+        if historical:
+            link["first_collected"] = historical[0]
+            link["last_collected"] = historical[1]
+            link["currently_retained"] = identity("sha256", link["sha256"]) in current
     aligned = {(x["type"], x["indicator"]): x for x in audit["links"]}
     delayed = []
     for obs in group_doc.get("evidence_history", {}).get("observations", {}).values():
@@ -247,10 +254,23 @@ def build(root, cache_dir, url_budget=12, network_budget=12, sample_budget=12):
             "urlhaus_recent_urls" in r["source"].split(",")]
     ips = [defang_min(str(addr)) for r in groups if r["type"] in {"ipv4", "ipv6"}
            and (addr := ipaddress.ip_address(refang(r["indicator"]))).is_global]
+    # Reserve half of each batch for group-linked URLs; the remainder rotates fairly.
+    priority_urls = {r["indicator"] for r in groups if r["type"] == "url"} & set(urls)
     key = os.getenv("ABUSECH_AUTH_KEY")
     with requests.Session() as session:
         url_status = refresh(url_cache, urls, lambda v: lookup_urls(session, v, key), stamp,
-                             url_budget if key else 0)
+                             0)
+        if key and not priority_urls:
+            url_status = refresh(url_cache, urls, lambda v: lookup_urls(session, v, key), stamp, url_budget)
+        if key and priority_urls and url_budget:
+            priority_status = refresh(url_cache, priority_urls, lambda v: lookup_urls(session, v, key),
+                                      stamp, url_budget // 2)
+            url_status = refresh(url_cache, urls, lambda v: lookup_urls(session, v, key),
+                                 stamp, url_budget - priority_status["requests"])
+            url_status["requests"] += priority_status["requests"]
+            priority_error = priority_status.get("error")
+            if priority_error:
+                url_status["priority_error"] = priority_error
         if not key:
             url_status["status"] = "missing authentication"
         net_status = refresh(net_cache, ips, lambda v: lookup_network(session, v), stamp, network_budget)

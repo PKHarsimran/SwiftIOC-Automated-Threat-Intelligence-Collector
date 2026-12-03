@@ -276,6 +276,7 @@
             for (const match of hashLinks.slice(0, 10)) {
               const item = text(groupList, 'li', '');
               text(item, 'span', match.groups.join(', ') + ' · ' + match.basis);
+              if (match.first_collected) text(item, 'small', ' · SwiftIOC collected this file ' + timestampForAdvisory(match.first_collected) + (match.currently_retained ? ' · in current feed' : ' · historical record'));
               if (match.indicator.toLowerCase() !== normalized) {
                 text(item, 'span', ' · Related hash: ');
                 lookup(item, match.indicator);
