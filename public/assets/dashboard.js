@@ -5015,7 +5015,7 @@
   // Fragment lookup uses IDs, not CSS selectors: malformed/shared IOC fragments
   // cannot throw or accidentally select another element.
   const initialiseSectionNavigation = () => {
-    const sectionLinks = qsa('.top-nav .nav-links a[href^="#"]')
+    const sectionLinks = qsa('.top-nav .nav-links a[href^="#"], .story-guide a[href^="#"]')
       .map((link) => ({ link, target: document.getElementById(link.hash.slice(1)) }))
       .filter(({ target }) => target);
     let navFrame = 0;

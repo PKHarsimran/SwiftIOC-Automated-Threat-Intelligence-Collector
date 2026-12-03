@@ -57,3 +57,18 @@ a { text-underline-offset: .18em; }
 .discovery-card .discovery-feed-list { padding:.2rem 0; margin:.3rem 0; border:0; }
 .discovery-feed-list ul { padding-left:1.2rem; overflow-wrap:anywhere; }
 .discovery-card-actions { padding-top:.45rem; }
+
+.story-layout { display:grid; grid-template-columns:minmax(8rem,11rem) minmax(0,1fr); gap:clamp(1rem,2.5vw,2rem); align-items:start; }
+.story-layout > main { min-width:0; }
+.story-guide { position:sticky; top:1rem; display:grid; gap:.3rem; padding:.5rem 0 .5rem .95rem; border-left:2px solid #78cdbf; }
+.story-guide a { position:relative; display:grid; gap:.15rem; padding:.65rem .5rem; color:#eaf4f2; text-decoration:none; border-radius:.4rem; }
+.story-guide a::before { content:''; position:absolute; left:-1.39rem; top:1.05rem; width:.72rem; height:.72rem; border:2px solid #9ae4d7; border-radius:50%; background:#111d2a; }
+.story-guide a:hover, .story-guide a:focus-visible, .story-guide a[aria-current="location"] { background:#263c4b; }
+.story-guide a[aria-current="location"]::before { background:#9ae4d7; }
+.story-guide span { color:#c4d3d7; font-size:.8rem; line-height:1.35; }
+@media (max-width:760px) {
+  .story-layout { display:block; }
+  .story-guide { position:static; display:flex; overflow-x:auto; gap:.35rem; border-left:0; border-bottom:2px solid #78cdbf; padding:0 0 .4rem; }
+  .story-guide a { display:block; flex:0 0 auto; padding:.55rem .7rem; }
+  .story-guide a::before, .story-guide span { display:none; }
+}

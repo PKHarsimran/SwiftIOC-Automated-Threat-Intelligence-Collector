@@ -44,7 +44,7 @@
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/styles.css?v=69" />
     <link rel="stylesheet" href="assets/today.css?v=53" />
-    <link rel="stylesheet" href="assets/accessible-theme.css?v=2" />
+    <link rel="stylesheet" href="assets/accessible-theme.css?v=3" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -98,6 +98,14 @@
         </div>
       </nav>
 
+      <div class="story-layout">
+      <nav class="story-guide" aria-label="Explore this page">
+        <a href="#ioc-lookup"><strong>Search</strong><span>Find a report</span></a>
+        <a href="#today"><strong>Latest reports</strong><span>See what is new</span></a>
+        <a href="#vulnerabilities"><strong>Security flaws</strong><span>Understand the risk</span></a>
+        <a href="#discovery"><strong>Evidence</strong><span>Explore reported items</span></a>
+        <a href="#sources"><strong>Sources</strong><span>See who reported it</span></a>
+      </nav>
       <main id="main-content">
       <section id="ioc-lookup" class="ioc-lookup" aria-labelledby="ioc-lookup-heading">
         <div class="lookup-heading">
@@ -1081,6 +1089,7 @@
         <div><a href="diagnostics/summary.html">Collection diagnostics</a><a href="https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector">Source code ↗</a></div>
       </footer>
       </main>
+      </div>
     </div>
 
     <div class="toast" data-toast role="status" aria-live="polite" aria-atomic="true" hidden></div>
@@ -1091,7 +1100,7 @@
     <script defer src="assets/activity-core.js?v=1"></script>
     <script defer src="assets/intel-brief.js?v=5"></script>
     <script defer src="assets/observable-browser.js?v=5"></script>
-    <script defer src="assets/dashboard.js?v=72"></script>
+    <script defer src="assets/dashboard.js?v=73"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>
 </html>
