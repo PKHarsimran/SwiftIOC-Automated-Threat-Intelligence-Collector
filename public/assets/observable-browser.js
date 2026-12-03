@@ -262,6 +262,17 @@
         } else if (['domain','ipv4','ipv6'].includes(row.type)) {
           text(body, 'p', 'No matching URL hostname or containing range in the retained collection.');
         }
+        if (row.type === 'ipv4' || row.type === 'ipv6') {
+          const address = String(row.indicator).replaceAll('[.]', '.');
+          if (/^[0-9a-fA-F:.]+$/.test(address)) {
+            const paragraph = text(body, 'p', '');
+            const link = text(paragraph, 'a', 'View IP reports on AbuseIPDB ↗');
+            link.href = 'https://www.abuseipdb.com/check/' + encodeURIComponent(address);
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            text(paragraph, 'small', ' · Opens an external site');
+          }
+        }
         try {
           const correlations = await json('collections/ioc-correlations.json');
           const canonical = (value) => String(value).replaceAll('[.]', '.').replace(/^hxxps:/i, 'https:').replace(/^hxxp:/i, 'http:');
