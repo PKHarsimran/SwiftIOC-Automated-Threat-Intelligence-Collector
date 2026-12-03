@@ -2985,10 +2985,10 @@
       || !groupStatus || !views.length || layoutButtons.length !== 2
       || !exportPack || !filterChips || !insights || !drawer) return;
     const viewHelp = {
-      exploited: 'CISA KEV records, newest catalog additions first. Known exploitation does not establish a current attack.',
-      'group-linked': 'CVEs reported by ransomware.live as associated with one or more tracked groups. Associations do not prove current exploitation or local exposure.',
+      exploited: 'Security flaws on the US CISA list that attackers have used, newest additions first.',
+      'group-linked': 'Security flaws reported by ransomware.live as linked to one or more groups.',
       ransomware: 'CISA KEV records explicitly marked Known for ransomware campaign use. Unknown and unreported values do not qualify.',
-      priority: 'Known exploitation first, then reported exploitation, then other CVEs.',
+      priority: 'Security flaws used by attackers appear first, followed by other reports.',
       kev30: 'Added to CISA KEV in the past 30 days, newest first. Catalog addition is not the date an attack occurred.',
       published7: 'NVD publication dates in the past 7 days, newest first. A newly published CVE is not necessarily exploited.',
       updated7: 'NVD record modifications in the past 7 days, newest first. An edit does not establish a new vulnerability or new exploitation.',

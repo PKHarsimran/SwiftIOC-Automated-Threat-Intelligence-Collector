@@ -92,7 +92,7 @@
           <a href="#today">Latest</a>
           <a href="#vulnerabilities">Vulnerabilities</a>
           <a href="groups.html">Groups</a>
-          <a href="#live-preview">IOC feed</a>
+          <a href="#live-preview">Reported threats</a>
           <a href="#discovery">Evidence</a>
           <a href="#exports">Downloads</a>
         </div>
@@ -102,9 +102,9 @@
       <section id="ioc-lookup" class="ioc-lookup" aria-labelledby="ioc-lookup-heading">
         <div class="lookup-heading">
           <div>
-            <h1 id="ioc-lookup-heading">Search threat intelligence</h1>
+            <h1 id="ioc-lookup-heading">Search security reports</h1>
           </div>
-          <p id="ioc-lookup-help">Search IPs, domains, URLs, hashes, or CVEs. Raw and defanged values are supported.</p>
+          <p id="ioc-lookup-help">Search an IP address, website, file hash, or vulnerability ID. You can paste addresses written with [.] as well.</p>
         </div>
         <form class="lookup-form" data-lookup-form role="search">
           <label class="sr-only" for="ioc-lookup-input">Indicator to check</label>
@@ -134,7 +134,7 @@
       </section>
 
       <section id="today" class="today-desk" data-intel-brief aria-labelledby="today-heading">
-        <header class="today-heading"><div><h2 id="today-heading">Latest intelligence</h2></div><a href="#vulnerabilities">Browse CVEs</a></header>
+        <header class="today-heading"><div><h2 id="today-heading">Latest security reports</h2></div><a href="#vulnerabilities">Browse CVEs</a></header>
         
         <div class="today-cards" data-intel-brief-cards><p role="status">Loading intelligence summary…</p></div>
         <details data-publisher-brief><summary>Recent publisher additions</summary><div aria-live="polite"></div></details>
@@ -234,7 +234,7 @@
         <div class="score-bar" data-score-bar role="img"
           aria-label="Proportion of indicators by score band"></div>
       </section>
-      <p class="discovery-scope">Collector relevance combines source-assigned confidence, reporting publishers, and freshness. It is separate from CVE severity and exploitation evidence. “Review feed” means investigate in your own environment, not automatically block.</p>
+      <p class="discovery-scope">The score considers source confidence, how many publishers reported an item, and how recent the reports are. A higher score is a reason to review an item.</p>
 
       <section class="delta-strip" data-delta-root hidden aria-labelledby="delta-heading">
         <div class="delta-copy">
@@ -254,7 +254,7 @@
       </section>
 
       <details class="collection-notes" data-archive-root>
-        <summary>Beyond the top feed · exact IOC lookup</summary>
+        <summary>Search older collected records</summary>
         <p>Search eligible observations that were collected but did not fit the 10,000-item feed. This archive is a research index, not a blocklist; it is loaded only when you search.</p>
         <form class="archive-search-form" data-archive-form>
           <label>Indicator <input data-archive-query maxlength="2048" placeholder="IP, domain, URL, hash, or CVE" autocomplete="off" required /></label>
@@ -271,7 +271,7 @@
         <div class="discovery-heading">
           <div>
             
-            <h2 id="vulnerability-heading">Vulnerabilities to watch</h2>
+            <h2 id="vulnerability-heading">Security flaws to watch</h2>
             <p>Published evidence, with sources and reporting dates.</p>
           </div>
         </div>
@@ -374,7 +374,7 @@
             
             <h2 id="group-intel-heading">Ransomware groups</h2>
             <p data-group-summary role="status">Loading group coverage…</p>
-            <p class="discovery-scope">Group-linked IOCs, CVEs and techniques from ransomware.live.</p>
+            <p class="discovery-scope">Explore addresses, security flaws, and techniques reported for ransomware groups by ransomware.live.</p>
           </div>
           <div class="group-summary-actions"><a class="button ghost" href="groups.html">Explore groups</a><a href="groups.html#view=graph">Evidence map →</a></div>
         </div>
@@ -384,23 +384,23 @@
         <div class="discovery-heading">
           <div>
             
-            <h2 id="discovery-heading">IOC evidence</h2>
+            <h2 id="discovery-heading">Why items were reported</h2>
             
           </div>
-          <a class="button ghost" href="#live-preview">Filter IOC feed</a>
+          <a class="button ghost" href="#live-preview">Filter Reported threats</a>
         </div>
         <div class="discovery-toolbar">
           <div class="discovery-lenses" role="group" aria-label="Discovery lens">
-            <button type="button" data-discovery-mode="corroborated" aria-pressed="true">Multiple publishers</button>
-            <button type="button" data-discovery-mode="recent" aria-pressed="false">Recent sightings</button>
-            <button type="button" data-discovery-mode="uncommon" aria-pressed="false">Uncommon tags</button>
+            <button type="button" data-discovery-mode="corroborated" aria-pressed="true">Multiple reporting sources</button>
+            <button type="button" data-discovery-mode="recent" aria-pressed="false">Recently reported</button>
+            <button type="button" data-discovery-mode="uncommon" aria-pressed="false">Less common labels</button>
           </div>
           <button type="button" class="button ghost" data-discovery-export disabled>Export evidence brief</button>
         </div>
         <p class="discovery-status" data-discovery-status role="status">Loading the discovery sample…</p>
         <div class="discovery-cards" data-discovery-cards></div>
         <p class="discovery-empty" data-discovery-empty hidden>No leads match this lens. Try another lens or broaden the preview filters below.</p>
-        <p class="discovery-scope">Uses the current IOC preview and its filters.</p>
+        <p class="discovery-scope">Shows items in the current results and follows your filters.</p>
       </section>
 
       <details class="tool-disclosure" id="observable-browser">
@@ -1089,9 +1089,9 @@
     <script defer src="assets/group-intel-core.js?v=64"></script>
     <script defer src="assets/group-intel.js?v=51"></script>
     <script defer src="assets/activity-core.js?v=1"></script>
-    <script defer src="assets/intel-brief.js?v=4"></script>
+    <script defer src="assets/intel-brief.js?v=5"></script>
     <script defer src="assets/observable-browser.js?v=4"></script>
-    <script defer src="assets/dashboard.js?v=70"></script>
+    <script defer src="assets/dashboard.js?v=71"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>
 </html>
