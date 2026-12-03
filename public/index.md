@@ -2,16 +2,16 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-03T18:51:29Z_
+_Generated 2026-12-03T19:30:54Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T18:51:29Z |
+| Generated | 2026-12-03T19:30:54Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3838 |
+| Duplicates removed | 3842 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 879 |
@@ -19,7 +19,7 @@ _Generated 2026-12-03T18:51:29Z_
 | High-score indicators (≥80) | 9084 |
 | 2+ reporting groups | 879 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T18:51:10Z |
+| Newest first_seen | 2026-12-03T19:30:03Z |
 
 ## Top indicators by score
 
@@ -41,27 +41,27 @@ _Generated 2026-12-03T18:51:29Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4512 |
-| nist_nvd_recent | 4391 |
-| blocklist_de_ssh | 4181 |
+| threatfox_export_json | 4502 |
+| nist_nvd_recent | 4475 |
+| blocklist_de_ssh | 4190 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2101 |
+| urlhaus_recent_urls | 2060 |
 | greensnow_blocklist | 2046 |
 | cisa_kev | 1811 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1532 |
+| malwarebazaar_recent | 1537 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3314 |
+| cve | 3378 |
 | ipv4_cidr | 1801 |
-| url | 1625 |
-| sha256 | 1466 |
-| ipv4 | 1152 |
+| url | 1582 |
+| sha256 | 1439 |
+| ipv4 | 1155 |
 | md5 | 202 |
-| domain | 160 |
+| domain | 163 |
 | sha1 | 160 |
 | ja3 | 97 |
 | ipv6 | 23 |
@@ -70,16 +70,16 @@ _Generated 2026-12-03T18:51:29Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3314 |
-| malware | 2385 |
-| nvd | 1962 |
-| threatfox | 1893 |
+| cve | 3378 |
+| malware | 2323 |
+| nvd | 2026 |
+| threatfox | 1860 |
 | exploited-in-the-wild | 1811 |
 | drop | 1758 |
 | spamhaus | 1758 |
-| malware_download | 1444 |
+| malware_download | 1402 |
 | blocklist | 784 |
-| github | 578 |
+| github | 587 |
 
 ## Multi-group reporting overlaps
 
@@ -91,9 +91,9 @@ _Generated 2026-12-03T18:51:29Z_
 | ipv4: 103[.]248[.]120[.]6 | blocklist_de_ssh, et_compromised, greensnow_blocklist, ipsum_level5, threatfox_export_json |
 | ipv4: 109[.]160[.]32[.]110 | binarydefense_banlist, blocklist_de_ssh, greensnow_blocklist, ipsum_level5, threatfox_export_json |
 | ipv4: 109[.]160[.]32[.]131 | binarydefense_banlist, blocklist_de_ssh, greensnow_blocklist, ipsum_level5, threatfox_export_json |
+| ipv4: 167[.]94[.]146[.]57 | binarydefense_banlist, blocklist_de_ssh, ci_army_list, greensnow_blocklist, ipsum_level5 |
+| ipv4: 18[.]116[.]101[.]220 | binarydefense_banlist, blocklist_de_ssh, ci_army_list, greensnow_blocklist, ipsum_level5 |
 | ipv4: 18[.]218[.]118[.]203 | binarydefense_banlist, blocklist_de_ssh, ci_army_list, greensnow_blocklist, ipsum_level5 |
 | ipv4: 193[.]32[.]162[.]15 | binarydefense_banlist, blocklist_de_ssh, et_compromised, greensnow_blocklist, ipsum_level5 |
-| ipv4: 193[.]47[.]62[.]152 | binarydefense_banlist, blocklist_de_ssh, ci_army_list, et_compromised, ipsum_level5 |
-| ipv4: 193[.]47[.]62[.]69 | blocklist_de_ssh, ci_army_list, et_compromised, greensnow_blocklist, ipsum_level5 |
 
 For more detail see [diagnostics/REPORT.md](diagnostics/REPORT.md) and the machine-readable feeds in [iocs/](iocs/).
