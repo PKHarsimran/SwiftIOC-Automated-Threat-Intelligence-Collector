@@ -3000,7 +3000,6 @@
     const pageLabel = qs('[data-vulnerability-page]', root);
     const download = qs('[data-vulnerability-download]', root);
     download.href = resolveIocUrl('collections/vulnerabilities.json');
-    qs('[data-observables-download]', root).href = resolveIocUrl('collections/observables.jsonl');
     const labels = {
       known_exploited: 'CISA KEV · known exploited',
       reported_exploitation: 'Exploitation reported · KEV evidence unavailable',
