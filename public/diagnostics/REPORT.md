@@ -4,19 +4,19 @@
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T20:10:55Z |
+| Generated | 2026-12-03T20:15:53Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3813 |
+| Duplicates removed | 3814 |
 | Carried forward | 140 |
 | Expired (score < 20) | 0 |
 | Aged out (> 30d) | 0 |
-| Pruned over cap (10000) | 29997 |
+| Pruned over cap (10000) | 29991 |
 | Stored | 10000 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
 | High-confidence indicators | 7889 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T20:10:41Z |
+| Newest first_seen | 2026-12-03T20:15:29Z |
 
 ## Per-source coverage
 
@@ -33,8 +33,8 @@ Collected means records returned in the configured window, not a guarantee of co
 | feodo_ipblocklist | 5 | collected |
 | greensnow_blocklist | 2035 | collected |
 | ipsum_level5 | 2764 | collected |
-| malwarebazaar_recent | 1537 | collected |
-| nist_nvd_recent | 4503 | collected |
+| malwarebazaar_recent | 1536 | collected |
+| nist_nvd_recent | 4499 | collected |
 | openphish_feed | 300 | collected |
 | spamhaus_drop | 1759 | collected |
 | sslbl_ja3 | 97 | collected |
