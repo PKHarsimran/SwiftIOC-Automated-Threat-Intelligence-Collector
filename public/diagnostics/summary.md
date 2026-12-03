@@ -1,23 +1,23 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-03T21:46:58Z_
+_Generated 2026-12-03T21:58:33Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T21:46:58Z |
+| Generated | 2026-12-03T21:58:33Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3791 |
+| Duplicates removed | 3792 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 878 |
+| Multi-group overlaps | 879 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
 | High-score indicators (≥80) | 9084 |
-| 2+ reporting groups | 878 |
+| 2+ reporting groups | 879 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T21:46:37Z |
+| Newest first_seen | 2026-12-03T21:58:07Z |
 
 ## Top indicators by score
 
@@ -39,12 +39,12 @@ _Generated 2026-12-03T21:46:58Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4614 |
-| nist_nvd_recent | 4213 |
+| threatfox_export_json | 4625 |
+| nist_nvd_recent | 4215 |
 | blocklist_de_ssh | 4201 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2108 |
-| greensnow_blocklist | 2011 |
+| urlhaus_recent_urls | 2115 |
+| greensnow_blocklist | 2010 |
 | cisa_kev | 1811 |
 | spamhaus_drop | 1759 |
 | malwarebazaar_recent | 1677 |
@@ -54,11 +54,11 @@ _Generated 2026-12-03T21:46:58Z_
 | Type | Indicators |
 | --- | ---: |
 | cve | 3425 |
-| ipv4_cidr | 1799 |
-| url | 1682 |
-| sha256 | 1342 |
-| ipv4 | 1195 |
-| domain | 192 |
+| ipv4_cidr | 1798 |
+| url | 1691 |
+| sha256 | 1332 |
+| ipv4 | 1196 |
+| domain | 193 |
 | md5 | 121 |
 | sha1 | 121 |
 | ja3 | 97 |
@@ -69,14 +69,14 @@ _Generated 2026-12-03T21:46:58Z_
 | Tag | Indicators |
 | --- | ---: |
 | cve | 3425 |
-| malware | 2243 |
+| malware | 2235 |
 | nvd | 2073 |
-| threatfox | 1826 |
+| threatfox | 1835 |
 | exploited-in-the-wild | 1811 |
 | drop | 1758 |
 | spamhaus | 1758 |
-| malware_download | 1371 |
-| blocklist | 786 |
+| malware_download | 1377 |
+| blocklist | 787 |
 | github | 600 |
 
 ## Multi-group reporting overlaps
