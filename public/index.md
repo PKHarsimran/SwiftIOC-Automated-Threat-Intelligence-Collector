@@ -2,16 +2,16 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-03T13:53:55Z_
+_Generated 2026-12-03T13:56:31Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T13:53:55Z |
+| Generated | 2026-12-03T13:56:31Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 4052 |
+| Duplicates removed | 4054 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 880 |
@@ -19,7 +19,7 @@ _Generated 2026-12-03T13:53:55Z_
 | High-score indicators (≥80) | 9084 |
 | 2+ reporting groups | 880 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T13:53:32Z |
+| Newest first_seen | 2026-12-03T13:56:11Z |
 
 ## Top indicators by score
 
@@ -45,11 +45,11 @@ _Generated 2026-12-03T13:53:55Z_
 | nist_nvd_recent | 4487 |
 | blocklist_de_ssh | 4190 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2088 |
-| greensnow_blocklist | 2056 |
+| urlhaus_recent_urls | 2085 |
+| greensnow_blocklist | 2057 |
 | cisa_kev | 1810 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1499 |
+| malwarebazaar_recent | 1498 |
 
 ## Indicator types
 
