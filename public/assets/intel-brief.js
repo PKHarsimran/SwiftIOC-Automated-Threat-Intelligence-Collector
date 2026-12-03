@@ -23,7 +23,7 @@
   };
   const cards = new Map();
   for (const [key, title] of [['cves', 'Security flaws attackers have used'], ['groups', 'Ransomware group reports'], ['activity', 'Recent ransomware reports']]) {
-    const card = add(host, 'article', '', 'intel-brief-card');
+    const card = add(host, 'article', '', 'intel-brief-card intel-brief-card-' + key);
     add(card, 'h3', title);
     const body = add(card, 'div', 'Loading published evidence…', 'intel-brief-body');
     body.setAttribute('role', 'status');
