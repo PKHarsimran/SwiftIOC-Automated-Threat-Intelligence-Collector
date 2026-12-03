@@ -4,19 +4,19 @@
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T20:00:09Z |
+| Generated | 2026-12-03T20:03:44Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
 | Duplicates removed | 3834 |
-| Carried forward | 139 |
+| Carried forward | 140 |
 | Expired (score < 20) | 0 |
 | Aged out (> 30d) | 0 |
-| Pruned over cap (10000) | 29975 |
+| Pruned over cap (10000) | 29974 |
 | Stored | 10000 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
 | High-confidence indicators | 7889 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T19:59:46Z |
+| Newest first_seen | 2026-12-03T20:03:22Z |
 
 ## Per-source coverage
 
@@ -31,16 +31,16 @@ Collected means records returned in the configured window, not a guarantee of co
 | dshield_block | 20 | collected |
 | et_compromised | 618 | collected |
 | feodo_ipblocklist | 5 | collected |
-| greensnow_blocklist | 2042 | collected |
+| greensnow_blocklist | 2038 | collected |
 | ipsum_level5 | 2764 | collected |
-| malwarebazaar_recent | 1541 | collected |
-| nist_nvd_recent | 4490 | collected |
+| malwarebazaar_recent | 1540 | collected |
+| nist_nvd_recent | 4495 | collected |
 | openphish_feed | 300 | collected |
 | spamhaus_drop | 1759 | collected |
 | sslbl_ja3 | 97 | collected |
-| threatfox_export_json | 4466 | collected |
+| threatfox_export_json | 4465 | collected |
 | tor_exit_nodes | 1281 | collected |
-| urlhaus_recent_urls | 2068 | collected |
+| urlhaus_recent_urls | 2067 | collected |
 
 ## Indicator types
 
