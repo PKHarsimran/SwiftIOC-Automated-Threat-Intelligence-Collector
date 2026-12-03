@@ -1,13 +1,15 @@
 name: Private AbuseIPDB check
 on:
+  schedule:
+    - cron: "35 6 * * *"
   workflow_dispatch:
     inputs:
       ip:
-        description: Public IP address or group-ips for group-linked IPs
+        description: Public IP, group-ips, or top-ips
         required: true
         type: string
       limit:
-        description: Maximum group IP checks (1–1000)
+        description: Maximum batch checks (1–100)
         default: "25"
         required: true
         type: string
@@ -21,6 +23,9 @@ on:
         default: "30"
         required: true
         type: string
+concurrency:
+  group: private-abuseipdb-check
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -38,10 +43,10 @@ jobs:
         env:
           ABUSEIPDB_API_KEY: ${{ secrets.ABUSEIPDB_API_KEY }}
           CHECK_ENCRYPTION_PASSWORD: ${{ secrets.ABUSEIPDB_RESULT_PASSWORD }}
-          CHECK_IP: ${{ inputs.ip }}
-          CHECK_LIMIT: ${{ inputs.limit }}
-          CHECK_OFFSET: ${{ inputs.offset }}
-          CHECK_MAX_AGE: ${{ inputs.max_age }}
+          CHECK_IP: ${{ inputs.ip || 'top-ips' }}
+          CHECK_LIMIT: ${{ inputs.limit || '25' }}
+          CHECK_OFFSET: ${{ inputs.offset || '0' }}
+          CHECK_MAX_AGE: ${{ inputs.max_age || '30' }}
         run: |
           set -euo pipefail
           if [[ -z "$ABUSEIPDB_API_KEY" || -z "$CHECK_ENCRYPTION_PASSWORD" ]]; then
@@ -56,5 +61,5 @@ jobs:
         with:
           name: encrypted-abuseipdb-result
           path: abuseipdb-result.json.enc
-          retention-days: 1
+          retention-days: 14
           if-no-files-found: error

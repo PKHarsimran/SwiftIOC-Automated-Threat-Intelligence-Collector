@@ -63,3 +63,23 @@ def test_group_batch_deduplicates_and_keeps_group_evidence(tmp_path, monkeypatch
     assert result["checked"] == 1
     assert result["results"][0]["reported_groups"] == ["alpha", "beta"]
     assert api.call_count == 1
+
+
+def test_top_candidates_deduplicate_rank_and_rotate(tmp_path):
+    from swiftioc.abuseipdb_check import daily_candidates, top_ip_candidates
+    feed = tmp_path / "feed.jsonl"
+    rows = [
+        {"type": "ipv4", "indicator": "8.8.8.8", "score": 90},
+        {"type": "ipv4", "indicator": "9.9.9.9", "score": 80},
+        {"type": "ipv4", "indicator": "8[.]8[.]8[.]8", "score": 70},
+        {"type": "ipv4", "indicator": "127.0.0.1", "score": 100},
+    ]
+    feed.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf8")
+    candidates = top_ip_candidates(feed, {"iocs": [
+        {"type": "ipv4", "indicator": "8.8.8.8", "groups": ["example"]}
+    ]})
+    assert [item["ip"] for item in candidates] == ["8.8.8.8", "9.9.9.9"]
+    assert candidates[0]["reported_groups"] == ["example"]
+    assert daily_candidates(candidates, 0, 1)[0]["ip"] == "8.8.8.8"
+    assert daily_candidates(candidates, 1, 1)[0]["ip"] == "9.9.9.9"
+    assert daily_candidates([], 0, 25) == []

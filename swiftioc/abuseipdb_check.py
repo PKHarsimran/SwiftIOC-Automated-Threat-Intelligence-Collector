@@ -3,6 +3,7 @@ import argparse
 import ipaddress
 import json
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
@@ -55,10 +56,54 @@ def local_matches(address: str, feed: Path) -> dict:
             (exact if kind in {"ipv4", "ipv6"} else ranges).append(result)
     return {"available": True, "exact": exact, "ranges": ranges}
 
+def top_ip_candidates(feed: Path, group_data: dict) -> list[dict]:
+    """Rank retained public IPs by the feed score; group reports are context only."""
+    groups = {}
+    for row in group_data.get("iocs", []):
+        if row.get("type") not in {"ipv4", "ipv6"}:
+            continue
+        try:
+            address = ipaddress.ip_address(refang(row["indicator"]))
+            if address.is_global:
+                groups.setdefault(str(address), set()).update(row.get("groups") or [])
+        except (ValueError, KeyError, TypeError):
+            continue
+    candidates = {}
+    with feed.open(encoding="utf-8") as stream:
+        for line in stream:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if row.get("type") not in {"ipv4", "ipv6"}:
+                continue
+            try:
+                address = ipaddress.ip_address(refang(row["indicator"]))
+                if not address.is_global:
+                    continue
+                score = float(row.get("score") or 0)
+            except (ValueError, KeyError, TypeError):
+                continue
+            address_text = str(address)
+            old = candidates.get(address_text)
+            if old is None or score > old["score"]:
+                candidates[address_text] = {"ip": address_text, "score": score,
+                                            "reported_groups": sorted(groups.get(address_text, []))}
+    return sorted(candidates.values(), key=lambda row: (-row["score"], row["ip"]))
+
+
+def daily_candidates(candidates: list[dict], day: int, limit: int) -> list[dict]:
+    """Rotate through at most the top 250 instead of checking the same IPs daily."""
+    pool = candidates[:250]
+    if not pool:
+        return []
+    start = (day * limit) % len(pool)
+    return (pool[start:] + pool[:start])[:min(limit, len(pool))]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("ip", help="Public IP address or group-ips")
-    parser.add_argument("--limit", type=int, default=25, help="Maximum group IP checks, 1–1000")
+    parser.add_argument("ip", help="Public IP address, group-ips, or top-ips")
+    parser.add_argument("--limit", type=int, default=25, help="Maximum batch checks, 1–100")
     parser.add_argument("--offset", type=int, default=0, help="Skip this many eligible group IPs")
     parser.add_argument("--max-age", type=int, default=30, choices=range(1, 366), metavar="DAYS")
     parser.add_argument("--output", type=Path, required=True, help="Private output JSON path")
@@ -68,11 +113,32 @@ def main() -> int:
     if not key:
         parser.error("Set the ABUSEIPDB_API_KEY environment variable.")
     try:
-        if not 1 <= args.limit <= 1000:
-            raise ValueError("Limit must be between 1 and 1000.")
+        if not 1 <= args.limit <= 100:
+            raise ValueError("Limit must be between 1 and 100.")
         if args.offset < 0:
             raise ValueError("Offset must not be negative.")
-        if args.ip == "group-ips":
+        if args.ip == "top-ips":
+            group_data = json.loads(Path("public/group_evidence.json").read_text(encoding="utf-8"))
+            candidates = top_ip_candidates(args.feed, group_data)
+            chosen = daily_candidates(candidates, datetime.now(timezone.utc).date().toordinal(), args.limit)
+            results = []
+            stopped = None
+            for candidate in chosen:
+                try:
+                    address = candidate["ip"]
+                    results.append({"abuseipdb": check(address, key, args.max_age),
+                                    "reported_groups": candidate["reported_groups"],
+                                    "feed_score": candidate["score"],
+                                    "swiftioc": local_matches(address, args.feed)})
+                except (requests.RequestException, ValueError, KeyError, TypeError) as error:
+                    stopped = "Provider request failed or returned invalid data"
+                    if isinstance(error, requests.HTTPError) and error.response is not None:
+                        stopped += " (HTTP " + str(error.response.status_code) + ")"
+                    break
+            result = {"group_snapshot_at": group_data.get("generated_at"), "eligible": len(candidates),
+                      "checked": len(results), "stopped": stopped, "results": results,
+                      "scope": "Feed scores and reported group associations do not prove current use or attribution."}
+        elif args.ip == "group-ips":
             group_data = json.loads(Path("public/group_evidence.json").read_text(encoding="utf-8"))
             addresses = {}
             for row in group_data.get("iocs", []):
@@ -109,7 +175,12 @@ def main() -> int:
     except (ValueError, KeyError, OSError, TypeError, requests.RequestException):
         print("IP check failed. Check the address, API key, and account limits.")
         return 1
-    print("IP check completed.")
+    if args.ip in {"top-ips", "group-ips"}:
+        print(f"Checks completed: {result['checked']} of at most {args.limit}.")
+        if result["stopped"]:
+            print(result["stopped"] + "; partial results will be saved.")
+    else:
+        print("IP check completed.")
     return 0
 
 
