@@ -171,4 +171,4 @@ Download the one-day `encrypted-abuseipdb-result` artifact. Unzip it and decrypt
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in abuseipdb-result.json.enc -out abuseipdb-result.json
 ```
 
-The command-line alternative is `python -m swiftioc.abuseipdb_check IP --output private-result.json` with `ABUSEIPDB_API_KEY` set in the environment. Each invocation makes one request. Results are for the account holder's private research.
+The command-line alternative is `python -m swiftioc.abuseipdb_check IP --output private-result.json` with `ABUSEIPDB_API_KEY` set in the environment. Each invocation makes one request and compares the IP with the checked-out SwiftIOC feed, including containing network ranges. The feed may lag the latest Pages publication. Results are for the account holder's private research.
