@@ -1,15 +1,15 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-03T16:53:56Z_
+_Generated 2026-12-03T17:45:50Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T16:53:56Z |
+| Generated | 2026-12-03T17:45:50Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3918 |
+| Duplicates removed | 3845 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 878 |
@@ -17,7 +17,7 @@ _Generated 2026-12-03T16:53:56Z_
 | High-score indicators (≥80) | 9084 |
 | 2+ reporting groups | 878 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T16:53:33Z |
+| Newest first_seen | 2026-12-03T17:45:21Z |
 
 ## Top indicators by score
 
@@ -39,28 +39,28 @@ _Generated 2026-12-03T16:53:56Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4758 |
-| nist_nvd_recent | 4479 |
-| blocklist_de_ssh | 4211 |
+| threatfox_export_json | 4725 |
+| nist_nvd_recent | 4442 |
+| blocklist_de_ssh | 4192 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2160 |
-| greensnow_blocklist | 2044 |
+| urlhaus_recent_urls | 2220 |
+| greensnow_blocklist | 2048 |
 | cisa_kev | 1810 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1512 |
+| malwarebazaar_recent | 1526 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3298 |
+| cve | 3293 |
 | ipv4_cidr | 1801 |
-| sha256 | 1604 |
-| url | 1523 |
-| ipv4 | 1149 |
+| url | 1566 |
+| sha256 | 1559 |
+| ipv4 | 1150 |
 | md5 | 202 |
 | sha1 | 160 |
-| domain | 143 |
+| domain | 149 |
 | ja3 | 97 |
 | ipv6 | 23 |
 
@@ -68,16 +68,16 @@ _Generated 2026-12-03T16:53:56Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3298 |
-| malware | 2362 |
-| threatfox | 2037 |
-| nvd | 1946 |
+| cve | 3293 |
+| malware | 2402 |
+| threatfox | 1978 |
+| nvd | 1941 |
 | exploited-in-the-wild | 1810 |
 | drop | 1758 |
 | spamhaus | 1758 |
-| malware_download | 1351 |
+| malware_download | 1391 |
 | blocklist | 784 |
-| github | 554 |
+| github | 577 |
 
 ## Multi-group reporting overlaps
 
