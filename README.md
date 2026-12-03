@@ -160,3 +160,15 @@ The collector publishes two metadata exports under `collections/`.
 - `ioc-correlations.json` contains a hash audit, URLhaus URL-to-file observations, delayed group matches and their UTC daily additions, RIPEstat routing observations, and lookup coverage. Exact hashes and provider-backed aliases are distinguished. Ambiguous aliases are excluded. The first run establishes the daily-delta baseline.
 
 The job uses the existing ransomware.live snapshot. Each collection makes at most 12 MalwareBazaar hash lookups, 12 URLhaus metadata requests, and 12 RIPEstat requests. Successful responses, including empty results, are cached for seven days. A provider error stops that provider's batch and is reported in coverage. Historical feed sightings, aliases, and lookup results are retained for up to 90 days in the workflow cache. A cold cache resets historical coverage. A routing prefix describes the network at lookup time and a returned payload hash describes observed content. Neither establishes ransomware attribution.
+
+### Private AbuseIPDB IP check
+
+For personal research, add repository secrets `ABUSEIPDB_API_KEY` and `ABUSEIPDB_RESULT_PASSWORD`. Choose a long, unique password and retain it locally. From Actions, run **Private AbuseIPDB check** with one public IP and a lookback of 1–365 days. Workflow inputs and logs can be visible to people who can view Actions in this public repository. The checked IP itself is therefore not private.
+
+Download the one-day `encrypted-abuseipdb-result` artifact. Unzip it and decrypt locally with OpenSSL, entering the password when prompted:
+
+```sh
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in abuseipdb-result.json.enc -out abuseipdb-result.json
+```
+
+The command-line alternative is `python -m swiftioc.abuseipdb_check IP --output private-result.json` with `ABUSEIPDB_API_KEY` set in the environment. Each invocation makes one request. Results are for the account holder's private research.
