@@ -220,3 +220,13 @@
   .cve-receipt-panel { animation:receipt-arrive 160ms ease-out; }
   @keyframes receipt-arrive { from { opacity:.55; transform:translateY(-3px); } to { opacity:1; transform:translateY(0); } }
 }
+
+/* A reading path connects selection, reports, and source context. */
+[data-explorer] { border-left:2px solid #568d90; margin-left:.45rem; padding-left:1.5rem; }
+.group-story-step { position:relative; margin-bottom:1.4rem; min-width:0; }
+.group-story-dot { position:absolute; left:-1.96rem; top:.28rem; width:.8rem; height:.8rem; border:2px solid #a2e8dc; border-radius:50%; background:#111d2a; }
+.group-story-label { margin-bottom:.7rem; }
+.group-story-label strong { display:block; color:#a2e8dc; font-size:1rem; }
+.group-story-label span { color:var(--text-muted); font-size:.85rem; }
+.group-story-last { padding-bottom:.5rem; }
+@media(max-width:700px) { [data-explorer] { padding-left:1rem; } .group-story-dot { left:-1.46rem; } }

@@ -56,7 +56,7 @@
     history[replace ? 'replaceState' : 'pushState'](null, '', `#${p}`);
   }
   function selectGroup(name) {
-    $('[data-group-help]').textContent = 'Select a suggestion to focus the evidence.';
+    $('[data-group-help]').textContent = 'Choose a suggested name to see its reports.';
     navigate({ group: name, q: '', coverage: 'all', type: '' });
   }
   function groupLinks(names) {
@@ -603,7 +603,7 @@
     }
     $('[data-group-choice]').value = state.group;
     const active = $('[data-active-group]'); active.replaceChildren();
-    active.append(el('h2', state.group || 'All groups'), el('span', 'Reported associations · current use is not established', 'group-small'));
+    active.append(el('h2', state.group || 'All groups'), el('span', 'Reported connections · current use is not established', 'group-small'));
     document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
     document.querySelectorAll('[data-panel]').forEach((panel) => { panel.hidden = panel.dataset.panel !== (['iocs', 'cves', 'ttps'].includes(state.view) ? 'records' : state.view); });
     if (state.view !== 'graph' && mapCy) { mapCy.destroy(); mapCy = null; mapSceneKey = ''; }

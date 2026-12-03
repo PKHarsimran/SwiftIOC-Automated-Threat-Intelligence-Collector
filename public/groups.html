@@ -8,7 +8,7 @@
     <meta name="description" content="Explore ransomware group associations with IOCs, CVEs and ATT&CK techniques. Trace shared reporting with the SwiftIOC evidence map." />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/styles.css?v=68" />
-    <link rel="stylesheet" href="assets/groups.css?v=66" />
+    <link rel="stylesheet" href="assets/groups.css?v=67" />
     <link rel="stylesheet" href="assets/accessible-theme.css?v=1" />
   </head>
   <body data-ioc-root=".">
@@ -20,26 +20,26 @@
       </nav>
       <main id="group-content">
         <header class="group-page-heading">
-          <div><p class="eyebrow">Ransomware intelligence / ransomware.live</p><h1>Follow the evidence.</h1><p>Connect a group to its reported indicators, vulnerabilities and techniques.</p></div>
+          <div><p class="eyebrow">Ransomware intelligence / ransomware.live</p><h1>Explore ransomware reports</h1><p>Choose a group, explore what has been reported, and check the source.</p></div>
           <div class="group-hero-actions"><a class="button ghost" href="index.html">← Intelligence desk</a></div>
         </header>
         <div class="group-page-status" data-page-status role="status">Loading group evidence…</div>
         <button type="button" class="button ghost" data-page-retry hidden>Reload group evidence</button>
         <noscript><p>Enable JavaScript to explore the map, or <a href="group_evidence.json">download the evidence snapshot</a>.</p></noscript>
         <div data-explorer hidden>
-          <form class="group-picker" data-group-form>
+          <div class="group-story-step"><span class="group-story-dot" aria-hidden="true"></span><div class="group-story-label"><strong>Choose a group</strong><span>Start with a name or browse all groups.</span></div><form class="group-picker" data-group-form>
             <label for="group-choice">Jump to a group<input id="group-choice" data-group-choice type="search" list="group-suggestions" placeholder="Choose a group name…" autocomplete="off" spellcheck="false" aria-describedby="group-choice-help" /></label>
             <datalist id="group-suggestions"></datalist>
             <button class="button ghost" type="submit">Explore</button>
             <button class="button ghost" type="button" data-clear-group>All groups</button>
           </form>
-          <p id="group-choice-help" class="group-small" data-group-help>Select a suggestion to focus the evidence.</p>
-          <div class="group-active" data-active-group></div>
+          <p id="group-choice-help" class="group-small" data-group-help>Choose a suggested name, or browse all groups below.</p></div>
+          <div class="group-story-step"><span class="group-story-dot" aria-hidden="true"></span><div class="group-story-label"><strong>Explore the reports</strong><span>Choose what you want to learn.</span></div><div class="group-active" data-active-group></div>
           <nav class="group-views" aria-label="Group intelligence views">
             <button type="button" data-view="overview" aria-pressed="true">Overview</button>
             <button type="button" data-view="changes" aria-pressed="false">Changes</button>
-            <button type="button" data-view="cves" aria-pressed="false">CVEs</button>
-            <button type="button" data-view="iocs" aria-pressed="false">IOCs</button>
+            <button type="button" data-view="cves" aria-pressed="false">Security flaws</button>
+            <button type="button" data-view="iocs" aria-pressed="false">Addresses &amp; files</button>
             <button type="button" data-view="ttps" aria-pressed="false">Techniques</button>
             <button type="button" data-view="graph" aria-pressed="false">Evidence map</button>
           </nav>
@@ -97,7 +97,7 @@
             </div>
             <details class="group-map-relationships" data-map-relationships-wrap><summary>Read the displayed connections as a list</summary><div data-map-relationships></div></details>
           </section>
-          <details class="group-evidence-notes"><summary>How to read this evidence</summary><p>These are associations reported by ransomware.live. They do not establish current use, local exposure, a shared campaign, or collaboration between groups. Group techniques describe the group’s reported behavior; they are not automatically attributed to each IOC.</p><p>“In SwiftIOC” means an exact record match in the retained feed. Research candidates do not automatically enter scores or blocklists. An empty result does not prove a group has no such activity.</p><p>Source data refreshes daily; SwiftIOC matches are checked each collection. Source: <a href="https://ransomware.live/" target="_blank" rel="noopener noreferrer">ransomware.live</a>. <a href="group_evidence.json">Download derived evidence JSON</a>.</p></details>
+          </div><div class="group-story-step group-story-last"><span class="group-story-dot" aria-hidden="true"></span><div class="group-story-label"><strong>Check the source</strong><span>Understand what these reports mean.</span></div><details class="group-evidence-notes"><summary>How to read this evidence</summary><p>These are associations reported by ransomware.live. They do not establish current use, local exposure, a shared campaign, or collaboration between groups. Group techniques describe the group’s reported behavior; they are not automatically attributed to each IOC.</p><p>“In SwiftIOC” means an exact record match in the retained feed. Research candidates do not automatically enter scores or blocklists. An empty result does not prove a group has no such activity.</p><p>Source data refreshes daily; SwiftIOC matches are checked each collection. Source: <a href="https://ransomware.live/" target="_blank" rel="noopener noreferrer">ransomware.live</a>. <a href="group_evidence.json">Download derived evidence JSON</a>.</p></details></div>
         </div>
       </main>
       <footer class="site-footer"><span>SwiftIOC / Open-source threat intelligence</span><a href="index.html">Back to the intelligence desk</a></footer>
@@ -107,6 +107,6 @@
     <script defer src="assets/group-intel-core.js?v=64"></script>
     <script defer src="assets/group-intel.js?v=51"></script>
     <script defer src="assets/vendor/cytoscape-3.34.3/cytoscape.min.js"></script>
-    <script defer src="assets/groups.js?v=67"></script>
+    <script defer src="assets/groups.js?v=68"></script>
   </body>
 </html>
