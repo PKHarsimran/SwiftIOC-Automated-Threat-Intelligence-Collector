@@ -1,12 +1,12 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-03T14:48:43Z_
+_Generated 2026-12-03T14:53:33Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T14:48:43Z |
+| Generated | 2026-12-03T14:53:33Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
 | Duplicates removed | 4009 |
@@ -17,7 +17,7 @@ _Generated 2026-12-03T14:48:43Z_
 | High-score indicators (≥80) | 9084 |
 | 2+ reporting groups | 880 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T14:48:22Z |
+| Newest first_seen | 2026-12-03T14:53:09Z |
 
 ## Top indicators by score
 
@@ -43,8 +43,8 @@ _Generated 2026-12-03T14:48:43Z_
 | nist_nvd_recent | 4464 |
 | blocklist_de_ssh | 4186 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2114 |
-| greensnow_blocklist | 2048 |
+| urlhaus_recent_urls | 2106 |
+| greensnow_blocklist | 2049 |
 | cisa_kev | 1810 |
 | spamhaus_drop | 1759 |
 | malwarebazaar_recent | 1491 |

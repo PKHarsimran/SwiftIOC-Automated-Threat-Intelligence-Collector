@@ -4,19 +4,19 @@
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T14:48:43Z |
+| Generated | 2026-12-03T14:53:33Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
 | Duplicates removed | 4009 |
 | Carried forward | 74 |
 | Expired (score < 20) | 0 |
 | Aged out (> 30d) | 0 |
-| Pruned over cap (10000) | 30059 |
+| Pruned over cap (10000) | 30052 |
 | Stored | 10000 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
 | High-confidence indicators | 7928 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T14:48:22Z |
+| Newest first_seen | 2026-12-03T14:53:09Z |
 
 ## Per-source coverage
 
@@ -31,7 +31,7 @@ Collected means records returned in the configured window, not a guarantee of co
 | dshield_block | 20 | collected |
 | et_compromised | 618 | collected |
 | feodo_ipblocklist | 5 | collected |
-| greensnow_blocklist | 2048 | collected |
+| greensnow_blocklist | 2049 | collected |
 | ipsum_level5 | 2764 | collected |
 | malwarebazaar_recent | 1491 | collected |
 | nist_nvd_recent | 4464 | collected |
@@ -40,7 +40,7 @@ Collected means records returned in the configured window, not a guarantee of co
 | sslbl_ja3 | 97 | collected |
 | threatfox_export_json | 4817 | collected |
 | tor_exit_nodes | 1281 | collected |
-| urlhaus_recent_urls | 2114 | collected |
+| urlhaus_recent_urls | 2106 | collected |
 
 ## Indicator types
 
