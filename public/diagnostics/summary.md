@@ -1,23 +1,23 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-03T14:58:31Z_
+_Generated 2026-12-03T15:53:18Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T14:58:31Z |
+| Generated | 2026-12-03T15:53:18Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 4007 |
+| Duplicates removed | 3993 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 880 |
+| Multi-group overlaps | 877 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
 | High-score indicators (≥80) | 9084 |
-| 2+ reporting groups | 880 |
+| 2+ reporting groups | 877 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T14:58:10Z |
+| Newest first_seen | 2026-12-03T15:52:56Z |
 
 ## Top indicators by score
 
@@ -39,28 +39,28 @@ _Generated 2026-12-03T14:58:31Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4810 |
-| nist_nvd_recent | 4471 |
-| blocklist_de_ssh | 4185 |
+| threatfox_export_json | 4759 |
+| nist_nvd_recent | 4458 |
+| blocklist_de_ssh | 4180 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2107 |
-| greensnow_blocklist | 2047 |
+| urlhaus_recent_urls | 2138 |
+| greensnow_blocklist | 2059 |
 | cisa_kev | 1810 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1491 |
+| malwarebazaar_recent | 1518 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3337 |
+| cve | 3297 |
 | ipv4_cidr | 1801 |
-| url | 1627 |
-| sha256 | 1567 |
-| ipv4 | 1154 |
-| domain | 153 |
-| md5 | 121 |
-| sha1 | 121 |
+| sha256 | 1598 |
+| url | 1595 |
+| ipv4 | 1109 |
+| md5 | 165 |
+| sha1 | 160 |
+| domain | 156 |
 | ja3 | 97 |
 | ipv6 | 22 |
 
@@ -68,16 +68,16 @@ _Generated 2026-12-03T14:58:31Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3337 |
-| malware | 2405 |
-| nvd | 1985 |
-| threatfox | 1913 |
+| cve | 3297 |
+| malware | 2416 |
+| threatfox | 1986 |
+| nvd | 1945 |
 | exploited-in-the-wild | 1810 |
 | drop | 1758 |
 | spamhaus | 1758 |
-| malware_download | 1432 |
-| blocklist | 786 |
-| github | 534 |
+| malware_download | 1412 |
+| blocklist | 784 |
+| github | 551 |
 
 ## Multi-group reporting overlaps
 
