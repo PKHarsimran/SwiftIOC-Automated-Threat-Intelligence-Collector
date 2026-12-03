@@ -2,16 +2,16 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-03T14:21:17Z_
+_Generated 2026-12-03T14:42:42Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T14:21:17Z |
+| Generated | 2026-12-03T14:42:42Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 4019 |
+| Duplicates removed | 4012 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 880 |
@@ -19,7 +19,7 @@ _Generated 2026-12-03T14:21:17Z_
 | High-score indicators (≥80) | 9084 |
 | 2+ reporting groups | 880 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T14:20:53Z |
+| Newest first_seen | 2026-12-03T14:42:22Z |
 
 ## Top indicators by score
 
@@ -41,25 +41,25 @@ _Generated 2026-12-03T14:21:17Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4962 |
-| nist_nvd_recent | 4446 |
-| blocklist_de_ssh | 4182 |
+| threatfox_export_json | 4816 |
+| nist_nvd_recent | 4452 |
+| blocklist_de_ssh | 4187 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2112 |
-| greensnow_blocklist | 2056 |
+| urlhaus_recent_urls | 2110 |
+| greensnow_blocklist | 2053 |
 | cisa_kev | 1810 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1495 |
+| malwarebazaar_recent | 1491 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3357 |
+| cve | 3349 |
 | ipv4_cidr | 1801 |
-| url | 1619 |
-| sha256 | 1557 |
-| ipv4 | 1153 |
+| url | 1617 |
+| sha256 | 1566 |
+| ipv4 | 1154 |
 | domain | 152 |
 | md5 | 121 |
 | sha1 | 121 |
@@ -70,16 +70,16 @@ _Generated 2026-12-03T14:21:17Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3357 |
-| malware | 2395 |
-| nvd | 2005 |
-| threatfox | 1903 |
+| cve | 3349 |
+| malware | 2394 |
+| nvd | 1997 |
+| threatfox | 1912 |
 | exploited-in-the-wild | 1810 |
 | drop | 1758 |
 | spamhaus | 1758 |
-| malware_download | 1424 |
+| malware_download | 1422 |
 | blocklist | 786 |
-| github | 540 |
+| github | 534 |
 
 ## Multi-group reporting overlaps
 
