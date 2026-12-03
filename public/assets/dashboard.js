@@ -2371,36 +2371,63 @@
       detailCell.colSpan = 6;
       const details = document.createElement('div');
       details.className = 'preview-row-detail';
-      details.appendChild(
-        detailField(
-          'All sources',
-          row.sourceList?.length ? row.sourceList.join(', ') : row.source
-        )
-      );
-      details.appendChild(detailField('First seen', row.firstSeenDisplay));
-      details.appendChild(detailField('Last seen', row.lastSeenDisplay));
-      details.appendChild(
-        detailField(
-          'Tags / context',
-          [row.tags?.join(', '), row.context, row.tlp ? 'TLP:' + row.tlp : '']
-            .filter(Boolean)
-            .join(' · ')
-        )
-      );
+      const overview = document.createElement('div');
+      overview.className = 'preview-detail-overview';
+      const sources = document.createElement('div');
+      sources.className = 'preview-detail-sources';
+      const sourceTitle = document.createElement('h4');
+      sourceTitle.textContent = 'Reported by';
+      sources.appendChild(sourceTitle);
+      const sourceNames = row.sourceList?.length ? row.sourceList : (row.source || '').split(',').filter(Boolean);
+      const sourceList = document.createElement('ul');
+      sourceList.className = 'preview-source-list';
+      sourceNames.forEach((name) => {
+        const item = document.createElement('li');
+        item.textContent = name.trim();
+        sourceList.appendChild(item);
+      });
+      if (sourceNames.length) sources.appendChild(sourceList);
+      else sources.appendChild(document.createTextNode('Source unavailable'));
+      const dates = document.createElement('div');
+      dates.className = 'preview-detail-dates';
+      dates.append(detailField('First seen', row.firstSeenDisplay), detailField('Last seen', row.lastSeenDisplay));
+      overview.append(sources, dates);
+      const context = document.createElement('div');
+      context.className = 'preview-detail-context';
+      const contextTitle = document.createElement('h4');
+      contextTitle.textContent = 'What was reported';
+      context.appendChild(contextTitle);
+      const contextText = document.createElement('p');
+      contextText.textContent = row.context || 'No extra description was supplied.';
+      context.appendChild(contextText);
+      if (row.tags?.length) {
+        const tagText = document.createElement('p');
+        tagText.className = 'preview-detail-tags';
+        tagText.textContent = 'Labels: ' + row.tags.join(', ');
+        context.appendChild(tagText);
+      }
+      const scoreDetails = document.createElement('details');
+      scoreDetails.className = 'preview-score-detail';
+      const scoreSummary = document.createElement('summary');
+      scoreSummary.textContent = 'How the score is calculated';
       const rationale = document.createElement('p');
       rationale.className = 'score-explanation';
       rationale.textContent = explainScore(row);
-      details.appendChild(rationale);
+      scoreDetails.append(scoreSummary, rationale);
       const reportingUrl = safeHttpUrl(row.reference);
+      const footer = document.createElement('div');
+      footer.className = 'preview-detail-footer';
+      footer.appendChild(scoreDetails);
       if (reportingUrl) {
         const reference = document.createElement('a');
-        reference.className = 'button ghost';
+        reference.className = 'preview-source-link';
         reference.href = reportingUrl;
         reference.target = '_blank';
         reference.rel = 'noopener noreferrer';
-        reference.textContent = 'View reporting source';
-        details.appendChild(reference);
+        reference.textContent = 'View reporting source ↗';
+        footer.appendChild(reference);
       }
+      details.append(overview, context, footer);
       detailCell.appendChild(details);
       detailRow.appendChild(detailCell);
       toggle.addEventListener('click', () => {
