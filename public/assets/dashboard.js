@@ -3770,20 +3770,18 @@
         : 'No leads match this lens. Try another lens or broaden the preview filters below.';
       status.textContent = feedFailed ? 'Feed unavailable · evidence export paused' :
         `${snapshot.findings.length} of ${snapshot.total} matching leads · ${snapshot.sampleSize} indicators in the filtered sample${isCacheOrigin(origin) ? ' · cached snapshot' : ''}`;
-      snapshot.findings.forEach((finding, index) => {
+      snapshot.findings.forEach((finding) => {
         const row = finding.row;
         const card = document.createElement('article');
         card.className = 'discovery-card';
         const top = document.createElement('div');
         top.className = 'discovery-card-top';
-        const number = document.createElement('span');
-        number.textContent = String(index + 1).padStart(2, '0');
         const type = document.createElement('span');
-        type.textContent = row.type || 'Indicator';
+        type.textContent = ({ipv4:'IP address', ipv6:'IP address', domain:'Domain', url:'Website address', sha256:'File hash', sha1:'File hash', md5:'File hash'})[row.type] || row.type || 'Reported item';
         const score = document.createElement('span');
         score.className = 'discovery-score';
         score.textContent = `Score ${dashboardCore.effectiveScore(row)}`;
-        top.append(number, type, score);
+        top.append(type, score);
         const title = document.createElement('h3');
         title.textContent = row.indicator;
         const label = document.createElement('p');
@@ -3794,16 +3792,26 @@
         reason.textContent = finding.reason;
         const details = document.createElement('details');
         const summary = document.createElement('summary');
-        summary.textContent = 'Inspect the evidence';
+        summary.textContent = 'Reporting details';
         const context = document.createElement('p');
         context.textContent = row.context || 'No additional context supplied by this source.';
         const seen = document.createElement('p');
-        seen.textContent = `Last seen: ${row.lastSeenDisplay || row.lastSeen || 'Unknown'} · TLP: ${row.tlp || 'Unmarked'}`;
+        seen.textContent = `Last reported: ${row.lastSeenDisplay || row.lastSeen || 'Unknown'}`;
         details.append(summary, seen, context);
         if (mode === 'corroborated') {
-          const feeds = document.createElement('p');
-          feeds.textContent = `Feed names in this snapshot: ${row.sourceList?.join(', ') || row.source || 'Unknown'}. ` +
-            'Aggregate and context feeds do not add a reporting group.';
+          const feeds = document.createElement('details');
+          feeds.className = 'discovery-feed-list';
+          const feedSummary = document.createElement('summary');
+          const feedNames = row.sourceList || (row.source ? row.source.split(',') : []);
+          feedSummary.textContent = 'Show ' + feedNames.length + ' feed names';
+          feeds.appendChild(feedSummary);
+          const feedList = document.createElement('ul');
+          feedNames.forEach((name) => {
+            const item = document.createElement('li');
+            item.textContent = name;
+            feedList.appendChild(item);
+          });
+          feeds.appendChild(feedList);
           details.appendChild(feeds);
         }
         const report = safeHttpUrl(row.reference);
@@ -3820,7 +3828,7 @@
         const copy = document.createElement('button');
         copy.type = 'button';
         copy.className = 'button ghost';
-        copy.textContent = 'Copy IOC';
+        copy.textContent = 'Copy value';
         copy.addEventListener('click', () => copyOrPrompt(row.indicator, 'Indicator copied.', 'Copy this indicator:'));
         actions.append(copy);
         card.append(top, title, label, reason, details, actions);

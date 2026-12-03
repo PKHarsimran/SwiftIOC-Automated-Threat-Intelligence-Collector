@@ -46,3 +46,14 @@ a { text-underline-offset: .18em; }
 .observable-details { width:fit-content; font-size:.875rem; font-weight:600; }
 .observable-browser .observable-fields { gap:.8rem; }
 .observable-browser .observable-fields label { flex:1 1 12rem; }
+
+.discovery-card { background:#1b2b3b; border:1px solid #647b88; border-radius:.85rem; padding:1.2rem; }
+.discovery-card-top { color:#d0e3e4; font-size:.8rem; }
+.discovery-card-top > span:first-child { padding:.2rem .6rem; border:1px solid #67858a; border-radius:1rem; }
+.discovery-score { margin-left:auto; color:#a2e8dc; font-weight:700; }
+.discovery-card h3 { font-size:1rem; margin:.8rem 0; }
+.discovery-reason-label { color:#a2e8dc; font-weight:700; }
+.discovery-card details { color:#d4e1e3; font-size:.875rem; }
+.discovery-card .discovery-feed-list { padding:.2rem 0; margin:.3rem 0; border:0; }
+.discovery-feed-list ul { padding-left:1.2rem; overflow-wrap:anywhere; }
+.discovery-card-actions { padding-top:.45rem; }
