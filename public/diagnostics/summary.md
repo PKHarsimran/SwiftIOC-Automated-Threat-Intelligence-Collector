@@ -1,15 +1,15 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-03T14:14:01Z_
+_Generated 2026-12-03T14:21:17Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T14:14:01Z |
+| Generated | 2026-12-03T14:21:17Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 4021 |
+| Duplicates removed | 4019 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 880 |
@@ -17,7 +17,7 @@ _Generated 2026-12-03T14:14:01Z_
 | High-score indicators (≥80) | 9084 |
 | 2+ reporting groups | 880 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T14:13:33Z |
+| Newest first_seen | 2026-12-03T14:20:53Z |
 
 ## Top indicators by score
 
@@ -40,25 +40,25 @@ _Generated 2026-12-03T14:14:01Z_
 | --- | ---: |
 | ci_army_list | 15000 |
 | threatfox_export_json | 4962 |
-| nist_nvd_recent | 4489 |
+| nist_nvd_recent | 4446 |
 | blocklist_de_ssh | 4182 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2111 |
-| greensnow_blocklist | 2054 |
+| urlhaus_recent_urls | 2112 |
+| greensnow_blocklist | 2056 |
 | cisa_kev | 1810 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1496 |
+| malwarebazaar_recent | 1495 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3326 |
+| cve | 3357 |
 | ipv4_cidr | 1801 |
-| url | 1636 |
-| sha256 | 1569 |
+| url | 1619 |
+| sha256 | 1557 |
 | ipv4 | 1153 |
-| domain | 154 |
+| domain | 152 |
 | md5 | 121 |
 | sha1 | 121 |
 | ja3 | 97 |
@@ -68,16 +68,16 @@ _Generated 2026-12-03T14:14:01Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3326 |
-| malware | 2419 |
-| nvd | 1974 |
-| threatfox | 1914 |
+| cve | 3357 |
+| malware | 2395 |
+| nvd | 2005 |
+| threatfox | 1903 |
 | exploited-in-the-wild | 1810 |
 | drop | 1758 |
 | spamhaus | 1758 |
-| malware_download | 1441 |
+| malware_download | 1424 |
 | blocklist | 786 |
-| github | 554 |
+| github | 540 |
 
 ## Multi-group reporting overlaps
 
