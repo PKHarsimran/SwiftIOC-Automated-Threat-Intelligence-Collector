@@ -1,0 +1,107 @@
+/* Homepage surfaces and motion. Content stays visible when animation is unavailable. */
+body[data-ioc-root] {
+  background: radial-gradient(ellipse at 50% -20rem, #19374a 0, #111d2a 48rem);
+  background-attachment: fixed;
+}
+.top-nav { border-color: #3b5969; }
+.top-nav .nav-links a { position: relative; color: #d6e7e8; }
+.top-nav .nav-links a:hover, .top-nav .nav-links a:focus-visible { background: #274255; color: #fff; }
+.brand-mark { color: #fff; }
+#ioc-lookup, #today, #vulnerabilities, #group-intel, #discovery {
+  border: 1px solid #496979;
+  border-radius: 1.1rem;
+  background-color: #1a2b3e;
+  box-shadow: 0 16px 40px rgba(4, 12, 22, .14);
+}
+#group-intel, #discovery { padding: clamp(1.1rem, 2vw, 1.5rem); margin-block: 1rem; }
+#group-intel { background: radial-gradient(ellipse at 100% 0%, rgba(107, 177, 181, .1), transparent 55%), #1a2b3e; }
+#ioc-lookup { border-color: #628998; }
+#ioc-lookup .lookup-form:focus-within .lookup-input { border-color: #a2e8dc; box-shadow: 0 0 0 3px rgba(132, 216, 202, .15); }
+#today .latest-report-row, .discovery-card, .vulnerability-card { box-shadow: 0 3px 12px rgba(5, 15, 26, .1); }
+#today .latest-report-row { border-left: 3px solid #73cbbb; }
+#today .latest-report-row a strong { color: #f5fbfa; }
+#today .latest-report-row a span { color: #c6d8dd; }
+.tool-disclosure { overflow: visible; border-radius: .9rem; border-color: #4c6979; background: #1a2c3e; }
+.tool-disclosure > summary { border-radius: .9rem; min-height: 4.7rem; }
+.tool-disclosure > summary:hover { background: #243d4d; }
+.tool-disclosure[open] > summary { border-radius: .9rem .9rem 0 0; }
+.tool-disclosure > summary small { font-size: .84rem; line-height: 1.45; }
+.disclosure-symbol {
+  display: grid; place-items: center; flex: 0 0 2.2rem; width: 2.2rem; height: 2.2rem;
+  border: 1px solid #587b87; border-radius: .7rem; background: #243e4d; color: #b4eee3;
+  font-size: 1.25rem; line-height: 1;
+}
+.vulnerability-views button[aria-pressed='true'], .discovery-lenses button[aria-pressed='true'] { box-shadow: 0 3px 14px rgba(85, 190, 169, .2); }
+:where(.button, .button-link, .discovery-lenses button, .top-nav a, .tool-disclosure summary):focus-visible { outline: 3px solid #ffe099; outline-offset: 3px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .top-nav .nav-links a, .button, .button-link, .discovery-lenses button, .tool-disclosure > summary {
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  }
+  .discovery-card, .vulnerability-card, #today .latest-report-row {
+    transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+  .discovery-card:hover, .vulnerability-card:hover, #today .latest-report-row:hover {
+    border-color: #80cbbd; box-shadow: 0 9px 22px rgba(4, 14, 25, .2); transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes dashboard-enter { from { opacity: .65; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes dashboard-detail-enter { from { opacity: .75; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  #ioc-lookup { animation: dashboard-enter 420ms ease-out both; }
+  #today { animation: dashboard-enter 460ms ease-out 60ms both; }
+  .tool-disclosure[open] > :not(summary), .vulnerability-filter-panel[open] > :not(summary) { animation: dashboard-detail-enter 200ms ease-out; }
+  .disclosure-symbol { transition: transform 200ms ease, background-color 200ms ease; }
+  .tool-disclosure[open] > summary .disclosure-symbol { transform: rotate(45deg); background: #31594f; }
+  .lookup-input { transition: border-color 180ms ease, box-shadow 180ms ease; }
+}
+@media (max-width: 650px) {
+  body[data-ioc-root] { background-attachment: scroll; }
+  #group-intel, #discovery { padding: 1rem; }
+  .tool-disclosure > summary { padding: .9rem 1rem; min-height: 4.5rem; }
+  .tool-disclosure > summary small { font-size: .8rem; }
+  .disclosure-symbol { flex-basis: 2rem; width: 2rem; height: 2rem; }
+}
+
+/* Make the indicator browser easy to search and reset. */
+.observable-browser .observable-search { flex: 2 1 19rem; }
+.observable-browser .observable-search input { min-width: 0; width: 100%; min-height: 2.75rem; padding: .65rem .8rem; border: 1px solid #91a7b3; border-radius: .65rem; background: #111d2a; color: #fff; font: inherit; }
+.observable-browser .observable-search input::placeholder { color: #c4d3d7; opacity: 1; }
+.observable-filter-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; margin: .75rem 0; }
+.observable-filter-actions .button { min-height: 2.75rem; }
+.observable-filter-actions a { font-size: .9rem; }
+
+/* Relationship map: visual depth with source and score meanings kept explicit. */
+.campaign-graph-section { border: 0; border-radius: 0 0 .9rem .9rem; background: #17293a; }
+.campaign-graph-header { padding: 1.3rem; border-bottom: 1px solid #456474; }
+.campaign-graph-header .panel-title { font-size: clamp(1.3rem, 2vw, 1.65rem); }
+.campaign-graph-header .panel-subtitle { color: #d2e1e3; max-width: 55ch; }
+.campaign-controls { gap: .65rem; }
+.campaign-control-field label { font-size: .75rem; color: #d1e1e3; letter-spacing: .02em; }
+.campaign-control-field select { min-height: 2.75rem; border-radius: .6rem; background: #101f30; border-color: #6b8a96; }
+.campaign-interaction-hint { color: #d0e0e2; line-height: 1.5; }
+.campaign-stage { background: radial-gradient(ellipse at 50% 54%, #1d4551 0%, #142e40 38%, #101e30 78%); }
+.campaign-stage::after { border-color: rgba(139, 221, 208, .17); box-shadow: 0 0 65px rgba(79, 192, 176, .09), inset 0 0 65px rgba(79, 192, 176, .06); }
+.campaign-orbit-guide { stroke: #80aaa9; opacity: .45; }
+.campaign-node.indicator.critical .campaign-node-core { fill: url(#campaign-node-high); }
+.campaign-node.indicator.elevated .campaign-node-core { fill: url(#campaign-node-medium); }
+.campaign-node.indicator.moderate .campaign-node-core { fill: url(#campaign-node-low); }
+.campaign-node.indicator.aging .campaign-node-core { fill: url(#campaign-node-muted); }
+.campaign-node.pivot.source .campaign-node-core { fill: #175a69; stroke: #a5e6df; }
+.campaign-node.pivot.tag .campaign-node-core { fill: #50457b; stroke: #d4c7ff; }
+.campaign-node.pivot.source.aggregate .campaign-node-core { fill: #4b5248; stroke: #b8c4a6; }
+.campaign-inspector { background: #152637; border-color: #496979; }
+.campaign-inspector h3 { font-size: 1.1rem; }
+.campaign-inspector > p:not(.eyebrow) { color: #c6d9dc; font-size: .88rem; }
+.campaign-reading-note { margin: .2rem 1rem 1rem; color: #c8dadd; font-size: .8rem; line-height: 1.5; }
+.campaign-search-tools input { border-radius: .6rem; }
+.campaign-search-actions button, .campaign-shortcut { border-radius: .6rem; }
+@media (max-width: 700px) {
+  .campaign-graph-header { padding: 1rem; }
+  .campaign-inspector { border-left: 0; border-top: 1px solid #496979; }
+}
+
+/* Let the selected item lead naturally to its full source-backed report. */
+.campaign-inspector [data-campaign-report] { width: 100%; text-align: center; color: #d7fbf3; border-color: #80cbbd; }
+.campaign-inspector [data-campaign-report][hidden] { display: none; }
+.campaign-inspector [data-campaign-report]:hover { background: #294e50; }
+.campaign-legend { line-height: 1.5; }

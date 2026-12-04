@@ -15,7 +15,7 @@ These links are investigative hints. A shared tag or source is not proof that tw
 
 ## Analyst interaction
 
-Analysts can switch between combined, tag-only, and source-only views; choose a focused, expanded, or maximum detail level; remix the deterministic cluster layout; inspect nodes with a mouse or keyboard; and add an indicator directly to the private investigation queue. The graph rebuilds when the live-preview filters or feed data change, and it never uploads selections or graph state.
+Analysts can switch between combined, tag-only, and source-only views; choose a focused, expanded, or maximum detail level; remix the deterministic cluster layout; inspect nodes with a mouse or keyboard; and inspect indicator evidence directly. The graph rebuilds when the live-preview filters or feed data change, and it never uploads selections or graph state.
 
 Arrow keys move between graph nodes, Home and End jump to the first or last node, and Enter or Space selects the focused node. A selected finding remains selected when the analyst remixes the layout or changes graph density. Phones start in the focused 24-IOC view for legible targets while retaining the larger options.
 
@@ -24,7 +24,7 @@ Node color communicates risk, node size and the outer ring communicate corrobora
 ## Safety and performance
 
 - Graph construction accepts only bounded arrays and clips pivot labels.
-- Duplicate indicator identities collapse through the same case-aware key used by the investigation workspace.
+- Duplicate indicator identities collapse through the same case-aware key used by the feed and lookup.
 - Missing or placeholder source names never create synthetic relationships.
 - Rendering is bounded by the selected detail level and capped at 48 indicators plus eight pivots.
 - Motion uses opacity and stroke animation and respects `prefers-reduced-motion`.
@@ -38,4 +38,4 @@ The desk above the graph uses the same filtered preview and offers three lenses:
 - **Recent sightings:** a valid last-seen timestamp within the past 24 hours; future dates are excluded. A recent sighting is not necessarily new activity.
 - **Uncommon tags:** a nongeneric tag found on at most three distinct indicators in the filtered sample. Feed-name tags are excluded. This does not measure prevalence across the full feed or internet.
 
-Each lens displays up to six ranked leads, with source evidence, context, last-seen time, and queue/copy actions. Export evidence brief saves the visible findings and their reasons as JSON. Filtering and refresh failures update the desk and graph together; failed refreshes clear findings and disable brief exports. No external enrichment service is called.
+Each lens displays up to six ranked leads, with source evidence, context, last-seen time, and copy and evidence links. Export evidence brief saves the visible findings and their reasons as JSON. Filtering and refresh failures update the desk and graph together; failed refreshes clear findings and disable brief exports. No external enrichment service is called.

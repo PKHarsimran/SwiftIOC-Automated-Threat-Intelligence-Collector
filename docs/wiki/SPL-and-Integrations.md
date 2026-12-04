@@ -1,30 +1,14 @@
-# Turn selected evidence into a hunt
+# Published feeds and integration references
 
-SwiftIOC generates query text and files. It does not connect to Splunk or execute searches. Field extraction, data coverage, permissions, performance and interpretation belong to your deployment.
+The website displays intelligence and provides downloadable public files. It does not connect to your security tools or execute searches.
 
-## Choose the right SPL path
+## Optional Splunk references
 
-| Path | Use it for | Important behavior |
-| --- | --- | --- |
-| Row action → Copy SPL | A quick search for one record. | Prompts for index; uses common field candidates plus raw-value terms, or CIDR matching; defaults to a 30-day lookback. |
-| Workspace live SPL | A carefully selected IOC working set. | Configurable time and field mapping; lists matching queued IOCs per result; excludes unsupported types. |
-| Splunk hunt library | Reusable full-feed/lookup workflows. | Guided lookup setup and downloadable templates. |
+The row menu can copy a quick SPL example for one indicator. Index scopes support `*`, wildcard names, and comma-separated indexes. Common field candidates and raw-value terms make these broad starting points; validate field names, time range, permissions, and search cost in your own deployment.
 
-The newer quick action can search CVE-like fields or raw CVE text. **That only finds logged mentions**, for example in scanner results. It cannot determine installed-software vulnerability. The workspace intentionally excludes CVEs from IOC SPL and offers a verification checklist for CVE-only queues.
+A CVE-text search finds logged mentions, such as scanner results. It does not determine installed-software applicability. Network ranges need CIDR matching, and URL paths/query components can be case-sensitive. Missing or transformed telemetry can cause false negatives.
 
-## Workspace hunt steps
-
-1. Queue supported observables: IP/CIDR, exact DNS domain, full URL, MD5/SHA-1/SHA-256.
-2. Choose a relevant index or index pattern rather than searching unrelated data. The UI accepts `*`, patterns such as `security_*`, or a comma-separated list.
-3. Choose the time range. Shorter relevant ranges reduce unnecessary scanning.
-4. Map extracted, single-valued fields: source/destination IP, DNS query, URL and hashes.
-5. Review included/skipped counts and generated query text. Invalid configuration disables export.
-6. Validate with a known benign test event in your own telemetry; check that the intended IOC is identified and unrelated data is excluded.
-7. Save the query with the evidence and snapshot timestamp used to generate it.
-
-Matching semantics matter. Network ranges need CIDR matching. Exact domains are not arbitrary substring matches. URL paths/query components may be case-sensitive. Missing event fields or transformations in your logging pipeline can cause false negatives. The quick search is broader than the mapped workspace query; do not describe them as equivalent.
-
-[Open the hunt library](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/splunk/). Query sources and their page generator live in [public/splunk](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/tree/main/public/splunk) and [scripts/build_splunk_guide.py](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/blob/main/scripts/build_splunk_guide.py).
+The [Splunk reference library](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/splunk/) provides full-feed templates and lookup examples. Its source is in `public/splunk/` and `scripts/build_splunk_guide.py`. These references are optional; all intelligence is readable directly on the site.
 
 ## Snapshot and Delta consumers
 
@@ -47,7 +31,7 @@ Elastic and Sentinel require your own ingestion/mapping process; the repository 
 
 ## Verify before consuming
 
-Canonical feeds can have Sigstore bundles from the signing workflow. Download the exact matching feed/bundle generation and verify using the identity/issuer policy documented in the [integration guide](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/blob/main/integrations/README.md). Signing is a separate workflow, so independently fetching mutable “latest” files can produce a temporary mismatch. Retry a coherent generation; never bypass a failed verification as if it had passed.
+Canonical feeds can have Sigstore bundles from the signing workflow. Download the exact matching feed/bundle generation and verify using the identity/issuer policy documented in the [integration guide](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/blob/main/integrations/README.md). Feeds are signed before publication, and the downstream verification workflow checks the exact deployed artifact. Use `snapshot.json` and its immutable manifest to obtain matching feed/signature files; independently fetching mutable latest paths can cross publication boundaries. Never bypass failed verification.
 
 Detection-pack checksums serve a different purpose: [pack consistency verification](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Detection-Packs) is not publisher authentication.
 

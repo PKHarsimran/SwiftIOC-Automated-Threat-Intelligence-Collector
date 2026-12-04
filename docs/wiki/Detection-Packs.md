@@ -11,7 +11,7 @@ The collector turns its curated high-confidence set into reviewable Sigma, Suric
 | `dns/swiftioc.rpz` | Exact and wildcard DNS triggers with NXDOMAIN policy. |
 | `manifest.json` | Counts, included/skipped inputs, artifact metadata and file checksums. |
 
-Browser Workspace can also compile a smaller selected Sigma/Suricata bundle. This happens locally, with validation and escaping before rule construction.
+The Downloads section links to these prebuilt artifacts as optional references. Reading intelligence requires no configuration or selection.
 
 ## Safe adoption sequence
 
