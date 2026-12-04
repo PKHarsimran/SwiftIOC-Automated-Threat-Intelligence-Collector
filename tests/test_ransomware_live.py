@@ -20,13 +20,28 @@ def test_group_evidence_links_existing_records_without_promoting_candidates(tmp_
          {"ip": ["1.2.3.4"], "sha256": ["a" * 64], "email": ["bad@example.org"]}),
         ("Other", {"ttps": [], "vulnerabilities": [{"cve": "CVE-2025-1234"}]},
          [{"type": "ip", "ioc": "1.2.3.4"}]),
-    ], _existing(feed), "2026-09-21T00:00:00+00:00")
+    ], _existing(feed), "2026-09-21T00:00:00+00:00", set())
     assert data["groups"][0]["ttps"] == ["T1486"]
     assert data["iocs"] == [
-        {"type": "ipv4", "indicator": "1.2.3.4", "groups": ["Example", "Other"], "in_swiftioc": True},
-        {"type": "sha256", "indicator": "a" * 64, "groups": ["Example"], "in_swiftioc": False},
+        {"type": "ipv4", "indicator": "1.2.3.4", "groups": ["Example", "Other"], "in_swiftioc": True, "match_status": "retained"},
+        {"type": "sha256", "indicator": "a" * 64, "groups": ["Example"], "in_swiftioc": False, "match_status": "not_collected"},
     ]
-    assert data["cves"] == [{"cve_id": "CVE-2025-1234", "groups": ["Example", "Other"], "in_swiftioc": True}]
+    assert data["cves"] == [{"cve_id": "CVE-2025-1234", "groups": ["Example", "Other"], "in_swiftioc": True, "match_status": "retained"}]
+
+
+def test_group_evidence_distinguishes_pruned_from_not_collected(tmp_path):
+    import gzip
+    archive = tmp_path / "archive.jsonl.gz"
+    with gzip.open(archive, "wt", encoding="utf-8") as stream:
+        stream.write('{"type":"md5","indicator":"' + 'a' * 32 + '"}\n')
+    data = build_enrichment([("Example", {"ttps": [], "vulnerabilities": []},
+                              {"md5": ["a" * 32, "b" * 32]})], set(),
+                            "2026-10-06T00:00:00+00:00", _existing(archive))
+    assert {item["indicator"]: item["match_status"] for item in data["iocs"]} == {
+        "a" * 32: "collected_not_retained", "b" * 32: "not_collected"}
+    unchecked = build_enrichment([("Example", {"ttps": [], "vulnerabilities": []},
+                                   {"md5": ["a" * 32]})], set(), "2026-10-06T00:00:00+00:00")
+    assert unchecked["iocs"][0]["match_status"] == "not_checked"
 
 
 def test_api_uses_key_header_and_never_follows_redirect(monkeypatch):

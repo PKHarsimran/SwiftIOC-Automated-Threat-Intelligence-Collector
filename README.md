@@ -1,8 +1,8 @@
 # SwiftIOC
 
-**Collect threat intelligence, keep the evidence attached, and turn a small working set into something you can investigate.**
+**Browse threat intelligence with sources, dates, and evidence attached.**
 
-SwiftIOC is an open-source Python collector and static web dashboard. It gathers indicators of compromise (IOCs) and vulnerability reports from configured sources, normalizes them, publishes downloadable feeds, and gives analysts tools to review the evidence. You can [use the live dashboard](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/) without installing anything or creating an account.
+SwiftIOC is an open-source Python collector and static web dashboard. It gathers indicators of compromise (IOCs) and vulnerability reports from configured sources, normalizes them, publishes downloadable feeds, and presents the evidence in a read-only intelligence site. You can [use the live dashboard](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/) without installing anything or creating an account.
 
 An **IOC** is a value to look for in telemetry, such as an IP address, domain, URL, or file hash. A **CVE** identifies a vulnerability in software. A CVE is not automatically an IOC, and neither kind of record proves that your environment is compromised.
 
@@ -18,9 +18,9 @@ Badges can be cached; the linked diagnostics give the actual collection time and
 
 | I want to… | Start here |
 | --- | --- |
-| Check an IP, domain, URL, or hash | [IOC lookup](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/#ioc-lookup) → inspect sources and dates → add useful records to the investigation queue. |
-| Review exploited vulnerabilities | [CVE workspace](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/#vulnerabilities) → read CISA/NVD evidence → optionally follow a product or compare a local inventory. |
-| Research ransomware-group reporting | [Groups](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/groups.html) for reported links; [Workbench](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/ransomware-workbench.html) for triage, coverage, comparison, and response drafts. |
+| Check an IP, domain, URL, or hash | [IOC lookup](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/#ioc-lookup) to read sources, observation dates, and reported group associations. |
+| Review exploited vulnerabilities | [CVE intelligence](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/#vulnerabilities) to read exploitation evidence, severity, remediation, and group associations. |
+| Research ransomware-group reporting | [Groups](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/groups.html) for reported IOCs, CVEs, techniques, history, and evidence maps. |
 | Use data in another tool | [Feed map](#published-files) and [integration guide](integrations/README.md). |
 | Run or change the collector | [Local setup](#run-it-locally) and the [wiki installation guide](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Installation). |
 
@@ -42,22 +42,22 @@ flowchart LR
 1. **Collect.** YAML configuration selects feeds and parsers. The collector fetches them, records source failures, normalizes values, filters configured false positives, and merges identical `(type, indicator)` records while retaining provenance.
 2. **Decide what to publish.** Quality gates can reject a bad collection without replacing the previous feed. With `--persist-feed`, prior records can carry forward, age, and be rescored. Score and retention settings bound the published set.
 3. **Write files.** The collector produces separate observable and CVE collections, compatibility feeds, a one-run change feed, detection drafts, and diagnostics. GitHub Actions normally collects every four hours and deploys the resulting `public/` tree. A schedule is not a freshness guarantee; check [run diagnostics](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/diagnostics/summary.html).
-4. **Investigate in the browser.** The site fetches published files. It does not need a Python API server or an account. Lookup, filters, graph pivots, workbench tools, SPL generation, and local inventory comparison do not call upstream providers on each click.
+4. **Browse the intelligence.** The static site reads published files. The latest intelligence summary appears automatically; lookup, filters, CVE details, group pages, and graphs are available directly. Browsing requires no account, personal setup, file imports, or upstream API calls.
 
 The same CVE may contain separate CISA KEV and NVD reports. Different CVE IDs remain different records even when they name the same product. Publisher-group counts and scores help order review; they are **not** proof of independent corroboration, attack attribution, or compromise. Shipped aliases from one publisher count once, and aggregate/context lists add no corroboration bonus.
 
-## What the site helps you do
+## What the site shows
 
-| Area | What it does | What it does **not** do |
-| --- | --- | --- |
-| **IOC feed and lookup** | Find raw or defanged values; inspect score, tags, source IDs, and dates; create a browser-local investigation queue. | A match is not a verified malicious event in your logs. |
-| **Workspace and SPL** | Turn up to 50 selected observables into configurable Splunk search text or portable exports. `index=*`, wildcard, and comma-separated index scopes are supported. | It does not execute a search or know your field mappings; review cost and query semantics before running it. |
-| **CVE workspace and Today** | Review exploitation evidence, official CVE details, EPSS forecasts, product watches, material changes, group associations, and a hypothetical patch scenario. | EPSS is not known exploitation or a local risk score; the site does not scan hosts or prove affected versions. |
-| **Local exposure report** | Compare an imported asset list with retained CISA product evidence and supported NVD applicability rules. | Product or version matches still need vendor/scanner verification. Inventory stays in the current tab. |
-| **SBOM review** | Import CycloneDX or SPDX JSON and optionally query exact package versions against OSV. | The SBOM stays in the tab until you explicitly send package IDs/versions to OSV; no match does not mean safe. |
-| **Groups and Workbench** | Explore permitted ransomware.live associations, IOC research candidates, coverage gaps, MITRE detection guidance, and draft response packs. | Group links do not prove current use, attribution, local exposure, or a shared campaign. |
+| Area | Information available |
+| --- | --- |
+| **Latest intelligence** | Automatic summaries of retained known exploited CVEs and group associations. Expand the ransomware reporting sample for sector, country, group and daily breakdowns, with explicit sample coverage. |
+| **Group directory** | Browse groups by partial name, CVE, product, or technique. Filter by available evidence and open matching records directly. |
+| **IOC feed and lookup** | Raw or defanged values, source evidence, relevance scores, observation dates, exact archive matches, and group links. |
+| **Vulnerabilities** | CISA exploitation evidence, NVD severity, official CVE details, EPSS forecasts, remediation text, and group-linked CVE filters. |
+| **Groups and graphs** | Reported IOC/CVE/ATT&CK associations, collection coverage, evidence timelines, and interactive relationship maps. |
+| **Downloads** | Published feed formats, filtered evidence exports, and integration reference material. |
 
-The browser keeps queue and watch preferences locally when storage is available. Export work you need to keep or share. Imported inventory is held in tab memory, not uploaded or saved to browser storage; exported scenarios may contain asset IDs, so review them before sharing.
+All information is available without completing tasks or supplying files. Filters change what you see; they do not alter the published intelligence. A match or group association does not prove local compromise or current exploitation by a named actor.
 
 ## Run it locally
 
@@ -115,13 +115,21 @@ The scheduled URLhaus, MalwareBazaar, and ThreatFox collections require a free a
 
 ## Optional ransomware.live enrichment
 
+The dashboard pins its data to the generation in `snapshot.json`. Each immutable generation contains a SHA-256 manifest, its own feeds and enrichment files, and signatures created before deployment. The freshness strip shows the core-feed date separately from the provider evidence date; use **Load latest publication** to move the tab to a newer generation. Three recent generations are retained when the publication cache is available.
+
+The retained feed reserves 20% of its capacity for strong candidates across indicator types/reporting publishers while preserving recently checked KEV records. Eligible observations outside the cap are searchable in `iocs/archive.jsonl.gz`; the archive is generated for the current collection, not a permanent historical catalog. The evidence distribution distinguishes KEV, multiple reports, a single report, vulnerability metadata, and context; numeric relevance is not severity or local exposure. NVD-only CVEs are excluded from the review export. The scheduled NVD collector requires complete pagination and supports an optional `NVD_API_KEY` secret.
+
 The core collector and site work without a PRO key. If you have permission to use and publish derived ransomware.live data, store the key in the repository secret `RANSOMWARE_LIVE_API_KEY`; never place it in source files or browser code. The collector caches provider responses for at least 24 hours, rechecks SwiftIOC membership between provider refreshes, and publishes only normalized associations and aggregate context. Browser views use those static sidecars and make **zero PRO API calls**. The group collector also has a hard cap on groups to prevent an unexpectedly large request burst.
+
+Provider failures are recorded in `diagnostics/ransomware-provider.json`. Both collectors share persistent cooldowns, respect `Retry-After`, and keep the last successful evidence. A 429 is reported as rate limiting; it does not establish that the monthly allowance is exhausted. A configurable local limit (`RANSOMWARE_MONTHLY_CALL_LIMIT`, default 25,000 measured attempts/month) provides an additional guard below the account allowance. Counters start when this receipt is first deployed and do not replace the provider's quota figures. Completed group requests are checkpointed privately for 24 hours so interrupted refreshes can resume without repeating them. Provider-confirmation dates advance only after a complete refresh; local feed checks have separate dates.
 
 Provider associations are research leads. Unmatched provider IOCs are labeled **research candidates**, not silently added to scores or blocklists. See [Ransomware intelligence](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Ransomware-Intelligence) for data flow, call-budget behavior, UI meanings, and limitations.
 
-The Workbench shows exact feed overlap and explicitly labels groups for which no IOC collection is available. Analysts can record local “observed in my logs” or dismissal decisions; completed items leave the default queue but remain reviewable. Per-IOC/CVE evidence cases can be exported and reopened against a later snapshot. These local actions never change the public feed or prove group attribution. The separate EPSS, CVE, and ATT&CK sidecars use public sources and consume **zero ransomware.live PRO calls**.
+The Groups page distinguishes exact feed overlap, records collected outside the top-feed cutoff, and missing collection evidence. CVE details show reported associations alongside separate CISA/NVD evidence and observation receipts. Group CVE views include readable vulnerability titles and separate CISA/NVD evidence. “Reporting publishers” identifies feed providers, while ransomware groups remain labeled as reported associations. Technique views include ATT&CK names, tactics, platform context, and reference material. Official CVE details retain their own retrieval dates when refreshed data is unavailable. The separate EPSS, CVE, and ATT&CK sidecars use public sources and consume **zero ransomware.live PRO calls**.
 
 ## Trust and project boundaries
+
+Ransomware.live requests are paced at 1.2 seconds between request starts by default, in addition to the daily cache and monthly guard. Increase `RANSOMWARE_REQUEST_INTERVAL` if the provider enforces a lower burst rate. After a key/configuration repair, the manual Collect input **reset_local_provider_backoff** clears locally imposed backoff while preserving a recorded provider `Retry-After`. Normal scheduled runs leave cooldowns intact.
 
 - A high score ranks review relevance, not a probability of maliciousness. Multiple source IDs may come from one provider; graph aliases do not change the score.
 - CISA KEV is evidence of known exploitation, not evidence that your asset is exposed. NVD applicability data can be incomplete or conditional.
@@ -139,7 +147,16 @@ The Python code is in [`swiftioc/`](swiftioc/), the static site and generated fi
 python -m pip install -r requirements-dev.txt
 python -m swiftioc --self-test
 python -m pytest -q
-node --test public/assets/dashboard-core.test.js public/assets/inventory-core.test.js public/assets/group-intel-core.test.js public/assets/ransomware-workbench-core.test.js public/assets/today-core.test.js
+node --test public/assets/dashboard-core.test.js public/assets/group-intel-core.test.js public/assets/group-intel-loader.test.js public/assets/snapshot-loader.test.js public/assets/activity-core.test.js
 ```
 
 Browser tests use Playwright with synthetic snapshots; see [Development and testing](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Development-and-Testing). Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. SwiftIOC is MIT-licensed; upstream feed rights remain with their providers.
+
+### IOC evidence correlations
+
+The collector publishes two metadata exports under `collections/`.
+
+- `source-observations.json` preserves retained public IOC reports before cross-feed merging, including source, reference, context, tags, and available same-file hashes. Parser timestamps retain the underlying feed's semantics.
+- `ioc-correlations.json` contains a hash audit, URLhaus URL-to-file observations, delayed group matches and their UTC daily additions, RIPEstat routing observations, and lookup coverage. Exact hashes and provider-backed aliases are distinguished. Ambiguous aliases are excluded. The first run establishes the daily-delta baseline.
+
+The job uses the existing ransomware.live snapshot. Each collection makes at most 12 MalwareBazaar hash lookups, 24 URLhaus metadata requests, and 12 RIPEstat requests. Up to half of the URLhaus batch is reserved for exact matches between group-reported URLs and the retained URLhaus feed; unused capacity goes to other eligible URLs. Successful responses, including empty results, are cached for seven days. A provider error stops that provider's batch and is reported in coverage. Historical feed sightings, aliases, and lookup results are retained for up to 90 days in the workflow cache. A cold cache resets historical coverage. A routing prefix describes the network at lookup time and a returned payload hash describes observed content. Neither establishes ransomware attribution.

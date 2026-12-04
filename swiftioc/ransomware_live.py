@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import ipaddress
 import json
 import os
@@ -14,6 +15,8 @@ from urllib.parse import quote, urlparse
 
 import requests
 from swiftioc.group_history import update_history
+from swiftioc.models import normalize_value
+from swiftioc.provider_state import ProviderPaused, ProviderSession
 
 BASE_URL = "https://api-pro.ransomware.live"
 REFRESH_INTERVAL = timedelta(hours=24)
@@ -58,7 +61,7 @@ def _normalise_ioc(kind: str, value: object) -> tuple[str, str] | None:
     kind = TYPES.get(kind.lower().replace("hash_", ""), "")
     if not kind or not isinstance(value, str):
         return None
-    value = value.strip().replace("[.]", ".").replace("hxxps://", "https://").replace("hxxp://", "http://")
+    value = re.sub(r"^hxxp(s?)://", r"http\1://", value.strip().replace("[.]", "."), flags=re.I)
     if not value or len(value) > 2048 or any(ord(char) < 32 for char in value):
         return None
     if kind in ("ipv4", "ipv6"):
@@ -80,6 +83,7 @@ def _normalise_ioc(kind: str, value: object) -> tuple[str, str] | None:
         parsed = urlparse(value)
         if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
             return None
+        value = normalize_value("url", value)
     return kind, value
 
 
@@ -130,7 +134,8 @@ def _existing(path: Path) -> set[tuple[str, str]]:
     found: set[tuple[str, str]] = set()
     if not path.exists():
         return found
-    with path.open(encoding="utf-8") as stream:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8") as stream:
         for line in stream:
             if not line.strip():
                 continue
@@ -176,23 +181,41 @@ def _cached(path: Path) -> dict | None:
         return None
 
 
-def _refresh_membership(data: dict, existing: set[tuple[str, str]]) -> bool:
+def _match_status(pair: tuple[str, str] | None, existing: set[tuple[str, str]], archive: set[tuple[str, str]] | None) -> str:
+    if pair in existing:
+        return "retained"
+    if archive is None:
+        return "not_checked"
+    if pair in archive:
+        return "collected_not_retained"
+    return "not_collected"
+
+
+def _refresh_membership(data: dict, existing: set[tuple[str, str]], archive: set[tuple[str, str]] | None = None) -> bool:
     changed = False
     for item in data["iocs"]:
         if not isinstance(item, dict):
             raise ValueError("Invalid cached IOC record")
         pair = _normalise_ioc(item.get("type", ""), item.get("indicator")) if isinstance(item.get("type"), str) else None
         current = pair in existing if pair else False
+        status = _match_status(pair, existing, archive)
         if item.get("in_swiftioc") is not current:
             item["in_swiftioc"] = current
+            changed = True
+        if item.get("match_status") != status:
+            item["match_status"] = status
             changed = True
     for item in data["cves"]:
         if not isinstance(item, dict):
             raise ValueError("Invalid cached CVE record")
         cve = item.get("cve_id")
         current = ("cve", cve.upper()) in existing if isinstance(cve, str) and CVE.fullmatch(cve) else False
+        status = _match_status(("cve", cve.upper()) if isinstance(cve, str) and CVE.fullmatch(cve) else None, existing, archive)
         if item.get("in_swiftioc") is not current:
             item["in_swiftioc"] = current
+            changed = True
+        if item.get("match_status") != status:
+            item["match_status"] = status
             changed = True
     return changed
 
@@ -205,7 +228,8 @@ def _write_atomic(path: Path, data: dict) -> None:
     temporary.replace(path)
 
 
-def build_enrichment(groups: list[tuple[str, object, object]], existing: set[tuple[str, str]], generated_at: str) -> dict:
+def build_enrichment(groups: list[tuple[str, object, object]], existing: set[tuple[str, str]], generated_at: str,
+                     archive: set[tuple[str, str]] | None = None) -> dict:
     iocs: dict[tuple[str, str], set[str]] = {}
     cves: dict[str, set[str]] = {}
     profiles: list[dict] = []
@@ -224,14 +248,17 @@ def build_enrichment(groups: list[tuple[str, object, object]], existing: set[tup
         "schema_version": 1, "generated_at": generated_at, "source": "Ransomware.live",
         "evidence_label": "Reported group association; not proof of current use or attribution",
         "groups": sorted(profiles, key=lambda item: item["name"].lower()),
-        "iocs": [{"type": kind, "indicator": value, "groups": sorted(names), "in_swiftioc": (kind, value) in existing}
+        "iocs": [{"type": kind, "indicator": value, "groups": sorted(names), "in_swiftioc": (kind, value) in existing,
+                  "match_status": _match_status((kind, value), existing, archive)}
                  for (kind, value), names in sorted(iocs.items())],
-        "cves": [{"cve_id": cve, "groups": sorted(names), "in_swiftioc": ("cve", cve) in existing}
+        "cves": [{"cve_id": cve, "groups": sorted(names), "in_swiftioc": ("cve", cve) in existing,
+                  "match_status": _match_status(("cve", cve), existing, archive)}
                  for cve, names in sorted(cves.items())],
     }
 
 
-def fetch_enrichment(key: str, existing: set[tuple[str, str]], *, session: requests.Session | None = None) -> dict:
+def fetch_enrichment(key: str, existing: set[tuple[str, str]], *, archive: set[tuple[str, str]] | None = None,
+                     session: requests.Session | None = None) -> dict:
     client = session or requests.Session()
     api_calls = 0
 
@@ -257,6 +284,7 @@ def fetch_enrichment(key: str, existing: set[tuple[str, str]], *, session: reque
     groups = []
     ioc_successes = 0
     missing_iocs = 0
+    missing_ioc_names: list[str] = []
     for name in names:
         encoded = quote(name, safe="")
         profile = get(f"/groups/{encoded}")
@@ -265,6 +293,7 @@ def fetch_enrichment(key: str, existing: set[tuple[str, str]], *, session: reque
         if known_ioc_groups is not None and name.casefold() not in known_ioc_groups:
             indicators = {}
             missing_iocs += 1
+            missing_ioc_names.append(name)
         else:
             try:
                 indicators = get(f"/iocs/{encoded}")
@@ -275,32 +304,41 @@ def fetch_enrichment(key: str, existing: set[tuple[str, str]], *, session: reque
                 # A stale IOC listing may reference a group with no collection.
                 indicators = {}
                 missing_iocs += 1
+                missing_ioc_names.append(name)
         groups.append((name, profile, indicators))
-        time.sleep(0.2)
+        if not isinstance(client, ProviderSession):
+            time.sleep(0.2)
     if not ioc_successes:
         raise ValueError("No group IOC endpoints were available")
-    result = build_enrichment(groups, existing, datetime.now(timezone.utc).isoformat())
+    snapshot_at = (min(client.response_dates) if isinstance(client, ProviderSession) and client.response_dates
+                   else datetime.now(timezone.utc))
+    result = build_enrichment(groups, existing, snapshot_at.isoformat(), archive)
+    for profile in result["groups"]:
+        profile["ioc_endpoint_available"] = profile["name"] not in missing_ioc_names
     if not result["cves"] and not any(group["ttps"] for group in result["groups"]):
         print(f"::warning::No CVE or ATT&CK IDs parsed from group profiles; first profile fields: {_profile_fields(groups[0][1])}")
     result["groups_without_ioc_endpoint"] = missing_iocs
-    result["api_calls"] = api_calls
+    result["api_calls"] = client.calls if isinstance(client, ProviderSession) else api_calls
     return result
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build a group-evidence sidecar from ransomware.live PRO")
     parser.add_argument("--feed", type=Path, default=Path("public/iocs/latest.jsonl"))
+    parser.add_argument("--archive", type=Path, default=Path("public/iocs/archive.jsonl.gz"))
     parser.add_argument("--output", type=Path, default=Path("public/group_evidence.json"))
+    parser.add_argument("--provider-state", type=Path, default=None)
     parser.add_argument("--force-refresh", action="store_true", help="Explicitly bypass the 24-hour provider cache")
     args = parser.parse_args()
     if not args.feed.exists():
         raise SystemExit("IOC feed is missing; enrichment cannot run")
     existing = _existing(args.feed)
+    archive = _existing(args.archive) if args.archive.exists() else None
     cached = _cached(args.output)
     if cached:
         try:
-            _refresh_membership(cached, existing)
-            update_history(cached, cached)
+            _refresh_membership(cached, existing, archive)
+            update_history(cached, cached, provider_refreshed=False)
             _write_atomic(args.output, cached)
         except ValueError:
             cached = None
@@ -313,14 +351,24 @@ def main() -> int:
     if not key:
         print("Ransomware.live enrichment skipped: API key not configured")
         return 0
+    client = ProviderSession(args.provider_state or args.output.parent / "diagnostics/ransomware-provider.json", "groups",
+                             checkpoint_dir=Path("_private/ransomware-cache"))
     try:
-        data = fetch_enrichment(key, existing)
+        client.check()
+        data = fetch_enrichment(key, existing, archive=archive, session=client)
         update_history(data, cached)
         _write_atomic(args.output, data)
+        client.succeeded(data["generated_at"])
         print(f"Ransomware.live enrichment: {len(data['groups'])} groups, {len(data['iocs'])} IOCs, {len(data['cves'])} CVEs; {data['api_calls']} API calls")
+    except ProviderPaused as error:
+        print(f"::warning::Ransomware.live refresh paused: {error}; previous provider snapshot retained")
     except APIResponseError as error:
+        if error.status not in (429, 401, 403) and error.status < 500:
+            client.failed("http_error")
         print(f"::warning::Ransomware.live enrichment unavailable (HTTP {error.status} from {error.endpoint}); retaining previous snapshot")
     except (requests.RequestException, ValueError, TypeError, json.JSONDecodeError) as error:
+        if not client.state.get("retry_at"):
+            client.failed("refresh_incomplete")
         # Keep the last good sidecar; do not fail the core feed or print request headers.
         print(f"::warning::Ransomware.live enrichment unavailable ({type(error).__name__}); retaining previous snapshot")
     return 0

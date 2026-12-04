@@ -1,6 +1,6 @@
 # Architecture and execution flow
 
-SwiftIOC has two runtimes connected by published files: a scheduled Python producer and a browser consumer. Static hosting distributes the output. Analysts' queue and inventory state are managed in the browser.
+SwiftIOC has two runtimes connected by published files: a scheduled Python producer and a browser consumer. Static hosting distributes the output. Readers browse published intelligence without submitting files or completing tasks.
 
 ```mermaid
 flowchart TB
@@ -42,15 +42,14 @@ This diagram shows the publication boundary: source quality checks occur before 
 | `writers.py` / `collections.py` | Formats, separate observable/CVE collections, Delta, atomic file writes. |
 | `detections.py` / `verify_detections.py` | Detection compilation and offline artifact consistency verification. |
 | `ransomware_live.py` / `ransomware_context.py` / `group_history.py` | Optional, cached provider enrichment; group association history and privacy-minimized aggregate context. |
-| `public/assets/dashboard-core.js` | Pure browser data logic, graph model, searches, workspace transformations. |
-| `public/assets/dashboard.js` | DOM, fetching, controls, rendering, local workspace state. |
-| `public/assets/inventory-core.js` / `inventory.js` | Applicability comparison and exposure-report UI. |
-| `public/assets/today-core.js` / `today.js` | Personalized review suggestions and hypothetical patch scenarios over published snapshots. |
-| `public/assets/group-intel*`, `groups.js`, `ransomware-workbench*` | Static group evidence, receipts, comparisons, coverage and response-draft interfaces. |
+| `public/assets/dashboard-core.js` | Pure browser data logic, graph model, searches, evidence filtering, and exports. |
+| `public/assets/dashboard.js` | DOM, fetching, controls, and read-only rendering. |
+| `public/assets/intel-brief.js` | Automatic KEV, group, and reporting-context summaries from published snapshots. |
+| `public/assets/group-intel*`, `groups.js` | Static group evidence, receipts, comparisons, coverage, and evidence maps. |
 
 ## One record's lifecycle
 
-Suppose two sources report the same IP. Their parsers emit records with source names and timestamps. Normalization gives both the same `(type, indicator)` identity. Deduplication merges their provenance. Persistence can recover an earlier first-seen date and increment sightings. Scoring ranks its current relevance. Retention determines whether it is published. The dashboard then exposes evidence and lets an analyst add it to a hunt.
+Suppose two sources report the same IP. Their parsers emit records with source names and timestamps. Normalization gives both the same `(type, indicator)` identity. Deduplication merges their provenance. Persistence can recover an earlier first-seen date and increment sightings. Scoring ranks its current relevance. Retention determines whether it is published. The dashboard then displays the evidence, its sources, and its observation dates.
 
 An older carried-forward record is copied before rescoring. Otherwise, mutating the current record would also mutate the previous baseline and hide score changes in Delta.
 

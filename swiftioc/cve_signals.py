@@ -6,6 +6,7 @@ import csv
 import gzip
 import json
 import re
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -17,6 +18,7 @@ EPSS_URL = "https://epss.empiricalsecurity.com/epss_scores-current.csv.gz"
 CVE_URL = "https://cveawg.mitre.org/api/cve/"
 CVE_ID = re.compile(r"CVE-\d{4}-\d{4,19}\Z")
 MAX_GROUP_CVES = 120
+OFFICIAL_REFRESH_SECONDS = 120
 
 
 def target_ids(feed: Path, group: dict) -> tuple[set[str], list[str]]:
@@ -29,8 +31,6 @@ def target_ids(feed: Path, group: dict) -> tuple[set[str], list[str]]:
                 ids.add(value)
     group_ids = sorted({item["cve_id"] for item in group.get("cves", [])
                         if isinstance(item, dict) and isinstance(item.get("cve_id"), str) and CVE_ID.fullmatch(item["cve_id"])})
-    if len(group_ids) > MAX_GROUP_CVES:
-        raise ValueError("Group CVE count exceeds the bounded enrichment limit")
     return ids | set(group_ids), group_ids
 
 
@@ -50,7 +50,10 @@ def parse_epss(data: bytes, wanted: set[str]) -> tuple[str | None, dict[str, dic
         cve = row.get("cve", "")
         if cve not in wanted:
             continue
-        score, percentile = float(row["epss"]), float(row["percentile"])
+        try:
+            score, percentile = float(row["epss"]), float(row["percentile"])
+        except (ValueError, TypeError):
+            continue
         if 0 <= score <= 1 and 0 <= percentile <= 1:
             result[cve] = {"probability": score, "percentile": percentile}
     if not result:
@@ -58,28 +61,37 @@ def parse_epss(data: bytes, wanted: set[str]) -> tuple[str | None, dict[str, dic
     return comment[:200] or None, result
 
 
-def concise_cve(record: dict, expected: str) -> dict | None:
-    meta = record.get("cveMetadata") or {}
-    if meta.get("cveId") != expected:
+def _object(value: object) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _array(value: object) -> list:
+    return value if isinstance(value, list) else []
+
+
+def concise_cve(record: object, expected: str) -> dict | None:
+    meta = _object(_object(record).get("cveMetadata"))
+    if meta.get("cveId") != expected or not isinstance(meta.get("state"), str) or meta["state"] not in {"PUBLISHED", "REJECTED"}:
         return None
     status = meta.get("state")
-    containers = record.get("containers") or {}
-    cna = containers.get("cna") or {}
-    description = next((entry.get("value", "") for entry in cna.get("descriptions", [])
-                        if isinstance(entry, dict) and entry.get("lang", "").lower().startswith("en")), "")
+    containers = _object(_object(record).get("containers"))
+    cna = _object(containers.get("cna"))
+    description = next((entry["value"] for entry in _array(cna.get("descriptions"))
+                        if isinstance(entry, dict) and isinstance(entry.get("lang"), str)
+                        and entry["lang"].lower().startswith("en") and isinstance(entry.get("value"), str)), "")
     affected = []
-    for item in cna.get("affected", [])[:15]:
+    for item in _array(cna.get("affected"))[:15]:
         if not isinstance(item, dict):
             continue
         entry: dict[str, object] = {key: str(item[key])[:160] for key in ("vendor", "product", "packageURL") if isinstance(item.get(key), str)}
         entry["versions"] = [{key: str(version[key])[:100] for key in ("version", "status", "lessThan", "lessThanOrEqual")
-                              if isinstance(version.get(key), str)} for version in item.get("versions", [])[:10] if isinstance(version, dict)]
+                              if isinstance(version.get(key), str)} for version in _array(item.get("versions"))[:10] if isinstance(version, dict)]
         affected.append(entry)
     ssvc = None
-    for adp in containers.get("adp", []):
-        if not isinstance(adp, dict) or "CISA" not in str(adp.get("providerMetadata", {}).get("shortName", "")).upper():
+    for adp in _array(containers.get("adp")):
+        if not isinstance(adp, dict) or "CISA" not in str(_object(adp.get("providerMetadata")).get("shortName", "")).upper():
             continue
-        for metric in adp.get("metrics", []):
+        for metric in _array(adp.get("metrics")):
             for entry in metric.values() if isinstance(metric, dict) else []:
                 content = entry.get("content", entry) if isinstance(entry, dict) and entry.get("type") == "ssvc" else entry
                 raw_options = content.get("options") if isinstance(content, dict) else None
@@ -89,9 +101,9 @@ def concise_cve(record: dict, expected: str) -> dict | None:
                     if options:
                         ssvc = {"options": options, "version": content.get("version")}
                         break
-    references = [item["url"] for item in cna.get("references", [])[:8]
+    references = [item["url"] for item in _array(cna.get("references"))[:8]
                   if isinstance(item, dict) and isinstance(item.get("url"), str) and item["url"].startswith("https://")]
-    return {"status": status, "updated_at": meta.get("dateUpdated"), "description": description[:1200],
+    return {"status": status, "updated_at": meta.get("dateUpdated") if isinstance(meta.get("dateUpdated"), str) else None, "description": description[:1200],
             "affected": affected, "cisa_ssvc": ssvc, "references": references[:5],
             "source_url": f"https://www.cve.org/CVERecord?id={expected}"}
 
@@ -144,9 +156,44 @@ def build(feed: Path, group_file: Path, output: Path, *, session: requests.Sessi
         if previous:
             return previous
         raise
+    # Keep earlier successful details with their original check date. A fresh
+    # EPSS download must never make an old CVE detail look freshly confirmed.
+    previous_items = previous.get("items", {})
     for cve in group_ids:
+        old = _object(previous_items.get(cve))
+        if isinstance(old.get("official_cve"), dict):
+            items[cve]["official_cve"] = old["official_cve"]
+        if isinstance(old.get("official_cve_last_attempt_at"), str):
+            items[cve]["official_cve_last_attempt_at"] = old["official_cve_last_attempt_at"]
+
+    def last_attempt(cve: str) -> float:
+        old = _object(previous_items.get(cve))
+        value = old.get("official_cve_last_attempt_at") or _object(old.get("official_cve")).get("checked_at")
+        if not isinstance(value, str):
+            return 0
         try:
-            response = client.get(CVE_URL + cve, timeout=15, headers={"Accept": "application/json"})
+            date = datetime.fromisoformat(value)
+            return date.timestamp() if date.tzinfo and date <= now else 0
+        except (ValueError, TypeError):
+            return 0
+
+    # Oldest/unattempted records rotate into a bounded daily batch. Growing
+    # past the batch size no longer disables EPSS or the entire sidecar.
+    selected = sorted(group_ids, key=lambda cve: (last_attempt(cve), cve))[:MAX_GROUP_CVES]
+    deadline = time.monotonic() + OFFICIAL_REFRESH_SECONDS
+    attempted = refreshed = 0
+    rate_limited = False
+    for cve in selected:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        attempted += 1
+        items[cve]["official_cve_last_attempt_at"] = now.isoformat()
+        try:
+            response = client.get(CVE_URL + cve, timeout=min(15, remaining), headers={"Accept": "application/json"})
+            if getattr(response, "status_code", 200) == 429:
+                rate_limited = True
+                break
             response.raise_for_status()
             if len(response.content) > 500_000:
                 raise ValueError("CVE record exceeds size limit")
@@ -154,11 +201,14 @@ def build(feed: Path, group_file: Path, output: Path, *, session: requests.Sessi
             if detail:
                 detail["checked_at"] = now.isoformat()
                 items[cve]["official_cve"] = detail
+                refreshed += 1
         except (requests.RequestException, ValueError, TypeError):
-            old = previous.get("items", {}).get(cve, {})
-            if isinstance(old, dict) and "official_cve" in old:
-                items[cve]["official_cve"] = old["official_cve"]
+            continue
+    detailed = sum("official_cve" in items[cve] for cve in group_ids)
     data = {"schema_version": 1, "generated_at": now.isoformat(), "group_snapshot_at": group.get("generated_at"),
+            "official_coverage": {"group_cves": len(group_ids), "requested": attempted, "refreshed": refreshed,
+                                  "retained": detailed - refreshed, "without_details": len(group_ids) - detailed,
+                                  "deferred": len(group_ids) - attempted, "rate_limited": rate_limited},
             "epss_header": epss_date, "scope": "EPSS is a forecast, not exploitation evidence. CVE/SSVC claims remain source-specific.",
             "sources": {"epss": "https://www.first.org/epss/data", "cve": "https://www.cve.org/"}, "items": items}
     _write_atomic(output, data)
@@ -174,7 +224,7 @@ def main() -> int:
     try:
         data = build(args.feed, args.groups, args.output)
         print(f"Public CVE signals: {len(data['items'])} identities; no ransomware.live calls")
-    except (OSError, ValueError, json.JSONDecodeError) as error:
+    except (OSError, ValueError, TypeError, requests.RequestException) as error:
         print(f"::warning::Public CVE signals unavailable: {error}")
     return 0
 

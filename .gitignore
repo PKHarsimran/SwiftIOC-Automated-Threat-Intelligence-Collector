@@ -5,6 +5,8 @@ public/iocs/latest.json
 public/iocs/latest.tsv
 public/iocs/stix2.json
 public/iocs/taxii2-envelope.json
+public/iocs/archive.jsonl.gz
+public/snapshots/
 # Generated detection packs can be large; Pages and workflow artifacts publish
 # them directly after each collection run.
 public/detections/

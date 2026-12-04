@@ -1,0 +1,464 @@
+(() => {
+  'use strict';
+  const root = document.querySelector('#observable-browser');
+  if (!root) return;
+  const find = (selector) => root.querySelector(selector);
+  const kind = find('[data-observable-kind]');
+  const search = find('[data-observable-search]');
+  const clear = find('[data-observable-clear]');
+  const label = find('[data-observable-label]');
+  const list = find('[data-observable-list]');
+  const status = find('[data-observable-status]');
+  const pages = find('.observable-pages');
+  const previous = find('[data-observable-prev]');
+  const next = find('[data-observable-next]');
+  const retry = find('[data-observable-retry]');
+  const kinds = new Map(Object.entries({
+    ipv4: 'IP addresses', ipv6: 'IP addresses', ipv4_cidr: 'Network ranges', ipv6_cidr: 'Network ranges',
+    domain: 'Domains', url: 'URLs', md5: 'File hashes', sha1: 'File hashes', sha256: 'File hashes',
+  }));
+  const pageSize = 10;
+  let rows, loading = false, page = 0;
+
+  const view = find('[data-observable-view]');
+  const profile = find('[data-malware-profile]');
+  let evidence;
+  const cache = new Map();
+  function json(path) {
+    if (!cache.has(path)) {
+      const request = fetch(path, { signal: AbortSignal.timeout(30000) }).then((response) => {
+        if (!response.ok) throw new Error('Publication unavailable');
+        return response.json();
+      }).catch((error) => { cache.delete(path); throw error; });
+      cache.set(path, request);
+    }
+    return cache.get(path);
+  }
+  const evidenceFile = 'collections/observable-evidence.json';
+  function text(parent, tag, value) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    parent.appendChild(node);
+    return node;
+  }
+  function lookup(parent, value) {
+    const link = text(parent, 'a', value);
+    link.href = '#ioc=' + encodeURIComponent(value);
+  }
+  function profileLink(parent, name) {
+    const button = text(parent, 'button', 'Explore ' + name);
+    button.className = 'button ghost';
+    button.type = 'button';
+    button.addEventListener('click', async () => {
+      root.open = true;
+      await load();
+      if (!rows) return;
+      label.value = name.toLowerCase();
+      view.value = '';
+      kind.value = '';
+      page = 0;
+      render();
+      label.focus();
+      root.scrollIntoView({ block: 'start' });
+    });
+  }
+  function profileFor(selected, changes) {
+    profile.replaceChildren();
+    if (label.value) {
+      text(profile, 'h3', label.selectedOptions[0].textContent);
+      const counts = new Map();
+      for (const row of selected) {
+        const type = kinds.get(row.type);
+        counts.set(type, (counts.get(type) || 0) + 1);
+      }
+      const types = text(profile, 'div', '');
+      types.className = 'observable-fields';
+      for (const [type, count] of counts) {
+        const button = text(types, 'button', count + ' ' + type.toLowerCase());
+        button.type = 'button';
+        button.className = 'button ghost';
+        button.setAttribute('aria-pressed', String(kind.value === type && !view.value));
+        button.addEventListener('click', () => {
+          kind.value = type;
+          view.value = '';
+          page = 0;
+          render();
+          kind.focus();
+        });
+      }
+      if (!counts.size) text(types, 'p', 'No retained indicators for this label.');
+      const feeds = new Set([...selected, ...changes].map((row) => row.feed).filter(Boolean));
+      text(profile, 'p', 'Label sources: ' + [...feeds].join(', '));
+      const latest = selected.filter((row) => row.last_seen).sort((a, b) => b.last_seen.localeCompare(a.last_seen)).slice(0, 3);
+      if (latest.length) {
+        const recent = document.createElement('details');
+        text(recent, 'summary', 'Latest retained observations');
+        for (const row of latest) {
+          const line = text(recent, 'p', row.last_seen + ' · ');
+          lookup(line, row.indicator);
+        }
+        profile.appendChild(recent);
+      }
+    }
+    if (evidence.previous_at && (label.value || view.value)) {
+      const entered = changes.filter((row) => row.event === 'Entered').length;
+      text(profile, 'p', entered + ' entered · ' + (changes.length - entered) + ' left between publications ' +
+        evidence.previous_at + ' and ' + evidence.generated_at + '. Counts cover all supported types.');
+    } else if (!evidence.previous_at) text(profile, 'p', 'A comparable previous publication is unavailable.');
+  }
+
+  function loadDisclosure(panel, body, populate) {
+    let busy = false;
+    panel.addEventListener('toggle', async () => {
+      if (!panel.open || busy || panel.dataset.loaded) return;
+      busy = true;
+      body.textContent = 'Loading evidence…';
+      try {
+        await populate();
+        panel.dataset.loaded = 'true';
+      } catch { body.textContent = 'Evidence unavailable. Close and reopen to retry.'; }
+      finally { busy = false; }
+    });
+  }
+
+  const brief = document.querySelector('[data-publisher-brief]');
+  if (brief) {
+    const body = brief.querySelector('div');
+    loadDisclosure(brief, body, async () => {
+      const data = await json('collections/publisher-additions.json');
+      body.replaceChildren();
+      text(body, 'p', 'Latest staggered first collections from distinct reporting publishers for currently retained indicators. Earliest available receipt: ' + (data.tracking_since || 'unavailable') + '.');
+      if (!data.events.length) text(body, 'p', 'No staggered publisher additions in the tracked records.');
+      for (const event of data.events) {
+        const line = text(body, 'p', '');
+        lookup(line, event.indicator);
+        text(line, 'span', ' · ' + event.earlier + ' first collected ' + event.earlier_at +
+          ' · ' + event.added + ' first collected ' + event.added_at);
+      }
+    });
+  }
+
+  const timestampForAdvisory = value => Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString() : 'Unknown';
+  function cveChanges(host, id, includeChanges = true, includeAdvisories = true) {
+    const panel = document.createElement('details');
+    text(panel, 'summary', 'Changes in group-linked CVE evidence');
+    const body = document.createElement('div');
+    panel.appendChild(body);
+    host.appendChild(panel);
+    if (includeAdvisories) {
+    const advisories = document.createElement('details');
+    text(advisories, 'summary', 'Related public advisories');
+    const advisoryBody = document.createElement('div');
+    advisories.appendChild(advisoryBody);
+    host.appendChild(advisories);
+    loadDisclosure(advisories, advisoryBody, async () => {
+      const data = await json('iocs/advisory-context.json');
+      advisoryBody.replaceChildren();
+      const record = data.items[id] || {};
+      if (!record.github && !record.cert_eu?.length) {
+        text(advisoryBody, 'p', 'No related advisory found in the checked sources. Coverage is limited to recent advisories.');
+        return;
+      }
+      if (record.github) {
+        const a = text(advisoryBody, 'a', 'GitHub security advisory ↗');
+        a.href = record.github.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        text(advisoryBody, 'p', 'Last checked: ' + timestampForAdvisory(record.github.checked_at));
+        for (const pkg of record.github.packages || []) {
+          text(advisoryBody, 'p', [pkg.ecosystem, pkg.name, pkg.affected && 'Affected: ' + pkg.affected,
+            pkg.fixed && 'Fixed: ' + pkg.fixed].filter(Boolean).join(' · '));
+        }
+      }
+      for (const report of record.cert_eu || []) {
+        const a = text(advisoryBody, 'a', 'CERT-EU advisory ↗');
+        a.href = report.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      }
+    });
+    }
+    if (!includeChanges) { panel.remove(); return; }
+    loadDisclosure(panel, body, async () => {
+      const data = await json('iocs/group-cve-changes.json');
+      const record = data.items[id];
+      body.replaceChildren();
+      if (!record) { text(body, 'p', 'No tracked group-linked comparison for this CVE.'); return; }
+      if (!Object.keys(record.changes).length) {
+        text(body, 'p', 'No value changes recorded across available comparisons. Publication: ' + data.generated_at);
+        return;
+      }
+      for (const [name, change] of Object.entries(record.changes)) {
+        text(body, 'h4', name);
+        for (const [key, title] of [['before', 'Previously observed'], ['after', 'Updated value']]) {
+          const { checked, value } = change[key];
+          text(body, 'strong', title + ' · ' + checked);
+          if (Array.isArray(value)) {
+            const list = text(body, 'ul', '');
+            for (const statement of value) text(list, 'li', statement);
+          } else text(body, 'p', typeof value === 'number' ? Number((value * 100).toFixed(5)) + '%' : value ? 'Listed' : 'No KEV evidence in retained record');
+        }
+      }
+    });
+  }
+
+  window.SwiftIOCObservableEvidence = { cveChanges, attach(host, row) {
+    const panel = document.createElement('details');
+    text(panel, 'summary', 'Reporting history & related indicators');
+    host.appendChild(panel);
+    let pending = false;
+    panel.addEventListener('toggle', async () => {
+      if (!panel.open || pending || panel.dataset.loaded) return;
+      pending = true;
+      const body = panel.querySelector('div') || document.createElement('div');
+      panel.appendChild(body);
+      body.textContent = 'Loading evidence…';
+      try {
+        const [context, history] = await Promise.all([json(evidenceFile), json('iocs/observable-history.json')]);
+        body.replaceChildren();
+        const key = row.type + ':' + row.indicator;
+        if (context.labels[key]) profileLink(body, context.labels[key][0]);
+        const receipts = Object.entries(history.items[key] || {}).sort((a, b) => a[1][0].localeCompare(b[1][0]));
+        text(body, 'h4', 'Feed collection history');
+        text(body, 'p', 'First and latest collection runs that retrieved this indicator from each feed during its tracked retention period. Older provider activity can predate tracking.');
+        for (const [source, [first, latest]] of receipts) {
+          const publisher = window.SwiftIOCCore?.sourceProviders({source})[0]?.label || source;
+          text(body, 'p', publisher + ' · ' + source + ' · first collected ' + first + ' · latest ' + latest);
+        }
+        if (!receipts.length) text(body, 'p', 'No dated feed receipts yet for this retained record.');
+        try {
+          const observations = await json('collections/source-observations.json');
+          const reports = (observations.items || []).filter(item => item.type === row.type && item.indicator === row.indicator);
+          if (reports.length) {
+            const reportsPanel = document.createElement('details');
+            text(reportsPanel, 'summary', 'What each source reported (' + reports.length + ')');
+            text(reportsPanel, 'p', 'Details below are from the latest collection and may differ between sources.');
+            for (const report of reports) {
+              const block = document.createElement('div');
+              text(block, 'strong', report.source);
+              if (report.context) text(block, 'p', report.context);
+              if (report.tags) text(block, 'p', 'Labels: ' + report.tags);
+              if (report.reference) {
+                try {
+                  const url = new URL(report.reference);
+                  if (url.protocol === 'https:' || url.protocol === 'http:') {
+                    const source = text(block, 'a', 'Open source ↗');
+                    source.href = url.href; source.target = '_blank'; source.rel = 'noopener noreferrer';
+                  }
+                } catch { /* Keep the source description if its link is invalid. */ }
+              }
+              reportsPanel.appendChild(block);
+            }
+            body.appendChild(reportsPanel);
+          }
+        } catch {
+          text(body, 'p', 'Source-specific descriptions are currently unavailable.');
+        }
+        const related = context.relationships[key] || [];
+        if (related.length) {
+          text(body, 'h4', row.type === 'domain' ? 'Retained URLs with this exact hostname' : 'Retained network ranges containing this IP');
+          const links = document.createElement('ul');
+          for (const value of related) {
+            const item = text(links, 'li', '');
+            lookup(item, value);
+            text(item, 'small', ' · ' + context.related_sources[value]);
+          }
+          body.appendChild(links);
+          text(body, 'p', 'Open a match for its reporting sources and dates.');
+        } else if (['domain','ipv4','ipv6'].includes(row.type)) {
+          text(body, 'p', 'No matching URL hostname or containing range in the retained collection.');
+        }
+        if (row.type === 'ipv4' || row.type === 'ipv6') {
+          const address = String(row.indicator).replaceAll('[.]', '.');
+          if (/^[0-9a-fA-F:.]+$/.test(address)) {
+            const paragraph = text(body, 'p', '');
+            const link = text(paragraph, 'a', 'View IP reports on AbuseIPDB ↗');
+            link.href = 'https://www.abuseipdb.com/check/' + encodeURIComponent(address);
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            text(paragraph, 'small', ' · Opens an external site');
+          }
+        }
+        try {
+          const correlations = await json('collections/ioc-correlations.json');
+          const canonical = (value) => String(value).replaceAll('[.]', '.').replace(/^hxxps:/i, 'https:').replace(/^hxxp:/i, 'http:');
+          const normalized = canonical(row.indicator).toLowerCase();
+          const hashLinks = (correlations.hash_audit?.links || []).filter(item =>
+            (row.type === 'sha256' && item.sha256.toLowerCase() === normalized) ||
+            (item.type === row.type && item.indicator.toLowerCase() === normalized));
+          if (hashLinks.length) {
+            text(body, 'h4', 'Reported ransomware-group connections');
+            text(body, 'p', 'The group association comes from ransomware.live. File aliases are linked only where MalwareBazaar reports the hashes for the same file.');
+            const groupList = text(body, 'ul', '');
+            for (const match of hashLinks.slice(0, 10)) {
+              const item = text(groupList, 'li', '');
+              text(item, 'span', match.groups.join(', ') + ' · ' + match.basis);
+              if (match.first_collected) text(item, 'small', ' · SwiftIOC collected this file ' + timestampForAdvisory(match.first_collected) + (match.currently_retained ? ' · in current feed' : ' · historical record'));
+              if (match.indicator.toLowerCase() !== normalized) {
+                text(item, 'span', ' · Related hash: ');
+                lookup(item, match.indicator);
+              }
+            }
+            if (hashLinks.length > 10) text(body, 'p', 'Showing 10 of ' + hashLinks.length + ' reported connections.');
+          }
+          if (row.type === 'ipv4' || row.type === 'ipv6') {
+            const routing = (correlations.routing || []).find(item => canonical(item.ip) === canonical(row.indicator));
+            if (routing?.result?.prefix) {
+              text(body, 'h4', 'Network information');
+              text(body, 'p', 'RIPEstat reported prefix ' + routing.result.prefix +
+                (routing.result.origin_asns?.length ? ' · Origin network: ' + routing.result.origin_asns.map(asn => 'AS' + asn).join(', ') : '') +
+                ' · checked ' + timestampForAdvisory(routing.checked_at) + '.');
+            }
+          }
+          const matches = (correlations.delivery || []).filter((item) =>
+            row.type === 'url' ? canonical(item.url) === canonical(row.indicator)
+              : row.type === 'sha256' && item.sha256.toLowerCase() === row.indicator.toLowerCase());
+          if (matches.length) {
+            text(body, 'h4', row.type === 'url' ? 'Files observed at this URL' : 'URLs reported serving this file');
+            text(body, 'p', 'URLhaus reported these observations. A URL can serve different files over time, and an observed file is not necessarily malicious.');
+            const results = text(body, 'ul', '');
+            for (const match of matches.slice(0, 10)) {
+              const item = text(results, 'li', '');
+              lookup(item, row.type === 'url' ? match.sha256 : match.url);
+              text(item, 'small', ' · URLhaus checked ' + timestampForAdvisory(match.checked_at));
+              if (match.first_seen) text(item, 'small', ' · first observed ' + timestampForAdvisory(match.first_seen));
+              if (row.type === 'url') {
+                const fileLabel = context.labels['sha256:' + match.sha256];
+                if (fileLabel) text(item, 'p', fileLabel[1] + ' reports malware label: ' + fileLabel[0]);
+                const fileGroups = (correlations.hash_audit?.links || []).filter(link =>
+                  link.sha256.toLowerCase() === match.sha256.toLowerCase());
+                if (fileGroups.length) {
+                  const names = [...new Set(fileGroups.flatMap(link => link.groups))];
+                  text(item, 'p', 'ransomware.live reports a file hash for: ' + names.join(', ') +
+                    '. The group-to-file connection does not establish a group-to-URL connection.');
+                }
+                if (!match.in_feed) text(item, 'p', 'This file is outside the current retained feed.');
+              }
+            }
+            if (matches.length > 10) text(body, 'p', 'Showing 10 of ' + matches.length + ' observations.');
+          }
+        } catch { text(body, 'p', 'URL-to-file observations are currently unavailable.'); }
+        panel.dataset.loaded = 'true';
+      } catch { body.textContent = 'Evidence unavailable. Close and reopen to retry.'; }
+      finally { pending = false; }
+    });
+  } };
+
+  function render() {
+    if (!rows) return;
+    const selected = rows.filter((row) => !label.value || row.label.toLowerCase() === label.value);
+    const changes = evidence.changes.filter((row) => kinds.has(row.type) && (!label.value || row.label.toLowerCase() === label.value));
+    const url = new URL(location.pathname, location.origin);
+    for (const [key, control] of [['malware', label], ['indicator_type', kind], ['retention', view]]) {
+      if (control.value) url.searchParams.set(key, control.value);
+    }
+    url.hash = root.id + (search.value.trim() ? '?search=' + encodeURIComponent(search.value.trim()) : '');
+    const permalink = find('[data-observable-permalink]');
+    permalink.href = url.href;
+    permalink.hidden = false;
+    profileFor(selected, changes);
+    const pool = view.value ? changes.filter((row) => row.event === view.value) : selected;
+    const query = search.value.trim().toLowerCase().replaceAll('[.]', '.');
+    const matches = pool.filter((row) => {
+      if (kind.value && kinds.get(row.type) !== kind.value) return false;
+      if (!query) return true;
+      return [row.indicator, row.label, row.source].some((value) =>
+        String(value || '').toLowerCase().replaceAll('[.]', '.').includes(query));
+    });
+    const start = page * pageSize;
+    list.replaceChildren();
+    for (const row of matches.slice(start, start + pageSize)) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.textContent = row.indicator;
+      link.href = '#ioc=' + encodeURIComponent(row.indicator);
+      const top = document.createElement('div');
+      top.className = 'observable-result-top';
+      const type = document.createElement('span');
+      type.className = 'observable-type';
+      type.textContent = kinds.get(row.type) || row.type;
+      top.append(type, link);
+      const summary = document.createElement('div');
+      summary.className = 'observable-result-meta';
+      const sources = [...new Set(String(row.source || '').split(',').map(value => value.trim()).filter(Boolean))];
+      const providers = window.SwiftIOCCore?.sourceProviders({source: row.source}) || [];
+      const names = [...new Set(providers.map(provider => provider.label).filter(Boolean))];
+      const reporting = text(summary, 'span', sources.length
+        ? 'Reported by ' + (names.length ? names.join(', ') : sources.join(', '))
+        : 'Reporting source unavailable');
+      reporting.className = 'observable-source';
+      if (row.label) text(summary, 'span', 'Malware label: ' + row.label);
+      if (row.last_seen && Number.isFinite(Date.parse(row.last_seen))) {
+        const date = document.createElement('time');
+        date.dateTime = row.last_seen;
+        date.textContent = (row.event === 'Left' ? 'Last listed: ' : 'Last seen: ') +
+          new Date(row.last_seen).toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'});
+        summary.appendChild(date);
+      }
+      const action = document.createElement('a');
+      action.href = link.href;
+      action.className = 'observable-details';
+      action.textContent = 'View details';
+      action.setAttribute('aria-label', 'View details for ' + row.indicator);
+      item.append(top, summary, action);
+      if (row.label && !label.value) profileLink(item, row.label);
+      list.appendChild(item);
+    }
+    status.textContent = matches.length
+      ? 'Showing ' + (start + 1) + '–' + Math.min(start + pageSize, matches.length) + ' of ' + matches.length.toLocaleString() + (view.value ? ' retention changes' : ' retained indicators')
+      : 'No records match these filters.';
+    previous.disabled = page === 0;
+    next.disabled = start + pageSize >= matches.length;
+    pages.hidden = matches.length <= pageSize;
+  }
+
+  async function load() {
+    if (loading || rows) return;
+    loading = true;
+    retry.hidden = true;
+    status.textContent = 'Loading the published observable collection…';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch('collections/observables.jsonl', { signal: controller.signal });
+      if (!response.ok) throw new Error('Unavailable collection');
+      evidence = await json(evidenceFile);
+      const parsed = (await response.text()).split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line))
+        .filter((row) => kinds.has(row.type)).map((row) => {
+          const [name, feed] = evidence.labels[row.type + ':' + row.indicator] || ['', ''];
+          return { ...row, label: name, feed };
+        });
+      const labels = new Map();
+      for (const row of [...parsed, ...evidence.changes]) {
+        if (row.label) labels.set(row.label.toLowerCase(), row.label);
+      }
+      for (const [key, name] of [...labels].sort((a, b) => a[0].localeCompare(b[0]))) {
+        label.add(new Option(name, key));
+      }
+      if (location.hash === '#' + root.id || location.hash.startsWith('#' + root.id + '?')) {
+        const params = new URLSearchParams(location.search);
+        search.value = (new URLSearchParams(location.hash.split('?')[1] || '').get('search') || '').slice(0, 200);
+        const name = (params.get('malware') || '').slice(0, 200).toLowerCase();
+        if (name && !labels.has(name)) label.add(new Option(name + ' (absent in this publication)', name));
+        label.value = name;
+        for (const [key, control] of [['indicator_type', kind], ['retention', view]]) {
+          const value = params.get(key);
+          if ([...control.options].some((option) => option.value === value)) control.value = value;
+        }
+      }
+      rows = parsed;
+      render();
+    } catch {
+      status.textContent = 'The published collection could not be loaded.';
+      retry.hidden = false;
+    } finally { clearTimeout(timer); loading = false; }
+  }
+
+  for (const control of [label, kind, view]) control.addEventListener('change', () => { page = 0; render(); });
+  search.addEventListener('input', () => { page = 0; render(); });
+  clear.addEventListener('click', () => {
+    search.value = ''; label.value = ''; kind.value = ''; view.value = '';
+    page = 0; render(); search.focus();
+  });
+  previous.addEventListener('click', () => { page--; render(); });
+  next.addEventListener('click', () => { page++; render(); });
+  root.addEventListener('toggle', () => { if (root.open) load(); });
+  retry.addEventListener('click', load);
+  if (location.hash === '#observable-browser' || location.hash.startsWith('#observable-browser?')) root.open = true;
+})();
