@@ -4,6 +4,8 @@
   if (!root) return;
   const find = (selector) => root.querySelector(selector);
   const kind = find('[data-observable-kind]');
+  const search = find('[data-observable-search]');
+  const clear = find('[data-observable-clear]');
   const label = find('[data-observable-label]');
   const list = find('[data-observable-list]');
   const status = find('[data-observable-status]');
@@ -346,13 +348,19 @@
     for (const [key, control] of [['malware', label], ['indicator_type', kind], ['retention', view]]) {
       if (control.value) url.searchParams.set(key, control.value);
     }
-    url.hash = root.id;
+    url.hash = root.id + (search.value.trim() ? '?search=' + encodeURIComponent(search.value.trim()) : '');
     const permalink = find('[data-observable-permalink]');
     permalink.href = url.href;
     permalink.hidden = false;
     profileFor(selected, changes);
     const pool = view.value ? changes.filter((row) => row.event === view.value) : selected;
-    const matches = pool.filter((row) => !kind.value || kinds.get(row.type) === kind.value);
+    const query = search.value.trim().toLowerCase().replaceAll('[.]', '.');
+    const matches = pool.filter((row) => {
+      if (kind.value && kinds.get(row.type) !== kind.value) return false;
+      if (!query) return true;
+      return [row.indicator, row.label, row.source].some((value) =>
+        String(value || '').toLowerCase().replaceAll('[.]', '.').includes(query));
+    });
     const start = page * pageSize;
     list.replaceChildren();
     for (const row of matches.slice(start, start + pageSize)) {
@@ -423,8 +431,9 @@
       for (const [key, name] of [...labels].sort((a, b) => a[0].localeCompare(b[0]))) {
         label.add(new Option(name, key));
       }
-      if (location.hash === '#' + root.id) {
+      if (location.hash === '#' + root.id || location.hash.startsWith('#' + root.id + '?')) {
         const params = new URLSearchParams(location.search);
+        search.value = (new URLSearchParams(location.hash.split('?')[1] || '').get('search') || '').slice(0, 200);
         const name = (params.get('malware') || '').slice(0, 200).toLowerCase();
         if (name && !labels.has(name)) label.add(new Option(name + ' (absent in this publication)', name));
         label.value = name;
@@ -442,9 +451,14 @@
   }
 
   for (const control of [label, kind, view]) control.addEventListener('change', () => { page = 0; render(); });
+  search.addEventListener('input', () => { page = 0; render(); });
+  clear.addEventListener('click', () => {
+    search.value = ''; label.value = ''; kind.value = ''; view.value = '';
+    page = 0; render(); search.focus();
+  });
   previous.addEventListener('click', () => { page--; render(); });
   next.addEventListener('click', () => { page++; render(); });
   root.addEventListener('toggle', () => { if (root.open) load(); });
   retry.addEventListener('click', load);
-  if (location.hash === '#observable-browser') root.open = true;
+  if (location.hash === '#observable-browser' || location.hash.startsWith('#observable-browser?')) root.open = true;
 })();

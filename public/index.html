@@ -45,7 +45,7 @@
     <link rel="stylesheet" href="assets/styles.css?v=69" />
     <link rel="stylesheet" href="assets/today.css?v=53" />
     <link rel="stylesheet" href="assets/accessible-theme.css?v=16" />
-    <link rel="stylesheet" href="assets/dashboard-polish.css?v=1" />
+    <link rel="stylesheet" href="assets/dashboard-polish.css?v=2" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -418,6 +418,7 @@
         <section class="panel-body observable-browser">
           <p>Browse reports and select an item to see its sources and details. Malware names come from the reporting sources.</p>
           <div class="observable-fields">
+            <label class="observable-search">Search reports <input type="search" data-observable-search placeholder="IP address, domain, file hash, or malware name" autocomplete="off" spellcheck="false" maxlength="200" /></label>
             <label>Type of item <select data-observable-kind>
               <option value="">All supported types</option><option>IP addresses</option><option>Network ranges</option>
               <option>Domains</option><option>URLs</option><option>File hashes</option>
@@ -429,7 +430,7 @@
             </select></label>
           </div>
           <p class="discovery-scope">Labels come from MalwareBazaar signatures or a ThreatFox record whose context matches one of its tags. Other records remain searchable by type.</p>
-          <a data-observable-permalink hidden>Share these filters</a>
+          <div class="observable-filter-actions"><button type="button" class="button ghost" data-observable-clear>Clear filters</button><a data-observable-permalink hidden>Share these filters</a></div>
           <div data-malware-profile></div>
           <p data-observable-status role="status"></p>
           <button type="button" class="button ghost" data-observable-retry hidden>Retry loading indicators</button>
@@ -1100,7 +1101,7 @@
     <script defer src="assets/group-intel.js?v=51"></script>
     <script defer src="assets/activity-core.js?v=1"></script>
     <script defer src="assets/intel-brief.js?v=9"></script>
-    <script defer src="assets/observable-browser.js?v=13"></script>
+    <script defer src="assets/observable-browser.js?v=14"></script>
     <script defer src="assets/dashboard.js?v=78"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>

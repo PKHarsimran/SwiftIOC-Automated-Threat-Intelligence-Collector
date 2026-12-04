@@ -61,3 +61,11 @@ body[data-ioc-root] {
   .tool-disclosure > summary small { font-size: .8rem; }
   .disclosure-symbol { flex-basis: 2rem; width: 2rem; height: 2rem; }
 }
+
+/* Make the indicator browser easy to search and reset. */
+.observable-browser .observable-search { flex: 2 1 19rem; }
+.observable-browser .observable-search input { min-width: 0; width: 100%; min-height: 2.75rem; padding: .65rem .8rem; border: 1px solid #91a7b3; border-radius: .65rem; background: #111d2a; color: #fff; font: inherit; }
+.observable-browser .observable-search input::placeholder { color: #c4d3d7; opacity: 1; }
+.observable-filter-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; margin: .75rem 0; }
+.observable-filter-actions .button { min-height: 2.75rem; }
+.observable-filter-actions a { font-size: .9rem; }
