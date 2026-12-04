@@ -1,1086 +1,5 @@
 # Changelog
 
-## 2026-11-17T12:42:41Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 1400
-- blocklist_de_ssh: 4824
-- ci_army_list: 15000
-- cisa_kev: 1781
-- dshield_block: 20
-- et_compromised: 579
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 1761
-- ipsum_level5: 2802
-- malwarebazaar_recent: 1060
-- nist_nvd_recent: 1577
-- openphish_feed: 300
-- spamhaus_drop: 1736
-- sslbl_ja3: 97
-- threatfox_export_json: 3008
-- tor_exit_nodes: 1270
-- urlhaus_recent_urls: 719
-
-## 2026-11-17T23:17:46Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 1400
-- blocklist_de_ssh: 5025
-- ci_army_list: 15000
-- cisa_kev: 1782
-- dshield_block: 20
-- et_compromised: 581
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2064
-- ipsum_level5: 2802
-- malwarebazaar_recent: 992
-- nist_nvd_recent: 2200
-- openphish_feed: 300
-- spamhaus_drop: 1739
-- sslbl_ja3: 97
-- threatfox_export_json: 3039
-- tor_exit_nodes: 1278
-- urlhaus_recent_urls: 742
-
-## 2026-11-18T05:40:42Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 1774
-- blocklist_de_ssh: 5104
-- ci_army_list: 15000
-- cisa_kev: 1782
-- dshield_block: 20
-- et_compromised: 581
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2323
-- ipsum_level5: 3629
-- malwarebazaar_recent: 1039
-- nist_nvd_recent: 2600
-- openphish_feed: 300
-- spamhaus_drop: 1739
-- sslbl_ja3: 97
-- threatfox_export_json: 2934
-- tor_exit_nodes: 1280
-- urlhaus_recent_urls: 861
-
-## 2026-11-18T16:54:29Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 1774
-- blocklist_de_ssh: 5253
-- ci_army_list: 15000
-- cisa_kev: 1782
-- dshield_block: 20
-- et_compromised: 581
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 1810
-- ipsum_level5: 3629
-- malwarebazaar_recent: 1001
-- nist_nvd_recent: 2200
-- openphish_feed: 300
-- spamhaus_drop: 1747
-- sslbl_ja3: 97
-- threatfox_export_json: 2610
-- tor_exit_nodes: 1279
-- urlhaus_recent_urls: 1422
-
-## 2026-11-19T01:38:01Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 721
-- blocklist_de_ssh: 5723
-- ci_army_list: 15000
-- cisa_kev: 1786
-- dshield_block: 20
-- et_compromised: 588
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2182
-- ipsum_level5: 3629
-- malwarebazaar_recent: 1086
-- nist_nvd_recent: 2400
-- openphish_feed: 300
-- spamhaus_drop: 1747
-- sslbl_ja3: 97
-- threatfox_export_json: 2270
-- tor_exit_nodes: 1296
-- urlhaus_recent_urls: 1461
-
-## 2026-11-19T12:25:35Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 721
-- blocklist_de_ssh: 5777
-- ci_army_list: 15000
-- cisa_kev: 1786
-- dshield_block: 20
-- et_compromised: 588
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 1805
-- ipsum_level5: 2874
-- malwarebazaar_recent: 1166
-- nist_nvd_recent: 2000
-- openphish_feed: 300
-- spamhaus_drop: 1747
-- sslbl_ja3: 97
-- threatfox_export_json: 2430
-- tor_exit_nodes: 1299
-- urlhaus_recent_urls: 1630
-
-## 2026-11-19T22:52:34Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 721
-- blocklist_de_ssh: 5749
-- ci_army_list: 15000
-- cisa_kev: 1786
-- dshield_block: 20
-- et_compromised: 590
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 1851
-- ipsum_level5: 2874
-- malwarebazaar_recent: 1321
-- nist_nvd_recent: 2200
-- openphish_feed: 300
-- spamhaus_drop: 1747
-- sslbl_ja3: 97
-- threatfox_export_json: 2048
-- tor_exit_nodes: 1300
-- urlhaus_recent_urls: 1937
-
-## 2026-11-20T05:27:39Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 320
-- blocklist_de_ssh: 5703
-- ci_army_list: 15000
-- cisa_kev: 1786
-- dshield_block: 20
-- et_compromised: 590
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2279
-- ipsum_level5: 3151
-- malwarebazaar_recent: 1342
-- nist_nvd_recent: 2400
-- openphish_feed: 300
-- spamhaus_drop: 1747
-- sslbl_ja3: 97
-- threatfox_export_json: 2116
-- tor_exit_nodes: 1295
-- urlhaus_recent_urls: 1794
-
-## 2026-11-20T16:37:49Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 320
-- blocklist_de_ssh: 5696
-- ci_army_list: 15000
-- cisa_kev: 1786
-- dshield_block: 20
-- et_compromised: 590
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 1913
-- ipsum_level5: 3151
-- malwarebazaar_recent: 1385
-- nist_nvd_recent: 2600
-- openphish_feed: 300
-- spamhaus_drop: 1747
-- sslbl_ja3: 97
-- threatfox_export_json: 2021
-- tor_exit_nodes: 1306
-- urlhaus_recent_urls: 1740
-
-## 2026-11-21T01:02:14Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 465
-- blocklist_de_ssh: 5839
-- ci_army_list: 15000
-- cisa_kev: 1790
-- dshield_block: 20
-- et_compromised: 596
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2285
-- ipsum_level5: 3151
-- malwarebazaar_recent: 1278
-- nist_nvd_recent: 2600
-- openphish_feed: 300
-- spamhaus_drop: 1751
-- sslbl_ja3: 97
-- threatfox_export_json: 2083
-- tor_exit_nodes: 1305
-- urlhaus_recent_urls: 1755
-
-## 2026-11-21T12:00:16Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 465
-- blocklist_de_ssh: 5722
-- ci_army_list: 15000
-- cisa_kev: 1790
-- dshield_block: 20
-- et_compromised: 596
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 1335
-- ipsum_level5: 2855
-- malwarebazaar_recent: 1275
-- nist_nvd_recent: 3000
-- openphish_feed: 300
-- spamhaus_drop: 1751
-- sslbl_ja3: 97
-- threatfox_export_json: 2688
-- tor_exit_nodes: 1298
-- urlhaus_recent_urls: 2017
-
-## 2026-11-21T19:02:56Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 465
-- blocklist_de_ssh: 5696
-- ci_army_list: 15000
-- cisa_kev: 1790
-- dshield_block: 20
-- et_compromised: 596
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 1921
-- ipsum_level5: 2855
-- malwarebazaar_recent: 1178
-- nist_nvd_recent: 2400
-- openphish_feed: 300
-- spamhaus_drop: 1752
-- sslbl_ja3: 97
-- threatfox_export_json: 2817
-- tor_exit_nodes: 1292
-- urlhaus_recent_urls: 2028
-
-## 2026-11-22T00:03:28Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 886
-- blocklist_de_ssh: 5365
-- ci_army_list: 15000
-- cisa_kev: 1790
-- dshield_block: 20
-- et_compromised: 596
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2305
-- ipsum_level5: 2855
-- malwarebazaar_recent: 1168
-- nist_nvd_recent: 2139
-- openphish_feed: 300
-- spamhaus_drop: 1752
-- sslbl_ja3: 97
-- threatfox_export_json: 3057
-- tor_exit_nodes: 1264
-- urlhaus_recent_urls: 1948
-
-## 2026-11-22T12:13:29Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 886
-- blocklist_de_ssh: 4681
-- ci_army_list: 15000
-- cisa_kev: 1790
-- dshield_block: 20
-- et_compromised: 596
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 1772
-- ipsum_level5: 3261
-- malwarebazaar_recent: 1344
-- nist_nvd_recent: 1824
-- openphish_feed: 300
-- spamhaus_drop: 1752
-- sslbl_ja3: 97
-- threatfox_export_json: 0
-- tor_exit_nodes: 1252
-- urlhaus_recent_urls: 1932
-
-## 2026-11-22T21:27:59Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 886
-- blocklist_de_ssh: 4716
-- ci_army_list: 15000
-- cisa_kev: 1790
-- dshield_block: 20
-- et_compromised: 596
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 1831
-- ipsum_level5: 3261
-- malwarebazaar_recent: 1335
-- nist_nvd_recent: 787
-- openphish_feed: 300
-- spamhaus_drop: 1752
-- sslbl_ja3: 97
-- threatfox_export_json: 0
-- tor_exit_nodes: 1254
-- urlhaus_recent_urls: 1627
-
-## 2026-11-23T05:23:47Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 611
-- blocklist_de_ssh: 4794
-- ci_army_list: 15000
-- cisa_kev: 1790
-- dshield_block: 20
-- et_compromised: 596
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2223
-- ipsum_level5: 2609
-- malwarebazaar_recent: 1452
-- nist_nvd_recent: 745
-- openphish_feed: 300
-- spamhaus_drop: 1752
-- sslbl_ja3: 97
-- threatfox_export_json: 0
-- tor_exit_nodes: 1250
-- urlhaus_recent_urls: 1720
-
-## 2026-11-23T19:45:28Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 611
-- blocklist_de_ssh: 4763
-- ci_army_list: 15000
-- cisa_kev: 1790
-- dshield_block: 20
-- et_compromised: 596
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2828
-- ipsum_level5: 2609
-- malwarebazaar_recent: 1499
-- nist_nvd_recent: 2178
-- openphish_feed: 300
-- spamhaus_drop: 1752
-- sslbl_ja3: 97
-- threatfox_export_json: 5559
-- tor_exit_nodes: 1253
-- urlhaus_recent_urls: 856
-
-## 2026-11-24T04:33:47Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 977
-- blocklist_de_ssh: 4314
-- ci_army_list: 15000
-- cisa_kev: 1792
-- dshield_block: 20
-- et_compromised: 569
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 3149
-- ipsum_level5: 2398
-- malwarebazaar_recent: 1331
-- nist_nvd_recent: 2598
-- openphish_feed: 300
-- spamhaus_drop: 1752
-- sslbl_ja3: 97
-- threatfox_export_json: 8373
-- tor_exit_nodes: 1251
-- urlhaus_recent_urls: 1053
-
-## 2026-11-24T19:17:26Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 977
-- blocklist_de_ssh: 4797
-- ci_army_list: 15000
-- cisa_kev: 1795
-- dshield_block: 20
-- et_compromised: 569
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2814
-- ipsum_level5: 2398
-- malwarebazaar_recent: 1670
-- nist_nvd_recent: 3000
-- openphish_feed: 300
-- spamhaus_drop: 1737
-- sslbl_ja3: 97
-- threatfox_export_json: 7882
-- tor_exit_nodes: 1251
-- urlhaus_recent_urls: 886
-
-## 2026-11-25T03:18:46Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 460
-- blocklist_de_ssh: 4899
-- ci_army_list: 15000
-- cisa_kev: 1795
-- dshield_block: 20
-- et_compromised: 575
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 3282
-- ipsum_level5: 2966
-- malwarebazaar_recent: 1503
-- nist_nvd_recent: 2000
-- openphish_feed: 300
-- spamhaus_drop: 1737
-- sslbl_ja3: 97
-- threatfox_export_json: 7812
-- tor_exit_nodes: 1253
-- urlhaus_recent_urls: 757
-
-## 2026-11-25T13:49:33Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 460
-- blocklist_de_ssh: 4814
-- ci_army_list: 15000
-- cisa_kev: 1795
-- dshield_block: 20
-- et_compromised: 575
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2124
-- ipsum_level5: 2966
-- malwarebazaar_recent: 1495
-- nist_nvd_recent: 2800
-- openphish_feed: 300
-- spamhaus_drop: 1737
-- sslbl_ja3: 97
-- threatfox_export_json: 8042
-- tor_exit_nodes: 1255
-- urlhaus_recent_urls: 757
-
-## 2026-11-25T23:57:36Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 460
-- blocklist_de_ssh: 4672
-- ci_army_list: 15000
-- cisa_kev: 1805
-- dshield_block: 20
-- et_compromised: 568
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2299
-- ipsum_level5: 2966
-- malwarebazaar_recent: 1545
-- nist_nvd_recent: 2400
-- openphish_feed: 300
-- spamhaus_drop: 1737
-- sslbl_ja3: 97
-- threatfox_export_json: 0
-- tor_exit_nodes: 1255
-- urlhaus_recent_urls: 808
-
-## 2026-11-26T07:07:20Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 472
-- blocklist_de_ssh: 4608
-- ci_army_list: 15000
-- cisa_kev: 1805
-- dshield_block: 20
-- et_compromised: 568
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2705
-- ipsum_level5: 3000
-- malwarebazaar_recent: 1511
-- nist_nvd_recent: 3443
-- openphish_feed: 300
-- spamhaus_drop: 1737
-- sslbl_ja3: 97
-- threatfox_export_json: 0
-- tor_exit_nodes: 1256
-- urlhaus_recent_urls: 782
-
-## 2026-11-26T18:03:23Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 472
-- blocklist_de_ssh: 4538
-- ci_army_list: 15000
-- cisa_kev: 1805
-- dshield_block: 20
-- et_compromised: 568
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2345
-- ipsum_level5: 3000
-- malwarebazaar_recent: 1124
-- nist_nvd_recent: 2200
-- openphish_feed: 300
-- spamhaus_drop: 1737
-- sslbl_ja3: 97
-- threatfox_export_json: 4040
-- tor_exit_nodes: 1261
-- urlhaus_recent_urls: 876
-
-## 2026-11-27T02:36:41Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 951
-- blocklist_de_ssh: 4457
-- ci_army_list: 15000
-- cisa_kev: 1805
-- dshield_block: 20
-- et_compromised: 578
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2735
-- ipsum_level5: 2990
-- malwarebazaar_recent: 1064
-- nist_nvd_recent: 2274
-- openphish_feed: 300
-- spamhaus_drop: 1737
-- sslbl_ja3: 97
-- threatfox_export_json: 4141
-- tor_exit_nodes: 1264
-- urlhaus_recent_urls: 693
-
-## 2026-11-27T13:25:27Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 951
-- blocklist_de_ssh: 4395
-- ci_army_list: 15000
-- cisa_kev: 1805
-- dshield_block: 20
-- et_compromised: 578
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2195
-- ipsum_level5: 2990
-- malwarebazaar_recent: 1035
-- nist_nvd_recent: 2221
-- openphish_feed: 300
-- spamhaus_drop: 1737
-- sslbl_ja3: 97
-- threatfox_export_json: 4432
-- tor_exit_nodes: 1264
-- urlhaus_recent_urls: 1161
-
-## 2026-11-27T23:52:49Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 951
-- blocklist_de_ssh: 4337
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2136
-- ipsum_level5: 2990
-- malwarebazaar_recent: 871
-- nist_nvd_recent: 1452
-- openphish_feed: 300
-- spamhaus_drop: 1737
-- sslbl_ja3: 97
-- threatfox_export_json: 3853
-- tor_exit_nodes: 1264
-- urlhaus_recent_urls: 1214
-
-## 2026-11-28T05:59:16Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 1283
-- blocklist_de_ssh: 4228
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2617
-- ipsum_level5: 3084
-- malwarebazaar_recent: 910
-- nist_nvd_recent: 1398
-- openphish_feed: 300
-- spamhaus_drop: 1737
-- sslbl_ja3: 97
-- threatfox_export_json: 3981
-- tor_exit_nodes: 1263
-- urlhaus_recent_urls: 1354
-
-## 2026-11-28T16:34:17Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 1283
-- blocklist_de_ssh: 4159
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2340
-- ipsum_level5: 3084
-- malwarebazaar_recent: 842
-- nist_nvd_recent: 972
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 3420
-- tor_exit_nodes: 1263
-- urlhaus_recent_urls: 1581
-
-## 2026-11-29T01:00:53Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 509
-- blocklist_de_ssh: 4179
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2829
-- ipsum_level5: 3084
-- malwarebazaar_recent: 907
-- nist_nvd_recent: 805
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 3564
-- tor_exit_nodes: 1262
-- urlhaus_recent_urls: 2720
-
-## 2026-11-29T12:53:43Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 509
-- blocklist_de_ssh: 4206
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2446
-- ipsum_level5: 2495
-- malwarebazaar_recent: 698
-- nist_nvd_recent: 720
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 4223
-- tor_exit_nodes: 1262
-- urlhaus_recent_urls: 2410
-
-## 2026-11-29T17:48:27Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 509
-- blocklist_de_ssh: 4235
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2457
-- ipsum_level5: 2495
-- malwarebazaar_recent: 695
-- nist_nvd_recent: 337
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 4214
-- tor_exit_nodes: 1261
-- urlhaus_recent_urls: 2413
-
-## 2026-11-29T18:05:28Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 509
-- blocklist_de_ssh: 4231
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2466
-- ipsum_level5: 2495
-- malwarebazaar_recent: 691
-- nist_nvd_recent: 337
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 4203
-- tor_exit_nodes: 1261
-- urlhaus_recent_urls: 2413
-
-## 2026-11-29T18:51:21Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 509
-- blocklist_de_ssh: 4259
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2465
-- ipsum_level5: 2495
-- malwarebazaar_recent: 720
-- nist_nvd_recent: 336
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 4226
-- tor_exit_nodes: 1260
-- urlhaus_recent_urls: 2388
-
-## 2026-11-29T19:52:48Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 509
-- blocklist_de_ssh: 4256
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2445
-- ipsum_level5: 2495
-- malwarebazaar_recent: 729
-- nist_nvd_recent: 336
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 4243
-- tor_exit_nodes: 1261
-- urlhaus_recent_urls: 2403
-
-## 2026-11-29T19:56:47Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 509
-- blocklist_de_ssh: 4256
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2448
-- ipsum_level5: 2495
-- malwarebazaar_recent: 725
-- nist_nvd_recent: 336
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 4245
-- tor_exit_nodes: 1261
-- urlhaus_recent_urls: 2403
-
-## 2026-11-29T20:21:16Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 509
-- blocklist_de_ssh: 4257
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2445
-- ipsum_level5: 2495
-- malwarebazaar_recent: 729
-- nist_nvd_recent: 327
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 4227
-- tor_exit_nodes: 1261
-- urlhaus_recent_urls: 2400
-
-## 2026-11-29T21:41:56Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 509
-- blocklist_de_ssh: 4259
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2431
-- ipsum_level5: 2495
-- malwarebazaar_recent: 746
-- nist_nvd_recent: 323
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 4087
-- tor_exit_nodes: 1259
-- urlhaus_recent_urls: 2414
-
-## 2026-11-29T22:26:23Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 509
-- blocklist_de_ssh: 4234
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2433
-- ipsum_level5: 2495
-- malwarebazaar_recent: 747
-- nist_nvd_recent: 326
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 4095
-- tor_exit_nodes: 1259
-- urlhaus_recent_urls: 2421
-
-## 2026-11-30T01:58:07Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 929
-- blocklist_de_ssh: 4259
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2883
-- ipsum_level5: 2495
-- malwarebazaar_recent: 718
-- nist_nvd_recent: 365
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 4005
-- tor_exit_nodes: 1259
-- urlhaus_recent_urls: 2204
-
-## 2026-11-30T02:28:38Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 929
-- blocklist_de_ssh: 4251
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2901
-- ipsum_level5: 2682
-- malwarebazaar_recent: 727
-- nist_nvd_recent: 357
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 4002
-- tor_exit_nodes: 1259
-- urlhaus_recent_urls: 2220
-
-## 2026-11-30T02:38:39Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 929
-- blocklist_de_ssh: 4259
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2907
-- ipsum_level5: 2682
-- malwarebazaar_recent: 734
-- nist_nvd_recent: 357
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 4001
-- tor_exit_nodes: 1259
-- urlhaus_recent_urls: 2226
-
-## 2026-11-30T02:47:51Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 929
-- blocklist_de_ssh: 4259
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2912
-- ipsum_level5: 2682
-- malwarebazaar_recent: 738
-- nist_nvd_recent: 357
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 4000
-- tor_exit_nodes: 1259
-- urlhaus_recent_urls: 2224
-
-## 2026-11-30T05:51:04Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 929
-- blocklist_de_ssh: 4258
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2920
-- ipsum_level5: 2682
-- malwarebazaar_recent: 708
-- nist_nvd_recent: 437
-- openphish_feed: 300
-- spamhaus_drop: 1727
-- sslbl_ja3: 97
-- threatfox_export_json: 3945
-- tor_exit_nodes: 1257
-- urlhaus_recent_urls: 2183
-
-## 2026-11-30T12:43:15Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 929
-- blocklist_de_ssh: 4240
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2303
-- ipsum_level5: 2682
-- malwarebazaar_recent: 673
-- nist_nvd_recent: 610
-- openphish_feed: 300
-- spamhaus_drop: 1726
-- sslbl_ja3: 97
-- threatfox_export_json: 4056
-- tor_exit_nodes: 1256
-- urlhaus_recent_urls: 1595
-
-## 2026-11-30T13:42:21Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 929
-- blocklist_de_ssh: 4250
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2306
-- ipsum_level5: 2682
-- malwarebazaar_recent: 675
-- nist_nvd_recent: 636
-- openphish_feed: 300
-- spamhaus_drop: 1726
-- sslbl_ja3: 97
-- threatfox_export_json: 4007
-- tor_exit_nodes: 1255
-- urlhaus_recent_urls: 1206
-
-## 2026-11-30T13:52:34Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 929
-- blocklist_de_ssh: 4260
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2300
-- ipsum_level5: 2682
-- malwarebazaar_recent: 675
-- nist_nvd_recent: 637
-- openphish_feed: 300
-- spamhaus_drop: 1726
-- sslbl_ja3: 97
-- threatfox_export_json: 4009
-- tor_exit_nodes: 1257
-- urlhaus_recent_urls: 1208
-
 ## 2026-11-30T14:52:30Z
 
 Total indicators: **10000**
@@ -1149,3 +68,1084 @@ Total indicators: **10000**
 - threatfox_export_json: 4554
 - tor_exit_nodes: 1259
 - urlhaus_recent_urls: 1945
+
+## 2026-12-01T13:54:42Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 463
+- blocklist_de_ssh: 4414
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 586
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2339
+- ipsum_level5: 2454
+- malwarebazaar_recent: 919
+- nist_nvd_recent: 3539
+- openphish_feed: 300
+- spamhaus_drop: 1755
+- sslbl_ja3: 97
+- threatfox_export_json: 3229
+- tor_exit_nodes: 1265
+- urlhaus_recent_urls: 3342
+
+## 2026-12-01T16:45:00Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 463
+- blocklist_de_ssh: 4436
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 586
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2341
+- ipsum_level5: 2454
+- malwarebazaar_recent: 972
+- nist_nvd_recent: 3759
+- openphish_feed: 300
+- spamhaus_drop: 1756
+- sslbl_ja3: 97
+- threatfox_export_json: 3489
+- tor_exit_nodes: 1265
+- urlhaus_recent_urls: 3511
+
+## 2026-12-01T16:48:49Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 463
+- blocklist_de_ssh: 4436
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 586
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2340
+- ipsum_level5: 2454
+- malwarebazaar_recent: 970
+- nist_nvd_recent: 3760
+- openphish_feed: 300
+- spamhaus_drop: 1756
+- sslbl_ja3: 97
+- threatfox_export_json: 3489
+- tor_exit_nodes: 1265
+- urlhaus_recent_urls: 3551
+
+## 2026-12-01T16:59:16Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 463
+- blocklist_de_ssh: 4436
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 586
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2332
+- ipsum_level5: 2454
+- malwarebazaar_recent: 972
+- nist_nvd_recent: 3770
+- openphish_feed: 300
+- spamhaus_drop: 1756
+- sslbl_ja3: 97
+- threatfox_export_json: 3489
+- tor_exit_nodes: 1265
+- urlhaus_recent_urls: 3549
+
+## 2026-12-01T17:03:31Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 463
+- blocklist_de_ssh: 4436
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 586
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2331
+- ipsum_level5: 2454
+- malwarebazaar_recent: 972
+- nist_nvd_recent: 3778
+- openphish_feed: 300
+- spamhaus_drop: 1756
+- sslbl_ja3: 97
+- threatfox_export_json: 3490
+- tor_exit_nodes: 1265
+- urlhaus_recent_urls: 3549
+
+## 2026-12-01T17:09:10Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 463
+- blocklist_de_ssh: 4436
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 586
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2334
+- ipsum_level5: 2454
+- malwarebazaar_recent: 970
+- nist_nvd_recent: 3778
+- openphish_feed: 300
+- spamhaus_drop: 1756
+- sslbl_ja3: 97
+- threatfox_export_json: 3490
+- tor_exit_nodes: 1265
+- urlhaus_recent_urls: 3531
+
+## 2026-12-01T17:17:19Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 463
+- blocklist_de_ssh: 4436
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 586
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2335
+- ipsum_level5: 2454
+- malwarebazaar_recent: 971
+- nist_nvd_recent: 3778
+- openphish_feed: 300
+- spamhaus_drop: 1756
+- sslbl_ja3: 97
+- threatfox_export_json: 3490
+- tor_exit_nodes: 1265
+- urlhaus_recent_urls: 3531
+
+## 2026-12-01T17:20:41Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 463
+- blocklist_de_ssh: 4436
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 586
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2335
+- ipsum_level5: 2454
+- malwarebazaar_recent: 971
+- nist_nvd_recent: 3871
+- openphish_feed: 300
+- spamhaus_drop: 1756
+- sslbl_ja3: 97
+- threatfox_export_json: 3491
+- tor_exit_nodes: 1265
+- urlhaus_recent_urls: 3531
+
+## 2026-12-01T17:26:30Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 463
+- blocklist_de_ssh: 4453
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 586
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2335
+- ipsum_level5: 2454
+- malwarebazaar_recent: 970
+- nist_nvd_recent: 3871
+- openphish_feed: 300
+- spamhaus_drop: 1756
+- sslbl_ja3: 97
+- threatfox_export_json: 3518
+- tor_exit_nodes: 1265
+- urlhaus_recent_urls: 3522
+
+## 2026-12-02T13:29:06Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 828
+- blocklist_de_ssh: 4349
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 577
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2199
+- ipsum_level5: 2592
+- malwarebazaar_recent: 1144
+- nist_nvd_recent: 4802
+- openphish_feed: 300
+- spamhaus_drop: 1756
+- sslbl_ja3: 97
+- threatfox_export_json: 4259
+- tor_exit_nodes: 1273
+- urlhaus_recent_urls: 3333
+
+## 2026-12-03T00:34:06Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4203
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2587
+- ipsum_level5: 2592
+- malwarebazaar_recent: 1489
+- nist_nvd_recent: 3850
+- openphish_feed: 300
+- spamhaus_drop: 1758
+- sslbl_ja3: 97
+- threatfox_export_json: 4923
+- tor_exit_nodes: 1276
+- urlhaus_recent_urls: 1879
+
+## 2026-12-03T13:27:43Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4199
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2056
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1504
+- nist_nvd_recent: 4498
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4946
+- tor_exit_nodes: 1280
+- urlhaus_recent_urls: 2057
+
+## 2026-12-03T13:38:06Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4195
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2055
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1504
+- nist_nvd_recent: 4486
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4953
+- tor_exit_nodes: 1280
+- urlhaus_recent_urls: 2088
+
+## 2026-12-03T13:53:59Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4190
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2056
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1499
+- nist_nvd_recent: 4487
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4952
+- tor_exit_nodes: 1280
+- urlhaus_recent_urls: 2088
+
+## 2026-12-03T13:56:35Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4190
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2057
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1498
+- nist_nvd_recent: 4487
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4952
+- tor_exit_nodes: 1280
+- urlhaus_recent_urls: 2085
+
+## 2026-12-03T14:09:38Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4188
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2055
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1496
+- nist_nvd_recent: 4489
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4961
+- tor_exit_nodes: 1280
+- urlhaus_recent_urls: 2111
+
+## 2026-12-03T14:14:06Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4182
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2054
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1496
+- nist_nvd_recent: 4489
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4962
+- tor_exit_nodes: 1280
+- urlhaus_recent_urls: 2111
+
+## 2026-12-03T14:21:20Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4182
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2056
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1495
+- nist_nvd_recent: 4446
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4962
+- tor_exit_nodes: 1280
+- urlhaus_recent_urls: 2112
+
+## 2026-12-03T14:42:45Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4187
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2053
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1491
+- nist_nvd_recent: 4452
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4816
+- tor_exit_nodes: 1280
+- urlhaus_recent_urls: 2110
+
+## 2026-12-03T14:48:48Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4186
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2048
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1491
+- nist_nvd_recent: 4464
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4817
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2114
+
+## 2026-12-03T14:53:38Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4186
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2049
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1491
+- nist_nvd_recent: 4464
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4817
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2106
+
+## 2026-12-03T14:58:35Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4185
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2047
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1491
+- nist_nvd_recent: 4471
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4810
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2107
+
+## 2026-12-03T15:53:23Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4180
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2059
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1518
+- nist_nvd_recent: 4458
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4759
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2138
+
+## 2026-12-03T16:02:34Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4185
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2059
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1492
+- nist_nvd_recent: 4471
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4793
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2143
+
+## 2026-12-03T16:27:57Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4194
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2051
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1511
+- nist_nvd_recent: 4399
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4777
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2156
+
+## 2026-12-03T16:44:22Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4211
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2041
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1513
+- nist_nvd_recent: 4492
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4753
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2123
+
+## 2026-12-03T16:54:00Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4211
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2044
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1512
+- nist_nvd_recent: 4479
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4758
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2160
+
+## 2026-12-03T17:45:55Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4192
+- ci_army_list: 15000
+- cisa_kev: 1810
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2048
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1526
+- nist_nvd_recent: 4442
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4725
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2220
+
+## 2026-12-03T18:47:15Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4181
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2046
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1528
+- nist_nvd_recent: 4397
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4511
+- tor_exit_nodes: 1282
+- urlhaus_recent_urls: 2134
+
+## 2026-12-03T18:51:32Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4181
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2046
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1532
+- nist_nvd_recent: 4391
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4512
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2101
+
+## 2026-12-03T19:30:57Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4190
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2046
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1537
+- nist_nvd_recent: 4475
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4502
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2060
+
+## 2026-12-03T20:00:14Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4188
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2042
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1541
+- nist_nvd_recent: 4490
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4466
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2068
+
+## 2026-12-03T20:03:48Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4188
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2038
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1540
+- nist_nvd_recent: 4495
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4465
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2067
+
+## 2026-12-03T20:10:59Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4191
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2035
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1537
+- nist_nvd_recent: 4503
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4463
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2066
+
+## 2026-12-03T20:15:56Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4191
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2035
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1536
+- nist_nvd_recent: 4499
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4463
+- tor_exit_nodes: 1281
+- urlhaus_recent_urls: 2066
+
+## 2026-12-03T21:19:16Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4194
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2013
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1677
+- nist_nvd_recent: 4149
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4623
+- tor_exit_nodes: 1282
+- urlhaus_recent_urls: 2096
+
+## 2026-12-03T21:47:03Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4201
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2011
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1677
+- nist_nvd_recent: 4213
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4614
+- tor_exit_nodes: 1282
+- urlhaus_recent_urls: 2108
+
+## 2026-12-03T21:58:38Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4201
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2010
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1677
+- nist_nvd_recent: 4215
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4625
+- tor_exit_nodes: 1282
+- urlhaus_recent_urls: 2115
+
+## 2026-12-03T22:02:56Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4201
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 618
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2011
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1675
+- nist_nvd_recent: 4216
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4622
+- tor_exit_nodes: 1282
+- urlhaus_recent_urls: 2111
+
+## 2026-12-03T23:28:16Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4172
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 622
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2003
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1670
+- nist_nvd_recent: 4178
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4620
+- tor_exit_nodes: 1282
+- urlhaus_recent_urls: 2138
+
+## 2026-12-03T23:38:31Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 1220
+- blocklist_de_ssh: 4167
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 622
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2003
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1671
+- nist_nvd_recent: 4177
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4599
+- tor_exit_nodes: 1282
+- urlhaus_recent_urls: 2139
+
+## 2026-12-04T00:41:43Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 726
+- blocklist_de_ssh: 4162
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 622
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2485
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1669
+- nist_nvd_recent: 4221
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4603
+- tor_exit_nodes: 1284
+- urlhaus_recent_urls: 2051
+
+## 2026-12-04T00:48:55Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 726
+- blocklist_de_ssh: 4158
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 622
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2484
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1673
+- nist_nvd_recent: 4221
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4597
+- tor_exit_nodes: 1284
+- urlhaus_recent_urls: 2020
+
+## 2026-12-04T01:34:55Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 726
+- blocklist_de_ssh: 4171
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 622
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2485
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1678
+- nist_nvd_recent: 4222
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4588
+- tor_exit_nodes: 1284
+- urlhaus_recent_urls: 1970
+
+## 2026-12-04T01:43:43Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 726
+- blocklist_de_ssh: 4171
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 622
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2482
+- ipsum_level5: 2764
+- malwarebazaar_recent: 1704
+- nist_nvd_recent: 4222
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4583
+- tor_exit_nodes: 1284
+- urlhaus_recent_urls: 1975
+
+## 2026-12-04T03:03:21Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 726
+- blocklist_de_ssh: 4151
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 622
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2458
+- ipsum_level5: 2436
+- malwarebazaar_recent: 1729
+- nist_nvd_recent: 4306
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 4506
+- tor_exit_nodes: 1285
+- urlhaus_recent_urls: 2033
+
+## 2026-12-04T10:05:10Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 726
+- blocklist_de_ssh: 4162
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 622
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2395
+- ipsum_level5: 2436
+- malwarebazaar_recent: 2620
+- nist_nvd_recent: 4339
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 6215
+- tor_exit_nodes: 1287
+- urlhaus_recent_urls: 3865

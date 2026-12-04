@@ -389,6 +389,11 @@ def main() -> int:
 
     write_observable_evidence(out_dir, rows, previous_rows, fresh_sources, run_ts,
                               previous_generated_at if baseline_available else None)
+    retained_keys = {row.key() for row in rows}
+    write_json_document(out_dir / "collections/source-observations.json", {
+        "generated_at": run_ts, "items": [r for r in stats.get("observations", [])
+                                         if (r["type"], r["indicator"]) in retained_keys],
+    })
     collection_counts = write_collections(out_dir / "collections", rows, generated_at=run_ts)
     detection_manifest = write_detection_pack(
         out_dir / "detections", high_conf, generated_at=run_ts

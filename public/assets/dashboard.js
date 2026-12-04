@@ -2371,36 +2371,63 @@
       detailCell.colSpan = 6;
       const details = document.createElement('div');
       details.className = 'preview-row-detail';
-      details.appendChild(
-        detailField(
-          'All sources',
-          row.sourceList?.length ? row.sourceList.join(', ') : row.source
-        )
-      );
-      details.appendChild(detailField('First seen', row.firstSeenDisplay));
-      details.appendChild(detailField('Last seen', row.lastSeenDisplay));
-      details.appendChild(
-        detailField(
-          'Tags / context',
-          [row.tags?.join(', '), row.context, row.tlp ? 'TLP:' + row.tlp : '']
-            .filter(Boolean)
-            .join(' · ')
-        )
-      );
+      const overview = document.createElement('div');
+      overview.className = 'preview-detail-overview';
+      const sources = document.createElement('div');
+      sources.className = 'preview-detail-sources';
+      const sourceTitle = document.createElement('h4');
+      sourceTitle.textContent = 'Reported by';
+      sources.appendChild(sourceTitle);
+      const sourceNames = row.sourceList?.length ? row.sourceList : (row.source || '').split(',').filter(Boolean);
+      const sourceList = document.createElement('ul');
+      sourceList.className = 'preview-source-list';
+      sourceNames.forEach((name) => {
+        const item = document.createElement('li');
+        item.textContent = name.trim();
+        sourceList.appendChild(item);
+      });
+      if (sourceNames.length) sources.appendChild(sourceList);
+      else sources.appendChild(document.createTextNode('Source unavailable'));
+      const dates = document.createElement('div');
+      dates.className = 'preview-detail-dates';
+      dates.append(detailField('First seen', row.firstSeenDisplay), detailField('Last seen', row.lastSeenDisplay));
+      overview.append(sources, dates);
+      const context = document.createElement('div');
+      context.className = 'preview-detail-context';
+      const contextTitle = document.createElement('h4');
+      contextTitle.textContent = 'What was reported';
+      context.appendChild(contextTitle);
+      const contextText = document.createElement('p');
+      contextText.textContent = row.context || 'No extra description was supplied.';
+      context.appendChild(contextText);
+      if (row.tags?.length) {
+        const tagText = document.createElement('p');
+        tagText.className = 'preview-detail-tags';
+        tagText.textContent = 'Labels: ' + row.tags.join(', ');
+        context.appendChild(tagText);
+      }
+      const scoreDetails = document.createElement('details');
+      scoreDetails.className = 'preview-score-detail';
+      const scoreSummary = document.createElement('summary');
+      scoreSummary.textContent = 'How the score is calculated';
       const rationale = document.createElement('p');
       rationale.className = 'score-explanation';
       rationale.textContent = explainScore(row);
-      details.appendChild(rationale);
+      scoreDetails.append(scoreSummary, rationale);
       const reportingUrl = safeHttpUrl(row.reference);
+      const footer = document.createElement('div');
+      footer.className = 'preview-detail-footer';
+      footer.appendChild(scoreDetails);
       if (reportingUrl) {
         const reference = document.createElement('a');
-        reference.className = 'button ghost';
+        reference.className = 'preview-source-link';
         reference.href = reportingUrl;
         reference.target = '_blank';
         reference.rel = 'noopener noreferrer';
-        reference.textContent = 'View reporting source';
-        details.appendChild(reference);
+        reference.textContent = 'View reporting source ↗';
+        footer.appendChild(reference);
       }
+      details.append(overview, context, footer);
       detailCell.appendChild(details);
       detailRow.appendChild(detailCell);
       toggle.addEventListener('click', () => {
@@ -2985,10 +3012,10 @@
       || !groupStatus || !views.length || layoutButtons.length !== 2
       || !exportPack || !filterChips || !insights || !drawer) return;
     const viewHelp = {
-      exploited: 'CISA KEV records, newest catalog additions first. Known exploitation does not establish a current attack.',
-      'group-linked': 'CVEs reported by ransomware.live as associated with one or more tracked groups. Associations do not prove current exploitation or local exposure.',
+      exploited: 'Security flaws on the US CISA list that attackers have used, newest additions first.',
+      'group-linked': 'Security flaws reported by ransomware.live as linked to one or more groups.',
       ransomware: 'CISA KEV records explicitly marked Known for ransomware campaign use. Unknown and unreported values do not qualify.',
-      priority: 'Known exploitation first, then reported exploitation, then other CVEs.',
+      priority: 'Security flaws used by attackers appear first, followed by other reports.',
       kev30: 'Added to CISA KEV in the past 30 days, newest first. Catalog addition is not the date an attack occurred.',
       published7: 'NVD publication dates in the past 7 days, newest first. A newly published CVE is not necessarily exploited.',
       updated7: 'NVD record modifications in the past 7 days, newest first. An edit does not establish a new vulnerability or new exploitation.',
@@ -3000,7 +3027,6 @@
     const pageLabel = qs('[data-vulnerability-page]', root);
     const download = qs('[data-vulnerability-download]', root);
     download.href = resolveIocUrl('collections/vulnerabilities.json');
-    qs('[data-observables-download]', root).href = resolveIocUrl('collections/observables.jsonl');
     const labels = {
       known_exploited: 'CISA KEV · known exploited',
       reported_exploitation: 'Exploitation reported · KEV evidence unavailable',
@@ -3226,7 +3252,7 @@
         section.appendChild(chips);
         addText(section, 'p', 'These groups are linked to this CVE in ransomware.live reporting. Current use and local exposure require separate evidence.');
         addText(section, 'a', 'View CVE on evidence map').href = groupMapUrl(record);
-        window.SwiftIOCObservableEvidence?.cveChanges(section, item.cve_id);
+        window.SwiftIOCObservableEvidence?.cveChanges(section, item.cve_id, true, false);
       }
       const events = dashboardCore.vulnerabilityTimeline(item, record, observationsFor(record));
       heading.textContent = 'Evidence timeline · ' + events.length + (events.length === 1 ? ' event' : ' events');
@@ -3277,6 +3303,7 @@
         addText(drawerBody, 'h4', 'CISA required action');
         addText(drawerBody, 'p', kev.required_action);
       }
+      window.SwiftIOCObservableEvidence?.cveChanges(drawerBody, item.cve_id, false);
       const history = document.createElement('details');
       const heading = addText(history, 'summary', 'Evidence timeline');
       const timeline = document.createElement('ol');
@@ -3771,20 +3798,18 @@
         : 'No leads match this lens. Try another lens or broaden the preview filters below.';
       status.textContent = feedFailed ? 'Feed unavailable · evidence export paused' :
         `${snapshot.findings.length} of ${snapshot.total} matching leads · ${snapshot.sampleSize} indicators in the filtered sample${isCacheOrigin(origin) ? ' · cached snapshot' : ''}`;
-      snapshot.findings.forEach((finding, index) => {
+      snapshot.findings.forEach((finding) => {
         const row = finding.row;
         const card = document.createElement('article');
         card.className = 'discovery-card';
         const top = document.createElement('div');
         top.className = 'discovery-card-top';
-        const number = document.createElement('span');
-        number.textContent = String(index + 1).padStart(2, '0');
         const type = document.createElement('span');
-        type.textContent = row.type || 'Indicator';
+        type.textContent = ({ipv4:'IP address', ipv6:'IP address', domain:'Domain', url:'Website address', sha256:'File hash', sha1:'File hash', md5:'File hash'})[row.type] || row.type || 'Reported item';
         const score = document.createElement('span');
         score.className = 'discovery-score';
         score.textContent = `Score ${dashboardCore.effectiveScore(row)}`;
-        top.append(number, type, score);
+        top.append(type, score);
         const title = document.createElement('h3');
         title.textContent = row.indicator;
         const label = document.createElement('p');
@@ -3795,16 +3820,26 @@
         reason.textContent = finding.reason;
         const details = document.createElement('details');
         const summary = document.createElement('summary');
-        summary.textContent = 'Inspect the evidence';
+        summary.textContent = 'Reporting details';
         const context = document.createElement('p');
         context.textContent = row.context || 'No additional context supplied by this source.';
         const seen = document.createElement('p');
-        seen.textContent = `Last seen: ${row.lastSeenDisplay || row.lastSeen || 'Unknown'} · TLP: ${row.tlp || 'Unmarked'}`;
+        seen.textContent = `Last reported: ${row.lastSeenDisplay || row.lastSeen || 'Unknown'}`;
         details.append(summary, seen, context);
         if (mode === 'corroborated') {
-          const feeds = document.createElement('p');
-          feeds.textContent = `Feed names in this snapshot: ${row.sourceList?.join(', ') || row.source || 'Unknown'}. ` +
-            'Aggregate and context feeds do not add a reporting group.';
+          const feeds = document.createElement('details');
+          feeds.className = 'discovery-feed-list';
+          const feedSummary = document.createElement('summary');
+          const feedNames = row.sourceList || (row.source ? row.source.split(',') : []);
+          feedSummary.textContent = 'Show ' + feedNames.length + ' feed names';
+          feeds.appendChild(feedSummary);
+          const feedList = document.createElement('ul');
+          feedNames.forEach((name) => {
+            const item = document.createElement('li');
+            item.textContent = name;
+            feedList.appendChild(item);
+          });
+          feeds.appendChild(feedList);
           details.appendChild(feeds);
         }
         const report = safeHttpUrl(row.reference);
@@ -3821,7 +3856,7 @@
         const copy = document.createElement('button');
         copy.type = 'button';
         copy.className = 'button ghost';
-        copy.textContent = 'Copy IOC';
+        copy.textContent = 'Copy value';
         copy.addEventListener('click', () => copyOrPrompt(row.indicator, 'Indicator copied.', 'Copy this indicator:'));
         actions.append(copy);
         card.append(top, title, label, reason, details, actions);
@@ -3899,6 +3934,7 @@
     const relatedHeading = qs('[data-campaign-related-heading]', root);
     const relatedList = qs('[data-campaign-related-list]', root);
     const reference = qs('[data-campaign-reference]', root);
+    const fullReport = qs('[data-campaign-report]', root);
     const summary = qs('[data-campaign-summary]', root);
     const svgNamespace = 'http://www.w3.org/2000/svg';
     let entries = [];
@@ -4073,6 +4109,11 @@
       }
       if (relatedHeading) relatedHeading.textContent = `${node.kind === 'pivot' ? 'Connected indicators' : 'Relationship pivots'} (${relatedNodes.length})`;
       if (relatedBlock) relatedBlock.hidden = !relatedNodes.length;
+      if (fullReport) {
+        fullReport.hidden = node.kind !== 'indicator' || !node.row?.indicator;
+        if (!fullReport.hidden) fullReport.href = '#ioc=' + encodeURIComponent(node.row.indicator);
+        else fullReport.removeAttribute('href');
+      }
       const reportUrl = node.kind === 'indicator' ? safeHttpUrl(node.row?.reference) : null;
       if (reference) {
         reference.hidden = !reportUrl;
@@ -4112,6 +4153,20 @@
         maxIndicators: Number(density?.value) || 36,
       });
       svg.replaceChildren();
+      // Gradients give nodes a subtle sense of depth without changing their meaning.
+      const defs = createSvg('defs');
+      const gradients = {
+        'campaign-node-high': ['#ffb9aa', '#b23550', '#451b35'],
+        'campaign-node-medium': ['#ffe3a1', '#a76517', '#443017'],
+        'campaign-node-low': ['#b3f2f0', '#176b84', '#123447'],
+        'campaign-node-muted': ['#c1d5d9', '#536a7c', '#233447'],
+      };
+      Object.entries(gradients).forEach(([id, colors]) => {
+        const gradient = createSvg('radialGradient', { id, cx: '30%', cy: '25%', r: '78%' });
+        ['0%', '48%', '100%'].forEach((offset, index) => gradient.appendChild(createSvg('stop', { offset, 'stop-color': colors[index] })));
+        defs.appendChild(gradient);
+      });
+      svg.appendChild(defs);
       selected = null;
       hovered = null;
       root.dataset.campaignView = style?.value === 'lanes' ? 'lanes' : 'orbit';
@@ -4165,6 +4220,7 @@
         reference.hidden = true;
         reference.removeAttribute('href');
       }
+      if (fullReport) { fullReport.hidden = true; fullReport.removeAttribute('href'); }
       if (!hasGraph) {
         zoom = 1; viewX = 0; viewY = 0;
         applyViewport();
@@ -4284,7 +4340,7 @@
           };
           if (event.key in navigation || event.key === 'Home' || event.key === 'End') {
             event.preventDefault();
-            const elements = qsa('[data-graph-node]', svg);
+            const elements = qsa('[data-graph-node]', svg).filter((element) => element.getAttribute('tabindex') !== '-1');
             const current = elements.indexOf(group);
             const target = event.key === 'Home'
               ? 0
@@ -5008,7 +5064,7 @@
   // Fragment lookup uses IDs, not CSS selectors: malformed/shared IOC fragments
   // cannot throw or accidentally select another element.
   const initialiseSectionNavigation = () => {
-    const sectionLinks = qsa('.top-nav .nav-links a[href^="#"]')
+    const sectionLinks = qsa('.top-nav .nav-links a[href^="#"], .story-guide a[href^="#"]')
       .map((link) => ({ link, target: document.getElementById(link.hash.slice(1)) }))
       .filter(({ target }) => target);
     let navFrame = 0;
@@ -5056,6 +5112,33 @@
   /* ==========================================================================
    *  BOOTSTRAP
    * ========================================================================= */
+
+  const guideSections = qsa('#ioc-lookup, #today, #vulnerabilities, #group-intel, #discovery, .story-sources');
+  if ('IntersectionObserver' in window) {
+    const guideObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => entry.target.classList.toggle('story-visible', entry.isIntersecting));
+    }, { rootMargin: '-15% 0px -65% 0px' });
+    guideSections.forEach((section) => guideObserver.observe(section));
+  }
+
+  const storyMain = document.getElementById('main-content');
+  if (storyMain && guideSections.length) {
+    let progressFrame = 0;
+    const updateProgress = () => {
+      progressFrame = 0;
+      const bounds = storyMain.getBoundingClientRect();
+      const end = guideSections[guideSections.length - 1].getBoundingClientRect().top - bounds.top;
+      const progress = Math.max(0, Math.min(1, (window.innerHeight * .3 - bounds.top) / Math.max(1, end)));
+      storyMain.style.setProperty('--story-progress', String(progress));
+    };
+    const scheduleProgress = () => {
+      if (!progressFrame) progressFrame = requestAnimationFrame(updateProgress);
+    };
+    window.addEventListener('scroll', scheduleProgress, { passive: true });
+    window.addEventListener('resize', scheduleProgress, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(scheduleProgress).observe(storyMain);
+    updateProgress();
+  }
 
   initialiseSectionNavigation();
   initialiseTableToggles();
