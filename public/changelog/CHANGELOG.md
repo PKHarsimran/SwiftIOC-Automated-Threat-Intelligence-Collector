@@ -1,28 +1,5 @@
 # Changelog
 
-## 2026-11-30T13:52:34Z
-
-Total indicators: **10000**
-
-### By source
-- binarydefense_banlist: 929
-- blocklist_de_ssh: 4260
-- ci_army_list: 15000
-- cisa_kev: 1808
-- dshield_block: 20
-- et_compromised: 577
-- feodo_ipblocklist: 5
-- greensnow_blocklist: 2300
-- ipsum_level5: 2682
-- malwarebazaar_recent: 675
-- nist_nvd_recent: 637
-- openphish_feed: 300
-- spamhaus_drop: 1726
-- sslbl_ja3: 97
-- threatfox_export_json: 4009
-- tor_exit_nodes: 1257
-- urlhaus_recent_urls: 1208
-
 ## 2026-11-30T14:52:30Z
 
 Total indicators: **10000**
@@ -1149,3 +1126,26 @@ Total indicators: **10000**
 - threatfox_export_json: 4506
 - tor_exit_nodes: 1285
 - urlhaus_recent_urls: 2033
+
+## 2026-12-04T10:05:10Z
+
+Total indicators: **10000**
+
+### By source
+- binarydefense_banlist: 726
+- blocklist_de_ssh: 4162
+- ci_army_list: 15000
+- cisa_kev: 1811
+- dshield_block: 20
+- et_compromised: 622
+- feodo_ipblocklist: 5
+- greensnow_blocklist: 2395
+- ipsum_level5: 2436
+- malwarebazaar_recent: 2620
+- nist_nvd_recent: 4339
+- openphish_feed: 300
+- spamhaus_drop: 1759
+- sslbl_ja3: 97
+- threatfox_export_json: 6215
+- tor_exit_nodes: 1287
+- urlhaus_recent_urls: 3865

@@ -2,24 +2,24 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-04T03:03:17Z_
+_Generated 2026-12-04T10:05:07Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-04T03:03:17Z |
+| Generated | 2026-12-04T10:05:07Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3709 |
+| Duplicates removed | 4874 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 875 |
-| Score (min / avg / max) | 55 / 79.0 / 96 |
-| High-score indicators (≥80) | 9088 |
-| 2+ reporting groups | 875 |
+| Multi-group overlaps | 876 |
+| Score (min / avg / max) | 56 / 79.0 / 96 |
+| High-score indicators (≥80) | 9084 |
+| 2+ reporting groups | 876 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-04T03:02:44Z |
+| Newest first_seen | 2026-12-04T10:04:41Z |
 
 ## Top indicators by score
 
@@ -41,45 +41,45 @@ _Generated 2026-12-04T03:03:17Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4506 |
-| nist_nvd_recent | 4306 |
-| blocklist_de_ssh | 4151 |
-| greensnow_blocklist | 2458 |
+| threatfox_export_json | 6215 |
+| nist_nvd_recent | 4339 |
+| blocklist_de_ssh | 4162 |
+| urlhaus_recent_urls | 3865 |
+| malwarebazaar_recent | 2620 |
 | ipsum_level5 | 2436 |
-| urlhaus_recent_urls | 2033 |
+| greensnow_blocklist | 2395 |
 | cisa_kev | 1811 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1729 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3281 |
-| ipv4_cidr | 1797 |
-| url | 1720 |
-| sha256 | 1385 |
-| ipv4 | 1257 |
-| domain | 199 |
-| md5 | 122 |
-| sha1 | 122 |
+| url | 3467 |
+| cve | 2267 |
+| sha256 | 1843 |
+| ipv4 | 1074 |
+| ipv4_cidr | 842 |
+| domain | 142 |
+| md5 | 121 |
+| sha1 | 121 |
 | ja3 | 97 |
-| ipv6 | 20 |
+| ipv6 | 26 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3281 |
-| malware | 2310 |
-| nvd | 1929 |
-| threatfox | 1889 |
+| malware | 4209 |
+| threatfox | 3087 |
+| malware_download | 2639 |
+| cve | 2267 |
 | exploited-in-the-wild | 1811 |
-| drop | 1758 |
-| spamhaus | 1758 |
-| malware_download | 1405 |
-| blocklist | 780 |
-| github | 631 |
+| Vshell | 1523 |
+| vshell | 1349 |
+| elf | 1114 |
+| nvd | 916 |
+| drop | 804 |
 
 ## Multi-group reporting overlaps
 
