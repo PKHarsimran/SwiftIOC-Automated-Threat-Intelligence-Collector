@@ -2,24 +2,24 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-03T23:38:26Z_
+_Generated 2026-12-04T00:41:38Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-03T23:38:26Z |
+| Generated | 2026-12-04T00:41:38Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3677 |
+| Duplicates removed | 3513 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 878 |
+| Multi-group overlaps | 879 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
-| High-score indicators (≥80) | 9084 |
-| 2+ reporting groups | 878 |
+| High-score indicators (≥80) | 9087 |
+| 2+ reporting groups | 879 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-03T23:37:59Z |
+| Newest first_seen | 2026-12-04T00:41:11Z |
 
 ## Top indicators by score
 
@@ -41,45 +41,45 @@ _Generated 2026-12-03T23:38:26Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4599 |
-| nist_nvd_recent | 4177 |
-| blocklist_de_ssh | 4167 |
+| threatfox_export_json | 4603 |
+| nist_nvd_recent | 4221 |
+| blocklist_de_ssh | 4162 |
 | ipsum_level5 | 2764 |
-| urlhaus_recent_urls | 2139 |
-| greensnow_blocklist | 2003 |
+| greensnow_blocklist | 2485 |
+| urlhaus_recent_urls | 2051 |
 | cisa_kev | 1811 |
 | spamhaus_drop | 1759 |
-| malwarebazaar_recent | 1671 |
+| malwarebazaar_recent | 1669 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 3398 |
+| cve | 3269 |
 | ipv4_cidr | 1798 |
-| url | 1727 |
-| sha256 | 1312 |
-| ipv4 | 1198 |
-| domain | 201 |
-| md5 | 121 |
-| sha1 | 121 |
+| url | 1769 |
+| sha256 | 1341 |
+| ipv4 | 1256 |
+| domain | 206 |
+| md5 | 122 |
+| sha1 | 122 |
 | ja3 | 97 |
-| ipv6 | 27 |
+| ipv6 | 20 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 3398 |
-| malware | 2238 |
-| nvd | 2046 |
-| threatfox | 1861 |
+| cve | 3269 |
+| malware | 2294 |
+| threatfox | 1941 |
+| nvd | 1917 |
 | exploited-in-the-wild | 1811 |
 | drop | 1758 |
 | spamhaus | 1758 |
-| malware_download | 1413 |
-| blocklist | 787 |
-| github | 617 |
+| malware_download | 1448 |
+| blocklist | 784 |
+| github | 620 |
 
 ## Multi-group reporting overlaps
 
