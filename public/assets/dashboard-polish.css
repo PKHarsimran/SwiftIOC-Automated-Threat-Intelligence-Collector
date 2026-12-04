@@ -69,3 +69,33 @@ body[data-ioc-root] {
 .observable-filter-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; margin: .75rem 0; }
 .observable-filter-actions .button { min-height: 2.75rem; }
 .observable-filter-actions a { font-size: .9rem; }
+
+/* Relationship map: visual depth with source and score meanings kept explicit. */
+.campaign-graph-section { border: 0; border-radius: 0 0 .9rem .9rem; background: #17293a; }
+.campaign-graph-header { padding: 1.3rem; border-bottom: 1px solid #456474; }
+.campaign-graph-header .panel-title { font-size: clamp(1.3rem, 2vw, 1.65rem); }
+.campaign-graph-header .panel-subtitle { color: #d2e1e3; max-width: 55ch; }
+.campaign-controls { gap: .65rem; }
+.campaign-control-field label { font-size: .75rem; color: #d1e1e3; letter-spacing: .02em; }
+.campaign-control-field select { min-height: 2.75rem; border-radius: .6rem; background: #101f30; border-color: #6b8a96; }
+.campaign-interaction-hint { color: #d0e0e2; line-height: 1.5; }
+.campaign-stage { background: radial-gradient(ellipse at 50% 54%, #1d4551 0%, #142e40 38%, #101e30 78%); }
+.campaign-stage::after { border-color: rgba(139, 221, 208, .17); box-shadow: 0 0 65px rgba(79, 192, 176, .09), inset 0 0 65px rgba(79, 192, 176, .06); }
+.campaign-orbit-guide { stroke: #80aaa9; opacity: .45; }
+.campaign-node.indicator.critical .campaign-node-core { fill: url(#campaign-node-high); }
+.campaign-node.indicator.elevated .campaign-node-core { fill: url(#campaign-node-medium); }
+.campaign-node.indicator.moderate .campaign-node-core { fill: url(#campaign-node-low); }
+.campaign-node.indicator.aging .campaign-node-core { fill: url(#campaign-node-muted); }
+.campaign-node.pivot.source .campaign-node-core { fill: #175a69; stroke: #a5e6df; }
+.campaign-node.pivot.tag .campaign-node-core { fill: #50457b; stroke: #d4c7ff; }
+.campaign-node.pivot.source.aggregate .campaign-node-core { fill: #4b5248; stroke: #b8c4a6; }
+.campaign-inspector { background: #152637; border-color: #496979; }
+.campaign-inspector h3 { font-size: 1.1rem; }
+.campaign-inspector > p:not(.eyebrow) { color: #c6d9dc; font-size: .88rem; }
+.campaign-reading-note { margin: .2rem 1rem 1rem; color: #c8dadd; font-size: .8rem; line-height: 1.5; }
+.campaign-search-tools input { border-radius: .6rem; }
+.campaign-search-actions button, .campaign-shortcut { border-radius: .6rem; }
+@media (max-width: 700px) {
+  .campaign-graph-header { padding: 1rem; }
+  .campaign-inspector { border-left: 0; border-top: 1px solid #496979; }
+}

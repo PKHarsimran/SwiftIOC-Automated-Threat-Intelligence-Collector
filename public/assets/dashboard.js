@@ -4147,6 +4147,20 @@
         maxIndicators: Number(density?.value) || 36,
       });
       svg.replaceChildren();
+      // Gradients give nodes a subtle sense of depth without changing their meaning.
+      const defs = createSvg('defs');
+      const gradients = {
+        'campaign-node-high': ['#ffb9aa', '#b23550', '#451b35'],
+        'campaign-node-medium': ['#ffe3a1', '#a76517', '#443017'],
+        'campaign-node-low': ['#b3f2f0', '#176b84', '#123447'],
+        'campaign-node-muted': ['#c1d5d9', '#536a7c', '#233447'],
+      };
+      Object.entries(gradients).forEach(([id, colors]) => {
+        const gradient = createSvg('radialGradient', { id, cx: '30%', cy: '25%', r: '78%' });
+        ['0%', '48%', '100%'].forEach((offset, index) => gradient.appendChild(createSvg('stop', { offset, 'stop-color': colors[index] })));
+        defs.appendChild(gradient);
+      });
+      svg.appendChild(defs);
       selected = null;
       hovered = null;
       root.dataset.campaignView = style?.value === 'lanes' ? 'lanes' : 'orbit';
