@@ -171,10 +171,16 @@ def refresh_url_batch(cache, urls, priority_urls, lookup, stamp, budget):
     initial = refresh(cache, urls, lookup, stamp, 0)
     priority_status = refresh(cache, priority_urls, lookup, stamp, budget // 2)
     if priority_status.get("error"):
-        initial.update({k: v for k, v in priority_status.items() if k not in {"eligible", "due"}})
+        initial["requests"] = priority_status["requests"]
+        initial["error"] = priority_status.get("error", "Unknown error")
+        if "http_status" in priority_status:
+            initial["http_status"] = priority_status["http_status"]
         return initial
     remainder = refresh(cache, urls, lookup, stamp, budget - priority_status["requests"])
-    initial.update({k: v for k, v in remainder.items() if k not in {"eligible", "due", "requests"}})
+    if "error" in remainder:
+        initial["error"] = remainder["error"]
+    if "http_status" in remainder:
+        initial["http_status"] = remainder["http_status"]
     initial["requests"] = priority_status["requests"] + remainder["requests"]
     return initial
 
