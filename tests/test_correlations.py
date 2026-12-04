@@ -39,4 +39,4 @@ def test_url_batch_stops_immediately_on_provider_error():
     status = refresh_url_batch({}, ["a", "b"], {"b"}, fail, "2026-10-01T12:00:00Z", 4)
     assert calls == ["b"]
     assert status["requests"] == 1
-    assert status["error"] == "Timeout"
+    assert status.get("error") == "Timeout"
