@@ -10,7 +10,7 @@ Use these as practice material, then describe the work you personally understand
 
 1. **Problem:** analysts receive different feed formats and need to preserve meaning, freshness and provenance while building a focused working set.
 2. **Architecture:** source adapters emit one model; Python filters, merges, scores and publishes files. The browser reads those files without a backend API.
-3. **Analyst value:** lookup, provider/tag pivots, a local queue, mapped SPL and detection exports help move from a report to a testable hypothesis. CVEs have a separate evidence/applicability workflow; optional group reporting is labeled as a research association rather than confirmation.
+3. **Analyst value:** lookup, provider/tag pivots, evidence maps, and clear source receipts make public intelligence easier to interpret. CVEs separate exploitation evidence from severity; optional group reporting is labeled as a research association rather than confirmation.
 4. **Reliability:** quality rejection keeps the previous feed; validated baselines prevent alert floods; copies preserve historical state during rescoring; deterministic exports and SID reservations support consumers.
 5. **Tradeoff:** simple static deployment limits collaborative cases and real-time enrichment. The next step would be coherent versioned publication and measured feed-quality/performance targets, not just more animations.
 
@@ -27,7 +27,7 @@ flowchart LR
   E --> G[Security tools]
 ```
 
-Explain **identity**, **failure behavior** and **trust boundaries** while drawing. Then walk one IP through deduplication, persistence, score decay, queue selection and a mapped hunt. Switch to a CVE to show why the workflow differs.
+Explain **identity**, **failure behavior** and **trust boundaries** while drawing. Then walk one IP through deduplication, persistence, score decay, publication, and the record details. Switch to a CVE to show why the workflow differs.
 
 ## Five-minute demo script
 
@@ -35,9 +35,9 @@ Explain **identity**, **failure behavior** and **trust boundaries** while drawin
 | --- | --- | --- |
 | 0:00–0:40 | Show snapshot timestamp and source diagnostics. | An available site can still serve stale data. |
 | 0:40–1:30 | Pick a retained observable, inspect provenance, then use a graph pivot. | Relationships are investigative evidence, not attribution. |
-| 1:30–2:20 | Queue two supported IOCs, open Workspace, configure SPL. | Queries depend on real field mappings; the browser does not execute them. |
+| 1:30–2:20 | Open an indicator’s details and follow its provider reference. | Source counts and relevance scores are context, not proof of compromise. |
 | 2:20–3:15 | Open Known exploited CVEs and review dates/action. | KEV exploitation differs from NVD severity and new publication. |
-| 3:15–4:00 | Import a synthetic inventory using the UI sample and open Today's patch scenario. | Version applicability and hypothetical remediation have uncertainty; no match is not a safety verdict. |
+| 3:15–4:00 | Open a CVE, compare KEV and NVD evidence, then filter group-linked CVEs. | Severity, known exploitation, and named-group reporting are separate signals. |
 | 4:00–4:30 | Open a reported group/CVE receipt if PRO sidecars are available. | Provider association, KEV exploitation and local exposure are different claims; browser views cost no PRO calls. |
 | 4:30–5:00 | Show one regression test and a quality-rejection path. | Correctness and recovery are product features. |
 
@@ -59,7 +59,7 @@ Use synthetic assets and the current retained feed. If live data is unavailable,
 
 **Why not always block high-confidence indicators?** The subset also admits multi-source records below the numeric threshold, sources may overlap, and infrastructure can change ownership. Deployment needs local allowlists, provenance review and staged alert-only validation.
 
-**How do you avoid browser freezes?** Bound displayed graph/queue sizes and index CVE evidence by product before matching inventory. Validate with a supported worst-case fixture and measure main-thread latency; do not substitute a record cap for a benchmark.
+**How do you avoid browser freezes?** Bound graph sizes, paginate large collections, and load the cold archive only on request. Validate narrow screens, long values, and realistic snapshots.
 
 **How do you handle secrets in threat feeds?** Omit the complete affected record at the publication boundary, including prior records used in Delta; keep raw capture private. The current Google-key pattern is a targeted safeguard. It does not revoke keys or clean historical copies.
 
@@ -73,8 +73,6 @@ Use Situation → Task → Action → Result. State the verified behavioral resu
 | --- | --- | --- | --- |
 | Hidden decay updates | Previous-only records were shared by reference and rescored in place. | Copy carried-forward objects and nested evidence before mutation. | `merge_with_previous` plus baseline/Delta regression tests. |
 | False “all new” alerts | A snapshot path existed but its data was unusable. | Validate the loaded baseline against diagnostics before enabling comparison. | CLI baseline validation and truncated-input tests. |
-| Inventory responsiveness | Every asset repeatedly traversed every CVE configuration. | Index product evidence before matching candidate assets. | Inventory core and large mostly-unmatched fixture. |
-| Incorrect version match | Numeric comparison made exact `2.4` equal `2.4.0`. | Literal exact versions; numeric ordering only for range bounds. | Inventory version tests. |
 | Credential publication | Upstream phishing data contained credential-shaped text. | Whole-record omission before all public outputs and prior-Delta payloads. | Publication tests and security policy. |
 | Unstable detection identity | A removed rule's SID could be reassigned during collision handling. | Retain historical reservations and persist the registry across runners. | Detection tests and workflow registry restoration. |
 

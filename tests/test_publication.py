@@ -41,3 +41,13 @@ def test_ordinary_urls_and_short_pattern_fragments_remain_exact():
     public, omitted = filter_public_rows(rows)
     assert public == rows
     assert omitted == 0
+
+
+def test_credential_bearing_urls_are_not_published_including_cold_archive():
+    safe = replace(_row(), indicator='hxxps://example[.]invalid/path?case=Payload')
+    sensitive = [
+        replace(_row(), indicator='hxxps://user:pass@example[.]invalid/path'),
+        replace(_row(), indicator='hxxps://example[.]invalid/?access_token=synthetic'),
+        replace(_row(), indicator='hxxps://example[.]invalid/?client%5Fsecret=synthetic'),
+    ]
+    assert filter_public_rows([safe, *sensitive]) == ([safe], 3)

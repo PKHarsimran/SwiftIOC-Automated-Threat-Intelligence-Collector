@@ -4,19 +4,19 @@
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-11-03T05:02:17Z |
+| Generated | 2026-12-04T10:05:07Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 7180 |
-| Carried forward | 766 |
+| Duplicates removed | 4874 |
+| Carried forward | 181 |
 | Expired (score < 20) | 0 |
 | Aged out (> 30d) | 0 |
-| Pruned over cap (10000) | 29133 |
+| Pruned over cap (10000) | 32966 |
 | Stored | 10000 |
-| Score (min / avg / max) | 80 / 80.3 / 96 |
-| High-confidence indicators | 10000 |
+| Score (min / avg / max) | 56 / 79.0 / 96 |
+| High-confidence indicators | 9000 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-11-03T05:01:10Z |
+| Newest first_seen | 2026-12-04T10:04:41Z |
 
 ## Per-source coverage
 
@@ -24,33 +24,35 @@ Collected means records returned in the configured window, not a guarantee of co
 
 | Source | Indicators | State |
 | --- | ---: | --- |
-| binarydefense_banlist | 344 | collected |
-| blocklist_de_ssh | 4850 | collected |
+| binarydefense_banlist | 726 | collected |
+| blocklist_de_ssh | 4162 | collected |
 | ci_army_list | 15000 | collected |
-| cisa_kev | 1766 | collected |
+| cisa_kev | 1811 | collected |
 | dshield_block | 20 | collected |
-| et_compromised | 518 | collected |
+| et_compromised | 622 | collected |
 | feodo_ipblocklist | 5 | collected |
-| greensnow_blocklist | 3783 | collected |
-| ipsum_level5 | 4456 | collected |
-| malwarebazaar_recent | 947 | collected |
-| nist_nvd_recent | 1697 | collected |
+| greensnow_blocklist | 2395 | collected |
+| ipsum_level5 | 2436 | collected |
+| malwarebazaar_recent | 2620 | collected |
+| nist_nvd_recent | 4339 | collected |
 | openphish_feed | 300 | collected |
-| spamhaus_drop | 1757 | collected |
+| spamhaus_drop | 1759 | collected |
 | sslbl_ja3 | 97 | collected |
-| threatfox_export_json | 4907 | collected |
-| tor_exit_nodes | 1240 | collected |
-| urlhaus_recent_urls | 3860 | collected |
+| threatfox_export_json | 6215 | collected |
+| tor_exit_nodes | 1287 | collected |
+| urlhaus_recent_urls | 3865 | collected |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| url | 3812 |
-| cve | 2276 |
-| domain | 1064 |
-| sha256 | 963 |
-| ipv4 | 876 |
-| ipv4_cidr | 875 |
-| md5 | 67 |
-| sha1 | 67 |
+| url | 3467 |
+| cve | 2267 |
+| sha256 | 1843 |
+| ipv4 | 1074 |
+| ipv4_cidr | 842 |
+| domain | 142 |
+| md5 | 121 |
+| sha1 | 121 |
+| ja3 | 97 |
+| ipv6 | 26 |

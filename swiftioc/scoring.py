@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from collections import deque
 from copy import deepcopy
 from dataclasses import fields as dataclass_fields, replace
 from datetime import datetime, timedelta
@@ -83,14 +84,32 @@ def source_count(indicator: Indicator) -> int:
     return len(source_provenance(indicator.source)["reporting_groups"])
 
 
+def review_basis(indicator: Indicator) -> str:
+    """Evidence category, deliberately separate from numeric confidence/severity."""
+    if indicator.type == "cve":
+        return "known_exploited" if indicator.vulnerability.get("cisa_kev") else "vulnerability_metadata"
+    count = source_count(indicator)
+    return "multiple_reports" if count >= 2 else "single_report" if count == 1 else "context"
+
+
 def high_confidence_rows(rows: List[Indicator], *, min_score: int = 80) -> List[Indicator]:
-    """Curated subset safe to action directly.
+    """Curated subset for human review, not automatic blocking.
 
     An indicator qualifies if it has a reporting source and scores at or above
-    ``min_score``, or has two distinct reporting groups. This is a review set,
-    not an automatic blocklist or proof that publishers observed it separately.
+    ``min_score``, or has two distinct reporting groups. NVD-only CVEs are
+    excluded because metadata is not exploitation evidence. This is not an
+    automatic blocklist or proof that publishers observed it separately.
     """
-    return [r for r in rows if source_count(r) >= 1 and (r.score >= min_score or source_count(r) >= 2)]
+    def review_ready(row: Indicator) -> bool:
+        if source_count(row) < 1 or not (row.score >= min_score or source_count(row) >= 2):
+            return False
+        # NVD describes a vulnerability, but does not establish exploitation.
+        # KEV or an independently reporting source is required for CVEs in this
+        # action-oriented export; NVD-only CVEs remain in the full feed.
+        if row.type == "cve" and not row.vulnerability.get("cisa_kev"):
+            return source_count(row) >= 2
+        return True
+    return [row for row in rows if review_ready(row)]
 
 
 def apply_retention(
@@ -98,6 +117,7 @@ def apply_retention(
     *,
     max_age_days: Optional[int] = None,
     max_store: Optional[int] = None,
+    diversity_share: float = 0.0,
     now: Optional[datetime] = None,
 ) -> Tuple[List[Indicator], int, int]:
     """Curate the stored feed to the most recent + top-scoring indicators.
@@ -137,7 +157,37 @@ def apply_retention(
 
         rows = sorted(rows, key=retention_key, reverse=True)
         pruned = len(rows) - max_store
-        rows = rows[:max_store]
+        if diversity_share > 0 and max_store > 1:
+            # Give a bounded slice of the hot feed to strong candidates from
+            # less-represented type/publisher pairs. Do not displace fresh KEV
+            # evidence, or drag weak candidates in merely to fill a quota.
+            protected = [row for row in rows if retention_key(row)[0]][:max_store]
+            selected = {row.key() for row in protected}
+            budget = min(max_store - len(protected), round(max_store * min(diversity_share, 0.5)))
+            cutoff = rows[max_store - 1].score
+            floor = max(50, cutoff - 25)
+            buckets: Dict[tuple[str, str], deque[Indicator]] = {}
+            for row in rows:
+                if row.key() in selected or row.score < floor:
+                    continue
+                groups = source_provenance(row.source)["reporting_groups"]
+                bucket = (row.type, groups[0] if groups else row.source.split(",")[0])
+                buckets.setdefault(bucket, deque()).append(row)
+            queue = deque(sorted(buckets, key=lambda key: (key[0], key[1])))
+            while budget and queue:
+                bucket = queue.popleft()
+                row = buckets[bucket].popleft()
+                selected.add(row.key())
+                budget -= 1
+                if buckets[bucket]:
+                    queue.append(bucket)
+            for row in rows:
+                if len(selected) >= max_store:
+                    break
+                selected.add(row.key())
+            rows = [row for row in rows if row.key() in selected][:max_store]
+        else:
+            rows = rows[:max_store]
     return rows, aged_out, pruned
 
 

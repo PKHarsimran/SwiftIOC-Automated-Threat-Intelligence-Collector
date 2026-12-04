@@ -106,6 +106,42 @@ def test_cli_main_self_test_flag(monkeypatch, capsys):
     assert "Self-tests passed" in capsys.readouterr().out
 
 
+def test_capped_run_publishes_searchable_cold_index(tmp_path, monkeypatch):
+    import gzip
+    sources = tmp_path / "sources.yml"
+    _write_sources_yml(sources)
+    out = tmp_path / "out"
+    monkeypatch.setattr(si, "http_get", _fake_http_get)
+    assert _run_main(monkeypatch, ["swiftioc", "--sources", str(sources), "--out-dir", str(out),
+                                   "--skip-rss", "--max-store", "2", "--diversity-share", "0"]) == 0
+    retained = [json.loads(line) for line in (out / "iocs/latest.jsonl").read_text(encoding="utf-8").splitlines()]
+    with gzip.open(out / "iocs/archive.jsonl.gz", "rt", encoding="utf-8") as stream:
+        archived = [json.loads(line) for line in stream]
+    assert len(retained) == 2 and len(archived) == 1
+    assert not {row["indicator"] for row in retained} & {row["indicator"] for row in archived}
+    diag = json.loads((out / "diagnostics/run.json").read_text(encoding="utf-8"))
+    assert diag["archive_count"] == 1 and diag["pruned_over_cap"] == 1
+
+
+def test_incomplete_nvd_attempt_preserves_last_published_snapshot(tmp_path, monkeypatch):
+    from swiftioc import cli
+    sources = tmp_path / "sources.yml"
+    sources.write_text('{}', encoding='utf-8')
+    out = tmp_path / "out"
+    (out / 'iocs').mkdir(parents=True)
+    (out / 'diagnostics').mkdir()
+    snapshot = '{"type":"ipv4","indicator":"8.8.8.8"}\n'
+    (out / 'iocs/latest.jsonl').write_text(snapshot, encoding='utf-8')
+    (out / 'diagnostics/run.json').write_text(json.dumps({'total': 1, 'ts': si.iso(si.now_utc()), 'counts': {}}), encoding='utf-8')
+    monkeypatch.setattr(cli, 'collect_from_yaml', lambda *a, **kw: ([], {'nist_nvd_recent': 2800},
+        {'source_coverage': {'nist_nvd_recent': {'state': 'failed'}}, 'failures': [{'source': 'nist_nvd_recent', 'error': 'pagination incomplete'}]}))
+    assert _run_main(monkeypatch, ['swiftioc', '--sources', str(sources), '--out-dir', str(out),
+                                   '--skip-rss', '--fail-if-incomplete', 'nist_nvd_recent']) == 1
+    assert (out / 'iocs/latest.jsonl').read_text(encoding='utf-8') == snapshot
+    attempt = json.loads((out / 'diagnostics/collection-attempt.json').read_text(encoding='utf-8'))
+    assert attempt['quality_failures'] == [{'source': 'nist_nvd_recent', 'reason': 'incomplete', 'state': 'failed'}]
+
+
 def test_cli_main_duplicates_removed_not_conflated_with_persist_feed_growth(tmp_path, monkeypatch):
     """Regression: duplicates_removed used to be computed from `rows` AFTER
     the --persist-feed merge grew it with carried-forward indicators, so
@@ -334,7 +370,12 @@ def test_cli_does_not_republish_collected_keys_in_exports_or_delta(tmp_path, mon
         assert _run_main(monkeypatch, args) == 0
         for path in out.rglob('*'):
             if path.is_file():
-                assert key not in path.read_text(encoding='utf-8'), path.relative_to(out)
+                if path.suffix == '.gz':
+                    import gzip
+                    content = gzip.open(path, 'rt', encoding='utf-8').read()
+                else:
+                    content = path.read_text(encoding='utf-8')
+                assert key not in content, path.relative_to(out)
         diag = json.loads((out / 'diagnostics/run.json').read_text(encoding='utf-8'))
         assert diag['sensitive_rows_omitted'] == 2
         assert diag['sensitive_previous_rows_omitted'] == 1

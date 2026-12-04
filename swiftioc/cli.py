@@ -4,15 +4,19 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import math
 import os
-from datetime import datetime
+from collections import Counter
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Dict, List, Optional
 
 import yaml
 
 from . import http_client
+from .archive import write_archive
 from .collect import collect_from_yaml, parse_name_int_pairs, top_tags, type_breakdown
+from .observable_evidence import write_observable_evidence
 from .collections import write_collections
 from .detections import write_detection_pack
 from .http_client import UA_POOL, get_fetch_metrics, logger
@@ -27,6 +31,7 @@ from .scoring import (
     load_previous_feed,
     merge_with_previous,
     source_count,
+    review_basis,
 )
 from .writers import (
     write_badge_json,
@@ -116,6 +121,8 @@ def main() -> int:
                     help="Retention: drop indicators whose last_seen is older than N days")
     ap.add_argument("--max-store", type=int, default=None,
                     help="Retention: keep at most N; recently checked KEV CVEs first, then score/recency")
+    ap.add_argument("--diversity-share", type=float, default=0.2,
+                    help="Share of a capped feed reserved for strong, type/publisher-diverse candidates (default 0.2)")
     ap.add_argument("--dashboard-rows", type=int, default=1000,
                     help="Rows in the compact dashboard.jsonl the web dashboard downloads (default 1000)")
     ap.add_argument("--site-url", type=str,
@@ -129,6 +136,8 @@ def main() -> int:
     ap.add_argument("--urlhaus-status", choices=["any", "online", "offline"], default="any")
     ap.add_argument("--source-window", action="append", default=[], help="Override lookback per source: name=HOURS")
     ap.add_argument("--fail-on-empty", nargs="+", default=None, help="Fail if any listed sources return zero")
+    ap.add_argument("--fail-if-incomplete", action="append", default=[],
+                    help="Keep the previous published snapshot unless SOURCE completed without failure or truncation")
     ap.add_argument("--fail-if-stale", action="append", type=source_rule, default=[],
                     help="Keep the published snapshot if source newest first_seen is older than HOURS (1-876000): name=HOURS")
     ap.add_argument("--fail-if-volume-drop", action="append", type=lambda value: source_rule(value, 100), default=[],
@@ -156,6 +165,9 @@ def main() -> int:
     ap.add_argument("--self-test", action="store_true")
 
     args = ap.parse_args()
+
+    if not 0 <= args.diversity_share <= 0.5:
+        ap.error("--diversity-share must be between 0 and 0.5")
 
     if args.self_test:
         return _self_tests()
@@ -243,6 +255,19 @@ def main() -> int:
             len(previous_rows),
         )
 
+    source_windows = parse_name_int_pairs(args.source_window, "--source-window")
+    # A rejected run does not advance run.json. Widen the next NVD request to
+    # the last accepted snapshot plus overlap, so outages longer than the
+    # normal 48-hour window do not silently lose modified CVEs.
+    if "nist_nvd_recent" in args.fail_if_incomplete and "nist_nvd_recent" not in source_windows:
+        last_complete = parse_dt(previous_generated_at)
+        if last_complete and last_complete <= now_utc():
+            catchup_hours = math.ceil((now_utc() - last_complete).total_seconds() / 3600) + 6
+            if catchup_hours > 119 * 24:
+                logger.error("NVD catch-up exceeds the 119-day bounded query; manually backfill before publishing")
+                return 1
+            source_windows["nist_nvd_recent"] = max(args.window_hours, catchup_hours)
+
     # collect
     rows, counts, stats = collect_from_yaml(
         cfg,
@@ -250,7 +275,7 @@ def main() -> int:
         skip_rss=args.skip_rss,
         max_per_source=args.max_per_source,
         urlhaus_status=args.urlhaus_status,
-        source_window=parse_name_int_pairs(args.source_window, "--source-window"),
+        source_window=source_windows,
         grace_on_404=set(args.grace_on_404 or []),
         ci_safe_rss=args.ci_safe,
         max_workers=args.max_workers,
@@ -262,6 +287,7 @@ def main() -> int:
         counts, stats.get("source_newest_first_seen", {}), previous_counts,
         required=args.fail_on_empty or [], stale=dict(args.fail_if_stale),
         volume_drop=dict(args.fail_if_volume_drop), now=now_utc(),
+        source_coverage=stats.get("source_coverage", {}), complete=args.fail_if_incomplete,
     )
     attempt = {
         "phase": "quality_checks",
@@ -291,13 +317,14 @@ def main() -> int:
     previous_rows, sensitive_previous_omitted = filter_public_rows(previous_rows)
     if sensitive_rows_omitted or sensitive_previous_omitted:
         logger.warning(
-            "Omitted Google-key-shaped records from publication: %d current, %d previous",
+            "Omitted credential-shaped records from publication: %d current, %d previous",
             sensitive_rows_omitted, sensitive_previous_omitted,
         )
 
     # Living feed: merge the previously published feed so indicators persist
     # across runs. Re-observed entries refresh (score resets to full); entries
     # no longer being reported decay by age until they expire below --min-score.
+    fresh_sources = {r.key(): tuple(filter(None, r.source.split(","))) for r in rows if r.type != "cve"}
     carried_forward = 0
     if args.persist_feed:
         rows, carried_forward = merge_with_previous(rows, previous_rows)
@@ -316,13 +343,23 @@ def main() -> int:
     # indicators ("top IOCs", KEVIntel-style). Applied here, before writing,
     # so the persisted latest.jsonl stays bounded run over run instead of
     # growing without limit.
+    eligible_rows = ([row for row in rows if (parse_dt(row.last_seen) or score_now) >= score_now - timedelta(days=args.max_age_days)]
+                     if args.max_age_days is not None else rows)
     rows, aged_out, pruned_over_cap = apply_retention(
-        rows, max_age_days=args.max_age_days, max_store=args.max_store, now=score_now
+        rows, max_age_days=args.max_age_days, max_store=args.max_store,
+        diversity_share=args.diversity_share, now=score_now
     )
     if aged_out:
         logger.info("Aged out %d indicators last seen over %d days ago", aged_out, args.max_age_days)
     if pruned_over_cap:
         logger.info("Retained top %d indicators (pruned %d over --max-store)", args.max_store, pruned_over_cap)
+
+    run_ts = iso(now_utc())
+    retained_keys = {row.key() for row in rows}
+    archive_manifest = write_archive(
+        out_dir / "iocs", (row for row in eligible_rows if row.key() not in retained_keys),
+        generated_at=run_ts,
+    )
 
     # outputs
     write_csv(out_dir / "iocs" / "latest.csv", rows)
@@ -346,11 +383,17 @@ def main() -> int:
     write_csv(out_dir / "iocs" / "high_confidence.csv", high_conf)
     write_jsonl(out_dir / "iocs" / "high_confidence.jsonl", high_conf)
     logger.info(
-        "High-confidence review feed: %d of %d indicators (score>=%d or 2+ reporting groups)",
+        "Review feed: %d of %d indicators (score>=%d or 2+ reporting groups; NVD-only CVEs excluded)",
         len(high_conf), len(rows), args.high_confidence_score,
     )
 
-    run_ts = iso(now_utc())
+    write_observable_evidence(out_dir, rows, previous_rows, fresh_sources, run_ts,
+                              previous_generated_at if baseline_available else None)
+    retained_keys = {row.key() for row in rows}
+    write_json_document(out_dir / "collections/source-observations.json", {
+        "generated_at": run_ts, "items": [r for r in stats.get("observations", [])
+                                         if (r["type"], r["indicator"]) in retained_keys],
+    })
     collection_counts = write_collections(out_dir / "collections", rows, generated_at=run_ts)
     detection_manifest = write_detection_pack(
         out_dir / "detections", high_conf, generated_at=run_ts
@@ -460,6 +503,9 @@ def main() -> int:
         "expired_low_score": expired,
         "aged_out": aged_out,
         "pruned_over_cap": pruned_over_cap,
+        "archive_count": archive_manifest["count"],
+        "archive_types": archive_manifest["types"],
+        "diversity_share": args.diversity_share,
         "stored": len(rows),
         "max_age_days": args.max_age_days,
         "max_store": args.max_store,
@@ -467,6 +513,8 @@ def main() -> int:
         "score_avg": round(sum(scores) / len(scores), 1) if scores else None,
         "score_max": max(scores) if scores else None,
         "score_bands": score_bands,
+        "review_basis_counts": dict(Counter(review_basis(row) for row in rows)),
+        "score_meaning": "Collector relevance, not severity, exploitation probability, or local exposure",
         "corroborated_total": corroborated_total,
         "high_confidence_total": len(high_conf),
         "high_confidence_score": args.high_confidence_score,
@@ -485,7 +533,7 @@ def main() -> int:
         "volume_drops": volume_drops,
         "failures": stats.get("failures", []),
         "source_coverage": stats.get("source_coverage", {}),
-        "version": 4,
+        "version": 5,
         "ts": run_ts,
     }
     if args.diag_json:

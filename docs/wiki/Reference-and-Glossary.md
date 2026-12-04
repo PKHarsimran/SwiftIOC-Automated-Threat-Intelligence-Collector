@@ -21,7 +21,7 @@ Paths are under the configured output directory (usually `public/`). Some genera
 | `diagnostics/REPORT.md`, `summary.md` | Human-readable operational reports. |
 | `feed.xml`, `badge.json` | RSS and dynamic snapshot badge. |
 | `history_summary.json` | Compact historical summary derived from Git. |
-| `signatures/` | Separate-workflow Sigstore bundles for canonical feeds. |
+| `signatures/` | Sigstore bundles created before publication and verified against the exact deployed artifact. |
 
 ## CLI options
 

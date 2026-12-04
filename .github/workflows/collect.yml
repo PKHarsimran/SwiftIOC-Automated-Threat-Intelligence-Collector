@@ -11,6 +11,11 @@ on:
         description: "Filter URLhaus by status (any|online|offline)"
         required: false
         default: "online"
+      reset_local_provider_backoff:
+        description: "Recovery: clear local provider backoff; recorded Retry-After remains enforced"
+        required: false
+        type: boolean
+        default: false
 
   schedule:
     - cron: "0 */4 * * *"
@@ -47,15 +52,18 @@ jobs:
     name: Collect IOC feeds
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Only the auto-commit step needs write access; this job never touches
-    # Pages or requests an OIDC token — least-privilege vs. the third-party
-    # actions and external feed URLs it runs against.
+    # Sign the exact publication before uploading the Pages artifact.
     permissions:
       contents: write
+      id-token: write
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # Queued runs must see the previous run's committed state, not the
+          # older SHA from when the schedule/manual dispatch was created.
+          ref: ${{ github.ref == 'refs/heads/main' && 'main' || github.sha }}
         # Shallow: this job only needs to push one new commit on top of the
         # current tip (git-auto-commit-action doesn't read history), unlike
         # history.yml's git-log walk which genuinely needs fetch-depth: 0.
@@ -66,6 +74,15 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: requirements.txt
+
+      - name: Restore recent immutable publication generations
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            public/snapshots
+            _private/ransomware-cache
+          key: publication-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: publication-v1-${{ github.ref_name }}-
 
       - name: Ensure runtime directories
         shell: bash
@@ -129,6 +146,7 @@ jobs:
         env:
           WINDOW_HOURS: ${{ github.event.inputs.window_hours || '48' }}
           URLHAUS_STATUS: ${{ github.event.inputs.urlhaus_status || 'online' }}
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
           ABUSECH_AUTH_KEY: ${{ secrets.ABUSECH_AUTH_KEY }}
         run: |
           set -Eeuo pipefail
@@ -152,6 +170,7 @@ jobs:
             --persist-feed \
             --max-age-days 30 \
             --max-store 10000 \
+            --fail-if-incomplete nist_nvd_recent \
             --log-file "$DIAG_DIR/run.log" \
             --log-format json \
             --log-file-level DEBUG \
@@ -166,7 +185,13 @@ jobs:
       - name: Enrich group evidence from ransomware.live PRO
         env:
           RANSOMWARE_LIVE_API_KEY: ${{ secrets.RANSOMWARE_LIVE_API_KEY }}
+          RANSOMWARE_RESET_LOCAL_BACKOFF: ${{ github.event.inputs.reset_local_provider_backoff == 'true' && '1' || '0' }}
         run: python -m swiftioc.ransomware_live --feed "$IOC_DIR/latest.jsonl" --output "$OUT_DIR/group_evidence.json"
+
+      - name: Correlate published IOC evidence
+        env:
+          ABUSECH_AUTH_KEY: ${{ secrets.ABUSECH_AUTH_KEY }}
+        run: python -m swiftioc.correlations
 
       - name: Build aggregate ransomware activity context
         env:
@@ -175,6 +200,17 @@ jobs:
 
       - name: Refresh public CVE signals
         run: python -m swiftioc.cve_signals --feed "$IOC_DIR/latest.jsonl" --groups "$OUT_DIR/group_evidence.json" --output "$OUT_DIR/cve_signals.json"
+
+      - name: Collect advisory context
+        env:
+          GH_ADVISORY_TOKEN: ${{ github.token }}
+        run: python -m swiftioc.advisory_context
+
+      - name: Compare group-linked CVE evidence
+        run: python -m swiftioc.group_cve_changes
+
+      - name: Report optional provider health
+        run: python -m swiftioc.provider_state >> "$GITHUB_STEP_SUMMARY"
 
       - name: Refresh ATT&CK detection guidance
         run: python -m swiftioc.attack_guidance --groups "$OUT_DIR/group_evidence.json" --output "$OUT_DIR/attack_guidance.json"
@@ -203,6 +239,30 @@ jobs:
           [ -f "$DIAG_DIR/run.log" ] && tail -n 200 "$DIAG_DIR/run.log" || true
           [ -f "$DIAG_DIR/REPORT.md" ] && tail -n 200 "$DIAG_DIR/REPORT.md" || true
           [ -f "$DIAG_DIR/summary.md" ] && tail -n 200 "$DIAG_DIR/summary.md" || true
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Sign feeds and freeze a coherent publication
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p public/signatures
+          for name in latest.csv latest.jsonl high_confidence.csv high_confidence.jsonl delta.json delta.jsonl; do
+            cosign sign-blob --yes --bundle "public/signatures/$name.sigstore.json" "public/iocs/$name"
+          done
+          python -m swiftioc.snapshot --root public
+          manifest="$(python -c "import json; print(json.load(open('public/snapshot.json'))['manifest'])")"
+          cosign sign-blob --yes --bundle "public/$manifest.sigstore.json" "public/$manifest"
+          python -m swiftioc.snapshot --root public --verify
+
+      - name: Cache complete publication generations
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            public/snapshots
+            _private/ransomware-cache
+          key: publication-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload diagnostics and outputs
         if: always()
@@ -248,23 +308,7 @@ jobs:
 
       - name: Auto-commit updated outputs
         if: success() && github.ref == 'refs/heads/main'
-        uses: stefanzweifel/git-auto-commit-action@4a55954c782fc1ea30b9056cd3e7a2b40ca8887d # v7
-        with:
-          commit_message: "chore(ioc): update feeds [skip ci]"
-          # Single `public` add — NOT a multi-line file_pattern. The previous
-          # explicit list was silently committing only latest.csv: with several
-          # patterns (some globs, some new/untracked files) git-auto-commit
-          # staged/committed just the first, so latest.jsonl and every newer
-          # output (dashboard.jsonl, high_confidence.*, misp/, feed.xml,
-          # badge.json) never reached the site — the published feed was frozen
-          # at pre-scoring data. Adding the whole `public` dir and letting
-          # .gitignore exclude the bulky formats (latest.json/tsv, stix2.json,
-          # diagnostics/raw) is robust and commits exactly the intended set.
-          file_pattern: "public"
-          commit_user_name: SwiftIOC Bot
-          commit_user_email: actions@github.com
-          skip_dirty_check: false
-          skip_fetch: false
+        run: python -m swiftioc.commit_outputs
 
   deploy-pages:
     name: Deploy GitHub Pages
@@ -272,6 +316,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && vars.ENABLE_PAGES != 'false'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -288,10 +333,36 @@ jobs:
         uses: actions/configure-pages@v6
 
       - name: Upload artifact for GitHub Pages
+        id: pages_archive
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./public
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Wait for Pages artifact metadata
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.pages_archive.outputs.artifact_id }}
+        run: |
+          set -Eeuo pipefail
+          [[ "$PAGES_ARTIFACT_ID" =~ ^[0-9]+$ ]] || { echo "::error::Missing Pages artifact ID"; exit 1; }
+          for attempt in {1..12}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+              --jq ".artifacts[] | select(.id == $PAGES_ARTIFACT_ID and .expired == false) | .id" \
+              | grep -qx "$PAGES_ARTIFACT_ID"; then
+              # The upload and deployment actions use separate metadata reads.
+              # Allow propagation after the exact uploaded ID becomes visible.
+              sleep 5
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The uploaded Pages artifact is not available for deployment yet."
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}

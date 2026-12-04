@@ -10,6 +10,7 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 from .fp import is_false_positive
 from .http_client import ensure_session, logger, reset_fetch_metrics
 from .models import Indicator, iso, merge_conf, normalize_value, now_utc, parse_dt
+from .publication import filter_public_rows
 from .parsers import fetch_rss, resolve_parser
 
 
@@ -233,6 +234,15 @@ def collect_from_yaml(
         if dates:
             newest_first_seen[result["name"]] = iso(max(dates))
 
+    # Make a separate receipt before the representative row is mutated.
+    observations = []
+    for row in filter_public_rows(indicators)[0]:
+        if row.type != "cve" and row.tlp.upper() in {"CLEAR", "WHITE"}:
+            observations.append(dict(type=row.type, indicator=row.indicator, source=row.source,
+                                     first_seen=row.first_seen, last_seen=row.last_seen,
+                                     reference=row.reference, context=row.context, tags=row.tags,
+                                     aliases=getattr(row, "aliases", {})))
+
     # Dedup + merge
     uniq: Dict[Tuple[str, str], Indicator] = {}
     for i in indicators:
@@ -261,6 +271,7 @@ def collect_from_yaml(
             prev.source = ",".join(sorted(set(prev.source.split(",")) | set(i.source.split(","))))
     final = sorted(uniq.values(), key=lambda r: (r.type, r.indicator, r.source))
     stats: Dict[str, Any] = {
+        "observations": observations,
         "raw_total": raw_total,
         "failures": failures,
         "false_positives_removed": fp_removed,

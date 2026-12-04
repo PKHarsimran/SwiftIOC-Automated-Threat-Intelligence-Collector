@@ -684,6 +684,15 @@ def test_high_confidence_rows_respects_threshold():
     assert si.high_confidence_rows([ind], min_score=70) == [ind]
 
 
+def test_nvd_only_cve_does_not_enter_review_feed():
+    nvd = _sample_indicator(indicator="CVE-2026-9999", type="cve", source="nist_nvd_recent")
+    nvd.score = 80
+    nvd.vulnerability = {"nvd": {"description": "Metadata, not exploitation"}}
+    assert si.high_confidence_rows([nvd]) == []
+    nvd.vulnerability["cisa_kev"] = {"date_added": "2026-10-06"}
+    assert si.high_confidence_rows([nvd]) == [nvd]
+
+
 def test_apply_retention_age_and_cap():
     now = si.now_utc()
 
@@ -741,6 +750,25 @@ def test_apply_retention_noop_by_default():
     assert len(kept) == 5 and aged == 0 and pruned == 0
 
 
+def test_balanced_retention_keeps_strong_diverse_candidates_and_kev():
+    now = si.now_utc()
+    rows = []
+    for index in range(20):
+        row = _sample_indicator(indicator=f"example{index}.invalid", type="domain", source="urlhaus_recent_urls")
+        row.score = 80
+        rows.append(row)
+    ip = _sample_indicator(indicator="8.8.8.8", type="ipv4", source="dshield_block")
+    ip.score = 60
+    rows.append(ip)
+    kev = _sample_indicator(indicator="CVE-2026-9999", type="cve", source="cisa_kev")
+    kev.score = 80
+    kev.vulnerability = {"cisa_kev": {"catalog_checked_at": si.iso(now), "date_added": si.iso(now)}}
+    rows.append(kev)
+    selected, _, pruned = si.apply_retention(rows, max_store=10, diversity_share=0.2, now=now)
+    assert len(selected) == 10 and pruned == 12
+    assert ip in selected and kev in selected
+
+
 def test_write_dashboard_feed_trims_and_ranks(tmp_path):
     rows = []
     for i, score in enumerate([50, 96, 70]):
@@ -758,7 +786,7 @@ def test_write_dashboard_feed_trims_and_ranks(tmp_path):
     assert set(lines[0]) == {
         "indicator", "type", "source", "first_seen", "last_seen",
         "confidence", "score", "sightings", "tags", "reference", "context",
-        "tlp", "score_factors",
+        "tlp", "score_factors", "review_basis",
     }
     assert lines[0]["reference"] == rows[1].reference
     assert lines[0]["score_factors"]["score"] >= 0
@@ -1252,7 +1280,7 @@ def test_nvd_parser_fetches_all_result_pages(monkeypatch):
     assert "startIndex=2" in calls[1]
 
 
-def test_nvd_parser_keeps_completed_pages_when_later_page_fails(monkeypatch):
+def test_nvd_parser_rejects_partial_pagination(monkeypatch):
     now = si.now_utc()
 
     def fake_get(url, *a, **k):
@@ -1266,10 +1294,10 @@ def test_nvd_parser_keeps_completed_pages_when_later_page_fails(monkeypatch):
         }}]})
 
     monkeypatch.setattr(si, "http_get", fake_get)
-    rows = si.fetch_nvd_recent(
-        "https://services.nvd.nist.gov/rest/json/cves/2.0/?resultsPerPage=1", "ref", "nvd", now - timedelta(minutes=1),
-    )
-    assert [row.indicator for row in rows] == ["CVE-2026-0001"]
+    with pytest.raises(ValueError, match="pagination incomplete at startIndex 1"):
+        si.fetch_nvd_recent(
+            "https://services.nvd.nist.gov/rest/json/cves/2.0/?resultsPerPage=1", "ref", "nvd", now - timedelta(minutes=1),
+        )
 
 
 def test_threatfox_export_endpoint_shape(monkeypatch):

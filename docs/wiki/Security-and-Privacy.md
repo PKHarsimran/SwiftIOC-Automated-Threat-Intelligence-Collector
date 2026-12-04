@@ -8,7 +8,6 @@ flowchart LR
   P --> F[Publication filtering]
   F --> O[Public files]
   O --> B[Browser rendering and validated exports]
-  L[Local analyst inventory] --> B
   B --> E[Analyst-requested export]
   C[Trusted source configuration] --> P
 ```
@@ -29,9 +28,9 @@ Do not test an exposed key or paste it into public discussions. Removing it from
 
 ## Browser state and exported data
 
-The dashboard fetches public feeds but does not upload your investigation queue or asset inventory. Queue/watches/review and candidate-decision state can persist in local storage. Inventory, SBOM imports, reopened evidence cases, and undo state are memory-only. Exported case JSON can contain indicators, provider receipts and your local decision; handle it as an investigation record. The **optional OSV check** is a deliberate exception: clicking it sends package URLs and versions directly from your browser to OSV.dev, not to SwiftIOC. Do not use that action for sensitive package inventories unless your policy permits the disclosure. A downloaded report can include local asset identifiers and evidence, so handle the export according to your environment's policy.
+The site is a read-only viewer of published intelligence. It accepts no file imports, endpoint inventories, package lists, or case submissions. Search and filters operate on published data. The browser may cache public feed data; shared links can contain search values. Downloads contain public evidence from the selected publication. No provider API key is exposed to visitors.
 
-Optional ransomware.live PRO access runs in the collector, not the browser. Store `RANSOMWARE_LIVE_API_KEY` as a secret/environment variable; never place it in a public artifact. `group_evidence.json` contains derived associations and observations; `ransomware_context.json` contains aggregate counts/availability, not raw victim records, negotiation content, ransom notes, screenshots or press items. Publication still depends on provider permission and attribution. Workbench exposure text is processed locally, while watch preferences can be saved in browser storage.
+Optional ransomware.live PRO access runs in the collector, not the browser. Store `RANSOMWARE_LIVE_API_KEY` as a secret/environment variable; never place it in a public artifact. `group_evidence.json` contains derived associations and observations; `ransomware_context.json` contains aggregate counts/availability, not raw victim records, negotiation content, ransom notes, screenshots or press items. Publication still depends on provider permission and attribution. Page views and filters use these published files without sending visitor information to the provider.
 
 Browser-local storage is not encrypted case management. Other users of the same browser profile or compromised page execution can access it. Avoid storing secrets in notes/identifiers, and export/clear state deliberately on shared machines. Shared URLs may expose query terms when you choose to share them.
 
