@@ -247,3 +247,43 @@ body { font-family: Inter, "Segoe UI", system-ui, sans-serif; line-height:1.55; 
 @media (prefers-reduced-motion:no-preference) {
  #main-content::after { transition:transform 120ms linear; }
 }
+
+/* Dashboard polish: clear hierarchy, comfortable controls, quiet surfaces. */
+#ioc-lookup {
+  background: radial-gradient(ellipse at 100% 0%, rgba(112, 201, 190, .11), transparent 48%), #1a2b3e;
+  padding: clamp(1.2rem, 2.5vw, 1.8rem);
+}
+#ioc-lookup .lookup-heading { display: block; margin-bottom: 1rem; }
+#ioc-lookup-heading { max-width: 23ch; font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
+#ioc-lookup .lookup-heading > p { max-width: 65ch; margin: .55rem 0 0; text-align: left; font-size: .95rem; line-height: 1.5; }
+.lookup-form { align-items: stretch; }
+.lookup-input { min-width: 0; border-color: #7d9ba7; }
+.lookup-form .primary { min-width: 7rem; font-weight: 700; }
+#today, #vulnerabilities, #discovery, #group-intel { scroll-margin-top: 1.5rem; }
+#today-heading, #vulnerability-heading { font-size: clamp(1.35rem, 2vw, 1.7rem); }
+#today .today-heading { align-items: center; gap: 1rem; }
+#today .today-heading > a { flex-shrink: 0; font-size: .9rem; font-weight: 650; }
+#today .intel-brief-card-cves > h3 { color: #c4d8dd; font-size: .86rem; font-weight: 600; }
+#today .latest-report-list { gap: .55rem; margin: .7rem 0; }
+#today .latest-report-row { background: #203548; border-color: #476676; border-radius: .8rem; padding: .85rem 1rem; }
+#today .latest-report-row a strong { font-size: 1rem; }
+#today .latest-report-row a span { line-height: 1.45; }
+#today .latest-report-row time { font-variant-numeric: tabular-nums; }
+#today .intel-brief-count { color: #d6e5e5; }
+.vulnerability-views, .discovery-lenses { gap: .45rem; }
+.vulnerability-views button, .discovery-lenses button { border-radius: .65rem; font-size: .85rem; }
+.vulnerability-toolbar input, .vulnerability-toolbar select { border-radius: .65rem; }
+.vulnerability-filter-panel, .vulnerability-card, .discovery-card { border-radius: .8rem; }
+.vulnerability-filter-panel > summary { border-radius: .8rem; }
+.observable-browser ul[data-observable-list] > li { background: #1d3041; border-color: #4a6877; border-radius: .85rem; }
+.observable-result-top { gap: .6rem .8rem; }
+.observable-result-meta { line-height: 1.5; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  #today .latest-report-row, .observable-browser ul[data-observable-list] > li { transition: border-color 160ms ease, background-color 160ms ease; }
+  #today .latest-report-row:hover, .observable-browser ul[data-observable-list] > li:hover { border-color: #83c9bd; background: #254052; }
+}
+@media (max-width: 650px) {
+  #ioc-lookup .lookup-heading > p { font-size: .9rem; }
+  #today .today-heading { flex-direction: row; align-items: start; flex-wrap: wrap; }
+  .lookup-form .primary { min-width: 0; }
+}
