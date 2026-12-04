@@ -210,6 +210,8 @@
   const showToast = (message) => {
     const toast = qs('[data-toast]');
     if (!toast) return;
+    const host = document.querySelector('dialog[open]') || document.body;
+    if (toast.parentElement !== host) host.appendChild(toast);
     toast.textContent = message;
     toast.hidden = false;
     window.clearTimeout(showToast.timer);
@@ -230,7 +232,7 @@
     textarea.setAttribute('readonly', '');
     textarea.style.position = 'fixed';
     textarea.style.left = '-9999px';
-    document.body.appendChild(textarea);
+    (document.querySelector('dialog[open]') || document.body).appendChild(textarea);
     textarea.select();
     const success = document.execCommand('copy');
     textarea.remove();
@@ -299,22 +301,6 @@
     return true;
   };
 
-  const downloadJsonCollection = (rows) => {
-    if (!rows.length) return false;
-    const blob = new Blob([JSON.stringify(rows, null, 2) + '\n'], {
-      type: 'application/json;charset=utf-8',
-    });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'swiftioc-investigation-workspace.json';
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
-    return true;
-  };
-
   const downloadDetection = (content, filename, mediaType) => {
     if (!content) return false;
     const blob = new Blob([content], { type: `${mediaType};charset=utf-8` });
@@ -329,369 +315,10 @@
     return true;
   };
 
-  const INVESTIGATION_STORAGE_KEY = 'swiftioc-investigation-workspace-v1';
-  const INVESTIGATION_LIMIT = 50;
-  const investigationListeners = new Set();
-  const investigationKey = (row) => {
-    if (dashboardCore) return dashboardCore.investigationKey(row);
-    const type = normaliseLower(row?.type) || 'unknown';
-    const rawIndicator = normaliseString(row?.indicator);
-    const indicator = type === 'url' ? rawIndicator : rawIndicator.toLowerCase();
-    return rawIndicator ? `${type}\u0000${indicator}` : '';
-  };
-  const cleanInvestigationRows = (value) => dashboardCore?.normaliseInvestigationRows(
-    value,
-    INVESTIGATION_LIMIT
-  ) || (Array.isArray(value) ? value.filter((row) => row?.indicator).slice(0, INVESTIGATION_LIMIT) : []);
-
-  let investigationRows = [];
-  let investigationStorageFailed = false;
-  try {
-    investigationRows = cleanInvestigationRows(
-      JSON.parse(window.localStorage.getItem(INVESTIGATION_STORAGE_KEY) || '[]')
-    );
-  } catch (error) {
-    investigationRows = [];
-    investigationStorageFailed = true;
-  }
-
-  const notifyInvestigationListeners = () => {
-    const snapshot = investigationRows.slice();
-    investigationListeners.forEach((listener) => listener(snapshot));
-  };
-
-  const saveInvestigationRows = () => {
-    try {
-      window.localStorage.setItem(
-        INVESTIGATION_STORAGE_KEY,
-        JSON.stringify(investigationRows)
-      );
-      investigationStorageFailed = false;
-    } catch (error) {
-      investigationStorageFailed = true;
-      console.warn('Investigation workspace could not be saved', error);
-    }
-    notifyInvestigationListeners();
-  };
-
-  let investigationUndoRows = null;
-
-  const investigationWorkspace = {
-    getRows: () => investigationRows.slice(),
-    importRows: (value) => {
-      const result = dashboardCore.mergeInvestigationImport(investigationRows, value);
-      if (result.added) {
-        investigationUndoRows = investigationRows.slice();
-        investigationRows = result.rows;
-        saveInvestigationRows();
-      }
-      return result;
-    },
-    canUndo: () => investigationUndoRows !== null,
-    undo: () => {
-      if (investigationUndoRows === null) return false;
-      investigationRows = investigationUndoRows;
-      investigationUndoRows = null;
-      saveInvestigationRows();
-      return true;
-    },
-    has: (row) => investigationRows.some(
-      (candidate) => investigationKey(candidate) === investigationKey(row)
-    ),
-    add: (row) => {
-      if (!row?.indicator || investigationWorkspace.has(row)) return false;
-      if (investigationRows.length >= INVESTIGATION_LIMIT) {
-        showToast(`The workspace holds up to ${INVESTIGATION_LIMIT} indicators.`);
-        return false;
-      }
-      investigationUndoRows = investigationRows.slice();
-      investigationRows = cleanInvestigationRows([...investigationRows, row]);
-      saveInvestigationRows();
-      return true;
-    },
-    remove: (row) => {
-      const key = investigationKey(row);
-      const next = investigationRows.filter(
-        (candidate) => investigationKey(candidate) !== key
-      );
-      if (next.length === investigationRows.length) return false;
-      investigationUndoRows = investigationRows.slice();
-      investigationRows = next;
-      saveInvestigationRows();
-      return true;
-    },
-    toggle: (row) => investigationWorkspace.has(row)
-      ? investigationWorkspace.remove(row)
-      : investigationWorkspace.add(row),
-    clear: () => {
-      if (!investigationRows.length) return;
-      investigationUndoRows = investigationRows.slice();
-      investigationRows = [];
-      saveInvestigationRows();
-    },
-    subscribe: (listener) => {
-      investigationListeners.add(listener);
-      return () => investigationListeners.delete(listener);
-    },
-  };
-
-  const syncInvestigationButtons = () => {
-    qsa('[data-investigation-toggle]').forEach((button) => {
-      const row = button._investigationRow;
-      if (!row) return;
-      const selected = investigationWorkspace.has(row);
-      button.setAttribute('aria-pressed', String(selected));
-      button.textContent = selected ? 'Queued ✓' : 'Add to queue';
-      button.title = selected
-        ? 'Remove this indicator from the investigation queue'
-        : 'Keep this indicator in the browser-local investigation queue';
-    });
-  };
-
-  const makeInvestigationButton = (row) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'button ghost row-action queue-action';
-    button.dataset.investigationToggle = '';
-    button._investigationRow = row;
-    button.addEventListener('click', () => {
-      const wasSelected = investigationWorkspace.has(row);
-      if (investigationWorkspace.toggle(row)) {
-        showToast(wasSelected
-          ? 'Removed from the investigation queue.'
-          : 'Added to the investigation queue.');
-      }
-      syncInvestigationButtons();
-    });
-    const selected = investigationWorkspace.has(row);
-    button.setAttribute('aria-pressed', String(selected));
-    button.textContent = selected ? 'Queued ✓' : 'Add to queue';
-    button.title = selected
-      ? 'Remove this indicator from the investigation queue'
-      : 'Keep this indicator in the browser-local investigation queue';
-    return button;
-  };
-
-  const initialiseInvestigationWorkspace = () => {
-    const root = qs('[data-investigation-root]');
-    if (!root) return;
-    const storageStatus = qs('[data-investigation-storage]', root);
-    const retrySave = qs('[data-investigation-retry]', root);
-    const importFile = qs('[data-investigation-import]');
-    const importStatus = qs('[data-investigation-import-status]');
-    importFile?.addEventListener('change', async () => {
-      const file = importFile.files?.[0];
-      if (!file) return;
-      importFile.disabled = true;
-      importStatus?.classList.remove('hunt-error');
-      setText(importStatus, 'Reading queue export…');
-      try {
-        if (file.size > 500000) throw new Error('Choose a JSON export smaller than 500 KB. Nothing was imported.');
-        let value;
-        try { value = JSON.parse(await file.text()); }
-        catch { throw new Error('The file could not be read as JSON. Nothing was imported.'); }
-        const result = investigationWorkspace.importRows(value);
-        setText(importStatus, `${result.added} indicators imported; ${result.duplicates} duplicates skipped. Existing queued evidence kept.${result.added ? ' Use Workspace to review them or Undo last change to revert.' : ''}${investigationStorageFailed ? ' Browser save failed: export before leaving or retry saving.' : ''}`);
-      } catch (error) {
-        importStatus?.classList.add('hunt-error');
-        setText(importStatus, error.message);
-      } finally {
-        importFile.value = '';
-        importFile.disabled = false;
-      }
-    });
-    retrySave?.addEventListener('click', () => {
-      saveInvestigationRows();
-      if (!investigationStorageFailed) {
-        (investigationRows.length ? qs('#investigation-heading', root) : qs('[data-lookup-input]'))?.focus({ preventScroll: true });
-      }
-    });
-    const dock = qs('[data-workspace-dock]');
-    const returnButton = qs('[data-workspace-return]');
-    const undoButton = qs('[data-workspace-undo]');
-    const openButton = qs('[data-workspace-open]');
-    undoButton?.addEventListener('click', () => {
-      if (!investigationWorkspace.undo()) return;
-      (investigationWorkspace.getRows().length ? openButton : qs('[data-lookup-input]'))?.focus({ preventScroll: true });
-      showToast('Previous investigation queue restored.');
-    });
-    let returnPosition = null;
-    const scrollBehavior = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-    qs('[data-workspace-open]')?.addEventListener('click', () => {
-      const bounds = root.getBoundingClientRect();
-      if (returnPosition == null && (bounds.top < 0 || bounds.top > innerHeight)) {
-        returnPosition = window.scrollY;
-        if (returnButton) returnButton.hidden = false;
-      }
-      qs('#investigation-heading', root)?.focus({ preventScroll: true });
-      root.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-    });
-    returnButton?.addEventListener('click', () => {
-      if (returnPosition == null) return;
-      window.scrollTo({ top: returnPosition, behavior: scrollBehavior() });
-      qs('[data-workspace-open]')?.focus({ preventScroll: true });
-      returnPosition = null;
-      returnButton.hidden = true;
-    });
-    const list = qs('[data-investigation-list]', root);
-    const count = qs('[data-investigation-count]', root);
-    const copy = qs('[data-investigation-copy]', root);
-    const csv = qs('[data-investigation-csv]', root);
-    const json = qs('[data-investigation-json]', root);
-    const sigma = qs('[data-investigation-sigma]', root);
-    const suricata = qs('[data-investigation-suricata]', root);
-    const clear = qs('[data-investigation-clear]', root);
-    const splCode = qs('[data-investigation-spl-code]', root);
-    const splStatus = qs('[data-investigation-spl-status]', root);
-    const splCopy = qs('[data-investigation-spl-copy]', root);
-    const splDownload = qs('[data-investigation-spl-download]', root);
-    let currentSpl = '';
-    splCopy?.addEventListener('click', () => {
-      if (currentSpl) copyOrPrompt(currentSpl, 'Selected-IOC SPL copied.');
-    });
-    splDownload?.addEventListener('click', () => {
-      if (currentSpl) downloadDetection(currentSpl, 'swiftioc-selected-iocs.spl', 'text/plain');
-    });
-
-    const indexInput = qs('[data-spl-index]', root);
-    const timeInput = qs('[data-spl-time]', root);
-    const fieldInputs = qsa('[data-spl-field]', root);
-    const renderHunt = (rows) => {
-      const cveCount = rows.filter((row) => normaliseLower(row.type) === 'cve').length;
-      const cveGuide = qs('[data-cve-next-steps]', root);
-      const splBuilder = qs('[data-investigation-spl-builder]', root);
-      if (cveGuide) cveGuide.hidden = !cveCount;
-      if (splBuilder) splBuilder.hidden = rows.length > 0 && cveCount === rows.length;
-      setText(qs('[data-cve-queue-summary]', root), `${cveCount} queued CVE${cveCount === 1 ? '' : 's'} excluded from IOC SPL. A CVE identifier alone cannot tell you whether a system is affected.`);
-      const hunt = dashboardCore.rowsToSpl(rows, {
-        index: indexInput?.value,
-        earliest: timeInput?.value,
-        fields: Object.fromEntries(fieldInputs.map((input) => [input.dataset.splField, input.value])),
-      });
-      currentSpl = hunt.spl;
-      setText(splCode, currentSpl || (hunt.error ? 'Correct the hunt settings to generate SPL.' : 'Add a supported observable to generate SPL.'));
-      setText(splStatus, hunt.error || `${hunt.included} queued IOCs included. ${hunt.skipped.length} unsupported or invalid entries skipped${hunt.skipped.length ? ': ' + hunt.skipped.map((row) => `${row.type || 'unknown'} ${row.indicator || ''}`).join('; ') : ''}.${indexInput?.value === 'YOUR_INDEX' ? ' Replace YOUR_INDEX before running.' : ' Query updated for your settings.'}`);
-      splStatus?.classList.toggle('hunt-error', !!hunt.error);
-      if (splCopy) splCopy.disabled = !currentSpl;
-      if (splDownload) splDownload.disabled = !currentSpl;
-    };
-    [indexInput, timeInput, ...fieldInputs].filter(Boolean).forEach((input) => input.addEventListener('input', () => renderHunt(investigationWorkspace.getRows())));
-    qs('[data-spl-reset]', root)?.addEventListener('click', () => {
-      if (indexInput) indexInput.value = 'YOUR_INDEX';
-      if (timeInput) timeInput.value = '-24h';
-      fieldInputs.forEach((input) => { input.value = input.dataset.splField; });
-      renderHunt(investigationWorkspace.getRows());
-    });
-    const render = (rows) => {
-      root.hidden = !rows.length && !investigationStorageFailed;
-      setText(storageStatus, investigationStorageFailed
-        ? 'Browser save failed. Changes are only in this tab; export the queue before leaving or retry saving. A previous saved queue may reappear after reload.'
-        : `${rows.length} of ${INVESTIGATION_LIMIT} slots used · Saved in this browser.${rows.length === INVESTIGATION_LIMIT ? ' Queue full: remove an indicator before adding another.' : ''}`);
-      storageStatus?.classList.toggle('hunt-error', investigationStorageFailed);
-      if (retrySave) retrySave.hidden = !investigationStorageFailed;
-      if (dock) dock.hidden = !rows.length && !investigationWorkspace.canUndo();
-      if (openButton) openButton.hidden = !rows.length;
-      if (undoButton) undoButton.hidden = !investigationWorkspace.canUndo();
-      setText(qs('[data-workspace-dock-count]'), formatNumber(rows.length));
-      if (!rows.length) {
-        returnPosition = null;
-        if (returnButton) returnButton.hidden = true;
-      }
-      renderHunt(rows);
-      setText(count, formatNumber(rows.length));
-      if (!list) return;
-      list.innerHTML = '';
-      rows.forEach((row, index) => {
-        const item = document.createElement('li');
-        const identity = document.createElement('div');
-        identity.className = 'investigation-identity';
-        const indicator = document.createElement('code');
-        indicator.textContent = row.indicator;
-        const meta = document.createElement('span');
-        meta.textContent = [
-          row.type || 'unknown',
-          typeof row.score === 'number' ? `score ${row.score}` : row.confidence,
-          primarySourceLabel(row),
-        ].filter(Boolean).join(' · ');
-        identity.append(indicator, meta);
-
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.className = 'button ghost row-action';
-        remove.textContent = 'Remove';
-        remove.setAttribute('aria-label', `Remove ${row.indicator} from investigation queue`);
-        remove.addEventListener('click', () => {
-          investigationWorkspace.remove(row);
-          const remaining = qsa('.row-action', list);
-          (remaining[Math.min(index, remaining.length - 1)] || qs('[data-lookup-input]'))?.focus({ preventScroll: true });
-          showToast('Removed from the investigation queue.');
-        });
-        const actions = document.createElement('div');
-        actions.className = 'queue-row-actions';
-        if (normaliseLower(row.type) === 'cve' && /^CVE-\d{4}-\d{4,}$/i.test(row.indicator)) {
-          const review = document.createElement('button');
-          review.type = 'button';
-          review.className = 'button ghost';
-          review.textContent = 'Review evidence';
-          review.setAttribute('aria-label', `Review evidence for ${row.indicator}`);
-          review.addEventListener('click', () => window.dispatchEvent(new CustomEvent('swiftioc:review-cve', { detail: { id: row.indicator } })));
-          actions.appendChild(review);
-        }
-        actions.appendChild(remove);
-        item.append(identity, actions);
-        list.appendChild(item);
-      });
-      syncInvestigationButtons();
-    };
-
-    copy?.addEventListener('click', async () => {
-      const rows = investigationWorkspace.getRows();
-      await copyOrPrompt(
-        rows.map((row) => row.indicator).join('\n'),
-        `Copied ${formatNumber(rows.length)} queued indicators.`,
-        'Copy these queued indicators:'
-      );
-    });
-    csv?.addEventListener('click', () => {
-      const rows = investigationWorkspace.getRows();
-      if (downloadCsv(rows)) showToast(`Exported ${formatNumber(rows.length)} queued indicators.`);
-    });
-    json?.addEventListener('click', () => {
-      const rows = investigationWorkspace.getRows();
-      if (downloadJsonCollection(rows)) showToast(`Exported ${formatNumber(rows.length)} queued indicators.`);
-    });
-    sigma?.addEventListener('click', () => {
-      const rows = investigationWorkspace.getRows();
-      const content = dashboardCore?.rowsToSigma?.(rows) || '';
-      if (downloadDetection(content, 'swiftioc-investigation.yml', 'application/yaml')) {
-        showToast('Built Sigma detections from deployable IP and domain indicators.');
-      } else {
-        showToast('Sigma export needs at least one valid IP, CIDR, or domain.');
-      }
-    });
-    suricata?.addEventListener('click', () => {
-      const rows = investigationWorkspace.getRows();
-      const deployable = dashboardCore?.detectionRows?.(rows) || [];
-      const content = deployable.length ? dashboardCore?.rowsToSuricata?.(deployable) : '';
-      if (downloadDetection(content, 'swiftioc-investigation.rules', 'text/plain')) {
-        showToast('Built Suricata rules with stable local SIDs.');
-      } else {
-        showToast('Suricata export needs at least one valid IP, CIDR, or domain.');
-      }
-    });
-    clear?.addEventListener('click', () => {
-      investigationWorkspace.clear();
-      qs('[data-lookup-input]')?.focus({ preventScroll: true });
-      showToast('Investigation queue cleared.');
-    });
-
-    investigationWorkspace.subscribe(render);
-    render(investigationWorkspace.getRows());
-  };
-
-  // Compact label for a possibly multi-source row: "feodo +2".
   const primarySourceLabel = (row) => {
     if (!row) return 'unknown';
+    const publishers = dashboardCore?.sourceProviders?.(row) || [];
+    if (publishers.length) return publishers.length === 1 ? publishers[0].label : `${publishers[0].label} +${publishers.length - 1}`;
     const list = Array.isArray(row.sourceList) ? row.sourceList : [];
     if (!list.length) return row.source || 'unknown';
     if (list.length === 1) return list[0];
@@ -920,25 +547,25 @@
           factors.confidence_base + ' + feed-name bonus ' +
           factors.corroboration_bonus + ', adjusted for ' + age +
           ' using a ' + Math.round(factors.half_life_hours / 24) +
-          '-day half-life. This older snapshot counted feed names; the next collection will use reporting groups.';
+          '-day half-life. This older snapshot counted feed names; the next collection will use reporting publishers.';
       }
       const groups = factors.reporting_groups.join(', ') || 'none';
       return 'Score ' + factors.score + ' = confidence base ' +
-        factors.confidence_base + ' + reporting-group bonus ' +
+        factors.confidence_base + ' + publisher bonus ' +
         factors.corroboration_bonus + ', adjusted for ' + age +
-        ' using a ' + Math.round(factors.half_life_hours / 24) + '-day half-life. Reporting groups: ' +
-        groups + '. Distinct groups do not prove independent observation.';
+        ' using a ' + Math.round(factors.half_life_hours / 24) + '-day half-life. Reporting publishers: ' +
+        groups + '. Distinct groups do not prove independent observation. This score is not CVE severity, exploitation evidence, or an automatic block decision.';
     }
     const sourceText = (row?.sourceCount || 0) >= 2
-      ? 'listed by ' + row.sourceCount + ' reporting groups (not independent verification)'
+      ? 'listed by ' + row.sourceCount + ' reporting publishers (not independent verification)'
       : (row?.sourceCount || 0) === 1 ? 'listed by one reporting group' : 'listed by aggregate/context feeds only';
     const age = formatRelativeTimeFromNow(row?.bestTimestamp);
     const freshnessText = age ? ' and last seen ' + age : '';
     if (typeof row?.score === 'number') {
-      return scoreBandLabel(row) + ' confidence: ' + sourceText + freshnessText +
-        '. Score combines source confidence, corroboration, and freshness.';
+      return scoreBandLabel(row) + ' collector relevance: ' + sourceText + freshnessText +
+        '. Score combines source-assigned confidence, reporting publishers, and freshness; it is not CVE severity, proof of exploitation, or a block decision.';
     }
-    return scoreBandLabel(row) + ' confidence from the source; a numeric freshness score is not available for this legacy row.';
+    return scoreBandLabel(row) + ' source-assigned confidence; a numeric relevance score is not available for this legacy row.';
   };
 
   /* ==========================================================================
@@ -1043,7 +670,7 @@
         scoreBands.medium += 1;
       }
 
-      // Review subset: a reporting group plus high score or multi-group reporting.
+      // Review subset: a reporting group plus high score or multiple-publisher reporting.
       if (
         (row.sourceCount || 0) >= 1 && (
           (typeof row.score === 'number' && row.score >= 80) ||
@@ -1730,6 +1357,7 @@
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') return null;
+      if (parsed.generation !== (window.SwiftIOCSnapshot?.generation || null)) return null;
       const { entries, fetchedAt, stats, diag } = parsed;
       if (!Array.isArray(entries) || typeof fetchedAt !== 'number') {
         return null;
@@ -1758,6 +1386,7 @@
       localStorage.setItem(
         DATASET_STORAGE_KEY,
         JSON.stringify({
+          generation: window.SwiftIOCSnapshot?.generation || null,
           entries,
           stats,
           diag: diag || null,
@@ -1877,6 +1506,7 @@
         if (diag.score_bands && typeof diag.score_bands === 'object') {
           stats.scoreBands = diag.score_bands;
         }
+        if (diag.review_basis_counts) stats.reviewBasis = diag.review_basis_counts;
         if (typeof diag.duplicates_removed === 'number') {
           stats.duplicatesRemoved = diag.duplicates_removed;
         }
@@ -2013,6 +1643,7 @@
     previewLimit = DEFAULT_PREVIEW_LIMIT,
     forceRefresh = false,
   } = {}) => {
+    if (window.SwiftIOCSnapshot) await window.SwiftIOCSnapshot.ready;
     const dataset = await resolveDataset({ forceRefresh });
 
     const previewEntries = dataset.previewEntries || [];
@@ -2039,9 +1670,18 @@
     const root = qs('[data-score-distribution]');
     if (!root) return;
 
-    const bands = stats.scoreBands;
+    const bands = stats.reviewBasis || stats.scoreBands;
+    const metaRows = stats.reviewBasis ? [
+      { key: 'known_exploited', label: 'Known exploited CVEs', hint: 'CISA KEV evidence; verify local applicability' },
+      { key: 'multiple_reports', label: 'Multiple reporting publishers', hint: 'Distinct publishers; not independent verification' },
+      { key: 'single_report', label: 'Single reporting group', hint: 'A research lead, regardless of numeric score' },
+      { key: 'vulnerability_metadata', label: 'CVE metadata', hint: 'No KEV exploitation evidence attached' },
+      { key: 'context', label: 'Context', hint: 'Aggregate/context membership' },
+    ] : SCORE_BAND_META;
+    const title = qs('.score-distribution-title', root);
+    if (title) title.textContent = stats.reviewBasis ? 'Evidence behind the retained feed' : 'Collector relevance · not severity';
     const total = bands
-      ? SCORE_BAND_META.reduce((sum, b) => sum + (bands[b.key] || 0), 0)
+      ? metaRows.reduce((sum, b) => sum + (bands[b.key] || 0), 0)
       : 0;
 
     if (!bands || total === 0) {
@@ -2058,7 +1698,7 @@
     if (bar) {
       bar.setAttribute(
         'aria-label',
-        SCORE_BAND_META.map((meta) => {
+        metaRows.map((meta) => {
           const count = bands[meta.key] || 0;
           const percent = total ? ((count / total) * 100).toFixed(1) : '0.0';
           return `${meta.label}: ${formatNumber(count)} (${percent}%)`;
@@ -2066,7 +1706,7 @@
       );
     }
 
-    SCORE_BAND_META.forEach((meta, index) => {
+    metaRows.forEach((meta, index) => {
       const count = bands[meta.key] || 0;
       if (!count) return;
       const pct = (count / total) * 100;
@@ -2133,7 +1773,7 @@
     setStatText('high-confidence-caption', `${hcPct.toFixed(1)}% of the feed`);
     const corrPct =
       stats.total > 0 ? ((stats.corroborated ?? 0) / stats.total) * 100 : 0;
-    setStatText('corroborated-caption', `${corrPct.toFixed(1)}% multi-group reporting`);
+    setStatText('corroborated-caption', `${corrPct.toFixed(1)}% multiple-publisher reporting`);
 
     renderScoreDistribution(stats);
 
@@ -2357,6 +1997,10 @@
     );
     const signalSelect = qs('[data-preview-highlight]', container);
     const limitSelect = qs('[data-preview-limit]', container);
+    const pageButtons = qs('[data-feed-pages]', container);
+    const previousPage = qs('[data-feed-previous]', container);
+    const nextPage = qs('[data-feed-next]', container);
+    const activeFilters = qs('[data-feed-active]', container);
     const sortSelect = qs('[data-preview-sort-select]', container);
     const searchInput = qs('[data-preview-search]', container);
     const clearButton = qs('[data-preview-clear]', container);
@@ -2398,6 +2042,7 @@
       minScore: 0,
       age: 'all',
       search: '',
+      page: 1,
       limit: defaultPreviewLimit,
       sort: 'score',
       direction: 'desc',
@@ -2410,7 +2055,7 @@
       matches: [],
     };
 
-    const urlKeys = ['type', 'source', 'tag', 'signal', 'score', 'age', 'rows', 'sort', 'dir'];
+    const urlKeys = ['type', 'source', 'tag', 'signal', 'score', 'age', 'rows', 'sort', 'dir', 'feed_page'];
     const readUrl = () => {
       if (dashboardCore) {
         Object.assign(
@@ -2418,12 +2063,14 @@
           dashboardCore.readViewState(
             window.location.search,
             window.location.hash,
-            state.limit
+            defaultPreviewLimit
           )
         );
         return;
       }
       const params = new URLSearchParams(window.location.search);
+      const page = Number(params.get('feed_page'));
+      state.page = Number.isSafeInteger(page) && page > 0 ? page : 1;
       state.type = params.get('type') || 'all';
       state.source = params.get('source') || 'all';
       state.tag = params.get('tag') || 'all';
@@ -2466,6 +2113,7 @@
       if (state.signal !== 'all') url.searchParams.set('signal', state.signal);
       if (state.minScore) url.searchParams.set('score', String(state.minScore));
       if (state.age !== 'all') url.searchParams.set('age', state.age);
+      if (state.page > 1 && (includeSearch || !state.search)) url.searchParams.set('feed_page', String(state.page));
       if (includeSearch || state.limit !== defaultPreviewLimit) {
         url.searchParams.set('rows', String(state.limit));
       }
@@ -2503,7 +2151,7 @@
     };
 
     const rowKey = (row) => {
-      if (dashboardCore?.investigationKey) return dashboardCore.investigationKey(row);
+      if (dashboardCore?.indicatorKey) return dashboardCore.indicatorKey(row);
       const type = normaliseLower(row.type) || 'unknown';
       const indicator = normaliseString(row.indicator);
       return type + '\u0000' + (type === 'url' ? indicator : indicator.toLowerCase());
@@ -2549,13 +2197,12 @@
       setText(qs('[data-preview-newest-relative]', container), newest?.relative ?? '—');
     };
 
-    const updateSummary = (matches, displayed) => {
+    const updateSummary = (matches) => {
       if (!summary.root) return;
       summary.root.hidden = !matches.length;
       if (!matches.length) return;
       const high = matches.filter((row) => effectiveScore(row) >= 80).length;
       const corroborated = matches.filter((row) => row.sourceCount >= 2).length;
-      setText(summary.visible, formatNumber(displayed.length));
       setText(summary.total, formatNumber(matches.length));
       setText(summary.high, formatNumber(high));
       setText(summary.highPct, ((high / matches.length) * 100).toFixed(1) + '%');
@@ -2632,7 +2279,10 @@
         typeof row.score === 'number' ? String(row.score) : normaliseString(row.confidence) || '—';
       const band = document.createElement('span');
       band.className = 'score-band';
-      band.textContent = scoreBandLabel(row);
+      band.textContent = row.raw?.review_basis === 'known_exploited' ? 'KEV evidence'
+        : row.raw?.review_basis === 'vulnerability_metadata' ? 'CVE metadata'
+        : row.type === 'cve' ? 'CVE evidence'
+        : row.sourceCount >= 2 ? 'Multiple reports' : row.sourceCount === 1 ? 'Single report' : 'Context';
       scoreDisplay.append(number, band);
       scoreCell.appendChild(scoreDisplay);
       tr.appendChild(scoreCell);
@@ -2640,6 +2290,7 @@
       const sourcesCell = document.createElement('td');
       sourcesCell.dataset.title = 'Sources';
       sourcesCell.textContent = primarySourceLabel(row);
+      sourcesCell.title = `Feed IDs: ${(row.sourceList || []).join(', ') || row.source || 'Not supplied'}`;
       tr.appendChild(sourcesCell);
 
       const seenCell = document.createElement('td');
@@ -2700,8 +2351,7 @@
         showToast('Indicator JSON downloaded.');
         closeMenu();
       });
-      const queue = makeInvestigationButton(row);
-      menuItems.append(copy, spl, toggle, download);
+      menuItems.append(copy, spl, download);
       menu.append(menuToggle, menuItems);
       menu.addEventListener('toggle', () => {
         if (!menu.open) return;
@@ -2709,8 +2359,7 @@
           if (candidate !== menu) candidate.open = false;
         });
       });
-      actions.append(queue, menu);
-      syncInvestigationButtons();
+      actions.append(toggle, menu);
       actionsCell.appendChild(actions);
       tr.appendChild(actionsCell);
 
@@ -2722,36 +2371,63 @@
       detailCell.colSpan = 6;
       const details = document.createElement('div');
       details.className = 'preview-row-detail';
-      details.appendChild(
-        detailField(
-          'All sources',
-          row.sourceList?.length ? row.sourceList.join(', ') : row.source
-        )
-      );
-      details.appendChild(detailField('First seen', row.firstSeenDisplay));
-      details.appendChild(detailField('Last seen', row.lastSeenDisplay));
-      details.appendChild(
-        detailField(
-          'Tags / context',
-          [row.tags?.join(', '), row.context, row.tlp ? 'TLP:' + row.tlp : '']
-            .filter(Boolean)
-            .join(' · ')
-        )
-      );
+      const overview = document.createElement('div');
+      overview.className = 'preview-detail-overview';
+      const sources = document.createElement('div');
+      sources.className = 'preview-detail-sources';
+      const sourceTitle = document.createElement('h4');
+      sourceTitle.textContent = 'Reported by';
+      sources.appendChild(sourceTitle);
+      const sourceNames = row.sourceList?.length ? row.sourceList : (row.source || '').split(',').filter(Boolean);
+      const sourceList = document.createElement('ul');
+      sourceList.className = 'preview-source-list';
+      sourceNames.forEach((name) => {
+        const item = document.createElement('li');
+        item.textContent = name.trim();
+        sourceList.appendChild(item);
+      });
+      if (sourceNames.length) sources.appendChild(sourceList);
+      else sources.appendChild(document.createTextNode('Source unavailable'));
+      const dates = document.createElement('div');
+      dates.className = 'preview-detail-dates';
+      dates.append(detailField('First seen', row.firstSeenDisplay), detailField('Last seen', row.lastSeenDisplay));
+      overview.append(sources, dates);
+      const context = document.createElement('div');
+      context.className = 'preview-detail-context';
+      const contextTitle = document.createElement('h4');
+      contextTitle.textContent = 'What was reported';
+      context.appendChild(contextTitle);
+      const contextText = document.createElement('p');
+      contextText.textContent = row.context || 'No extra description was supplied.';
+      context.appendChild(contextText);
+      if (row.tags?.length) {
+        const tagText = document.createElement('p');
+        tagText.className = 'preview-detail-tags';
+        tagText.textContent = 'Labels: ' + row.tags.join(', ');
+        context.appendChild(tagText);
+      }
+      const scoreDetails = document.createElement('details');
+      scoreDetails.className = 'preview-score-detail';
+      const scoreSummary = document.createElement('summary');
+      scoreSummary.textContent = 'How the score is calculated';
       const rationale = document.createElement('p');
       rationale.className = 'score-explanation';
       rationale.textContent = explainScore(row);
-      details.appendChild(rationale);
+      scoreDetails.append(scoreSummary, rationale);
       const reportingUrl = safeHttpUrl(row.reference);
+      const footer = document.createElement('div');
+      footer.className = 'preview-detail-footer';
+      footer.appendChild(scoreDetails);
       if (reportingUrl) {
         const reference = document.createElement('a');
-        reference.className = 'button ghost';
+        reference.className = 'preview-source-link';
         reference.href = reportingUrl;
         reference.target = '_blank';
         reference.rel = 'noopener noreferrer';
-        reference.textContent = 'View reporting source';
-        details.appendChild(reference);
+        reference.textContent = 'View reporting source ↗';
+        footer.appendChild(reference);
       }
+      details.append(overview, context, footer);
       detailCell.appendChild(details);
       detailRow.appendChild(detailCell);
       toggle.addEventListener('click', () => {
@@ -2890,10 +2566,15 @@
       ...(state.ageBands || []),
       state.signal !== 'all',
       Boolean(state.search.trim()),
+      Boolean(state.minScore),
+      state.age !== 'all',
     ].filter(Boolean).length;
 
     const updateActions = () => {
       const count = activeFilterCount();
+      const secondaryCount = count - Number(Boolean(state.search.trim()));
+      activeFilters.hidden = !secondaryCount;
+      activeFilters.textContent = secondaryCount ? secondaryCount + ' applied' : '';
       if (clearButton) clearButton.disabled = !state.rows.length || !count;
       if (filterCount) {
         filterCount.hidden = !count;
@@ -2919,15 +2600,36 @@
       }
     };
 
-    const apply = ({ sync = true } = {}) => {
+    const renderPage = () => {
+      const total = state.matches.length;
+      const pages = Math.max(1, Math.ceil(total / state.limit));
+      state.page = Math.min(state.page, pages);
+      const start = (state.page - 1) * state.limit;
+      const rows = state.matches.slice(start, start + state.limit);
+      render(rows);
+      setText(summary.visible, formatNumber(rows.length));
+      pageButtons.hidden = pages <= 1;
+      previousPage.disabled = state.page <= 1;
+      nextPage.disabled = state.page >= pages;
+      if (total) {
+        const cached = isCacheOrigin(state.origin);
+        setStatus(
+          'Showing ' + formatNumber(start + 1) + '–' + formatNumber(start + rows.length) +
+            ' of ' + formatNumber(total) + ' matching indicators.' + (cached ? ' Cached data is shown.' : ''),
+          cached ? 'stale' : 'ready'
+        );
+      }
+    };
+
+    const apply = ({ sync = true, page = 1 } = {}) => {
+      state.page = page;
       const matches = filteredRows().sort(compare);
       state.matches = matches;
       window.dispatchEvent(new CustomEvent('swiftioc:preview-filtered', {
         detail: { rows: matches, origin: state.origin },
       }));
-      const displayed = matches.slice(0, state.limit);
-      render(displayed);
-      updateSummary(matches, displayed);
+      renderPage();
+      updateSummary(matches);
       updateMeta();
       updateSort();
       updateActions();
@@ -2936,12 +2638,6 @@
         setStatus('No indicators match the current filters.', 'empty');
       } else {
         setView('ready');
-        const cacheNote = isCacheOrigin(state.origin) ? ' Cached data is shown.' : '';
-        setStatus(
-          'Showing ' + formatNumber(displayed.length) + ' of ' +
-            formatNumber(matches.length) + ' matching indicators.' + cacheNote,
-          isCacheOrigin(state.origin) ? 'stale' : 'ready'
-        );
       }
       if (sync) writeUrl();
     };
@@ -3056,7 +2752,7 @@
       state.sourcePool = sourceCount(state.rows);
       populateFacets();
       syncControls();
-      apply({ sync: false });
+      apply({ sync: false, page: state.page });
       if (dataset?.stats) applyStats(dataset.stats, dataset);
     };
 
@@ -3065,6 +2761,7 @@
       container.dataset.loading = 'true';
       container.setAttribute('aria-busy', 'true');
       setControlsDisabled(true);
+      pageButtons.hidden = true;
       setView('loading', forceRefresh ? 'Refreshing indicators…' : 'Loading the latest indicators…');
       setStatus(forceRefresh ? 'Refreshing the feed…' : 'Loading the feed…', 'loading');
       try {
@@ -3081,7 +2778,7 @@
           detail: { rows: [], error: true },
         }));
         render([]);
-        updateSummary([], []);
+        updateSummary([]);
         if (summary.meta) summary.meta.hidden = true;
         setView('error', 'The live feed could not be loaded. Retry or use the CSV export.');
         setStatus('Feed unavailable. Export links remain available.', 'error');
@@ -3136,6 +2833,19 @@
         menu.open = false;
       });
     });
+
+    const changePage = (step) => {
+      const trigger = step < 0 ? previousPage : nextPage;
+      const hadFocus = document.activeElement === trigger;
+      state.page += step;
+      renderPage();
+      writeUrl();
+      if (hadFocus && trigger.disabled) (step < 0 ? nextPage : previousPage).focus();
+      const wrapper = table?.closest('.preview-table-wrapper');
+      if (wrapper) wrapper.scrollTop = 0;
+    };
+    previousPage.addEventListener('click', () => changePage(-1));
+    nextPage.addEventListener('click', () => changePage(1));
 
     limitSelect?.addEventListener('change', () => {
       const limit = Number(limitSelect.value);
@@ -3230,14 +2940,11 @@
     subscribeToDataset((dataset) => {
       if (!state.loading && dataset?.entries?.length) useDataset(dataset);
     });
-    investigationWorkspace.subscribe(() => {
-      if (state.rows.length) syncInvestigationButtons();
-    });
     window.addEventListener('popstate', () => {
       readUrl();
       populateFacets();
       syncControls();
-      apply({ sync: false });
+      apply({ sync: false, page: state.page });
     });
 
     load();
@@ -3266,7 +2973,7 @@
 
   const initialiseVulnerabilities = () => {
     const root = qs('[data-vulnerability-root]');
-    if (!root || !dashboardCore?.filterVulnerabilities || !dashboardCore?.vulnerabilityFacts || !dashboardCore?.buildBriefing) return;
+    if (!root || !dashboardCore?.filterVulnerabilities || !dashboardCore?.vulnerabilityFacts) return;
     const cards = qs('[data-vulnerability-cards]', root);
     const status = qs('[data-vulnerability-status]', root);
     const search = qs('[data-vulnerability-search]', root);
@@ -3283,9 +2990,6 @@
     const groupStatus = qs('[data-vulnerability-group-status]', root);
     const groupCount = qs('[data-group-linked-count]', root);
     const layoutButtons = qsa('[data-vulnerability-layout]', root);
-    const saveViewButton = qs('[data-vulnerability-save-view]', root);
-    const savedViewsSelect = qs('[data-vulnerability-saved-views]', root);
-    const deleteViewButton = qs('[data-vulnerability-delete-view]', root);
     const exportFormat = qs('[data-vulnerability-export-format]', root);
     const exportPack = qs('[data-vulnerability-export-pack]', root);
     const filterChips = qs('[data-vulnerability-filter-chips]', root);
@@ -3294,13 +2998,9 @@
     const compareB = qs('[data-vulnerability-compare-b]', root);
     const compareC = qs('[data-vulnerability-compare-c]', root);
     const severityFilter = qs('[data-vulnerability-severity]', root);
-    const changeFilter = qs('[data-vulnerability-change]', root);
     const tierStrip = qs('[data-vulnerability-tiers]', root);
-    const storageNote = qs('[data-vulnerability-storage-note]', root);
     const compareButton = qs('[data-vulnerability-compare]', root);
     const compareResult = qs('[data-vulnerability-compare-result]', root);
-    const bulkBar = qs('[data-vulnerability-bulk]', root);
-    const selectedCount = qs('[data-vulnerability-selected-count]', root);
     const drawer = qs('[data-vulnerability-drawer]', root);
     const drawerTitle = qs('[data-vulnerability-drawer-title]', root);
     const drawerBody = qs('[data-vulnerability-drawer-body]', root);
@@ -3309,14 +3009,13 @@
     const drawerNext = qs('[data-vulnerability-drawer-next]', root);
     // Old HTML may remain in an intermediary cache during a deployment.
     if (!extraView || !includeRejected || !help || !freshness || !groupFilter || !groupOnly || !groupExport
-      || !groupStatus || !views.length || !qs('[data-briefing-form]', root) || layoutButtons.length !== 2
-      || !savedViewsSelect || !exportPack || !filterChips || !insights || !drawer || !bulkBar) return;
+      || !groupStatus || !views.length || layoutButtons.length !== 2
+      || !exportPack || !filterChips || !insights || !drawer) return;
     const viewHelp = {
-      briefing: 'Your watched products, with material evidence changes first. Rejected records remain visible for review. Routine timestamp updates do not create alerts.',
-      exploited: 'Confirmed KEV records only, newest catalog additions first. An empty result means this collection has no matching KEV evidence; other CVEs are available in All CVEs.',
-      'group-linked': 'CVEs reported by ransomware.live as associated with one or more tracked groups. Associations do not prove current exploitation or local exposure.',
+      exploited: 'Security flaws on the US CISA list that attackers have used, newest additions first.',
+      'group-linked': 'Security flaws reported by ransomware.live as linked to one or more groups.',
       ransomware: 'CISA KEV records explicitly marked Known for ransomware campaign use. Unknown and unreported values do not qualify.',
-      priority: 'Known exploited first (newest KEV additions), then exploitation reports, then other CVEs. Publication dates order each remaining group.',
+      priority: 'Security flaws used by attackers appear first, followed by other reports.',
       kev30: 'Added to CISA KEV in the past 30 days, newest first. Catalog addition is not the date an attack occurred.',
       published7: 'NVD publication dates in the past 7 days, newest first. A newly published CVE is not necessarily exploited.',
       updated7: 'NVD record modifications in the past 7 days, newest first. An edit does not establish a new vulnerability or new exploitation.',
@@ -3328,7 +3027,6 @@
     const pageLabel = qs('[data-vulnerability-page]', root);
     const download = qs('[data-vulnerability-download]', root);
     download.href = resolveIocUrl('collections/vulnerabilities.json');
-    qs('[data-observables-download]', root).href = resolveIocUrl('collections/observables.jsonl');
     const labels = {
       known_exploited: 'CISA KEV · known exploited',
       reported_exploitation: 'Exploitation reported · KEV evidence unavailable',
@@ -3357,37 +3055,7 @@
     let publicCveSignals = null;
     const signalFor = (id) => publicCveSignals?.items?.[id] || null;
     let drawerItems = [];
-    let baseline = null;
-    let acknowledged = {};
-    let acknowledgedSnapshot = 0;
-    let acknowledgedGroupSnapshot = 0;
-    let visitStored = false;
-    const baselineKey = 'swiftioc-cve-evidence-baseline-v2';
-    const acknowledgementKey = 'swiftioc-cve-acknowledged-v2';
-    const selectedCves = new Set();
-    const workspaceKey = 'swiftioc-cve-workspace-v1';
     let layout = 'cards';
-    let savedViews = [];
-    try {
-      const workspace = JSON.parse(window.localStorage.getItem(workspaceKey) || '{}');
-      if (['cards', 'table'].includes(workspace.layout)) layout = workspace.layout;
-      if (Array.isArray(workspace.views)) savedViews = workspace.views.filter((entry) => entry && typeof entry.name === 'string' && entry.name.length <= 60 && dashboardCore.normaliseVulnerabilityView(entry.state)).slice(0, 12)
-        .map((entry) => ({ name: entry.name, state: dashboardCore.normaliseVulnerabilityView(entry.state) }));
-    } catch { /* Browser storage is optional. */ }
-    const validEvidenceState = (value) => value?.version === 2 && Number.isFinite(value.snapshotAt)
-      && Number.isFinite(value.groupAt) && value.records && typeof value.records === 'object' && !Array.isArray(value.records)
-      && Object.keys(value.records).length <= 10000
-      && Object.entries(value.records).every(([id, evidence]) => /^CVE-\d{4}-\d{4,19}$/.test(id) && evidence && Array.isArray(evidence.groups));
-    try {
-      const saved = JSON.parse(localStorage.getItem(baselineKey) || 'null');
-      if (validEvidenceState(saved)) baseline = saved;
-      const reviewed = JSON.parse(localStorage.getItem(acknowledgementKey) || 'null');
-      if (validEvidenceState(reviewed)) {
-        acknowledged = reviewed.records;
-        acknowledgedSnapshot = reviewed.snapshotAt;
-        acknowledgedGroupSnapshot = reviewed.groupAt;
-      }
-    } catch { storageNote.textContent = 'Saved review data could not be read. A new baseline will be established.'; }
     const pageSize = () => layout === 'table' ? 20 : 6;
     const addText = (parent, tag, value, className = '') => {
       const element = document.createElement(tag);
@@ -3413,37 +3081,11 @@
       card.appendChild(details);
     };
     const day = (time) => time == null ? 'Unknown / invalid' : new Date(time * 1000).toISOString().slice(0, 10);
-    const storeWorkspace = () => {
-      try { window.localStorage.setItem(workspaceKey, JSON.stringify({ version: 1, layout, views: savedViews })); }
-      catch { storageNote.textContent = 'Storage unavailable or full. Changes last for this tab; back up saved views before leaving.'; }
-    };
     const observationsFor = (record) => record && groupModel ? record.groups.map((group) => ({ group,
       receipt: window.SwiftIOCGroupIntel.receipt(groupModel, record, group),
     })).filter((entry) => entry.receipt) : [];
     const priorityFor = (item, now = Date.now() / 1000) => dashboardCore.vulnerabilityPriority(item,
       groupEvidence.get(item.cve_id.toLowerCase()) || null, now);
-    const isNewSinceVisit = (item) => {
-      if (!baseline || !evidenceReady() || snapshotTime < baseline.snapshotAt || Date.parse(groupModel.generatedAt) < baseline.groupAt) return false;
-      return dashboardCore.vulnerabilityChanges(baseline.records[item.cve_id], evidenceFor(item)).length > 0;
-    };
-    const evidenceFor = (item) => dashboardCore.vulnerabilityEvidence(item, groupEvidence.get(item.cve_id.toLowerCase()));
-    const evidenceReady = () => !loading && !failed && groupModel && !groupFailed && snapshotTime != null && snapshotTime <= Date.now() / 1000
-      && Number.isFinite(Date.parse(groupModel.generatedAt)) && Date.parse(groupModel.generatedAt) <= Date.now();
-    const isReviewed = (item) => Boolean(acknowledged[item.cve_id]) && dashboardCore.vulnerabilityChanges(acknowledged[item.cve_id], evidenceFor(item)).length === 0;
-    const markReviewed = (rows, reviewed = true) => {
-      if (!evidenceReady()) { showToast('Review state is paused until both evidence snapshots are available.'); return; }
-      if (snapshotTime < acknowledgedSnapshot || Date.parse(groupModel.generatedAt) < acknowledgedGroupSnapshot) {
-        showToast('This snapshot is older than your last review. Refresh before changing review status.'); return;
-      }
-      rows.forEach((item) => { if (reviewed) acknowledged[item.cve_id] = evidenceFor(item); else delete acknowledged[item.cve_id]; });
-      acknowledged = Object.fromEntries(Object.entries(acknowledged).slice(-10000));
-      acknowledgedSnapshot = snapshotTime;
-      acknowledgedGroupSnapshot = Date.parse(groupModel.generatedAt);
-      try { localStorage.setItem(acknowledgementKey, JSON.stringify({ version: 2, snapshotAt: snapshotTime, groupAt: Date.parse(groupModel.generatedAt), records: acknowledged })); }
-      catch { storageNote.textContent = 'Review state is available for this tab only; browser storage is unavailable or full.'; }
-      window.dispatchEvent(new CustomEvent('swiftioc:review-change', { detail: { version: 2, snapshotAt: acknowledgedSnapshot, groupAt: acknowledgedGroupSnapshot, records: acknowledged } }));
-      render();
-    };
     const addPriority = (parent, item, now) => {
       const priority = priorityFor(item, now);
       const row = document.createElement('div');
@@ -3454,17 +3096,10 @@
       parent.appendChild(row);
       return priority;
     };
-    const updateSavedViews = () => {
-      const selected = savedViewsSelect.value;
-      savedViewsSelect.replaceChildren(...[['', 'Saved views…'], ...savedViews.map((entry, index) => [String(index), entry.name])]
-        .map(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; return option; }));
-      if ([...savedViewsSelect.options].some((option) => option.value === selected)) savedViewsSelect.value = selected;
-      deleteViewButton.disabled = savedViewsSelect.value === '';
-    };
     const captureView = () => ({ view, search: search.value, exploitation: filter.value, group: groupFilter.value,
       groupOnly: groupOnly.checked, includeRejected: includeRejected.checked, layout, tier: tierFilter,
-      severity: severityFilter.value, change: changeFilter.value, vendor: vendorFilter, product: productFilter,
-      comparison: comparisonGroups, comparisonMode, briefingTriage: briefingTriage.value });
+      severity: severityFilter.value, vendor: vendorFilter, product: productFilter,
+      comparison: comparisonGroups, comparisonMode });
     const applyView = (state) => {
       state = dashboardCore.normaliseVulnerabilityView(state);
       if (!state) return;
@@ -3475,14 +3110,14 @@
       groupOnly.checked = state.groupOnly === true;
       includeRejected.checked = state.includeRejected === true;
       if (['cards', 'table'].includes(state.layout)) layout = state.layout;
-      tierFilter = state.tier; severityFilter.value = state.severity; changeFilter.value = state.change;
-      vendorFilter = state.vendor; productFilter = state.product; briefingTriage.value = state.briefingTriage;
+      tierFilter = state.tier; severityFilter.value = state.severity;
+      vendorFilter = state.vendor; productFilter = state.product;
       comparisonGroups = state.comparison; comparisonMode = state.comparisonMode;
-      comparisonIds = null; comparisonLabel = ''; page = 0; storeWorkspace(); render();
+      comparisonIds = null; comparisonLabel = ''; page = 0; render();
     };
     const renderFilterChips = () => {
       const chips = [];
-      if (view !== 'priority') chips.push(['view', `View: ${views.find((button) => button.dataset.vulnerabilityView === view)?.textContent.trim() || view}`]);
+      if (!['priority', 'exploited', 'group-linked'].includes(view)) chips.push(['view', `View: ${[...extraView.options].find((option) => option.value === view)?.textContent || view}`]);
       if (search.value.trim()) chips.push(['search', `Search: ${search.value.trim()}`]);
       if (filter.value !== 'all') chips.push(['exploitation', `Evidence: ${filter.options[filter.selectedIndex].textContent}`]);
       if (groupFilter.value) chips.push(['group', `Group: ${groupFilter.value}`]);
@@ -3491,9 +3126,11 @@
       if (comparisonIds) chips.push(['comparison', comparisonLabel]);
       if (tierFilter !== 'all') chips.push(['tier', `Priority: ${tierFilter}`]);
       if (severityFilter.value !== 'all') chips.push(['severity', `Severity: ${severityFilter.value}`]);
-      if (changeFilter.value !== 'all') chips.push(['change', `Review: ${changeFilter.options[changeFilter.selectedIndex].textContent}`]);
       if (vendorFilter) chips.push(['vendor', `Vendor: ${vendorFilter}`]);
       if (productFilter) chips.push(['product', `Product: ${productFilter}`]);
+      const additionalCount = chips.filter(([key]) => key !== 'view' && key !== 'search').length;
+      const filterCount = qs('[data-vulnerability-filter-count]', root);
+      if (filterCount) { filterCount.hidden = additionalCount === 0; filterCount.textContent = `${additionalCount} applied`; }
       filterChips.hidden = !chips.length;
       filterChips.replaceChildren(...chips.map(([key, label]) => {
         const button = addText(document.createDocumentFragment(), 'button', label, 'vulnerability-filter-chip');
@@ -3508,7 +3145,6 @@
           if (key === 'comparison') { comparisonGroups = []; comparisonIds = null; comparisonLabel = ''; }
           if (key === 'tier') tierFilter = 'all';
           if (key === 'severity') severityFilter.value = 'all';
-          if (key === 'change') changeFilter.value = 'all';
           if (key === 'vendor') vendorFilter = '';
           if (key === 'product') productFilter = '';
           page = 0; render();
@@ -3553,7 +3189,6 @@
           public_signals: signalFor(item.cve_id),
           vulnerability_snapshot: snapshotTime == null ? '' : new Date(snapshotTime * 1000).toISOString(), group_snapshot: groupModel?.generatedAt || '',
           observations: observationsFor(record), timeline: dashboardCore.vulnerabilityTimeline(item, record, observationsFor(record)),
-          reviewed: isReviewed(item), changes: isNewSinceVisit(item) ? dashboardCore.vulnerabilityChanges(baseline.records[item.cve_id], evidenceFor(item)) : [],
         };
       });
       const stamp = new Date().toISOString();
@@ -3580,70 +3215,110 @@
         spreadsheetCell(Array.isArray(row[key]) ? row[key].join(';') : row[key])).join(','))].join('\r\n');
       return downloadDetection(csv, formatName === 'splunk' ? 'swiftioc-cve-splunk-lookup.csv' : 'swiftioc-cves.csv', 'text/csv');
     };
-    const updateBulkBar = () => {
-      bulkBar.hidden = selectedCves.size === 0;
-      const visible = currentMatches.filter((item) => selectedCves.has(item.cve_id)).length;
-      selectedCount.textContent = `${selectedCves.size.toLocaleString()} selected${visible < selectedCves.size ? ` · ${selectedCves.size - visible} outside this view` : ''}`;
-      qsa('button', bulkBar).forEach((button) => { button.disabled = loading || failed; });
+    const groupMapUrl = (record) => {
+      const group = record.groups.includes(groupFilter.value) ? groupFilter.value : record.groups[0];
+      return 'groups.html#' + new URLSearchParams({ view: 'graph', group, mapKind: 'cves', evidence: record.key });
     };
-    const toggleSelected = (id) => {
-      if (selectedCves.has(id)) selectedCves.delete(id); else selectedCves.add(id);
-      updateBulkBar(); render();
-      const row = cards.querySelector(`[data-cve-id="${CSS.escape(id)}"]`); row?.querySelector('input[type="checkbox"]')?.focus({ preventScroll: true });
+    const renderDrawerSignals = (item, external) => {
+      const publicSignal = signalFor(item.cve_id);
+      external.hidden = !publicSignal;
+      if (!publicSignal) return;
+      external.replaceChildren();
+      addText(external, 'summary', 'Additional public CVE signals');
+      if (publicSignal.epss) addText(external, 'p', `FIRST EPSS: ${(publicSignal.epss.probability * 100).toFixed(1)}% estimated chance of observed exploitation activity in the next 30 days (${(publicSignal.epss.percentile * 100).toFixed(1)} percentile). Forecast only—not current exploitation, severity or local risk.`);
+      const official = publicSignal.official_cve;
+      if (official) {
+        const freshness = dashboardCore.evidenceFreshness(official.checked_at);
+        addText(external, 'p', `Official detail last retrieved: ${official.checked_at ? formatTimestampForDisplay(official.checked_at) : 'Unknown'} · ${freshness === 'current' ? 'Recently retrieved' : 'Retained context; freshness not established'}.`, freshness === 'current' ? 'vulnerability-meta' : 'vulnerability-caution');
+        addText(external, 'p', `Official CVE record: ${official.status || 'status unavailable'}${official.updated_at ? ` · updated ${official.updated_at}` : ''}. ${(official.affected || []).slice(0, 5).map((part) => [part.vendor, part.product].filter(Boolean).join(' / ')).filter(Boolean).join('; ') || 'Affected-product details not supplied.'}`);
+        const versions = (official.affected || []).slice(0, 5).flatMap((part) => (part.versions || []).slice(0, 4).map((version) => `${[part.vendor, part.product].filter(Boolean).join(' / ')}: ${version.status || 'status unknown'} ${version.version || ''}${version.lessThan ? ` to <${version.lessThan}` : ''}${version.lessThanOrEqual ? ` to ≤${version.lessThanOrEqual}` : ''}`));
+        if (versions.length) addText(external, 'p', `Reported version statements (verify conditions with vendor): ${versions.join('; ')}`);
+        if (official.cisa_ssvc?.options) addText(external, 'p', `CISA SSVC: ${Object.entries(official.cisa_ssvc.options).map(([key, value]) => `${key} ${value}`).join(' · ')}. This is a separate CISA assessment, not confirmation of the named-group report.`);
+        const officialLink = addText(external, 'a', 'Open official CVE record ↗'); officialLink.href = safeHttpUrl(official.source_url) || `https://www.cve.org/CVERecord?id=${encodeURIComponent(item.cve_id)}`; officialLink.target = '_blank'; officialLink.rel = 'noopener noreferrer';
+      }
     };
+    const renderDrawerGroup = (item, section, timeline, heading) => {
+      const record = groupEvidence.get(item.cve_id.toLowerCase());
+      section.replaceChildren();
+      section.hidden = !record?.groups.length;
+      if (record?.groups.length) {
+        addText(section, 'h4', 'Reported ransomware groups');
+        const chips = document.createElement('div');
+        chips.className = 'vulnerability-group-chips';
+        record.groups.forEach((group) => {
+          const link = addText(chips, 'a', group);
+          link.href = window.SwiftIOCGroupIntel.url(group, 'cves');
+        });
+        section.appendChild(chips);
+        addText(section, 'p', 'These groups are linked to this CVE in ransomware.live reporting. Current use and local exposure require separate evidence.');
+        addText(section, 'a', 'View CVE on evidence map').href = groupMapUrl(record);
+        window.SwiftIOCObservableEvidence?.cveChanges(section, item.cve_id, true, false);
+      }
+      const events = dashboardCore.vulnerabilityTimeline(item, record, observationsFor(record));
+      heading.textContent = 'Evidence timeline · ' + events.length + (events.length === 1 ? ' event' : ' events');
+      timeline.replaceChildren();
+      events.forEach((event) => {
+        const date = new Date(event.time * 1000);
+        const li = document.createElement('li');
+        const time = addText(li, 'time', event.dateOnly || date.toLocaleString());
+        time.dateTime = event.dateOnly || date.toISOString();
+        addText(li, 'strong', event.label);
+        addText(li, 'span', ' · ' + event.source);
+        timeline.appendChild(li);
+      });
+      if (!events.length) addText(timeline, 'li', 'No dated evidence in the current publication.');
+    };
+    let updateOpenDrawerGroup, updateOpenDrawerSignals;
     const buildDrawer = (item) => {
       const facts = dashboardCore.vulnerabilityFacts(item);
-      const record = groupEvidence.get(item.cve_id.toLowerCase()) || null;
-      const publicSignal = signalFor(item.cve_id);
-      const observations = observationsFor(record);
       drawerTitle.textContent = item.cve_id;
       drawerBody.replaceChildren();
       addText(drawerBody, 'p', item.title && item.title !== item.cve_id ? item.title : 'Title not supplied.', 'vulnerability-title');
-      addPriority(drawerBody, item, Date.now() / 1000);
-      const grid = document.createElement('div'); grid.className = 'vulnerability-drawer-grid';
-      [['Severity', item.reports?.nvd?.severity || 'Not supplied'], ['Vendor', item.reports?.cisa_kev?.vendor || 'Not supplied'],
-        ['Product', item.reports?.cisa_kev?.product || 'Not supplied'], ['Exploitation', labels[item.exploitation_status]],
-        ['Reported groups', record?.groups?.length || 0], ['Review state', isReviewed(item) ? 'Current evidence reviewed' : 'Needs review']]
-        .forEach(([label, value]) => { const fact = document.createElement('div'); fact.className = 'vulnerability-drawer-fact'; addText(fact, 'span', label); addText(fact, 'strong', value); grid.appendChild(fact); });
+      const priority = document.createElement('div');
+      drawerBody.appendChild(priority);
+      if (facts.rejected) addText(drawerBody, 'p', 'NVD has rejected this record. Consult the provider record for details.', 'vulnerability-caution');
+      const grid = document.createElement('dl');
+      grid.className = 'vulnerability-drawer-grid';
+      const kev = item.reports?.cisa_kev;
+      const product = [kev?.vendor, kev?.product].filter(Boolean).join(' / ');
+      for (const [label, value] of [
+        ['Exploitation evidence', labels[item.exploitation_status]],
+        ['NVD severity', item.reports?.nvd?.severity || 'Not supplied'],
+        ['Vendor / product', product],
+        ['Added to KEV', kev?.date_added],
+      ]) {
+        if (!value) continue;
+        const fact = document.createElement('div');
+        addText(fact, 'dt', label);
+        addText(fact, 'dd', value);
+        grid.appendChild(fact);
+      }
       drawerBody.appendChild(grid);
-      const actions = document.createElement('div'); actions.className = 'vulnerability-drawer-actions';
-      const review = addText(actions, 'button', isReviewed(item) ? 'Mark unreviewed' : 'Mark reviewed', 'button ghost'); review.type = 'button'; review.disabled = !evidenceReady();
-      review.addEventListener('click', () => { markReviewed([item], !isReviewed(item)); buildDrawer(item); });
-      const copy = addText(actions, 'button', 'Copy CVE', 'button ghost'); copy.type = 'button'; copy.addEventListener('click', () => copyOrPrompt(item.cve_id, 'CVE copied.', 'Copy CVE:'));
-      drawerBody.appendChild(actions);
-      if (isNewSinceVisit(item)) addText(drawerBody, 'p', `Since last visit: ${dashboardCore.vulnerabilityChanges(baseline.records[item.cve_id], evidenceFor(item)).join(' · ')}`, 'vulnerability-caution');
-      if (facts.rejected) addText(drawerBody, 'p', 'Rejected NVD record: review the provider record before acting.', 'vulnerability-caution');
-      addText(drawerBody, 'h4', 'Description'); addText(drawerBody, 'p', item.description || 'No description supplied.');
-      if (item.reports?.cisa_kev?.required_action) { addText(drawerBody, 'h4', 'CISA required action'); addText(drawerBody, 'p', item.reports.cisa_kev.required_action); }
-      if (publicSignal) {
-        const external = document.createElement('section'); external.className = 'today-evidence-profile';
-        addText(external, 'h4', 'Additional public CVE signals');
-        if (publicSignal.epss) addText(external, 'p', `FIRST EPSS: ${(publicSignal.epss.probability * 100).toFixed(1)}% estimated chance of observed exploitation activity in the next 30 days (${(publicSignal.epss.percentile * 100).toFixed(1)} percentile). Forecast only—not current exploitation, severity or local risk.`);
-        const official = publicSignal.official_cve;
-        if (official) {
-          addText(external, 'p', `Official CVE record: ${official.status || 'status unavailable'}${official.updated_at ? ` · updated ${official.updated_at}` : ''}. ${(official.affected || []).slice(0, 5).map((part) => [part.vendor, part.product].filter(Boolean).join(' / ')).filter(Boolean).join('; ') || 'Affected-product details not supplied.'}`);
-          const versions = (official.affected || []).slice(0, 5).flatMap((part) => (part.versions || []).slice(0, 4).map((version) => `${[part.vendor, part.product].filter(Boolean).join(' / ')}: ${version.status || 'status unknown'} ${version.version || ''}${version.lessThan ? ` to <${version.lessThan}` : ''}${version.lessThanOrEqual ? ` to ≤${version.lessThanOrEqual}` : ''}`));
-          if (versions.length) addText(external, 'p', `Reported version statements (verify conditions with vendor): ${versions.join('; ')}`);
-          if (official.cisa_ssvc?.options) addText(external, 'p', `CISA SSVC: ${Object.entries(official.cisa_ssvc.options).map(([key, value]) => `${key} ${value}`).join(' · ')}. This is a separate CISA assessment, not confirmation of the named-group report.`);
-          const officialLink = addText(external, 'a', 'Open official CVE record ↗'); officialLink.href = safeHttpUrl(official.source_url) || `https://www.cve.org/CVERecord?id=${encodeURIComponent(item.cve_id)}`; officialLink.target = '_blank'; officialLink.rel = 'noopener noreferrer';
-        }
-        drawerBody.appendChild(external);
+      addText(drawerBody, 'h4', 'Description');
+      addText(drawerBody, 'p', item.description || 'No description supplied.');
+      const groupSection = document.createElement('section');
+      groupSection.className = 'drawer-group-evidence';
+      drawerBody.appendChild(groupSection);
+      if (kev?.required_action) {
+        addText(drawerBody, 'h4', 'CISA required action');
+        addText(drawerBody, 'p', kev.required_action);
       }
-      addText(drawerBody, 'h4', 'Evidence timeline');
-      const timeline = document.createElement('ol'); timeline.className = 'vulnerability-timeline';
-      dashboardCore.vulnerabilityTimeline(item, record, observations).forEach((event) => {
-        const li = document.createElement('li'); const time = addText(li, 'time', new Date(event.time * 1000).toLocaleString());
-        time.dateTime = new Date(event.time * 1000).toISOString(); addText(li, 'strong', event.label); addText(li, 'span', ` · ${event.source}`); timeline.appendChild(li);
-      });
-      if (!timeline.childElementCount) addText(timeline, 'li', 'No valid provider timeline dates are available.');
-      drawerBody.appendChild(timeline);
-      if (record?.groups?.length) {
-        addText(drawerBody, 'h4', 'Reported ransomware group associations');
-        const chips = document.createElement('div'); chips.className = 'vulnerability-group-chips';
-        record.groups.forEach((group) => { const link = addText(chips, 'a', group); link.href = window.SwiftIOCGroupIntel.url(group, 'cves'); });
-        drawerBody.appendChild(chips);
-        addText(drawerBody, 'p', 'Reported association only; this does not establish active exploitation, attribution, or exposure in your environment.');
-      }
+      window.SwiftIOCObservableEvidence?.cveChanges(drawerBody, item.cve_id, false);
+      const history = document.createElement('details');
+      const heading = addText(history, 'summary', 'Evidence timeline');
+      const timeline = document.createElement('ol');
+      timeline.className = 'vulnerability-timeline';
+      history.appendChild(timeline);
+      const external = document.createElement('details');
+      drawerBody.append(history, external);
+      updateOpenDrawerGroup = () => {
+        priority.replaceChildren();
+        addPriority(priority, item, Date.now() / 1000);
+        renderDrawerGroup(item, groupSection, timeline, heading);
+      };
+      updateOpenDrawerSignals = () => renderDrawerSignals(item, external);
+      updateOpenDrawerGroup();
+      updateOpenDrawerSignals();
       addReport(drawerBody, 'CISA KEV evidence & action', item.reports?.cisa_kev, [
         ['vendor', 'Vendor'], ['product', 'Product'], ['description', 'CISA description'], ['date_added', 'Added to catalog'],
         ['catalog_checked_at', 'Catalog checked'], ['required_action', 'Required action'], ['due_date', 'Federal directive due date'], ['ransomware_use', 'Known ransomware campaign use'], ['notes', 'Notes'],
@@ -3651,21 +3326,8 @@
       addReport(drawerBody, 'NVD publication & severity', item.reports?.nvd, [
         ['published_at', 'Published'], ['modified_at', 'Modified'], ['status', 'Status'], ['severity', 'Severity'], ['description', 'NVD description'],
       ]);
-      if (window.SwiftIOCToday) {
-        const profile = window.SwiftIOCToday.evidenceProfile(item, groupModel, snapshotTime == null ? null : new Date(snapshotTime * 1000).toISOString());
-        const quality = document.createElement('section'); quality.className = 'today-evidence-profile';
-        addText(quality, 'h4', 'Evidence quality & limitations');
-        addText(quality, 'p', `Vulnerability snapshot: ${profile.vulnerabilityFreshness} · Group snapshot: ${profile.groupFreshness}. Freshness windows: 48h / 72h; not attack dates.`);
-        profile.claims.forEach((claim) => { addText(quality, 'h5', claim.source); addText(quality, 'p', `${claim.finding} ${claim.boundary}`); });
-        addText(quality, 'p', profile.corroboration);
-        const gaps = document.createElement('ul'); profile.gaps.forEach((gap) => addText(gaps, 'li', gap)); quality.appendChild(gaps);
-        drawerBody.appendChild(quality);
-      }
       if (!item.reports?.cisa_kev && !item.reports?.nvd && safeHttpUrl(item.reference)) {
         const link = addText(drawerBody, 'a', 'Open authoritative CVE record ↗'); link.href = safeHttpUrl(item.reference); link.target = '_blank'; link.rel = 'noopener noreferrer';
-      }
-      if (record) {
-        const link = addText(drawerBody, 'a', 'Open group evidence map ↗'); link.href = `groups.html#${new URLSearchParams({ view: 'cves', q: item.cve_id })}`;
       }
       addText(drawerBody, 'p', `Sources: ${(item.sources || []).join(', ') || 'Not supplied'}`, 'vulnerability-meta');
     };
@@ -3683,86 +3345,8 @@
       if (!drawer.open) drawer.showModal();
       drawerBody.scrollTop = 0;
     };
-    const briefingKey = 'swiftioc-cve-briefing-v1';
-    let briefing = dashboardCore.emptyBriefing();
-    let briefingNotice = '';
-    let lastBriefingResults = [];
-    try {
-      const saved = window.localStorage.getItem(briefingKey);
-      if (saved) {
-        const valid = dashboardCore.normaliseBriefing(JSON.parse(saved));
-        if (valid) briefing = valid;
-        else briefingNotice = 'Saved briefing was incompatible. Set up a fresh watchlist; no change alerts were inferred.';
-      }
-    } catch {
-      briefingNotice = 'Saved briefing could not be read. A fresh baseline is required; preferences may only last for this tab.';
-    }
-    if (briefing.watches.length) view = 'briefing';
-    const briefingSettings = qs('[data-briefing-settings]', root);
-    const briefingForm = qs('[data-briefing-form]', root);
-    const briefingVendor = qs('[data-briefing-vendor]', root);
-    const briefingProduct = qs('[data-briefing-product]', root);
-    const briefingWatches = qs('[data-briefing-watches]', root);
-    const briefingNote = qs('[data-briefing-note]', root);
-    const briefingTools = qs('[data-briefing-tools]', root);
-    const briefingTriage = qs('[data-briefing-triage]', root);
-    const briefingExport = qs('[data-briefing-export]', root);
-    const canAcknowledge = () => !loading && !failed && snapshotTime !== null
-      && snapshotTime <= Date.now() / 1000 && (briefing.snapshotAt === null || snapshotTime >= briefing.snapshotAt);
-    const saveBriefing = (next) => {
-      const valid = dashboardCore.normaliseBriefing(next);
-      if (!valid) {
-        briefingNotice = 'This watchlist exceeds the 5,000-record baseline limit. Narrow the vendors or products you follow.';
-        return false;
-      }
-      briefing = valid;
-      try {
-        window.localStorage.setItem(briefingKey, JSON.stringify(briefing));
-        briefingNotice = '';
-      } catch {
-        briefingNotice = 'Browser storage is unavailable or full. Changes are kept for this tab only; export your briefing before leaving.';
-      }
-      window.dispatchEvent(new CustomEvent('swiftioc:briefing-change', { detail: briefing }));
-      return true;
-    };
-    const updateBriefingControls = () => {
-      const ready = canAcknowledge();
-      briefingTools.hidden = view !== 'briefing';
-      briefingExport.disabled = !ready || !lastBriefingResults.length;
-      briefingTriage.disabled = loading || failed;
-      briefingForm.querySelector('button').disabled = !ready || briefing.watches.length >= 20;
-      briefingVendor.disabled = briefingProduct.disabled = !ready;
-      const note = briefingNotice || (loading ? 'Loading evidence before establishing a baseline…' : failed
-        ? 'Collection unavailable. Your saved watches and review baseline are unchanged.'
-        : !ready ? 'This snapshot is older than your baseline or dated in the future. Review and export are paused.'
-        : !briefing.watches.length ? 'Follow a vendor or product to start. The first valid snapshot establishes a baseline without historical change alerts.'
-        : briefing.snapshotAt === null ? 'No matching structured records yet. The first matching snapshot will establish a baseline without historical alerts.'
-        : `Latest baseline/review snapshot ${new Date(briefing.snapshotAt * 1000).toLocaleString()}. Each CVE keeps its last acknowledged evidence. Product matches indicate potential relevance, not confirmed exposure.`);
-      briefingNote.textContent = note;
-      briefingWatches.replaceChildren(...briefing.watches.map((watch) => {
-        const li = document.createElement('li');
-        const label = document.createElement('span');
-        label.textContent = watch.vendor + (watch.product ? ` / ${watch.product}` : ' / all products');
-        const remove = document.createElement('button');
-        remove.type = 'button'; remove.className = 'button ghost';
-        remove.textContent = 'Remove'; remove.setAttribute('aria-label', `Remove watch: ${label.textContent}`);
-        remove.disabled = !ready;
-        remove.addEventListener('click', () => {
-          const watches = briefing.watches.filter((entry) => dashboardCore.watchKey(entry) !== dashboardCore.watchKey(watch));
-          saveBriefing(dashboardCore.seedBriefing(items, { ...briefing, watches }, snapshotTime));
-          page = 0; render();
-        });
-        li.append(label, remove); return li;
-      }));
-      const vendors = [...new Set(items.map((item) => item.reports?.cisa_kev?.vendor).filter((value) => typeof value === 'string'))].sort();
-      qs('[data-briefing-vendors]', root).replaceChildren(...vendors.map((vendor) => {
-        const option = document.createElement('option'); option.value = vendor; return option;
-      }));
-    };
     const render = () => {
       const now = Date.now() / 1000;
-      const briefingEntries = dashboardCore.buildBriefing(items, briefing, snapshotTime);
-      const briefById = new Map(briefingEntries.map((entry) => [entry.item.cve_id, entry]));
       const existingIds = new Set(items.map((item) => item.cve_id.toLowerCase()));
       const includeGroupOnlyRecords = view === 'group-linked' || groupOnly.checked || groupFilter.value || comparisonGroups.length;
       root.dataset.vulnerabilityActiveView = view;
@@ -3784,17 +3368,14 @@
       }
       const filterItems = includeGroupOnlyRecords ? allCurrentItems : items;
       const eligible = dashboardCore.filterVulnerabilities(filterItems, search.value, filter.value, {
-        view, includeRejected: view === 'briefing' || includeRejected.checked, now,
+        view, includeRejected: includeRejected.checked, now,
         groupEvidence, group: groupFilter.value, groupOnly: groupOnly.checked,
       });
-      const eligibleIds = new Set(eligible.map((item) => item.cve_id));
-      lastBriefingResults = !loading && !failed ? briefingEntries.filter((entry) => eligibleIds.has(entry.item.cve_id) && (briefingTriage.value === 'all' || (briefingTriage.value === 'new' ? entry.changes.length > 0 : briefingTriage.value === 'unreviewed' ? ['unreviewed', 'new'].includes(entry.triage) : entry.triage === briefingTriage.value))) : [];
-      let matches = view === 'briefing' ? lastBriefingResults.map((entry) => entry.item) : eligible;
+      let matches = eligible;
       if (comparisonIds) matches = matches.filter((item) => comparisonIds.has(item.cve_id));
       matches = matches.filter((item) => (!vendorFilter || item.reports?.cisa_kev?.vendor === vendorFilter)
         && (!productFilter || item.reports?.cisa_kev?.product === productFilter)
-        && (severityFilter.value === 'all' || (item.reports?.nvd?.severity || 'unknown').toLowerCase() === severityFilter.value)
-        && (changeFilter.value === 'all' || (changeFilter.value === 'changed' ? isNewSinceVisit(item) : changeFilter.value === 'reviewed' ? isReviewed(item) : !isReviewed(item))));
+        && (severityFilter.value === 'all' || (item.reports?.nvd?.severity || 'unknown').toLowerCase() === severityFilter.value));
       tierStrip.replaceChildren();
       [['all', 'All priorities'], ['act', 'Act now'], ['investigate', 'Investigate'], ['monitor', 'Monitor'], ['context', 'Context only']].forEach(([key, label]) => {
         const count = key === 'all' ? matches.length : matches.filter((item) => priorityFor(item, now).key === key).length;
@@ -3805,16 +3386,10 @@
       if (tierFilter !== 'all') matches = matches.filter((item) => priorityFor(item, now).key === tierFilter);
       currentMatches = matches;
       lastGroupResults = matches.filter((item) => groupEvidence.has(item.cve_id.toLowerCase()));
-      updateBriefingControls();
-      updateSavedViews();
       layoutButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.vulnerabilityLayout === layout)));
       exportPack.disabled = loading || failed || !matches.length;
-      saveViewButton.disabled = loading || failed || !groupModel;
-      savedViewsSelect.disabled = loading || failed || !groupModel;
-      qs('[data-vulnerability-select-page]', root).disabled = loading || failed || !matches.length;
       renderFilterChips();
       renderInsights(matches);
-      updateBulkBar();
       const rejectedCount = filterItems.filter((item) => dashboardCore.vulnerabilityFacts(item, now).rejected).length;
       views.forEach((button) => {
         button.setAttribute('aria-pressed', String(button.dataset.vulnerabilityView === view));
@@ -3834,7 +3409,6 @@
         ? 'Group evidence is temporarily unavailable. CISA and NVD vulnerability views still work normally.'
         : !groupModel ? 'Loading the published ransomware.live evidence snapshot…'
         : `${linkedTotal.toLocaleString()} reported CVEs · ${linkedInCollection.toLocaleString()} enriched in SwiftIOC · ${Math.max(0, linkedTotal - linkedInCollection).toLocaleString()} need provider details · Snapshot ${new Date(groupModel.generatedAt).toLocaleString()} · Local filtering uses 0 API calls.`;
-      includeRejected.closest('label').hidden = view === 'briefing';
       includeRejected.disabled = loading;
       freshness.hidden = loading || failed || snapshotTime == null || (now - snapshotTime >= 0 && now - snapshotTime <= 86400);
       freshness.textContent = snapshotTime > now ? 'Snapshot timestamp is in the future. Check the collector clock before treating this data as current.'
@@ -3851,21 +3425,11 @@
       status.textContent = loading ? 'Loading the vulnerability collection…' : failed
         ? 'Collection unavailable. Refresh to retry; no previous results are displayed.'
         : `${matches.length} of ${items.length} CVEs · ${matches.filter((item) => item.exploitation_status === 'known_exploited').length} matching with CISA KEV evidence${!includeRejected.checked && rejectedCount ? ` · ${rejectedCount} rejected records hidden` : ''} · Snapshot ${generatedAt}${!matches.length ? ' · No matching vulnerabilities.' : ''}`;
-      if (view === 'briefing' && !loading && !failed) status.textContent = `${matches.length} watched CVEs in this view · ${lastBriefingResults.filter((entry) => entry.changes.length).length} with new evidence · Snapshot ${generatedAt}${!matches.length ? ' · No matches. Check your watches and filters.' : ''}`;
       if ((view === 'group-linked' || groupOnly.checked || groupFilter.value) && !loading && !failed && groupModel) {
         const withoutDetails = matches.filter((item) => !existingIds.has(item.cve_id.toLowerCase())).length;
         status.textContent = `${matches.length} group-linked CVEs in this view · ${matches.filter((item) => item.exploitation_status === 'known_exploited').length} with CISA KEV evidence · ${withoutDetails} need additional provider details · Group snapshot ${new Date(groupModel.generatedAt).toLocaleString()}${!matches.length ? ' · No matches. Try another group or filter.' : ''}`;
       }
       if (loading || failed) { currentPageItems = []; if (drawer.open) drawer.close(); return; }
-      if (!visitStored && evidenceReady()) {
-        const groupAt = Date.parse(groupModel.generatedAt);
-        if (!baseline || (snapshotTime >= baseline.snapshotAt && groupAt >= baseline.groupAt)) {
-          const nextBaseline = { version: 2, snapshotAt: snapshotTime, groupAt, records: Object.fromEntries(allCurrentItems.slice(0, 10000).map((item) => [item.cve_id, evidenceFor(item)])) };
-          if (!baseline) baseline = nextBaseline;
-          try { localStorage.setItem(baselineKey, JSON.stringify(nextBaseline)); visitStored = true; }
-          catch { storageNote.textContent = 'Changes can be compared for this tab only; browser storage is unavailable or full.'; }
-        }
-      }
       currentPageItems = matches.slice(page * pageSize(), (page + 1) * pageSize());
       keyboardIndex = Math.min(keyboardIndex, currentPageItems.length - 1);
       if (layout === 'table') {
@@ -3874,7 +3438,7 @@
         const caption = addText(table, 'caption', 'Filtered vulnerability results', 'sr-only');
         caption.textContent = `${matches.length} filtered vulnerability results`;
         const head = document.createElement('thead'); const headRow = document.createElement('tr');
-        ['Select', 'CVE / title', 'Priority', 'Severity', 'Product', 'Evidence', 'Groups', 'Key date', 'Review'].forEach((label) => { const th = addText(headRow, 'th', label); th.scope = 'col'; });
+        ['CVE / title', 'Priority', 'Severity', 'Product', 'Evidence', 'Groups', 'Key date', 'Details'].forEach((label) => { const th = addText(headRow, 'th', label); th.scope = 'col'; });
         head.appendChild(headRow); table.appendChild(head);
         const body = document.createElement('tbody');
         currentPageItems.forEach((item, index) => {
@@ -3883,21 +3447,15 @@
           const row = document.createElement('tr'); row.dataset.cveId = item.cve_id;
           row.tabIndex = 0;
           if (index === keyboardIndex) row.classList.add('is-keyboard-active');
-          const selectCell = document.createElement('td'); const checkbox = document.createElement('input');
-          checkbox.type = 'checkbox'; checkbox.checked = selectedCves.has(item.cve_id); checkbox.setAttribute('aria-label', `Select ${item.cve_id}`);
-          checkbox.addEventListener('click', (event) => event.stopPropagation());
-          checkbox.addEventListener('change', () => toggleSelected(item.cve_id)); selectCell.appendChild(checkbox); row.appendChild(selectCell);
           const identity = document.createElement('td'); addText(identity, 'strong', item.cve_id);
           addText(identity, 'span', item.title && item.title !== item.cve_id ? item.title : 'Title not supplied', 'vulnerability-table-title'); row.appendChild(identity);
-          if (isNewSinceVisit(item)) addText(identity, 'span', 'Changed since last visit', 'vulnerability-signal vulnerability-new-badge');
-          if (isReviewed(item)) addText(identity, 'span', 'Reviewed', 'vulnerability-signal');
           const priorityCell = document.createElement('td'); addPriority(priorityCell, item, now); row.appendChild(priorityCell);
           addText(row, 'td', item.reports?.nvd?.severity || 'Not supplied');
           addText(row, 'td', item.reports?.cisa_kev?.product || 'Not supplied');
           addText(row, 'td', item.exploitation_status === 'known_exploited' ? 'CISA KEV' : labels[item.exploitation_status]);
           addText(row, 'td', record?.groups?.join(', ') || '—', 'vulnerability-table-groups');
           addText(row, 'td', day(facts.added ?? facts.published));
-          const actionCell = document.createElement('td'); const open = addText(actionCell, 'button', 'Review', 'button ghost');
+          const actionCell = document.createElement('td'); const open = addText(actionCell, 'button', 'Details', 'button ghost');
           open.type = 'button'; open.addEventListener('click', (event) => { event.stopPropagation(); openDrawer(item); }); row.appendChild(actionCell);
           row.addEventListener('click', () => openDrawer(item)); body.appendChild(row);
         });
@@ -3909,38 +3467,10 @@
         card.className = 'discovery-card vulnerability-card';
         card.dataset.cveId = item.cve_id;
         card.dataset.exploitation = item.exploitation_status;
-        card.dataset.reviewed = String(isReviewed(item));
         card.tabIndex = 0;
         if (index === keyboardIndex) card.classList.add('is-keyboard-active');
-        const selectLabel = document.createElement('label'); selectLabel.className = 'vulnerability-card-select';
-        const select = document.createElement('input'); select.type = 'checkbox'; select.checked = selectedCves.has(item.cve_id);
-        select.setAttribute('aria-label', `Select ${item.cve_id}`); select.addEventListener('change', () => toggleSelected(item.cve_id));
-        selectLabel.append(select, document.createTextNode('Select')); card.appendChild(selectLabel);
         addText(card, 'p', labels[item.exploitation_status], 'vulnerability-evidence');
         addText(card, 'h3', item.cve_id);
-        if (view === 'briefing') {
-          const entry = briefById.get(item.cve_id);
-          addText(card, 'p', 'Potentially relevant to your watchlist', 'briefing-match');
-          addText(card, 'p', entry.changes.length ? entry.changes.join(' · ') : 'No material changes since your baseline or last review.', entry.changes.length ? 'vulnerability-caution' : 'vulnerability-meta');
-          const triageLabel = document.createElement('label');
-          triageLabel.className = 'briefing-triage-label'; triageLabel.textContent = 'Review status';
-          const triageSelect = document.createElement('select');
-          triageSelect.setAttribute('aria-label', `Review status for ${item.cve_id}`);
-          for (const [value, label] of [['unreviewed', 'Not reviewed'], ['investigating', 'Investigating'], ['reviewed', 'Reviewed']]) {
-            const option = document.createElement('option'); option.value = value; option.textContent = label; triageSelect.appendChild(option);
-          }
-          triageSelect.value = entry.triage === 'new' ? 'unreviewed' : entry.triage;
-          triageSelect.disabled = !canAcknowledge();
-          triageSelect.addEventListener('change', () => {
-            if (!canAcknowledge()) return;
-            const prior = briefing.records[item.cve_id];
-            saveBriefing({ ...briefing, snapshotAt: snapshotTime, records: { ...briefing.records,
-              [item.cve_id]: { evidence: triageSelect.value === 'reviewed' ? dashboardCore.briefingEvidence(item) : prior?.evidence || null, triage: triageSelect.value },
-            } });
-            render();
-          });
-          triageLabel.appendChild(triageSelect); card.appendChild(triageLabel);
-        }
         if (item.title && item.title !== item.cve_id) addText(card, 'p', item.title, 'vulnerability-title');
         const kev = item.reports?.cisa_kev;
         const nvd = item.reports?.nvd;
@@ -3956,8 +3486,6 @@
         card.appendChild(timeline);
         const signals = document.createElement('div');
         signals.className = 'vulnerability-signal-row';
-        if (isNewSinceVisit(item)) addText(signals, 'span', 'Changed since last visit', 'vulnerability-signal vulnerability-new-badge');
-        if (isReviewed(item)) addText(signals, 'span', 'Reviewed locally', 'vulnerability-signal');
         if (groupRecord) addText(card, 'p', `Groups: ${groupRecord.groups.slice(0, 3).join(', ')}${groupRecord.groups.length > 3 ? ` +${groupRecord.groups.length - 3}` : ''}`, 'vulnerability-group-preview');
         if (showGroupDetails && !groupRecord.matched) addText(signals, 'span', 'Group-only record · provider details needed', 'vulnerability-signal');
         if (showGroupDetails && groupRecord.recentChange) addText(signals, 'span', groupRecord.recentChange.action === 'returned'
@@ -3988,8 +3516,8 @@
           if (first.length || last.length) addText(evidence, 'p', `First observed locally: ${first.length ? new Date(Math.min(...first)).toLocaleString() : 'Unknown'} · Last confirmed in snapshot: ${last.length ? new Date(Math.max(...last)).toLocaleString() : 'Unknown'}.`);
           if (groupRecord.recentChange) addText(evidence, 'p', `${groupRecord.recentChange.action === 'returned' ? 'Association returned' : groupRecord.recentChange.action === 'added' ? 'Association added' : 'Now matches SwiftIOC'}: ${new Date(groupRecord.recentChange.at).toLocaleString()} (${groupRecord.recentChange.group}).`);
           addText(evidence, 'p', 'Reported association only; this does not establish active exploitation or exposure in your environment.');
-          const mapLink = addText(evidence, 'a', 'Open CVE in group evidence map ↗');
-          mapLink.href = `groups.html#${new URLSearchParams({ view: 'cves', q: item.cve_id })}`;
+          const mapLink = addText(evidence, 'a', 'View CVE on evidence map');
+          mapLink.href = groupMapUrl(groupRecord);
           [...evidence.children].filter((child) => child !== evidence.firstElementChild).forEach((child) => evidenceBody.appendChild(child));
           evidence.appendChild(evidenceBody);
           card.appendChild(evidence);
@@ -4030,7 +3558,7 @@
         const copy = addText(card, 'button', 'Copy CVE', 'button ghost');
         copy.type = 'button';
         copy.addEventListener('click', () => copyOrPrompt(item.cve_id, 'CVE copied.', 'Copy this CVE:'));
-        const open = addText(footer, 'button', 'Review details', 'button ghost vulnerability-open');
+        const open = addText(footer, 'button', 'Read details', 'button ghost vulnerability-open');
         open.type = 'button'; open.addEventListener('click', () => openDrawer(item));
         footer.appendChild(copy);
         card.appendChild(footer);
@@ -4043,6 +3571,7 @@
       failed = false;
       items = [];
       snapshotTime = null;
+      window.dispatchEvent(new CustomEvent('swiftioc:vulnerability-load-state', { detail: 'loading' }));
       window.dispatchEvent(new CustomEvent('swiftioc:vulnerability-snapshot', { detail: null }));
       page = 0;
       render();
@@ -4064,7 +3593,6 @@
         items = data.items;
         snapshotTime = Date.parse(data.generated_at) / 1000;
         generatedAt = new Date(data.generated_at).toLocaleString();
-        if (briefing.watches.some((watch) => !watch.ready) && snapshotTime <= Date.now() / 1000 && (briefing.snapshotAt === null || snapshotTime >= briefing.snapshotAt)) saveBriefing(dashboardCore.seedBriefing(items, briefing, snapshotTime));
       } catch (error) {
         items = [];
         failed = true;
@@ -4074,44 +3602,11 @@
         window.dispatchEvent(new CustomEvent('swiftioc:vulnerability-snapshot', {
           detail: !failed && snapshotTime <= Date.now() / 1000 ? { items, generated_at: new Date(snapshotTime * 1000).toISOString() } : null,
         }));
+        window.dispatchEvent(new CustomEvent('swiftioc:vulnerability-load-state', { detail: failed ? 'failed' : 'ready' }));
         render();
         reviewLinkedCve();
       }
     };
-    briefingForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (!canAcknowledge() || briefing.watches.length >= 20) return;
-      const watch = { vendor: briefingVendor.value.trim(), product: briefingProduct.value.trim() };
-      if (!watch.vendor) return;
-      if (briefing.watches.some((entry) => dashboardCore.watchKey(entry) === dashboardCore.watchKey(watch))) {
-        briefingNotice = 'That vendor/product is already followed.'; updateBriefingControls(); return;
-      }
-      const next = dashboardCore.seedBriefing(items, { ...briefing, watches: [...briefing.watches, watch] }, snapshotTime);
-      if (saveBriefing(next)) { view = 'briefing'; page = 0; briefingProduct.value = ''; }
-      render();
-    });
-    qs('[data-briefing-clear]', root).addEventListener('click', () => {
-      saveBriefing(dashboardCore.emptyBriefing()); page = 0; render();
-    });
-    briefingTriage.addEventListener('change', () => { page = 0; render(); });
-    briefingVendor.addEventListener('input', () => {
-      const products = [...new Set(items.filter((item) =>
-        dashboardCore.matchesWatch(item, { vendor: briefingVendor.value.trim(), product: '' }))
-        .map((item) => item.reports.cisa_kev.product).filter((value) => typeof value === 'string'))].sort();
-      qs('[data-briefing-products]', root).replaceChildren(...products.map((product) => {
-        const option = document.createElement('option'); option.value = product; return option;
-      }));
-    });
-    briefingExport.addEventListener('click', () => {
-      if (!canAcknowledge() || !lastBriefingResults.length) return;
-      downloadDetection(JSON.stringify({ schema_version: 1, snapshot_at: new Date(snapshotTime * 1000).toISOString(),
-        baseline_at: briefing.snapshotAt, scope: 'Current filtered watchlist; potential relevance, not confirmed exposure.',
-        watches: briefing.watches, items: lastBriefingResults.map(({ item, changes, triage }) => ({
-          cve_id: item.cve_id, title: item.title, exploitation_status: item.exploitation_status,
-          changes, triage, reports: item.reports,
-        })),
-      }, null, 2), 'swiftioc-personal-cve-briefing.json', 'application/json');
-    });
     groupExport.addEventListener('click', () => {
       if (!lastGroupResults.length || !groupModel) return;
       const exported = lastGroupResults.map((item) => {
@@ -4133,74 +3628,14 @@
     });
     layoutButtons.forEach((button) => button.addEventListener('click', () => {
       layout = button.dataset.vulnerabilityLayout;
-      page = 0; keyboardIndex = -1; storeWorkspace(); render();
+      page = 0; keyboardIndex = -1; render();
     }));
-    saveViewButton.addEventListener('click', () => {
-      const suggested = `${view === 'group-linked' ? 'Group-linked' : view === 'exploited' ? 'Known exploited' : 'CVE'}${groupFilter.value ? ` · ${groupFilter.value}` : ''}${search.value.trim() ? ` · ${search.value.trim()}` : ''}`;
-      const name = window.prompt('Name this saved vulnerability view:', suggested)?.trim();
-      if (!name) return;
-      const clean = name.slice(0, 60);
-      const existing = savedViews.findIndex((entry) => entry.name.toLowerCase() === clean.toLowerCase());
-      const entry = { name: clean, state: captureView() };
-      if (existing >= 0) savedViews[existing] = entry; else savedViews = [...savedViews, entry].slice(-12);
-      storeWorkspace(); updateSavedViews(); savedViewsSelect.value = String(existing >= 0 ? existing : savedViews.length - 1);
-      deleteViewButton.disabled = false; showToast(`Saved view: ${clean}`);
-    });
-    savedViewsSelect.addEventListener('change', () => {
-      deleteViewButton.disabled = savedViewsSelect.value === '';
-      if (savedViewsSelect.value !== '') applyView(savedViews[Number(savedViewsSelect.value)]?.state);
-    });
-    deleteViewButton.addEventListener('click', () => {
-      const index = Number(savedViewsSelect.value);
-      if (!Number.isInteger(index) || !savedViews[index]) return;
-      const name = savedViews[index].name; savedViews.splice(index, 1); storeWorkspace(); savedViewsSelect.value = ''; updateSavedViews();
-      showToast(`Deleted saved view: ${name}`);
-    });
     exportPack.addEventListener('click', () => {
       const scoped = currentMatches;
       if (loading || failed || !scoped.length) return;
       if (exportRows(scoped, exportFormat.value)) showToast(`Exported ${scoped.length.toLocaleString()} CVEs.`);
     });
-    qs('[data-vulnerability-copy-selected]', root).addEventListener('click', () => {
-      copyOrPrompt([...selectedCves].sort().join('\n'), 'Selected CVE IDs copied.', 'Copy these CVE IDs:');
-    });
-    qs('[data-vulnerability-clear-selected]', root).addEventListener('click', () => { selectedCves.clear(); render(); });
-    qs('[data-vulnerability-review-selected]', root).addEventListener('click', () => {
-      markReviewed(allCurrentItems.filter((item) => selectedCves.has(item.cve_id)));
-    });
-    qs('[data-vulnerability-unreview-selected]', root).addEventListener('click', () => markReviewed(allCurrentItems.filter((item) => selectedCves.has(item.cve_id)), false));
-    qs('[data-vulnerability-export-selected]', root).addEventListener('click', () => { if (!loading && !failed) exportRows(allCurrentItems.filter((item) => selectedCves.has(item.cve_id)), exportFormat.value); });
-    qs('[data-vulnerability-select-page]', root).addEventListener('click', () => { currentPageItems.forEach((item) => selectedCves.add(item.cve_id)); render(); });
-    [severityFilter, changeFilter].forEach((control) => control.addEventListener('change', () => { page = 0; render(); }));
-    qs('[data-vulnerability-views-export]', root).addEventListener('click', () => downloadDetection(JSON.stringify({ schema_version: 1, views: savedViews }, null, 2), 'swiftioc-saved-cve-views.json', 'application/json'));
-    qs('[data-vulnerability-views-import]', root).addEventListener('change', async (event) => {
-      const file = event.target.files?.[0];
-      try {
-        if (!file || file.size > 100000) throw new Error('Choose a saved-views JSON file under 100 KB.');
-        const data = JSON.parse(await file.text());
-        if (data.schema_version !== 1 || !Array.isArray(data.views) || data.views.length > 12
-          || !data.views.every((entry) => typeof entry?.name === 'string' && entry.name.trim() && entry.name.length <= 60 && dashboardCore.normaliseVulnerabilityView(entry.state))) throw new Error('Invalid saved-views file. Nothing was imported.');
-        const merged = new Map(savedViews.map((entry) => [entry.name.toLowerCase(), entry]));
-        data.views.forEach((entry) => merged.set(entry.name.toLowerCase(), { name: entry.name, state: dashboardCore.normaliseVulnerabilityView(entry.state) }));
-        if (merged.size > 12) throw new Error('Import would exceed 12 saved views. Remove unused views first.');
-        savedViews = [...merged.values()]; storeWorkspace(); updateSavedViews(); showToast(`Imported ${data.views.length} saved views.`);
-      } catch (error) { showToast(error.message || 'Unable to import saved views.'); }
-      event.target.value = '';
-    });
-    qs('[data-vulnerability-follow-selected]', root).addEventListener('click', () => {
-      if (!canAcknowledge()) { showToast('Wait for a valid vulnerability snapshot before following products.'); return; }
-      const additions = items.filter((item) => selectedCves.has(item.cve_id)).map((item) => ({
-        vendor: item.reports?.cisa_kev?.vendor, product: item.reports?.cisa_kev?.product || '',
-      })).filter((watch) => typeof watch.vendor === 'string' && watch.vendor.trim())
-        .filter((watch, index, list) => list.findIndex((entry) => dashboardCore.watchKey(entry) === dashboardCore.watchKey(watch)) === index)
-        .filter((watch) => !briefing.watches.some((entry) => dashboardCore.watchKey(entry) === dashboardCore.watchKey(watch)));
-      const room = Math.max(0, 20 - briefing.watches.length);
-      const accepted = additions.slice(0, room);
-      if (!accepted.length) { showToast(additions.length && !room ? 'Your briefing already follows 20 products. Remove a watch before adding another.' : 'Selected CVEs have no new structured products to follow.'); return; }
-      if (saveBriefing(dashboardCore.seedBriefing(items, { ...briefing, watches: [...briefing.watches, ...accepted] }, snapshotTime))) {
-        showToast(`Following ${accepted.length} additional product${accepted.length === 1 ? '' : 's'}.${additions.length > room ? ' Watch limit reached; some products were not added.' : ''}`); render();
-      }
-    });
+    severityFilter.addEventListener('change', () => { page = 0; render(); });
     const compareGroups = () => {
       const left = compareA.value; const right = compareB.value;
       compareResult.replaceChildren();
@@ -4249,6 +3684,14 @@
     };
     window.addEventListener('hashchange', reviewLinkedCve);
     qs('[data-vulnerability-drawer-close]', root).addEventListener('click', () => drawer.close());
+    qs('[data-drawer-copy-id]', drawer).addEventListener('click', () => {
+      copyOrPrompt(drawer.dataset.cveId, 'CVE copied.', 'Copy CVE:');
+    });
+    qs('[data-drawer-copy-link]', drawer).addEventListener('click', () => {
+      const url = new URL(window.location.pathname, window.location.origin);
+      url.hash = 'cve=' + drawer.dataset.cveId;
+      copyOrPrompt(url.href, 'CVE link copied.', 'Copy link:');
+    });
     drawerPrevious.addEventListener('click', () => { const index = Number(drawer.dataset.index); if (index > 0) openDrawer(drawerItems[index - 1]); });
     drawerNext.addEventListener('click', () => { const index = Number(drawer.dataset.index); if (index + 1 < drawerItems.length) openDrawer(drawerItems[index + 1]); });
     document.addEventListener('keydown', (event) => {
@@ -4259,18 +3702,16 @@
       if (!activeRow) return;
       keyboardIndex = currentPageItems.findIndex((item) => item.cve_id === activeRow.dataset.cveId);
       const key = event.key.toLowerCase();
-      if (!['j', 'k', 'enter', 'x'].includes(key) || !currentPageItems.length) return;
+      if (!['j', 'k', 'enter'].includes(key) || !currentPageItems.length) return;
       event.preventDefault();
       if (key === 'j') keyboardIndex = Math.min(currentPageItems.length - 1, keyboardIndex + 1);
       if (key === 'k') keyboardIndex = Math.max(0, keyboardIndex < 0 ? 0 : keyboardIndex - 1);
       if (key === 'enter') { openDrawer(currentPageItems[Math.max(0, keyboardIndex)]); return; }
-      if (key === 'x') { toggleSelected(currentPageItems[Math.max(0, keyboardIndex)].cve_id); return; }
       render();
       const focused = root.querySelector('.is-keyboard-active'); focused?.focus(); focused?.scrollIntoView({ block: 'nearest' });
     });
     views.forEach((button) => button.addEventListener('click', () => {
       view = button.dataset.vulnerabilityView;
-      if (view === 'briefing' && !briefing.watches.length) briefingSettings.open = true;
       page = 0;
       render();
     }));
@@ -4318,13 +3759,16 @@
         select.disabled = false;
       });
       compareButton.disabled = false;
+      if (drawer.open) updateOpenDrawerGroup();
       render();
       reviewLinkedCve();
     }).catch(() => { groupFailed = true; render(); });
     fetch(resolveIocUrl('cve_signals.json'), { cache: 'no-cache' }).then((response) => response.ok ? response.json() : null).then((data) => {
       const age = Date.now() - Date.parse(data?.generated_at);
       if (data?.schema_version === 1 && data.items && typeof data.items === 'object' && Number.isFinite(age) && age >= 0 && age <= 72 * 3600000) {
-        publicCveSignals = data; render();
+        publicCveSignals = data;
+        if (drawer.open) updateOpenDrawerSignals();
+        render();
       }
     }).catch(() => { /* Public enrichment is optional. */ });
     load();
@@ -4354,20 +3798,18 @@
         : 'No leads match this lens. Try another lens or broaden the preview filters below.';
       status.textContent = feedFailed ? 'Feed unavailable · evidence export paused' :
         `${snapshot.findings.length} of ${snapshot.total} matching leads · ${snapshot.sampleSize} indicators in the filtered sample${isCacheOrigin(origin) ? ' · cached snapshot' : ''}`;
-      snapshot.findings.forEach((finding, index) => {
+      snapshot.findings.forEach((finding) => {
         const row = finding.row;
         const card = document.createElement('article');
         card.className = 'discovery-card';
         const top = document.createElement('div');
         top.className = 'discovery-card-top';
-        const number = document.createElement('span');
-        number.textContent = String(index + 1).padStart(2, '0');
         const type = document.createElement('span');
-        type.textContent = row.type || 'Indicator';
+        type.textContent = ({ipv4:'IP address', ipv6:'IP address', domain:'Domain', url:'Website address', sha256:'File hash', sha1:'File hash', md5:'File hash'})[row.type] || row.type || 'Reported item';
         const score = document.createElement('span');
         score.className = 'discovery-score';
         score.textContent = `Score ${dashboardCore.effectiveScore(row)}`;
-        top.append(number, type, score);
+        top.append(type, score);
         const title = document.createElement('h3');
         title.textContent = row.indicator;
         const label = document.createElement('p');
@@ -4378,16 +3820,26 @@
         reason.textContent = finding.reason;
         const details = document.createElement('details');
         const summary = document.createElement('summary');
-        summary.textContent = 'Inspect the evidence';
+        summary.textContent = 'Reporting details';
         const context = document.createElement('p');
         context.textContent = row.context || 'No additional context supplied by this source.';
         const seen = document.createElement('p');
-        seen.textContent = `Last seen: ${row.lastSeenDisplay || row.lastSeen || 'Unknown'} · TLP: ${row.tlp || 'Unmarked'}`;
+        seen.textContent = `Last reported: ${row.lastSeenDisplay || row.lastSeen || 'Unknown'}`;
         details.append(summary, seen, context);
         if (mode === 'corroborated') {
-          const feeds = document.createElement('p');
-          feeds.textContent = `Feed names in this snapshot: ${row.sourceList?.join(', ') || row.source || 'Unknown'}. ` +
-            'Aggregate and context feeds do not add a reporting group.';
+          const feeds = document.createElement('details');
+          feeds.className = 'discovery-feed-list';
+          const feedSummary = document.createElement('summary');
+          const feedNames = row.sourceList || (row.source ? row.source.split(',') : []);
+          feedSummary.textContent = 'Show ' + feedNames.length + ' feed names';
+          feeds.appendChild(feedSummary);
+          const feedList = document.createElement('ul');
+          feedNames.forEach((name) => {
+            const item = document.createElement('li');
+            item.textContent = name;
+            feedList.appendChild(item);
+          });
+          feeds.appendChild(feedList);
           details.appendChild(feeds);
         }
         const report = safeHttpUrl(row.reference);
@@ -4404,9 +3856,9 @@
         const copy = document.createElement('button');
         copy.type = 'button';
         copy.className = 'button ghost';
-        copy.textContent = 'Copy IOC';
+        copy.textContent = 'Copy value';
         copy.addEventListener('click', () => copyOrPrompt(row.indicator, 'Indicator copied.', 'Copy this indicator:'));
-        actions.append(makeInvestigationButton(row), copy);
+        actions.append(copy);
         card.append(top, title, label, reason, details, actions);
         cards.appendChild(card);
       });
@@ -4482,7 +3934,7 @@
     const relatedHeading = qs('[data-campaign-related-heading]', root);
     const relatedList = qs('[data-campaign-related-list]', root);
     const reference = qs('[data-campaign-reference]', root);
-    const queue = qs('[data-campaign-queue]', root);
+    const fullReport = qs('[data-campaign-report]', root);
     const summary = qs('[data-campaign-summary]', root);
     const svgNamespace = 'http://www.w3.org/2000/svg';
     let entries = [];
@@ -4657,17 +4109,16 @@
       }
       if (relatedHeading) relatedHeading.textContent = `${node.kind === 'pivot' ? 'Connected indicators' : 'Relationship pivots'} (${relatedNodes.length})`;
       if (relatedBlock) relatedBlock.hidden = !relatedNodes.length;
+      if (fullReport) {
+        fullReport.hidden = node.kind !== 'indicator' || !node.row?.indicator;
+        if (!fullReport.hidden) fullReport.href = '#ioc=' + encodeURIComponent(node.row.indicator);
+        else fullReport.removeAttribute('href');
+      }
       const reportUrl = node.kind === 'indicator' ? safeHttpUrl(node.row?.reference) : null;
       if (reference) {
         reference.hidden = !reportUrl;
         if (reportUrl) reference.href = reportUrl;
         else reference.removeAttribute('href');
-      }
-      if (queue) {
-        queue.disabled = node.kind !== 'indicator';
-        queue.textContent = node.kind === 'indicator' && investigationWorkspace.has(node.row)
-          ? 'Remove from queue'
-          : 'Add indicator to queue';
       }
     };
 
@@ -4702,6 +4153,20 @@
         maxIndicators: Number(density?.value) || 36,
       });
       svg.replaceChildren();
+      // Gradients give nodes a subtle sense of depth without changing their meaning.
+      const defs = createSvg('defs');
+      const gradients = {
+        'campaign-node-high': ['#ffb9aa', '#b23550', '#451b35'],
+        'campaign-node-medium': ['#ffe3a1', '#a76517', '#443017'],
+        'campaign-node-low': ['#b3f2f0', '#176b84', '#123447'],
+        'campaign-node-muted': ['#c1d5d9', '#536a7c', '#233447'],
+      };
+      Object.entries(gradients).forEach(([id, colors]) => {
+        const gradient = createSvg('radialGradient', { id, cx: '30%', cy: '25%', r: '78%' });
+        ['0%', '48%', '100%'].forEach((offset, index) => gradient.appendChild(createSvg('stop', { offset, 'stop-color': colors[index] })));
+        defs.appendChild(gradient);
+      });
+      svg.appendChild(defs);
       selected = null;
       hovered = null;
       root.dataset.campaignView = style?.value === 'lanes' ? 'lanes' : 'orbit';
@@ -4747,7 +4212,7 @@
       const evidenceBlock = qs('[data-campaign-feed-evidence]', root);
       if (evidenceBlock) evidenceBlock.parentElement.hidden = true;
       if (title) title.textContent = 'Select a node';
-      if (description) description.textContent = 'Choose a pivot to understand its reach, or choose an indicator to add it to your investigation queue.';
+      if (description) description.textContent = 'Choose a pivot to understand its reach, or an indicator to read its evidence.';
       if (meta) meta.hidden = true;
       if (tagBlock) tagBlock.hidden = true;
       if (relatedBlock) relatedBlock.hidden = true;
@@ -4755,10 +4220,7 @@
         reference.hidden = true;
         reference.removeAttribute('href');
       }
-      if (queue) {
-        queue.disabled = true;
-        queue.textContent = 'Add indicator to queue';
-      }
+      if (fullReport) { fullReport.hidden = true; fullReport.removeAttribute('href'); }
       if (!hasGraph) {
         zoom = 1; viewX = 0; viewY = 0;
         applyViewport();
@@ -4878,7 +4340,7 @@
           };
           if (event.key in navigation || event.key === 'Home' || event.key === 'End') {
             event.preventDefault();
-            const elements = qsa('[data-graph-node]', svg);
+            const elements = qsa('[data-graph-node]', svg).filter((element) => element.getAttribute('tabindex') !== '-1');
             const current = elements.indexOf(group);
             const target = event.key === 'Home'
               ? 0
@@ -4977,18 +4439,6 @@
       rotation += 1;
       render();
     });
-    queue?.addEventListener('click', () => {
-      if (!selected?.row) return;
-      const wasSelected = investigationWorkspace.has(selected.row);
-      if (investigationWorkspace.toggle(selected.row)) {
-        showToast(wasSelected ? 'Removed from the investigation queue.' : 'Added graph finding to the investigation queue.');
-      }
-      selectNode(selected);
-      syncInvestigationButtons();
-    });
-    investigationWorkspace.subscribe(() => {
-      if (selected?.row) selectNode(selected);
-    });
     window.addEventListener('swiftioc:preview-filtered', (event) => {
       if (!Array.isArray(event.detail?.rows)) return;
       entries = event.detail.rows;
@@ -5028,7 +4478,7 @@
     pills.className = 'threat-pills';
     pills.appendChild(makeThreatPill('type', row.type || 'unknown'));
     if ((row.sourceCount || 0) >= 2) {
-      const p = makeThreatPill('confirmed', `${row.sourceCount} reporting groups`);
+      const p = makeThreatPill('confirmed', `${row.sourceCount} reporting publishers`);
       if (Array.isArray(row.sourceList)) p.title = row.sourceList.join(', ');
       pills.appendChild(p);
     }
@@ -5150,7 +4600,75 @@
     let lookupRequest = 0;
     let lookupController = null;
 
-    const normaliseQuery = (value) => refang(normaliseString(value)).toLowerCase();
+    const normaliseQuery = (value) => dashboardCore.canonicalIndicator(value);
+
+    const makeAction = (label, handler) => {
+      const action = document.createElement('button');
+      action.type = 'button';
+      action.className = 'button ghost';
+      action.textContent = label;
+      action.addEventListener('click', handler);
+      return action;
+    };
+
+    const appendDetail = (details, label, value) => {
+      const wrapper = document.createElement('div');
+      const term = document.createElement('dt');
+      const description = document.createElement('dd');
+      term.textContent = label;
+      description.textContent = normaliseString(value) || '—';
+      wrapper.append(term, description);
+      details.appendChild(wrapper);
+    };
+    const shareLookup = (value) => {
+      const url = new URL(window.location.pathname, window.location.origin);
+      url.hash = 'ioc=' + encodeURIComponent(value);
+      return copyOrPrompt(url.href, 'Lookup link copied.', 'Copy this lookup link:');
+    };
+
+    const renderArchive = (matches) => {
+      const first = matches[0];
+      resultBox.replaceChildren();
+      resultBox.dataset.state = 'archived';
+      const heading = document.createElement('strong');
+      heading.textContent = 'Found in the collection archive';
+      const indicator = document.createElement('code');
+      indicator.className = 'lookup-indicator';
+      indicator.textContent = first.indicator;
+      const scope = document.createElement('p');
+      scope.textContent = 'SwiftIOC collected this indicator and kept it outside the retained feed for this publication.';
+      resultBox.append(heading, indicator, scope);
+      const observation = (row) => {
+        const facts = document.createElement('dl');
+        facts.className = 'lookup-detail-grid';
+        appendDetail(facts, 'Type', row.type);
+        appendDetail(facts, 'Sources', row.source);
+        appendDetail(facts, 'First seen', formatTimestampForDisplay(row.first_seen));
+        appendDetail(facts, 'Last seen', formatTimestampForDisplay(row.last_seen));
+        return facts;
+      };
+      resultBox.appendChild(observation(first));
+      if (matches.length > 1) {
+        const more = document.createElement('details');
+        const label = document.createElement('summary');
+        label.textContent = 'Additional observations (' + (matches.length - 1) + ')';
+        more.appendChild(label);
+        more.addEventListener('toggle', () => {
+          if (more.open && more.childElementCount === 1) {
+            for (const row of matches.slice(1)) more.appendChild(observation(row));
+          }
+        });
+        resultBox.appendChild(more);
+      }
+      const actions = document.createElement('div');
+      actions.className = 'lookup-actions';
+      actions.append(makeAction('Copy indicator', () => copyOrPrompt(first.indicator, 'Indicator copied.', 'Copy this indicator:')),
+        makeAction('Share result', () => shareLookup(first.indicator)));
+      resultBox.appendChild(actions);
+      resultBox.dataset.iocType = first.type;
+      resultBox.dataset.iocValue = first.indicator;
+      window.SwiftIOCGroupIntel?.decorate(first.type, first.indicator, resultBox);
+    };
 
     const renderResult = (state, row, checkedFull) => {
       if (!resultBox) return;
@@ -5168,7 +4686,7 @@
         head.className = 'lookup-hit-header';
         const badge = document.createElement('span');
         badge.className = 'lookup-hit-badge';
-        badge.textContent = 'Found in SwiftIOC';
+        badge.textContent = 'Found in the retained feed';
         const score = document.createElement('span');
         score.className = `lookup-hit-score ${scoreClass || ''}`;
         score.textContent =
@@ -5183,24 +4701,15 @@
 
         const details = document.createElement('dl');
         details.className = 'lookup-detail-grid';
-        const appendDetail = (label, value) => {
-          const wrapper = document.createElement('div');
-          const term = document.createElement('dt');
-          const description = document.createElement('dd');
-          term.textContent = label;
-          description.textContent = normaliseString(value) || '—';
-          wrapper.append(term, description);
-          details.appendChild(wrapper);
-        };
-        appendDetail('Type', row.type || 'unknown');
-        appendDetail(
+        appendDetail(details, 'Type', row.type || 'unknown');
+        appendDetail(details,
           'Sources',
           row.sourceList?.length ? row.sourceList.join(', ') : row.source
         );
-        appendDetail('First seen', row.firstSeenDisplay);
-        appendDetail('Last seen', row.lastSeenDisplay);
+        appendDetail(details, 'First seen', row.firstSeenDisplay);
+        appendDetail(details, 'Last seen', row.lastSeenDisplay);
         if (typeof row.sightings === 'number' && row.sightings > 0) {
-          appendDetail(
+          appendDetail(details,
             'Sightings',
             `${formatNumber(row.sightings)} collection run${row.sightings === 1 ? '' : 's'}`
           );
@@ -5210,30 +4719,24 @@
         // Optional "time machine" enrichment: how long this indicator has been
         // in the published feed's git history. Appended async so it never
         // blocks the main result; silently absent if the index isn't built.
-        enrichWithHistory(row, details, appendDetail);
+        enrichWithHistory(row, details, (label, value) => appendDetail(details, label, value));
 
         const rationale = document.createElement('p');
         rationale.className = 'score-explanation';
         rationale.textContent = explainScore(row);
-        resultBox.appendChild(rationale);
+        const scoreDetails = document.createElement('details');
+        const scoreSummary = document.createElement('summary');
+        scoreSummary.textContent = 'How this score was calculated';
+        scoreDetails.append(scoreSummary, rationale);
+        resultBox.appendChild(scoreDetails);
 
         const actions = document.createElement('div');
         actions.className = 'lookup-actions';
-        const makeAction = (label, handler) => {
-          const action = document.createElement('button');
-          action.type = 'button';
-          action.className = 'button ghost';
-          action.textContent = label;
-          action.addEventListener('click', handler);
-          return action;
-        };
         actions.appendChild(
           makeAction('Copy indicator', async () => {
             await copyOrPrompt(row.indicator, 'Indicator copied to clipboard.', 'Copy this indicator:');
           })
         );
-        actions.appendChild(makeInvestigationButton(row));
-        syncInvestigationButtons();
         actions.appendChild(
           makeAction('Copy smart SPL', () => copySplQuery(row))
         );
@@ -5241,12 +4744,7 @@
           makeAction('Download JSON', () => downloadJson(row))
         );
         actions.appendChild(
-          makeAction('Share result', async () => {
-            const url = new URL(window.location.href);
-            url.hash = `ioc=${encodeURIComponent(row.indicator)}`;
-            window.history.replaceState(null, '', url);
-            await copyOrPrompt(url.toString(), 'Shareable IOC lookup copied.', 'Copy this shareable link:');
-          })
+          makeAction('Share result', () => shareLookup(row.indicator))
         );
         const sourceUrl = safeHttpUrl(row.reference);
         if (sourceUrl) {
@@ -5259,6 +4757,7 @@
           actions.appendChild(reference);
         }
         resultBox.appendChild(actions);
+        if (row.type !== 'cve') window.SwiftIOCObservableEvidence?.attach(resultBox, row);
         window.SwiftIOCGroupIntel?.decorate(row.type, row.indicator, resultBox);
         return;
       }
@@ -5269,12 +4768,12 @@
       }
       if (state === 'loading-full') {
         resultBox.textContent =
-          'Not in the top feed — checking the full archive (this downloads the full feed once)…';
+          'Checking the full retained feed and collected-but-not-retained archive…';
         return;
       }
       if (state === 'not-found') {
         resultBox.textContent = checkedFull
-          ? 'Not present in the current SwiftIOC feed. This is not a guarantee that the indicator is benign.'
+          ? 'No exact match in the retained feed or eligible archive for this publication. Source windows and filtering limit coverage; this does not mean safe.'
           : 'Not present in the compact dashboard feed.';
         return;
       }
@@ -5331,10 +4830,19 @@
           // already released via cancel()
         }
       }
+      buffer += decoder.decode();
+      if (buffer.trim()) {
+        const parsed = parseJsonSafely(buffer.trim());
+        const row = parsed && normaliseRow(parsed);
+        if (row && normaliseQuery(row.indicator) === needle) return row;
+      }
       return null;
     };
 
     const runLookup = async () => {
+      const currentRequest = ++lookupRequest;
+      lookupController?.abort();
+      if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
       const needle = normaliseQuery(input?.value);
       const valid = needle.length >= 3 && needle.length <= 2048;
       if (input) input.setAttribute('aria-invalid', String(!valid));
@@ -5349,9 +4857,6 @@
         return;
       }
 
-      lookupRequest += 1;
-      const currentRequest = lookupRequest;
-      lookupController?.abort();
       lookupController = new AbortController();
 
       if (button) {
@@ -5380,9 +4885,15 @@
         if (fullHit) {
           renderResult('found', fullHit, true);
         } else {
-          renderResult('not-found', null, true);
+          const archive = window.SwiftIOCArchive ? await window.SwiftIOCArchive.lookup(needle) : null;
+          if (currentRequest !== lookupRequest) return;
+          if (!archive) throw new Error('Archive coverage unavailable');
+          if (archive.matches.length) {
+            renderArchive(archive.matches);
+          } else renderResult('not-found', null, true);
         }
       } catch (error) {
+        if (currentRequest !== lookupRequest) return;
         if (error?.name !== 'AbortError') {
           console.error('IOC lookup failed', error);
           renderResult('error');
@@ -5400,14 +4911,18 @@
       runLookup();
     });
 
-    if (window.location.hash.startsWith('#ioc=')) {
+    const readLookupLink = () => {
+      if (!window.location.hash.startsWith('#ioc=')) return;
       try {
         input.value = decodeURIComponent(window.location.hash.slice(5));
+        form.closest('section')?.scrollIntoView({ block: 'start' });
         runLookup();
       } catch (error) {
         console.warn('Invalid IOC lookup link ignored', error);
       }
-    }
+    };
+    window.addEventListener('hashchange', readLookupLink);
+    readLookupLink();
   };
 
   /* ==========================================================================
@@ -5549,7 +5064,7 @@
   // Fragment lookup uses IDs, not CSS selectors: malformed/shared IOC fragments
   // cannot throw or accidentally select another element.
   const initialiseSectionNavigation = () => {
-    const sectionLinks = qsa('.top-nav .nav-links a[href^="#"]')
+    const sectionLinks = qsa('.top-nav .nav-links a[href^="#"], .story-guide a[href^="#"]')
       .map((link) => ({ link, target: document.getElementById(link.hash.slice(1)) }))
       .filter(({ target }) => target);
     let navFrame = 0;
@@ -5598,9 +5113,35 @@
    *  BOOTSTRAP
    * ========================================================================= */
 
+  const guideSections = qsa('#ioc-lookup, #today, #vulnerabilities, #group-intel, #discovery, .story-sources');
+  if ('IntersectionObserver' in window) {
+    const guideObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => entry.target.classList.toggle('story-visible', entry.isIntersecting));
+    }, { rootMargin: '-15% 0px -65% 0px' });
+    guideSections.forEach((section) => guideObserver.observe(section));
+  }
+
+  const storyMain = document.getElementById('main-content');
+  if (storyMain && guideSections.length) {
+    let progressFrame = 0;
+    const updateProgress = () => {
+      progressFrame = 0;
+      const bounds = storyMain.getBoundingClientRect();
+      const end = guideSections[guideSections.length - 1].getBoundingClientRect().top - bounds.top;
+      const progress = Math.max(0, Math.min(1, (window.innerHeight * .3 - bounds.top) / Math.max(1, end)));
+      storyMain.style.setProperty('--story-progress', String(progress));
+    };
+    const scheduleProgress = () => {
+      if (!progressFrame) progressFrame = requestAnimationFrame(updateProgress);
+    };
+    window.addEventListener('scroll', scheduleProgress, { passive: true });
+    window.addEventListener('resize', scheduleProgress, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(scheduleProgress).observe(storyMain);
+    updateProgress();
+  }
+
   initialiseSectionNavigation();
   initialiseTableToggles();
-  initialiseInvestigationWorkspace();
   initialiseStatusBanner();
   initialiseVulnerabilities();
   initialiseDiscovery();

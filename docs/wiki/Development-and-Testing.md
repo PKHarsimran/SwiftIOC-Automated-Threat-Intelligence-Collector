@@ -8,7 +8,7 @@ ruff check .
 pyright
 python -m swiftioc --self-test
 pytest -q
-node --test public/assets/dashboard-core.test.js public/assets/inventory-core.test.js public/assets/group-intel-core.test.js public/assets/ransomware-workbench-core.test.js public/assets/today-core.test.js
+node --test public/assets/dashboard-core.test.js public/assets/group-intel-core.test.js public/assets/group-intel-loader.test.js public/assets/snapshot-loader.test.js public/assets/activity-core.test.js
 ```
 
 Python 3.10+ is the project target. Frontend tests require Node.js. On Windows, use the corresponding executables under `.venv\Scripts\` if the environment is not activated.
@@ -40,12 +40,6 @@ In a second terminal:
 ```bash
 node scripts/test_vulnerability_ui.cjs
 node scripts/test_dashboard_layout.cjs
-node scripts/test_personal_briefing.cjs
-node scripts/test_inventory_ui.cjs
-node scripts/test_investigation_spl.cjs
-node scripts/test_investigation_import.cjs
-node scripts/test_today_ui.cjs
-node scripts/test_cve_workspace_ui.cjs
 ```
 
 Use `BASE_URL` for another local server and `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` for an existing Chromium executable. Fixtures keep tests repeatable without depending on live threat data.
@@ -53,20 +47,16 @@ Use `BASE_URL` for another local server and `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
 ## Changes worth regression coverage
 
 - Valid first load followed by failed refresh: stale exports and selections must be disabled.
-- URL paths differing only in case: both must survive identity and queue operations.
+- URL paths differing only in case: both must survive identity, graph, and lookup operations.
 - Carried-forward decay: current rescoring must not mutate the previous baseline.
-- Truncated snapshot: no first-run alert flood.
-- Exact CPE versions versus numeric ranges: preserve uncertainty and literal identity.
-- Large mostly-unmatched inventory: avoid repeated full configuration traversal.
 - Cross-origin redirects: parser credentials must not follow the redirect.
 - Rejected quality run: preserve published outputs and diagnostics baseline.
 - SID disappearance/reappearance: preserve historical collision reservations.
 - Group/CVE links: a reported CVE must open CVE evidence, including a group-only research candidate.
-- Today planner: a large catalog must remain searchable without thousands of dropdown options or lost selection.
 
 ## Frontend maintenance
 
-Keep pure transformations in core modules and DOM behavior in UI modules. Validate imported data rather than relying on types or trusted storage. Exercise keyboard focus, narrow widths, long indicators, empty/error states and reduced motion. When HTML adds controls used by JavaScript, update the related HTML/script/style cache keys together so returning visitors do not receive incompatible mixed versions.
+Keep pure transformations in core modules and DOM behavior in UI modules. Validate published data before rendering or exporting it. Exercise keyboard focus, narrow widths, long indicators, empty/error states and reduced motion. When HTML adds controls used by JavaScript, update the related HTML/script/style cache keys together so returning visitors do not receive incompatible mixed versions.
 
 ## Documentation and generated pages
 

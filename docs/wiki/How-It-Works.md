@@ -1,6 +1,6 @@
 # How SwiftIOC works, end to end
 
-SwiftIOC has a **producer** (the Python collector) and a **consumer** (the static website or your security tool). They communicate through published files. There is no per-visitor Python API or database account. The optional, explicitly initiated SBOM check is an exception: your browser contacts OSV.dev directly with selected package identities and versions.
+SwiftIOC has a **producer** (the Python collector) and a **consumer** (the static website or your security tool). They communicate through published files. There is no per-visitor Python API or database account.
 
 ```mermaid
 flowchart LR
@@ -18,11 +18,11 @@ flowchart LR
 
 ## Follow one record
 
-Imagine two configured sources report the same IP address. Their adapters turn the different responses into a common record. Normalization gives both the same `(type, indicator)` identity, and deduplication joins their source IDs, context, and observation dates. If persistence is enabled, an older retained copy can preserve the first observation and age when the IP is not re-reported. The collector calculates a relevance score, applies the configured age/score/cap limits, and writes the result to a snapshot. The browser can then show the evidence and let an analyst put the IP into a local investigation queue.
+Imagine two configured sources report the same IP address. Their adapters turn the different responses into a common record. Normalization gives both the same `(type, indicator)` identity, and deduplication joins their source IDs, context, and observation dates. If persistence is enabled, an older retained copy can preserve the first observation and age when the IP is not re-reported. The collector calculates a relevance score, applies the configured age/score/cap limits, and writes the result to a snapshot. The browser can then show the sources, dates, score, tags, and reported group links.
 
 That sequence does **not** establish that the sources are independent, that the IP was used in an attack on your network, or that it should be blocked. Scores rank review; [Data and scoring](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Data-and-Scoring) explains the formula and retention choices.
 
-A CVE follows a different analyst path. Reports for the **same CVE ID** can retain separate CISA KEV and NVD evidence. The CVE workspace explains exploitation and severity separately. An imported inventory can compare product/version information with available applicability rules, but SwiftIOC does not inspect installed software. Different CVE IDs are never merged merely because they mention the same product. See [CVE and exposure](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/CVE-and-Exposure).
+A CVE follows a different analyst path. Reports for the **same CVE ID** can retain separate CISA KEV and NVD evidence. The CVE view explains exploitation and severity separately and displays provider descriptions, remediation, and reported group associations. Different CVE IDs are never merged merely because they mention the same product. See [CVE intelligence](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/CVE-and-Exposure).
 
 ## What happens during collection
 
@@ -42,11 +42,9 @@ The production [collection workflow](https://github.com/PKHarsimran/SwiftIOC-Aut
 
 | Browser area | Published input | Browser-only state |
 | --- | --- | --- |
-| IOC lookup, feed, graph, discovery | `iocs/dashboard.jsonl`, source/run summaries, and related static outputs | Filters and a local investigation queue. |
-| CVE workspace and Today | `collections/vulnerabilities.json` plus group evidence when available | Product watches, review state, material-change baseline, and temporary patch scenarios. |
-| Exposure report | Retained CVE collection | Imported inventory in **current-tab memory**; it is not uploaded or saved to local storage. |
-| SBOM review | Local CycloneDX/SPDX JSON; OSV only after explicit check | SBOM in **current-tab memory**; package URLs/versions sent directly to OSV.dev only on request. |
-| Groups and Ransomware Workbench | `group_evidence.json`, `ransomware_context.json`, and `attack_guidance.json` | Group/telemetry/watch and candidate-decision preferences in the browser when storage is available. |
+| IOC lookup, feed, graph, discovery | `iocs/dashboard.jsonl`, source/run summaries, and related static outputs | Read-only filters and direct evidence details. |
+| CVE details and Latest intelligence | `collections/vulnerabilities.json` plus group evidence when available | Automatic summaries, filters, and provider evidence. |
+| Groups and evidence maps | `group_evidence.json`, `ransomware_context.json`, and `attack_guidance.json` | Read-only group selection, evidence filters, and graph layout. |
 | Public CVE signals | `cve_signals.json` | Daily EPSS and bounded official CVE/CISA SSVC detail, kept separate from KEV/NVD/group claims. |
 
 The site generates SPL and other exports locally. It does not run searches in your SIEM. Some exports can contain your selected indicators or asset IDs; inspect them before sharing. Local preferences do not synchronize between devices or survive blocked/cleared browser storage.

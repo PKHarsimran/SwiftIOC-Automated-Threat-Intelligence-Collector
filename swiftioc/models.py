@@ -87,7 +87,7 @@ def refang(text: str) -> str:
     )
 
 
-_URL_HEAD_RE = re.compile(r"^(hxxps?|https?|ftp)(://)([^/]+)(.*)$", re.I)
+_URL_HEAD_RE = re.compile(r"^(hxxps?|https?|ftp)(://)([^/?#]+)(.*)$", re.I)
 
 
 def _split_authority(authority: str) -> Tuple[str, str, str]:

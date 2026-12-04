@@ -13,6 +13,7 @@ from typing import Any
 import requests
 
 from swiftioc.ransomware_live import BASE_URL, _records
+from swiftioc.provider_state import ProviderPaused, ProviderSession
 
 REFRESH_INTERVAL = timedelta(hours=24)
 ENDPOINTS = ("/victims/recent", "/stats", "/listsectors", "/yara", "/ransomnotes", "/negotiations", "/press/recent")
@@ -183,6 +184,7 @@ def fetch_context(key: str, session: requests.Session | None = None) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build an aggregate ransomware activity context")
     parser.add_argument("--output", type=Path, default=Path("public/ransomware_context.json"))
+    parser.add_argument("--provider-state", type=Path, default=None)
     parser.add_argument("--force-refresh", action="store_true")
     args = parser.parse_args()
     cached = _cached(args.output)
@@ -197,11 +199,18 @@ def main() -> int:
     if not key:
         print("Ransomware context skipped: API key not configured")
         return 0
+    client = ProviderSession(args.provider_state or args.output.parent / "diagnostics/ransomware-provider.json", "context")
     try:
-        data = fetch_context(key)
+        client.check()
+        data = fetch_context(key, session=client)
         _write(args.output, data)
+        client.succeeded(data["generated_at"])
         print(f"Ransomware context updated; {len(ENDPOINTS)} API calls; aggregate-only output")
+    except ProviderPaused as error:
+        print(f"::warning::Ransomware context refresh paused: {error}; previous aggregate retained")
     except (requests.RequestException, ValueError, TypeError, json.JSONDecodeError) as error:
+        if not client.state.get("retry_at"):
+            client.failed("refresh_incomplete")
         print(f"::warning::Ransomware context unavailable ({type(error).__name__}); retaining previous aggregate")
     return 0
 

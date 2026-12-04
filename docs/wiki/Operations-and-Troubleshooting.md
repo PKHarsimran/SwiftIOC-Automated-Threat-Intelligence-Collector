@@ -44,6 +44,10 @@ On quality rejection, the command exits with code 1 without replacing feed expor
 
 ## Troubleshooting decision table
 
+The scheduled collector signs canonical feeds, freezes immutable generations under `snapshots/`, signs the generation manifest, and switches `snapshot.json` before upload/deployment. The downstream signing workflow verifies the exact uploaded artifact rather than signing a potentially newer checkout. Browser data loads are pinned and hash-checked. Displayed component dates come from the checked manifest, and invalid/future dates are marked degraded. The initial manifest request is bounded to 15 seconds; aborting one data request does not cancel other consumers of the publication. Run `python -m swiftioc.snapshot --root public --verify` to check a built publication; consumers can verify `manifest.json.sigstore.json` with the Collect workflow's OIDC identity. A failed build does not deploy its partial files. The three-generation Actions cache supports older open tabs; when their generation is unavailable, reload rather than mixing files.
+
+An incomplete NVD request rejects publication without advancing the accepted timestamp. The next scheduled request catches up from that timestamp with overlap, bounded to 119 days. `NVD_API_KEY` is optional; anonymous pagination waits six seconds between pages. The cold archive contains eligible, post-filter observations excluded by retention, and the UI distinguishes an archive match from retained-feed membership.
+
 | Symptom | First checks | Recovery |
 | --- | --- | --- |
 | Dashboard unavailable locally | HTTP server URL and directory; browser errors. | Serve `public/` over HTTP and generate data. |
@@ -55,8 +59,8 @@ On quality rejection, the command exits with code 1 without replacing feed expor
 | Delta empty on first run | `baseline_available`. | Expected: establish a baseline without an alert flood. |
 | Detection verification fails | Missing files, sizes/hashes, registry state. | Recover a coherent pack and rerun verification. |
 | Signature mismatch | Feed and bundle may be from different generations. | Fetch a coherent pair and verify; do not bypass. |
-| Queue/review state disappears | Browser storage permission or different profile. | Use exported JSON; retry storage if appropriate. |
-| Groups/Workbench evidence appears older than the core feed | Sidecar `generated_at`, 24-hour provider cache, key permissions, and collection warnings. | Distinguish intentional cache reuse from API failure; core-feed freshness does not date provider associations. |
+| Pages artifact missing or duplicated | Artifact upload/metadata propagation and the run attempt. | Deployments use an attempt-specific artifact name and wait for the exact uploaded ID. Rerun the failed deployment job to reuse collected data without repeating provider calls. |
+| Group evidence appears older than the core feed | Sidecar `generated_at`, 24-hour provider cache, key permissions, and collection warnings. | Distinguish intentional cache reuse from API failure; core-feed freshness does not date provider associations. |
 
 ## Inspect raw responses privately
 

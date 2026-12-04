@@ -15,9 +15,9 @@ SwiftIOC turns its curated high-confidence feed into detection-as-code artifacts
 
 The compiler accepts IP addresses, IPv4/IPv6 networks, and domains. It records unsupported types such as CVEs, file hashes, email addresses, and URLs in the manifest instead of forcing them into telemetry where they cannot match correctly. Inputs are refanged, validated, normalized, and deduplicated before rule generation.
 
-## Analyst workspace
+## Published reference files
 
-The live dashboard can compile a smaller case-specific Sigma or Suricata bundle. Add indicators to the private investigation queue and choose **Build Sigma** or **Build Suricata**. Compilation happens entirely in the browser; the selection never leaves the workstation.
+The website links to the prebuilt detection files as optional integration references. Intelligence remains readable directly without selecting records or configuring tools.
 
 Browser exports apply the same type allowlist and reject malformed values before constructing rule text. This prevents modified browser storage from injecting arbitrary Suricata options or YAML fields.
 

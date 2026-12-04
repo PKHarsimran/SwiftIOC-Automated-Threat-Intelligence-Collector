@@ -30,7 +30,18 @@ def compact(bundle: dict, wanted: set[str], generated_at: str) -> dict:
                and obj.get("revoked") is not True and obj.get("x_mitre_deprecated") is not True}
     techniques = {obj["id"]: external for obj in by_stix.values() if obj.get("type") == "attack-pattern"
                   if (external := _external(obj, "T"))[0] in wanted}
-    result = {value[0]: {"technique_url": value[1], "strategies": []} for value in techniques.values()}
+    result = {}
+    for stix_id, (technique_id, url) in techniques.items():
+        obj = by_stix[stix_id]
+        result[technique_id] = {
+            "name": str(obj.get("name", technique_id))[:180],
+            "description": str(obj.get("description", ""))[:1600],
+            "tactics": sorted({row["phase_name"] for row in obj.get("kill_chain_phases", [])
+                               if isinstance(row, dict) and row.get("kill_chain_name") == "mitre-attack"
+                               and isinstance(row.get("phase_name"), str)}),
+            "platforms": [value for value in obj.get("x_mitre_platforms", []) if isinstance(value, str)][:12],
+            "modified_at": obj.get("modified"), "technique_url": url, "strategies": [],
+        }
     for obj in objects:
         if not isinstance(obj, dict) or obj.get("type") != "relationship" or obj.get("relationship_type") != "detects":
             continue
@@ -57,7 +68,7 @@ def compact(bundle: dict, wanted: set[str], generated_at: str) -> dict:
                                                   "url": url, "analytics": analytics[:5]})
     for item in result.values():
         item["strategies"] = sorted(item["strategies"], key=lambda row: row["id"])[:6]
-    return {"schema_version": 1, "generated_at": generated_at, "source": "MITRE ATT&CK Enterprise STIX 2.1",
+    return {"schema_version": 1, "metadata_version": 1, "generated_at": generated_at, "source": "MITRE ATT&CK Enterprise STIX 2.1",
             "source_url": "https://github.com/mitre-attack/attack-stix-data", "scope": "Technique-level guidance; not proof of a deployed or effective detection.",
             "requested_techniques": sorted(wanted), "techniques": result}
 
@@ -74,7 +85,8 @@ def build(group_file: Path, output: Path, *, session: requests.Session | None = 
         age = now - datetime.fromisoformat(previous["generated_at"])
         # Newly reported techniques wait for the next weekly refresh rather
         # than forcing a full upstream bundle download every collection run.
-        if previous.get("schema_version") == 1 and previous.get("techniques") and 0 <= age.total_seconds() < 7 * 86400:
+        if previous.get("schema_version") == 1 and previous.get("techniques") and previous.get("metadata_version") == 1 \
+                and 0 <= age.total_seconds() < 7 * 86400:
             return previous
     except (OSError, ValueError, TypeError, KeyError):
         pass

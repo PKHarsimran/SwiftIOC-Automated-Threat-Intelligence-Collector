@@ -12,8 +12,11 @@ apis:
   - name: nist_nvd_recent
     kind: json
     parse: nvd
-    url: https://services.nvd.nist.gov/rest/json/cves/2.0/?resultsPerPage=200
+    url: https://services.nvd.nist.gov/rest/json/cves/2.0/?resultsPerPage=2000
     reference: https://nvd.nist.gov/
+    options:
+      api_key_env: NVD_API_KEY
+      page_delay_seconds: 6
 
   # --- Abuse.ch Family ---
   - name: urlhaus_recent_urls

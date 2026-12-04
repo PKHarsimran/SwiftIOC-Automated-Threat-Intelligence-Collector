@@ -1,67 +1,44 @@
-# Your first investigation
+# Browse the intelligence
 
-Start with a question: “Have we seen this observable?” or “Does this exploited vulnerability apply to our software?” The dashboard provides evidence and working sets; your own telemetry and asset inventory determine the next action.
+SwiftIOC is a read-only intelligence site. Start with a topic or a value; the evidence is available immediately without setup or file imports.
 
-![Four investigation steps: find, inspect, select, act.](https://raw.githubusercontent.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/76421f9f4d7a5e007ec2990debf715cd3eefebe3/docs/wiki/assets/investigation.png)
+Indicator lookup sits directly below the homepage introduction. The briefing uses large counts for a quick scan; expand **Evidence & dates** on a card for its source timestamp and interpretation notes. On the vulnerability view, secondary controls live in **Filters & group evidence**, while search, applied filters, and results remain easy to reach.
 
-<details>
-<summary>Play the investigation walkthrough</summary>
+## Choose a view
 
-![Animated explanation of finding evidence, inspecting it, selecting a working set and validating an action.](https://raw.githubusercontent.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/76421f9f4d7a5e007ec2990debf715cd3eefebe3/docs/wiki/assets/investigation.gif)
-
-</details>
-
-## Observable investigation
-
-1. **Check freshness.** Look at the published snapshot and source health before treating results as current.
-2. **Look up the value.** Ordinary and defanged forms are supported. Preserve the full URL path/query when checking a URL.
-3. **Inspect evidence.** Read sources, timestamps, tags, context and score. Check the original report where appropriate; do not navigate directly to a suspicious indicator.
-4. **Explore relationships.** Use the graph and discovery desk to form a hypothesis. A shared source or tag is a lead, not attribution.
-5. **Build a working set.** Add relevant records to the investigation queue. Row menus keep copy, SPL and other actions compact; adding to the queue remains prominent.
-6. **Open Workspace.** Use the persistent shortcut instead of scrolling through the whole page. Keyboard users have an early navigation path too. Back to results returns to the earlier position.
-7. **Hunt or export.** Configure the live workspace SPL for your index, time range and field names. Copy/download the query, or export selected evidence in an appropriate format.
-8. **Validate in your environment.** Correlate with assets, user activity and expected traffic before escalation or enforcement.
-
-## Choose the next tool from the evidence
-
-| Starting question | Next move |
+| Question | Where to look |
 | --- | --- |
-| “What does this IOC connect to?” | Inspect its provider/source evidence and the bounded graph, then check related values against your own telemetry. |
-| “Is this CVE relevant to our software?” | Open the CVE detail, follow an exact product if useful, and compare an on-demand inventory report. The [CVE guide](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/CVE-and-Exposure) explains uncertainty and the Today patch scenario. |
-| “Which group was reported with this record?” | Open [Groups](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/groups.html) for association receipts and changes. A feed match is not independent confirmation. |
-| “How could we investigate this group?” | Open the [Ransomware Workbench](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/ransomware-workbench.html) for exact triage, coverage, comparison, and draft response packs. Choose a focus group deliberately; rankings are review order, not attribution. |
+| What is in the latest publication? | **Latest intelligence** shows known exploited CVEs, group coverage, and an aggregate ransomware reporting sample. |
+| Is an IP, domain, URL, hash, or CVE present? | **Lookup** accepts raw or defanged values and checks retained and eligible archived observations. |
+| Which vulnerabilities have exploitation evidence? | **Vulnerabilities → Known exploited** shows CISA KEV records. Open details for descriptions, dates, severity, remediation, and provider references. |
+| Which CVEs are linked to reported ransomware groups? | **Group-linked CVEs**, with an optional group filter. Group reporting and known exploitation remain separate claims. |
+| What is reported about a group? | **Groups** shows IOCs, CVEs, techniques, observation changes, and an evidence map. |
+| How are records connected? | Explore the relationship graph or group evidence map. An edge represents shared reporting, not established attribution. |
+| Can I reuse the published information? | Use **Downloads**, copy a value, or export the filtered evidence. |
 
-The main page, Groups, and Workbench read published snapshots. They do not query ransomware.live or your SIEM on each click. See [How it works](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/How-It-Works) for the producer/consumer boundary.
+## Browse the IOC feed
 
-## Resume and recover
+Use **Previous** and **Next** to browse the full set of matches in the compact preview. The range above the table shows your position. Open **Filters & view options** to change the page size, narrow the results, share the current view, or download every matching row as CSV. For an exact check across the wider archive, use **Lookup**.
 
-The queue holds up to **50 indicators**. Export JSON to keep a portable investigation copy. “Resume a saved investigation” imports up to **500 KB**, merges with the queue, preserves existing evidence for duplicates and rejects invalid/over-capacity input without partially changing the queue.
+## Explore IPs, domains and malware
 
-Undo restores one prior queue change, including ordering and generated SPL. It is held in page memory and disappears on reload. Duplicate-only imports do not consume a meaningful undo step. If saving to browser storage fails, the UI offers a retry; export before leaving.
+Open **IPs, domains & malware** under Discover. Choose a reported label to see its source, indicator types, latest observations and changes since the previous comparable publication. **Collection view** switches between current records and records that entered or left retention. A removal can reflect feed capacity or expiry.
 
-## What is saved where
+Open an indicator and expand **Reporting history & related indicators**. Feed receipts show when SwiftIOC retrieved the value during its tracked retention period. Carried-forward rows keep their previous receipt dates. Historical snapshots can supply an earlier first appearance. Domain relationships use exact URL hostnames, and IP relationships use containment in published network ranges. Each match includes the feed source.
 
-| State | Location |
-| --- | --- |
-| Investigation queue | Browser local storage when available; no account/device synchronization. |
-| Undo and workspace SPL configuration | Current page memory. |
-| Quick row-SPL index preference | Browser local storage when available. |
-| Product watches and review state | Browser local storage when available. |
-| Imported asset inventory | Current tab memory; not uploaded or saved to local storage. |
+## Read a result
 
-The distinction between quick row-SPL and workspace SPL settings reflects the current implementation. Read [SPL and integrations](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/SPL-and-Integrations) before using either query.
+1. Check the source and snapshot date.
+2. Open the record's details to read the evidence and its limitations.
+3. Follow provider references for the underlying report.
 
-## When the record is a CVE
+Search, filters, card/table layouts, and graph pivots only change the displayed view. They do not submit decisions or modify intelligence. Browsing uses published static files and makes no ransomware.live PRO calls.
 
-A CVE-only queue shows a software-verification checklist rather than workspace IOC SPL. Use **Review evidence** to open the exact CVE across statuses, then compare vendor/product/version evidence. Mixed queues generate workspace SPL only for supported observables and disclose exclusions.
+## Share a view
 
-## Share evidence, not certainty
+Feed filter links, IOC links, and CVE links can open the same information directly. Review a shared URL because it can contain the search value. Downloads contain public evidence from the displayed publication.
 
-Exported files contain the working set you selected. Shared filter links can expose search terms; inspect them before sharing. Clearing browser storage can remove your saved queue/watches. A feed-refresh failure must not leave an enabled export of stale removed rows. If the UI reports unavailable evidence, resolve freshness before relying on a result.
-
-Next: [CVE review](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/CVE-and-Exposure), [graph interpretation](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Graph-and-Discovery), [hunt setup](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/SPL-and-Integrations).
+See [CVE intelligence](CVE-and-Exposure) for exploitation/severity distinctions and [Ransomware intelligence](Ransomware-Intelligence) for reported group associations.
 
 ---
-[Wiki home](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki) · [Interview guide](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Interview-Guide) · [Documentation map](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Reference-and-Glossary)
-
-*For current feed counts and timestamps, check the published diagnostics.*
+[Wiki home](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki) · [Documentation map](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Reference-and-Glossary)

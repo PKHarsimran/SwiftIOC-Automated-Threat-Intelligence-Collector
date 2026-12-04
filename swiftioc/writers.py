@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional
 
 from .http_client import logger
 from .models import Indicator, iso, now_utc, parse_dt, refang
-from .scoring import explain_score, source_count
+from .scoring import explain_score, source_count, review_basis
 
 # Stable namespace for deterministic STIX 2.1 identifiers (uuid5).
 STIX_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_DNS, "swiftioc.threatintel")
@@ -272,6 +272,7 @@ def write_dashboard_feed(path: Path, rows: List[Indicator], *, limit: int = 1000
                         "context": r.context,
                         "tlp": r.tlp,
                         "score_factors": explain_score(r),
+                        "review_basis": review_basis(r),
                     },
                     ensure_ascii=False,
                 )
