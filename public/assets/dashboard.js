@@ -3934,6 +3934,7 @@
     const relatedHeading = qs('[data-campaign-related-heading]', root);
     const relatedList = qs('[data-campaign-related-list]', root);
     const reference = qs('[data-campaign-reference]', root);
+    const fullReport = qs('[data-campaign-report]', root);
     const summary = qs('[data-campaign-summary]', root);
     const svgNamespace = 'http://www.w3.org/2000/svg';
     let entries = [];
@@ -4108,6 +4109,11 @@
       }
       if (relatedHeading) relatedHeading.textContent = `${node.kind === 'pivot' ? 'Connected indicators' : 'Relationship pivots'} (${relatedNodes.length})`;
       if (relatedBlock) relatedBlock.hidden = !relatedNodes.length;
+      if (fullReport) {
+        fullReport.hidden = node.kind !== 'indicator' || !node.row?.indicator;
+        if (!fullReport.hidden) fullReport.href = '#ioc=' + encodeURIComponent(node.row.indicator);
+        else fullReport.removeAttribute('href');
+      }
       const reportUrl = node.kind === 'indicator' ? safeHttpUrl(node.row?.reference) : null;
       if (reference) {
         reference.hidden = !reportUrl;
@@ -4214,6 +4220,7 @@
         reference.hidden = true;
         reference.removeAttribute('href');
       }
+      if (fullReport) { fullReport.hidden = true; fullReport.removeAttribute('href'); }
       if (!hasGraph) {
         zoom = 1; viewX = 0; viewY = 0;
         applyViewport();
@@ -4333,7 +4340,7 @@
           };
           if (event.key in navigation || event.key === 'Home' || event.key === 'End') {
             event.preventDefault();
-            const elements = qsa('[data-graph-node]', svg);
+            const elements = qsa('[data-graph-node]', svg).filter((element) => element.getAttribute('tabindex') !== '-1');
             const current = elements.indexOf(group);
             const target = event.key === 'Home'
               ? 0

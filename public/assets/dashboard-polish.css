@@ -99,3 +99,9 @@ body[data-ioc-root] {
   .campaign-graph-header { padding: 1rem; }
   .campaign-inspector { border-left: 0; border-top: 1px solid #496979; }
 }
+
+/* Let the selected item lead naturally to its full source-backed report. */
+.campaign-inspector [data-campaign-report] { width: 100%; text-align: center; color: #d7fbf3; border-color: #80cbbd; }
+.campaign-inspector [data-campaign-report][hidden] { display: none; }
+.campaign-inspector [data-campaign-report]:hover { background: #294e50; }
+.campaign-legend { line-height: 1.5; }

@@ -45,7 +45,7 @@
     <link rel="stylesheet" href="assets/styles.css?v=69" />
     <link rel="stylesheet" href="assets/today.css?v=53" />
     <link rel="stylesheet" href="assets/accessible-theme.css?v=16" />
-    <link rel="stylesheet" href="assets/dashboard-polish.css?v=3" />
+    <link rel="stylesheet" href="assets/dashboard-polish.css?v=4" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -469,8 +469,8 @@
             <div class="campaign-control-field">
               <label for="campaign-density">Detail level</label>
               <select id="campaign-density" data-campaign-density>
-                <option value="24">Focused · 24 IOCs</option>
-                <option value="36" selected>Expanded · 36 IOCs</option>
+                <option value="24" selected>Focused · 24 IOCs</option>
+                <option value="36">Expanded · 36 IOCs</option>
                 <option value="48">Maximum · 48 IOCs</option>
               </select>
             </div>
@@ -530,7 +530,7 @@
               <span><i class="legend-node tag"></i>Behavior tag</span>
               <span><i class="legend-node source"></i>Reporting provider</span>
               <span><i class="legend-node aggregate"></i>Aggregate feed</span>
-              <span><i class="legend-node indicator"></i>Indicator</span>
+              <span><i class="legend-node indicator"></i>Indicator · number is feed score</span>
             </div>
             <p class="campaign-view-status" data-campaign-view-status role="status" aria-live="polite"></p>
             <p class="campaign-reading-note">A line means a shared report source or tag. It does not prove the items are related to the same attack.</p>
@@ -558,6 +558,7 @@
               <h4 data-campaign-related-heading>Connected nodes</h4>
               <div class="campaign-related-list" data-campaign-related-list></div>
             </div>
+            <a class="button ghost campaign-reference" data-campaign-report hidden>View full report</a>
             <a class="button ghost campaign-reference" data-campaign-reference
               target="_blank" rel="noopener noreferrer" hidden>Open source report</a>
             <p class="campaign-summary" data-campaign-summary>Building graph…</p>
@@ -1103,7 +1104,7 @@
     <script defer src="assets/activity-core.js?v=1"></script>
     <script defer src="assets/intel-brief.js?v=9"></script>
     <script defer src="assets/observable-browser.js?v=14"></script>
-    <script defer src="assets/dashboard.js?v=79"></script>
+    <script defer src="assets/dashboard.js?v=80"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>
 </html>
