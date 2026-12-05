@@ -3,305 +3,305 @@
   <title>SwiftIOC — Newest High-Confidence IOCs</title>
   <link>https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector</link>
   <description>Freshest scored indicators of compromise with publisher-aware provenance.</description>
-  <lastBuildDate>Sat, 05 Dec 2026 05:46:15 +0000</lastBuildDate>
+  <lastBuildDate>Sat, 05 Dec 2026 16:46:14 +0000</lastBuildDate>
     <item>
-      <title>[80] ipv4_cidr: 199.84.224.0/21</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">444657ad-3cd2-5e7c-916b-b290c47054b4</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[76] ipv4: 118[.]27[.]10[.]208</title>
+      <description>Score 76, confidence medium, sources: blocklist_de_ssh, ci_army_list, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,cins,compromised,emerging-threats,ipsum,multi-list,scanner,ssh</description>
+      <guid isPermaLink="false">49a0107b-3ca4-54b6-912e-b70ed809ff8a</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 199.84.55.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">21ef9978-e4a3-543b-8f9d-915dd377b2af</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[76] ipv4: 121[.]30[.]239[.]86</title>
+      <description>Score 76, confidence medium, sources: blocklist_de_ssh, ci_army_list, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,cins,compromised,emerging-threats,ipsum,multi-list,scanner,ssh</description>
+      <guid isPermaLink="false">2e2b1eb1-65fe-51fa-bb0a-13c2fc4903e7</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 199.84.56.0/22</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">bcae93b2-a66b-5019-9dfa-e989fd9511cc</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[76] ipv4: 34[.]142[.]110[.]144</title>
+      <description>Score 76, confidence medium, sources: blocklist_de_ssh, et_compromised, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">9c65f6b8-3465-58d8-b0cc-ecb1541acd01</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 199.84.60.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">5c88fdfe-956e-5c36-9d2d-00b8a824424e</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[76] ipv4: 77[.]239[.]124[.]62</title>
+      <description>Score 76, confidence medium, sources: binarydefense_banlist, blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,binarydefense,blocklist,bruteforce,greensnow,ipsum,multi-list,scanner,ssh</description>
+      <guid isPermaLink="false">44665b2f-7bff-57c0-96bc-ad23c299b688</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 199.84.64.0/19</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">6cdc0d2a-f97b-5858-a032-b75a315cd551</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[76] ipv4: 89[.]251[.]29[.]144</title>
+      <description>Score 76, confidence medium, sources: binarydefense_banlist, ci_army_list, greensnow_blocklist, tags: binarydefense,blocklist,cins,greensnow,scanner</description>
+      <guid isPermaLink="false">df7424db-b5fb-5e30-b19b-6743b1b9588e</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 199.88.251.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">80cd6f5d-9894-5a98-9f60-62c0499540be</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 103[.]241[.]168[.]70</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
+      <guid isPermaLink="false">0c6b6804-ca92-5809-9bdc-7a0f1731e489</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 199.89.16.0/20</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">42d09247-2e98-5cb1-834b-ac2945c8a51c</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 169[.]211[.]232[.]182</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
+      <guid isPermaLink="false">e4ebd499-9f55-5a28-8ee7-5547390445f2</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 199.89.198.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">b22c86a2-8af5-51a5-9780-730a4ce6d9b5</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 185[.]242[.]226[.]90</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
+      <guid isPermaLink="false">1296116e-7862-5d3a-a33a-64b6185260ee</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 2.26.75.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">93993c06-1bf4-56b7-b9a3-0c060d9173bb</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 216[.]180[.]246[.]118</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
+      <guid isPermaLink="false">0fcf93be-bdf3-50a9-8f3d-6750f7b74703</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 2.27.5.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">6b5b30b3-63ba-5786-8a17-56eddc9daa90</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 216[.]180[.]246[.]151</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
+      <guid isPermaLink="false">150282fd-2541-5c91-bbf3-45ba0d2de27d</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 2.27.62.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">f7bab79f-c218-59b7-b17e-bb8a77615465</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 35[.]206[.]163[.]40</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, et_compromised, ipsum_level5, tags: aggregated,blocklist,cins,compromised,emerging-threats,ipsum,multi-list,scanner</description>
+      <guid isPermaLink="false">6a027ace-add5-5a67-88e4-6086c5fd3f04</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 2.56.192.0/22</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">87616c5d-6782-5314-95b8-344c2e7eca16</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 35[.]206[.]172[.]81</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, et_compromised, ipsum_level5, tags: aggregated,blocklist,cins,compromised,emerging-threats,ipsum,multi-list,scanner</description>
+      <guid isPermaLink="false">a67b872a-9555-52ef-863f-029e618d13e5</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 2.57.122.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">9a44f53e-8bd9-52e0-a701-93d96c633505</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 35[.]210[.]19[.]110</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, et_compromised, ipsum_level5, tags: aggregated,blocklist,cins,compromised,emerging-threats,ipsum,multi-list,scanner</description>
+      <guid isPermaLink="false">12cef923-da21-59d3-8438-585bfba73226</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 2.57.232.0/23</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">d05badfe-9e46-52b9-b5fe-f12fbd5faab8</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 35[.]210[.]208[.]132</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, et_compromised, ipsum_level5, tags: aggregated,blocklist,cins,compromised,emerging-threats,ipsum,multi-list,scanner</description>
+      <guid isPermaLink="false">a8d985b6-5751-5660-9d02-6847b6219405</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 2.57.234.0/23</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">27e4c9e1-c039-5d46-9b78-bcdfd5c38745</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 35[.]210[.]244[.]26</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, et_compromised, ipsum_level5, tags: aggregated,blocklist,cins,compromised,emerging-threats,ipsum,multi-list,scanner</description>
+      <guid isPermaLink="false">87b1c46c-8b4f-5d4e-89b1-529447939cf2</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 2.58.56.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">d5498737-bd9e-5658-a39a-f7a17a6fd0ef</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 35[.]210[.]84[.]59</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, et_compromised, ipsum_level5, tags: aggregated,blocklist,cins,compromised,emerging-threats,ipsum,multi-list,scanner</description>
+      <guid isPermaLink="false">af194c94-ce32-507a-8936-50ed0ea08c70</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 2.59.152.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">2a7dfdf0-a8cc-5c11-8815-282cb69cb476</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 45[.]33[.]96[.]174</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
+      <guid isPermaLink="false">8d11105e-b873-5027-96fc-5facba383651</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 2.59.153.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">840b5000-9a2e-5b85-b9a9-e05789f84f5d</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 66[.]228[.]42[.]204</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
+      <guid isPermaLink="false">fcfa5aa7-14fd-50e2-bbda-83f589e9e3ab</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 200.0.60.0/23</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">6a03ef3c-47f7-50fa-8e3d-718c1050de2c</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 69[.]145[.]0[.]36</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">6b931484-4fed-5718-8603-1d1bf324ab6a</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 200.1.0.0/22</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">8c474d6f-7bd9-5c48-be1f-0da4a0ec58be</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 69[.]5[.]169[.]105</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, ipsum_level5, tags: aggregated,blocklist,bruteforce,cins,ipsum,multi-list,scanner,ssh</description>
+      <guid isPermaLink="false">108f362f-c364-5b14-bec8-5a7296b0aaab</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 200.1.4.0/23</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">a3bf06de-3489-55e4-9159-5301b4a0f1ed</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 69[.]5[.]169[.]118</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, ipsum_level5, tags: aggregated,blocklist,bruteforce,cins,ipsum,multi-list,scanner,ssh</description>
+      <guid isPermaLink="false">bea5eacb-46a7-5edc-bbd9-1977ca9c8397</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 200.13.64.0/20</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">4e74d6ed-d66b-5e64-b3f2-4776c3442513</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 69[.]5[.]169[.]120</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, ipsum_level5, tags: aggregated,blocklist,bruteforce,cins,ipsum,multi-list,scanner,ssh</description>
+      <guid isPermaLink="false">19aadbb8-b086-516a-9630-a6877fa39350</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 200.189.44.0/22</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">bd61b570-6197-50ef-a59c-a52fe8910a9a</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 69[.]5[.]20[.]205</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">cc59a08e-cc60-568f-84dd-1dae3416db1c</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 200.22.0.0/16</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">2823060a-0b69-5963-8b89-957ae53701d9</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 74[.]225[.]156[.]91</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">97736a10-e2e6-5848-8344-28baf84c9191</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 200.23.137.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">b8a15b03-6407-5991-afa9-e74e853884c9</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 77[.]239[.]124[.]156</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">7b86f570-368b-5477-b5d2-7d45a8471bb6</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 200.23.165.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">3c59cc40-ef10-5698-84b6-81acd07caec8</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 77[.]239[.]124[.]68</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">acdc5096-9022-5668-b170-397ed17bbdb9</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 200.33.170.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">a3fc0a8e-7124-54be-8c4e-fe1e06c233c4</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 77[.]239[.]124[.]71</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">f15ee039-b153-56f5-be0c-98105976280c</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 200.33.187.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">5f6cf8cf-906e-5027-a1c9-de5423563aff</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 77[.]239[.]124[.]73</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">96ed5226-add3-56c1-9b05-00cf75891a4c</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 200.34.135.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">0a37c600-52a5-5668-9813-58ce97fe99a6</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 77[.]73[.]40[.]25</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">edd00e2e-506d-535d-a69e-f32f93e81625</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 200.34.156.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">0c6d1997-0f66-5ad2-a1eb-7ce0edf1cafe</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 77[.]87[.]40[.]114</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">20d0e1c8-2960-58ee-a269-b76a96393b4e</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 200.34.30.0/23</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">7ccd5fc1-4535-550f-b8e5-fa2081e051bf</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 79[.]72[.]59[.]54</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">8f399972-256e-535d-bc12-37b240f2e73a</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 200.71.124.0/22</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">e0150c8d-0523-5387-aecd-60aba54d2bd2</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 80[.]94[.]92[.]142</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">327b88c5-1739-5681-a3d3-09a97ae1952a</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 201.148.168.0/22</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">8179f8a3-c342-5b7c-88ac-8b27f5baeb4a</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 82[.]127[.]132[.]221</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">0d7eb7f9-d590-5171-9396-955fddd912c6</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.12.101.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">14b99236-826c-5886-a099-173a3bab05e1</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 82[.]151[.]209[.]10</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">73af25bf-a3c4-576b-8ff9-8b3b7e1db3d0</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.122.64.0/19</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">d8f20377-0eee-5e4f-8ea7-e6b37ace1755</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 82[.]38[.]134[.]89</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">a5dd143e-b0c4-5eb0-9931-a5c193df057d</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.131.208.0/20</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">f9abea9d-b6ff-57e0-b245-c648192f627d</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 84[.]32[.]41[.]125</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,cins,greensnow,ipsum,multi-list,scanner</description>
+      <guid isPermaLink="false">d69a1253-7575-5bc9-ab02-321232148321</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.148.32.0/20</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">bcebaf44-2718-5189-b42c-fe0b7d18d02a</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 85[.]240[.]193[.]104</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">31f31bf6-6cce-5ad0-bebf-886d6caa6f5d</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.152.192.0/20</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">a2b31f80-9e8c-5de6-a7e8-f8234be423ee</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 86[.]62[.]112[.]66</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, tags: blocklist,bruteforce,compromised,emerging-threats,ssh</description>
+      <guid isPermaLink="false">41b19e94-8180-5286-b47a-6de0bb7241c4</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.159.80.0/20</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">1136f11a-e08d-5222-8375-76c8915a7d4c</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 87[.]106[.]65[.]126</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">87329a9c-861d-560e-8cec-7e00e6e0c583</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.168.80.0/22</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">d84b76c4-de10-5437-9f69-7f6c5f27ce8f</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 87[.]106[.]87[.]87</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">687f0e09-00d5-5ec3-9004-c92a719996a1</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.170.75.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">9e9170f5-376e-554d-b1a6-885e82dba073</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 89[.]248[.]167[.]131</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, ipsum_level5, tags: aggregated,blocklist,bruteforce,cins,ipsum,multi-list,scanner,ssh</description>
+      <guid isPermaLink="false">6c0a3365-ed20-5fb1-a70b-e91f32069f80</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.183.0.0/19</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">c49cb3dc-7d20-5ea0-87f7-a71244215034</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 8[.]148[.]13[.]208</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">adcf1ad9-301a-5316-a279-867ad5b3b114</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.189.80.0/20</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">0a207664-d21b-59f9-a3d5-59256739db5c</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 8[.]218[.]26[.]254</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">08446509-cedf-577a-944a-63b58f0c515c</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.27.100.0/22</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">6b491e76-aee5-573d-8728-69105c555afd</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 91[.]144[.]158[.]231</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">57df36b8-7c84-5f89-9794-90ca5c2ef8ea</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.40.32.0/19</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">0fb1c1d8-33e1-5347-a374-fe6acfe16c58</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 91[.]92[.]199[.]36</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">03e2e4a7-d317-5a76-bbdd-24487c94c7bc</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.40.64.0/18</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">1fedf6c0-2b18-5559-be9e-b221b80067b8</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 92[.]5[.]105[.]124</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">c409bcdb-2005-5a30-866c-7f4da2ae4eb0</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.46.96.0/20</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">a6aec961-40c5-55f1-a772-6b0a8db7ef07</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 93[.]123[.]109[.]183</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">f5688559-9190-5ebc-96fe-bf15f06e9a83</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.52.38.0/24</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">6902e2ef-9a88-5c34-aedc-79b17fac6717</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 93[.]152[.]221[.]36</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">050addb0-b127-576b-b85e-aafbfdeb6c4a</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.59.234.0/23</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">bbf960f4-e27b-59b3-bf6c-196879fd7b97</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 94[.]20[.]62[.]126</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">435b6cea-2402-5dab-b020-a5cdb021776a</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
     <item>
-      <title>[80] ipv4_cidr: 202.61.128.0/18</title>
-      <description>Score 80, confidence high, sources: spamhaus_drop, tags: spamhaus,drop</description>
-      <guid isPermaLink="false">5b8668e2-489a-5aab-9da4-44a1b6ac5a55</guid>
-      <pubDate>Sat, 05 Dec 2026 05:45:53 +0000</pubDate>
+      <title>[68] ipv4: 95[.]78[.]250[.]88</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">b20652b6-98bf-5182-821c-e26430121420</guid>
+      <pubDate>Sat, 05 Dec 2026 16:45:46 +0000</pubDate>
     </item>
 </channel></rss>
