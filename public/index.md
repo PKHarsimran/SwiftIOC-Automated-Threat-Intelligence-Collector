@@ -2,16 +2,16 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-06T22:53:07Z_
+_Generated 2026-12-06T22:56:43Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-06T22:53:07Z |
+| Generated | 2026-12-06T22:56:43Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3722 |
+| Duplicates removed | 3721 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 872 |
@@ -19,7 +19,7 @@ _Generated 2026-12-06T22:53:07Z_
 | High-score indicators (≥80) | 9078 |
 | 2+ reporting groups | 872 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-06T22:52:56Z |
+| Newest first_seen | 2026-12-06T22:56:22Z |
 
 ## Top indicators by score
 
@@ -40,13 +40,13 @@ _Generated 2026-12-06T22:53:07Z_
 
 | Source | Indicators |
 | --- | ---: |
-| urlhaus_recent_urls | 25541 |
+| urlhaus_recent_urls | 25797 |
 | ci_army_list | 15000 |
 | threatfox_export_json | 5612 |
-| blocklist_de_ssh | 4612 |
+| blocklist_de_ssh | 4616 |
 | ipsum_level5 | 2610 |
-| malwarebazaar_recent | 2098 |
-| greensnow_blocklist | 1859 |
+| malwarebazaar_recent | 2085 |
+| greensnow_blocklist | 1856 |
 | cisa_kev | 1814 |
 | spamhaus_drop | 1759 |
 | nist_nvd_recent | 1474 |
@@ -55,11 +55,11 @@ _Generated 2026-12-06T22:53:07Z_
 
 | Type | Indicators |
 | --- | ---: |
-| url | 4518 |
+| url | 4519 |
 | cve | 1935 |
 | ipv4_cidr | 1796 |
 | ipv4 | 847 |
-| sha256 | 354 |
+| sha256 | 353 |
 | domain | 174 |
 | md5 | 121 |
 | sha1 | 120 |
@@ -71,11 +71,11 @@ _Generated 2026-12-06T22:53:07Z_
 | Tag | Indicators |
 | --- | ---: |
 | malware | 4542 |
-| malware_download | 4277 |
-| github | 4185 |
-| DEVPOPPER | 4182 |
-| js | 4182 |
-| TxDataHiding | 2523 |
+| malware_download | 4278 |
+| github | 4186 |
+| DEVPOPPER | 4184 |
+| js | 4184 |
+| TxDataHiding | 2565 |
 | cve | 1935 |
 | exploited-in-the-wild | 1814 |
 | drop | 1758 |
