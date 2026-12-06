@@ -280,6 +280,12 @@ def build(root, cache_dir, url_budget=24, network_budget=12, sample_budget=12):
            and (addr := ipaddress.ip_address(refang(r["indicator"]))).is_global]
     # Reserve half of each batch for group-linked URLs; the remainder rotates fairly.
     priority_urls = {r["indicator"] for r in groups if r["type"] == "url"} & set(urls)
+    # Revisit delivery URLs whose cached payload is separately associated with a group.
+    # This prioritizes a lookup; it does not attribute the URL to that group.
+    group_files = {link["sha256"] for link in audit["links"]}
+    priority_urls.update(url for url in urls if any(
+        payload.get("sha256") in group_files for payload in url_cache.get(url, {}).get("result", [])
+    ))
     key = os.getenv("ABUSECH_AUTH_KEY")
     with requests.Session() as session:
         url_status = refresh_url_batch(url_cache, urls, priority_urls,
