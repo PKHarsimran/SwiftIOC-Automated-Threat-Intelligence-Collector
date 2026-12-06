@@ -244,3 +244,41 @@
 @media(prefers-reduced-motion:no-preference) {
  .group-views button { transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease; }
 }
+
+/* Give expanded evidence its own full-width space instead of stretching a cell. */
+.group-table .group-record-row td { background: #1a2b3b; border-color: #405a68; }
+.group-table .group-record-row:nth-child(4n+3) td { background: #1d3041; }
+.group-table .group-record-row:hover td { background: #243c4b; }
+.group-table .group-record-row td:first-child code { display: block; color: #f2faf8; font-size: .84rem; line-height: 1.5; }
+.group-table .group-record-row td > .group-small { color: #b6ced0; text-transform: uppercase; font-size: .68rem; letter-spacing: .05em; }
+.group-table .group-record-row td:last-child > a,
+.group-table .group-record-row td:last-child > button { margin: 0 0 .4rem; line-height: 1.4; }
+.group-table .group-record-row td:last-child > button[aria-expanded] { display: inline-flex; align-items: center; gap: .4rem; margin-top: .2rem; padding: .4rem .65rem; border: 1px solid #5b7c86; border-radius: .5rem; background: #233b49; color: #e9f7f4; font: inherit; cursor: pointer; }
+.group-table .group-record-row td:last-child > button[aria-expanded]::before { content: '+'; color: #a2e8dc; font-size: 1rem; }
+.group-table .group-record-row td:last-child > button[aria-expanded="true"]::before { content: '−'; }
+.group-table .group-record-row td:last-child > button[aria-expanded]:hover { border-color: #a2e8dc; background: #2c4a55; }
+.group-table .group-receipt-row td { padding: 0; border-bottom: 1px solid #496675; background: #142536; }
+.group-table .group-receipt-row:hover td { background: #142536; }
+.group-receipt-row .cve-receipt-panel { padding: 1rem 1.2rem 1.1rem; max-width: none; }
+.group-receipt-row .receipt-heading { display: block; margin-bottom: .35rem; font-size: .9rem; color: #f2faf8; }
+.group-receipt-row .cve-receipt-panel > p { margin: 0 0 .3rem; font-size: .82rem; color: #d3e5e3; }
+.group-receipt-row .cve-receipt-panel > small { display: block; max-width: 90ch; line-height: 1.5; }
+.group-receipt-row .cve-receipt-group { padding: .75rem 0; margin: .4rem 0; border-top: 1px solid #3d5968; }
+.group-receipt-row .cve-receipt-group dl { grid-template-columns: repeat(auto-fit,minmax(min(100%, 12rem),1fr)); gap: .65rem 1rem; }
+.group-receipt-row .cve-receipt-group dl > div { border-color: #5d8c8e; }
+.group-receipt-row .cve-receipt-group dd { color: #f0f8f6; font-size: .82rem; font-weight: 600; }
+@media (max-width: 700px) {
+  .group-table .group-record-row { background: #1a2b3b; }
+  .group-table .group-record-row:nth-child(4n+3) { background: #1d3041; }
+  .groups-page .group-table .group-record-row td, .groups-page .group-table .group-record-row:hover td { background: transparent; }
+  .group-table tbody tr.group-receipt-row { padding: 0; background: #142536; }
+  .groups-page .group-table .group-receipt-row td { padding: 0; background: transparent; }
+  .group-receipt-row .cve-receipt-panel { padding: 1rem; }
+}
+
+.groups-page .group-table tbody tr.group-receipt-row td,
+.groups-page .group-table tbody tr.group-receipt-row:hover td { background: #142536; }
+@media (max-width: 700px) {
+  .group-views button { white-space: normal; line-height: 1.25; overflow-wrap: anywhere; }
+  .groups-page .group-table tbody tr.group-receipt-row td { background: transparent; }
+}

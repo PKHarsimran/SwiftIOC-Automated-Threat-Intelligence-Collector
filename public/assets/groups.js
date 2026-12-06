@@ -87,6 +87,7 @@
   }
   function receiptPanel(record) {
     const panel = el('div', '', 'cve-receipt-panel');
+    panel.appendChild(el('strong', 'Reporting details', 'receipt-heading'));
     const source = el('p', 'ransomware.live snapshot · ');
     source.appendChild(receiptTime(model.generatedAt));
     panel.appendChild(source);
@@ -304,8 +305,8 @@
     body.dataset.scope = scope;
     body.replaceChildren();
     body.closest('table').classList.toggle('cve-record-table', kind === 'cves');
-    records.slice(page * 20, page * 20 + 20).forEach((r) => {
-      const row = el('tr'); const value = el('td'); value.appendChild(el('code', r.value));
+    records.slice(page * 20, page * 20 + 20).forEach((r, index) => {
+      const row = el('tr', '', 'group-record-row'); const value = el('td'); value.appendChild(el('code', r.value));
       if (kind !== 'cves') value.appendChild(el('small', r.type, 'group-small'));
       if (r.name) value.appendChild(el('strong', r.name, 'group-technique-name'));
       if (r.kind === 'ttps') value.appendChild(techniqueContext(r));
@@ -315,14 +316,13 @@
       actions.appendChild(button('Map connection', () => {
         navigate({ view: 'graph', group: state.group || r.groups[0] || '', mapKind: r.kind, evidence: r.key });
       }));
-      if (kind !== 'cves') actions.appendChild(evidenceReceipt(r));
       row.append(value, el('td', coverageLabel(r)), groups, actions);
       ['Evidence', 'Coverage', 'Reported groups', 'Details'].forEach((label, index) => { row.cells[index].dataset.label = label; });
       body.appendChild(row);
-      if (kind === 'cves') {
-        const extra = el('tr', '', 'cve-receipt-row');
+      {
+        const extra = el('tr', '', 'cve-receipt-row group-receipt-row');
         extra.hidden = true;
-        extra.id = 'receipt-' + r.value;
+        extra.id = 'receipt-' + kind + '-' + index;
         const cell = el('td'); cell.colSpan = 4; extra.appendChild(cell); body.appendChild(extra);
         const toggle = button('Evidence receipt', () => {
           if (!cell.firstChild) cell.appendChild(receiptPanel(r));
