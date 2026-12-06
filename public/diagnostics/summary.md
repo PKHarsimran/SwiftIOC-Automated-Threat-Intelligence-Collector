@@ -1,12 +1,12 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-06T23:08:28Z_
+_Generated 2026-12-06T23:13:19Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-06T23:08:28Z |
+| Generated | 2026-12-06T23:13:19Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
 | Duplicates removed | 3697 |
@@ -17,7 +17,7 @@ _Generated 2026-12-06T23:08:28Z_
 | High-score indicators (≥80) | 9078 |
 | 2+ reporting groups | 872 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-06T23:08:13Z |
+| Newest first_seen | 2026-12-06T23:13:02Z |
 
 ## Top indicators by score
 
@@ -40,11 +40,11 @@ _Generated 2026-12-06T23:08:28Z_
 | --- | ---: |
 | urlhaus_recent_urls | 25819 |
 | ci_army_list | 15000 |
-| threatfox_export_json | 5586 |
+| threatfox_export_json | 5585 |
 | blocklist_de_ssh | 4616 |
 | ipsum_level5 | 2610 |
-| malwarebazaar_recent | 2087 |
-| greensnow_blocklist | 1854 |
+| malwarebazaar_recent | 2084 |
+| greensnow_blocklist | 1853 |
 | cisa_kev | 1814 |
 | spamhaus_drop | 1759 |
 | nist_nvd_recent | 1474 |
@@ -53,12 +53,12 @@ _Generated 2026-12-06T23:08:28Z_
 
 | Type | Indicators |
 | --- | ---: |
-| url | 4509 |
+| url | 4508 |
 | cve | 1935 |
 | ipv4_cidr | 1796 |
 | ipv4 | 847 |
 | sha256 | 358 |
-| domain | 179 |
+| domain | 180 |
 | md5 | 121 |
 | sha1 | 120 |
 | ja3 | 97 |
@@ -68,11 +68,11 @@ _Generated 2026-12-06T23:08:28Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 4536 |
-| malware_download | 4268 |
-| github | 4173 |
-| DEVPOPPER | 4171 |
-| js | 4171 |
+| malware | 4535 |
+| malware_download | 4267 |
+| github | 4172 |
+| DEVPOPPER | 4170 |
+| js | 4170 |
 | TxDataHiding | 2549 |
 | cve | 1935 |
 | exploited-in-the-wild | 1814 |

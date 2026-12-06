@@ -1,7 +1,7 @@
 {
   "window_hours": 48,
   "total": 10000,
-  "total_before_dedup": 65813,
+  "total_before_dedup": 65808,
   "collections": {
     "observables": 8065,
     "vulnerabilities": 1935,
@@ -17,16 +17,16 @@
   "carried_forward": 39,
   "expired_low_score": 0,
   "aged_out": 0,
-  "pruned_over_cap": 52154,
-  "archive_count": 52154,
+  "pruned_over_cap": 52149,
+  "archive_count": 52149,
   "archive_types": {
     "cve": 1350,
-    "domain": 1277,
-    "ipv4": 24692,
+    "domain": 1275,
+    "ipv4": 24691,
     "md5": 44,
     "sha1": 37,
-    "sha256": 2766,
-    "url": 21988
+    "sha256": 2763,
+    "url": 21989
   },
   "diversity_share": 0.2,
   "stored": 10000,
@@ -54,28 +54,28 @@
   "high_confidence_score": 80,
   "detection_pack": {
     "sigma_rules": 2,
-    "suricata_rules": 4675,
-    "rpz_domains": 179
+    "suricata_rules": 4676,
+    "rpz_domains": 180
   },
   "delta_counts": {
-    "added": 536,
-    "updated": 255,
-    "removed": 536
+    "added": 504,
+    "updated": 23,
+    "removed": 504
   },
   "delta_baseline_available": true,
   "counts": {
     "cisa_kev": 1814,
     "nist_nvd_recent": 1474,
     "urlhaus_recent_urls": 25819,
-    "malwarebazaar_recent": 2087,
-    "threatfox_export_json": 5586,
+    "malwarebazaar_recent": 2084,
+    "threatfox_export_json": 5585,
     "feodo_ipblocklist": 5,
     "sslbl_ja3": 97,
     "openphish_feed": 300,
     "spamhaus_drop": 1759,
     "dshield_block": 20,
     "blocklist_de_ssh": 4616,
-    "greensnow_blocklist": 1854,
+    "greensnow_blocklist": 1853,
     "ci_army_list": 15000,
     "tor_exit_nodes": 1282,
     "et_compromised": 630,
@@ -87,182 +87,182 @@
     "nist_nvd_recent": "2026-12-06T19:17:01Z",
     "urlhaus_recent_urls": "2026-12-06T22:57:35Z",
     "malwarebazaar_recent": "2026-12-06T22:59:36Z",
-    "threatfox_export_json": "2026-12-06T23:05:35Z",
+    "threatfox_export_json": "2026-12-06T23:08:25Z",
     "feodo_ipblocklist": "2026-03-04T14:28:39Z",
     "sslbl_ja3": "2020-12-27T16:53:04Z",
-    "openphish_feed": "2026-12-06T23:08:12Z",
-    "spamhaus_drop": "2026-12-06T23:08:12Z",
-    "dshield_block": "2026-12-06T23:08:12Z",
-    "blocklist_de_ssh": "2026-12-06T23:08:12Z",
-    "greensnow_blocklist": "2026-12-06T23:08:13Z",
-    "ci_army_list": "2026-12-06T23:08:12Z",
-    "tor_exit_nodes": "2026-12-06T23:08:13Z",
-    "et_compromised": "2026-12-06T23:08:13Z",
-    "binarydefense_banlist": "2026-12-06T23:08:13Z",
-    "ipsum_level5": "2026-12-06T23:08:13Z"
+    "openphish_feed": "2026-12-06T23:13:02Z",
+    "spamhaus_drop": "2026-12-06T23:13:02Z",
+    "dshield_block": "2026-12-06T23:13:02Z",
+    "blocklist_de_ssh": "2026-12-06T23:13:02Z",
+    "greensnow_blocklist": "2026-12-06T23:13:02Z",
+    "ci_army_list": "2026-12-06T23:13:02Z",
+    "tor_exit_nodes": "2026-12-06T23:13:03Z",
+    "et_compromised": "2026-12-06T23:13:02Z",
+    "binarydefense_banlist": "2026-12-06T23:13:02Z",
+    "ipsum_level5": "2026-12-06T23:13:02Z"
   },
   "stored_counts": {
-    "urlhaus_recent_urls": 4268,
+    "urlhaus_recent_urls": 4267,
     "cisa_kev": 1814,
     "spamhaus_drop": 1758,
-    "threatfox_export_json": 769,
+    "threatfox_export_json": 770,
     "nist_nvd_recent": 584,
-    "ipsum_level5": 451,
-    "greensnow_blocklist": 368,
+    "ipsum_level5": 476,
+    "greensnow_blocklist": 358,
+    "et_compromised": 282,
     "blocklist_de_ssh": 280,
-    "et_compromised": 276,
+    "ci_army_list": 268,
     "malwarebazaar_recent": 268,
-    "ci_army_list": 264,
     "binarydefense_banlist": 127,
     "openphish_feed": 120,
     "sslbl_ja3": 97,
     "dshield_block": 54
   },
   "type_counts": {
-    "url": 4509,
+    "url": 4508,
     "cve": 1935,
     "ipv4_cidr": 1796,
     "ipv4": 847,
     "sha256": 358,
-    "domain": 179,
+    "domain": 180,
     "md5": 121,
     "sha1": 120,
     "ja3": 97,
     "ipv6": 38
   },
   "tag_counts": {
-    "malware": 4536,
-    "malware_download": 4268,
-    "github": 4173,
-    "DEVPOPPER": 4171,
-    "js": 4171,
+    "malware": 4535,
+    "malware_download": 4267,
+    "github": 4172,
+    "DEVPOPPER": 4170,
+    "js": 4170,
     "TxDataHiding": 2549,
     "cve": 1935,
     "exploited-in-the-wild": 1814,
     "drop": 1758,
     "spamhaus": 1758,
-    "VSCode": 1622,
+    "VSCode": 1621,
     "blocklist": 788,
-    "threatfox": 769,
+    "threatfox": 770,
     "nvd": 584,
-    "aggregated": 451,
-    "ipsum": 451,
-    "multi-list": 451,
-    "greensnow": 368,
-    "scanner": 319,
+    "aggregated": 476,
+    "ipsum": 476,
+    "multi-list": 476,
+    "greensnow": 358,
+    "scanner": 323,
+    "compromised": 283,
+    "emerging-threats": 282,
     "bruteforce": 280,
     "ssh": 280,
-    "compromised": 277,
-    "emerging-threats": 276,
     "high": 270,
-    "cins": 264
+    "cins": 268
   },
   "fetch_metrics": {
-    "cisa_kev": {
-      "ms": 165,
-      "bytes": 1915270,
+    "sslbl_ja3": {
+      "ms": 131,
+      "bytes": 8496,
       "status": 200,
       "requests": 1
     },
     "feodo_ipblocklist": {
-      "ms": 271,
+      "ms": 225,
       "bytes": 940,
       "status": 200,
       "requests": 1
     },
+    "cisa_kev": {
+      "ms": 255,
+      "bytes": 1915270,
+      "status": 200,
+      "requests": 1
+    },
     "spamhaus_drop": {
-      "ms": 73,
+      "ms": 183,
       "bytes": 48894,
       "status": 200,
       "requests": 1
     },
     "dshield_block": {
-      "ms": 68,
+      "ms": 156,
       "bytes": 2105,
       "status": 200,
       "requests": 1
     },
-    "sslbl_ja3": {
-      "ms": 397,
-      "bytes": 8496,
-      "status": 200,
-      "requests": 1
-    },
     "blocklist_de_ssh": {
-      "ms": 177,
+      "ms": 188,
       "bytes": 66758,
       "status": 200,
       "requests": 1
     },
     "openphish_feed": {
-      "ms": 718,
+      "ms": 588,
       "bytes": 15247,
       "status": 200,
       "requests": 1
     },
     "ci_army_list": {
-      "ms": 358,
+      "ms": 250,
       "bytes": 213802,
       "status": 200,
       "requests": 1
     },
     "nist_nvd_recent": {
-      "ms": 992,
+      "ms": 783,
       "bytes": 5131106,
       "status": 200,
       "requests": 1
     },
     "greensnow_blocklist": {
-      "ms": 749,
-      "bytes": 26593,
+      "ms": 522,
+      "bytes": 26574,
       "status": 200,
       "requests": 1
     },
     "et_compromised": {
-      "ms": 445,
+      "ms": 336,
       "bytes": 8947,
       "status": 200,
       "requests": 1
     },
     "ipsum_level5": {
-      "ms": 58,
+      "ms": 75,
       "bytes": 37280,
       "status": 200,
       "requests": 1
     },
-    "tor_exit_nodes": {
-      "ms": 1066,
-      "bytes": 447294,
-      "status": 200,
-      "requests": 1
-    },
     "binarydefense_banlist": {
-      "ms": 725,
+      "ms": 511,
       "bytes": 12241,
       "status": 200,
       "requests": 1
     },
+    "tor_exit_nodes": {
+      "ms": 832,
+      "bytes": 447294,
+      "status": 200,
+      "requests": 1
+    },
     "malwarebazaar_recent": {
-      "ms": 1773,
+      "ms": 1525,
       "bytes": 962333,
       "status": 200,
       "requests": 1
     },
     "threatfox_export_json": {
-      "ms": 1966,
-      "bytes": 10904357,
+      "ms": 1536,
+      "bytes": 10905307,
       "status": 200,
       "requests": 1
     },
     "urlhaus_recent_urls": {
-      "ms": 3122,
+      "ms": 4429,
       "bytes": 14786555,
       "status": 200,
       "requests": 1
     }
   },
   "earliest_first_seen": "2008-09-18T20:00:00Z",
-  "newest_first_seen": "2026-12-06T23:08:13Z",
+  "newest_first_seen": "2026-12-06T23:13:02Z",
   "empty_sources": [],
   "volume_drops": [],
   "failures": [],
@@ -290,15 +290,15 @@
     },
     "malwarebazaar_recent": {
       "state": "collected",
-      "returned": 2087,
-      "eligible_before_cap": 2087,
+      "returned": 2084,
+      "eligible_before_cap": 2084,
       "configured_cap": null,
       "graceful_failure": false
     },
     "threatfox_export_json": {
       "state": "collected",
-      "returned": 5586,
-      "eligible_before_cap": 5586,
+      "returned": 5585,
+      "eligible_before_cap": 5585,
       "configured_cap": null,
       "graceful_failure": false
     },
@@ -346,8 +346,8 @@
     },
     "greensnow_blocklist": {
       "state": "collected",
-      "returned": 1854,
-      "eligible_before_cap": 1854,
+      "returned": 1853,
+      "eligible_before_cap": 1853,
       "configured_cap": null,
       "graceful_failure": false
     },
@@ -388,5 +388,5 @@
     }
   },
   "version": 5,
-  "ts": "2026-12-06T23:08:28Z"
+  "ts": "2026-12-06T23:13:19Z"
 }
