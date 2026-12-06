@@ -2,24 +2,24 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-06T22:36:06Z_
+_Generated 2026-12-06T22:53:07Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-06T22:36:06Z |
+| Generated | 2026-12-06T22:53:07Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3719 |
+| Duplicates removed | 3722 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 872 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
-| High-score indicators (≥80) | 9081 |
+| High-score indicators (≥80) | 9078 |
 | 2+ reporting groups | 872 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-06T22:35:51Z |
+| Newest first_seen | 2026-12-06T22:52:56Z |
 
 ## Top indicators by score
 
@@ -40,13 +40,13 @@ _Generated 2026-12-06T22:36:06Z_
 
 | Source | Indicators |
 | --- | ---: |
-| urlhaus_recent_urls | 25070 |
+| urlhaus_recent_urls | 25541 |
 | ci_army_list | 15000 |
-| threatfox_export_json | 5602 |
-| blocklist_de_ssh | 4601 |
+| threatfox_export_json | 5612 |
+| blocklist_de_ssh | 4612 |
 | ipsum_level5 | 2610 |
-| malwarebazaar_recent | 2093 |
-| greensnow_blocklist | 1860 |
+| malwarebazaar_recent | 2098 |
+| greensnow_blocklist | 1859 |
 | cisa_kev | 1814 |
 | spamhaus_drop | 1759 |
 | nist_nvd_recent | 1474 |
@@ -55,14 +55,14 @@ _Generated 2026-12-06T22:36:06Z_
 
 | Type | Indicators |
 | --- | ---: |
-| url | 4480 |
+| url | 4518 |
 | cve | 1935 |
-| ipv4_cidr | 1793 |
+| ipv4_cidr | 1796 |
 | ipv4 | 847 |
-| sha256 | 390 |
-| domain | 178 |
+| sha256 | 354 |
+| domain | 174 |
 | md5 | 121 |
-| sha1 | 121 |
+| sha1 | 120 |
 | ja3 | 97 |
 | ipv6 | 38 |
 
@@ -70,12 +70,12 @@ _Generated 2026-12-06T22:36:06Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 4543 |
-| malware_download | 4238 |
-| github | 4070 |
-| DEVPOPPER | 4068 |
-| js | 4067 |
-| TxDataHiding | 2453 |
+| malware | 4542 |
+| malware_download | 4277 |
+| github | 4185 |
+| DEVPOPPER | 4182 |
+| js | 4182 |
+| TxDataHiding | 2523 |
 | cve | 1935 |
 | exploited-in-the-wild | 1814 |
 | drop | 1758 |
