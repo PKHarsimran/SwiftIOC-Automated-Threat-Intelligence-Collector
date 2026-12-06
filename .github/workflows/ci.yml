@@ -52,6 +52,7 @@ jobs:
           node --check public/assets/archive-search.js
           node --check public/assets/group-intel.js
           node --check public/assets/groups.js
+          node --check public/assets/observable-browser.js
           node --check public/assets/dashboard-core.js
           node --check public/assets/dashboard.js
 
@@ -60,25 +61,20 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: requirements.txt
-
-      - name: Install runtime dependencies
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
 
       - name: Dependency audit
         uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266 # v1.1.0
         with:
           inputs: requirements.txt
 
-      - name: Install lint, type-check, and test tools
+      - name: Install runtime and development dependencies
         shell: bash
         run: |
           set -Eeuo pipefail
-          pip install -r requirements-dev.txt
+          python -m pip install -r requirements-dev.txt
 
       - name: Ruff lint
         run: ruff check .

@@ -44,7 +44,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - run: pip install -r requirements.txt
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install verification dependencies
+        run: python -m pip install -r requirements.txt
       - name: Install Cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Verify the published generation and signatures
