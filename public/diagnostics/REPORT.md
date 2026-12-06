@@ -4,19 +4,19 @@
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-06T22:56:43Z |
+| Generated | 2026-12-06T23:08:28Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3721 |
+| Duplicates removed | 3697 |
 | Carried forward | 39 |
 | Expired (score < 20) | 0 |
 | Aged out (> 30d) | 0 |
-| Pruned over cap (10000) | 52134 |
+| Pruned over cap (10000) | 52154 |
 | Stored | 10000 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
 | High-confidence indicators | 9326 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-06T22:56:22Z |
+| Newest first_seen | 2026-12-06T23:08:13Z |
 
 ## Per-source coverage
 
@@ -31,27 +31,27 @@ Collected means records returned in the configured window, not a guarantee of co
 | dshield_block | 20 | collected |
 | et_compromised | 630 | collected |
 | feodo_ipblocklist | 5 | collected |
-| greensnow_blocklist | 1856 | collected |
+| greensnow_blocklist | 1854 | collected |
 | ipsum_level5 | 2610 | collected |
-| malwarebazaar_recent | 2085 | collected |
+| malwarebazaar_recent | 2087 | collected |
 | nist_nvd_recent | 1474 | collected |
 | openphish_feed | 300 | collected |
 | spamhaus_drop | 1759 | collected |
 | sslbl_ja3 | 97 | collected |
-| threatfox_export_json | 5612 | collected |
+| threatfox_export_json | 5586 | collected |
 | tor_exit_nodes | 1282 | collected |
-| urlhaus_recent_urls | 25797 | collected |
+| urlhaus_recent_urls | 25819 | collected |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| url | 4519 |
+| url | 4509 |
 | cve | 1935 |
 | ipv4_cidr | 1796 |
 | ipv4 | 847 |
-| sha256 | 353 |
-| domain | 174 |
+| sha256 | 358 |
+| domain | 179 |
 | md5 | 121 |
 | sha1 | 120 |
 | ja3 | 97 |

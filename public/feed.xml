@@ -3,71 +3,233 @@
   <title>SwiftIOC — Newest High-Confidence IOCs</title>
   <link>https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector</link>
   <description>Freshest scored indicators of compromise with publisher-aware provenance.</description>
-  <lastBuildDate>Sun, 06 Dec 2026 22:56:48 +0000</lastBuildDate>
+  <lastBuildDate>Sun, 06 Dec 2026 23:08:33 +0000</lastBuildDate>
     <item>
-      <title>[68] ipv4: 74[.]225[.]156[.]91</title>
+      <title>[68] ipv4: 216[.]180[.]246[.]162</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
+      <guid isPermaLink="false">001a13fa-64dd-56ac-afb9-f0427f8eb9aa</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 216[.]180[.]246[.]199</title>
+      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,cins,greensnow,ipsum,multi-list,scanner</description>
+      <guid isPermaLink="false">cf9e99c9-2d79-5eea-8873-521591f148bc</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 71[.]27[.]86[.]44</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">5e804ae5-88ad-56f3-a761-bbafd3fe8dce</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 71[.]6[.]146[.]130</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">97736a10-e2e6-5848-8344-28baf84c9191</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
+      <guid isPermaLink="false">39c7e924-37c3-53ab-9dfd-497cc9e824ba</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 76[.]127[.]61[.]251</title>
+      <title>[68] ipv4: 72[.]253[.]251[.]3</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">daccc66a-c4f0-50d3-82a4-15b4bf04b714</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 74[.]94[.]234[.]151</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">b178b5a1-d18c-53ea-a1a4-56389deaa0b5</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 77[.]239[.]124[.]145</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">db7795a8-b794-5b77-9617-9d242f682dd5</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 77[.]239[.]124[.]215</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">b793d418-6a0b-50b4-b832-47dd34cc410e</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 77[.]239[.]124[.]78</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">bc97cf81-4888-594a-ba9a-8f6cc7a06615</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
+      <guid isPermaLink="false">b31de358-9e8d-5de2-b3f9-eeddab88a7a2</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 77[.]239[.]124[.]68</title>
+      <title>[68] ipv4: 77[.]239[.]124[.]79</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">acdc5096-9022-5668-b170-397ed17bbdb9</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
+      <guid isPermaLink="false">4801a4d6-071d-5cba-93e1-3f6dc1ca0cc1</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 77[.]239[.]124[.]76</title>
+      <title>[68] ipv4: 78[.]138[.]168[.]46</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">7db13ec9-1374-589e-baac-b6e0dc14f6f5</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 79[.]3[.]96[.]178</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">9b3a1388-f554-58e0-96eb-ade389afc853</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
+      <guid isPermaLink="false">54e61c6b-076e-552c-b157-b0c6957f1ccf</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 77[.]73[.]40[.]25</title>
+      <title>[68] ipv4: 81[.]218[.]86[.]52</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">2e7b7087-2e4f-519a-8783-9175d0e6c67d</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 83[.]235[.]21[.]125</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">163de1aa-04e2-58b8-a704-4f8d2d4cb58c</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 85[.]217[.]140[.]8</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">bdc12bb1-403e-5774-a770-56f60be7fc2d</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 85[.]69[.]240[.]210</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">f14415fb-3e55-5719-8d0a-bbe816cff2b4</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 87[.]103[.]175[.]140</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">2adfb77f-429d-5194-b1a5-d7876e8874ab</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 87[.]106[.]87[.]87</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">687f0e09-00d5-5ec3-9004-c92a719996a1</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 88[.]214[.]23[.]100</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">f8ea30e5-a4c3-5ef7-86a8-45468748a046</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 8[.]218[.]26[.]254</title>
       <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
-      <guid isPermaLink="false">edd00e2e-506d-535d-a69e-f32f93e81625</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
+      <guid isPermaLink="false">08446509-cedf-577a-944a-63b58f0c515c</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 91[.]134[.]133[.]184</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">a2a79090-f295-58b2-8db8-797551d05151</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 91[.]231[.]218[.]149</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">ae2f8f01-c346-5986-ba24-431a934a367d</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 92[.]118[.]39[.]64</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
+      <guid isPermaLink="false">6ece0a07-69ed-5d43-96f9-65136df5271a</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 93[.]158[.]90[.]222</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">3ea6910a-e855-59cf-8766-deed37accfec</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 93[.]158[.]90[.]35</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
+      <guid isPermaLink="false">278d182d-b1b3-55c0-b8e1-434622d6081e</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 95[.]255[.]158[.]96</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">ad5ac7c0-b55f-5f2b-a1d3-e2a92a3abbda</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[68] ipv4: 97[.]74[.]87[.]152</title>
+      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
+      <guid isPermaLink="false">be62fcf6-ba2e-5a55-bc85-5274b56b3874</guid>
+      <pubDate>Sun, 06 Dec 2026 23:08:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] domain: n7[.]baton69[.]com</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: Vidar,threatfox</description>
+      <guid isPermaLink="false">d37e7838-684c-54d3-9c24-4d94f33cae9c</guid>
+      <pubDate>Sun, 06 Dec 2026 23:05:35 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] domain: kpods[.]org</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: Vidar,threatfox</description>
+      <guid isPermaLink="false">795a6d0e-510f-5891-91d6-6a4d235def03</guid>
+      <pubDate>Sun, 06 Dec 2026 23:05:34 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] domain: l[.]kpods[.]org</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: Vidar,threatfox</description>
+      <guid isPermaLink="false">676f2a23-7759-5399-b107-c1d68dff48aa</guid>
+      <pubDate>Sun, 06 Dec 2026 23:05:34 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] domain: zj[.]barudak288[.]com</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: Vidar,threatfox</description>
+      <guid isPermaLink="false">36cbe2be-fdb7-5641-8b30-b6741b5e6826</guid>
+      <pubDate>Sun, 06 Dec 2026 23:05:34 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 7e2dda892dcffc697f16125d9e7c50afb28c2d418d83e57a9e7c6dde53db612b</title>
+      <description>Score 80, confidence high, sources: malwarebazaar_recent, tags: malware</description>
+      <guid isPermaLink="false">deb00319-cdae-5898-ba6d-b8424b0d23a5</guid>
+      <pubDate>Sun, 06 Dec 2026 22:59:36 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: f94e4b61c68a64db28233f626223a8e6a5dd267036a01ba5e96c0b0902803a77</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: Clipper,jar,java,runelure,stealer,threatfox</description>
+      <guid isPermaLink="false">f00a9391-4a6c-595c-a281-9949e5149188</guid>
+      <pubDate>Sun, 06 Dec 2026 22:59:16 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] sha256: 785380ee1e106c943a19c5b9f1d3b1d7178adb7e9650786f0d188d7564caee1f</title>
+      <description>Score 80, confidence high, sources: malwarebazaar_recent, tags: malware</description>
+      <guid isPermaLink="false">97c5155b-c0be-5226-8972-c909d70d9017</guid>
+      <pubDate>Sun, 06 Dec 2026 22:59:11 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] domain: rozisauer[.]com[.]br</title>
+      <description>Score 80, confidence high, sources: threatfox_export_json, tags: StrelaStealer,threatfox</description>
+      <guid isPermaLink="false">05de9d4e-1c9f-50eb-a726-4610be5a7633</guid>
+      <pubDate>Sun, 06 Dec 2026 22:58:39 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] url: hxxps://www[.]dropbox[.]com/scl/fi/3gygjbay2e0mhpzqkv12a/UNO-Setup[.]exe?rlkey=og169mvb556r2qizr7vrf899m&amp;st=6rs98i6o&amp;dl=1</title>
+      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,kitwatch,phishing,playgame.uno</description>
+      <guid isPermaLink="false">e6444dc1-e8e5-553c-a2ce-37051c316079</guid>
+      <pubDate>Sun, 06 Dec 2026 22:57:35 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/nimurr/Multi-Vandor-E-com_V1[.]0/refs/heads/main/server/init</title>
+      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,TxDataHiding</description>
+      <guid isPermaLink="false">45ea8520-8615-5467-81a3-fbc9024a70bd</guid>
+      <pubDate>Sun, 06 Dec 2026 22:57:05 +0000</pubDate>
     </item>
     <item>
       <title>[68] ipv4: 79[.]124[.]58[.]134</title>
       <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
       <guid isPermaLink="false">52326fe6-a76e-56f9-bdbb-fb4764f63b28</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 79[.]72[.]59[.]54</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">8f399972-256e-535d-bc12-37b240f2e73a</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 80[.]94[.]92[.]142</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">327b88c5-1739-5681-a3d3-09a97ae1952a</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 81[.]19[.]219[.]216</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
-      <guid isPermaLink="false">d41cf7e9-3ed3-55e8-92d3-c6a6d46e0c49</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 82[.]127[.]132[.]221</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">0d7eb7f9-d590-5171-9396-955fddd912c6</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 82[.]38[.]134[.]89</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">a5dd143e-b0c4-5eb0-9931-a5c193df057d</guid>
       <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
     </item>
     <item>
@@ -89,219 +251,57 @@
       <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
     </item>
     <item>
-      <title>[68] ipv4: 85[.]240[.]193[.]104</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">31f31bf6-6cce-5ad0-bebf-886d6caa6f5d</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 86[.]62[.]112[.]66</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">41b19e94-8180-5286-b47a-6de0bb7241c4</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 88[.]205[.]172[.]170</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">674edae5-c9eb-523f-a1e6-8881f8c46db9</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 88[.]99[.]144[.]178</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
-      <guid isPermaLink="false">0878aecc-50b6-5b2c-b9c3-ef59ed6c9cf3</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 89[.]21[.]67[.]158</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
-      <guid isPermaLink="false">4b7a17e5-533c-5114-af17-22c2342d9608</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 8[.]134[.]88[.]215</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, ipsum_level5, tags: aggregated,blocklist,bruteforce,cins,ipsum,multi-list,scanner,ssh</description>
-      <guid isPermaLink="false">2facd470-343e-586e-be8d-e32abd0077d9</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 8[.]218[.]122[.]215</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, ipsum_level5, tags: aggregated,blocklist,bruteforce,cins,ipsum,multi-list,scanner,ssh</description>
-      <guid isPermaLink="false">d4e97806-38f4-580a-b9a1-4564e38f0218</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 91[.]144[.]158[.]231</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,bruteforce,greensnow,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">57df36b8-7c84-5f89-9794-90ca5c2ef8ea</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 91[.]92[.]199[.]36</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">03e2e4a7-d317-5a76-bbdd-24487c94c7bc</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 92[.]27[.]101[.]99</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">a6f1b331-c4e8-5f67-80b6-314f80376aa7</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 94[.]130[.]222[.]215</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, ci_army_list, tags: blocklist,bruteforce,cins,scanner,ssh</description>
-      <guid isPermaLink="false">e7329740-b3fa-5c39-9824-6ba506333555</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 94[.]20[.]62[.]126</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">435b6cea-2402-5dab-b020-a5cdb021776a</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 95[.]78[.]250[.]88</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">b20652b6-98bf-5182-821c-e26430121420</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 95[.]84[.]191[.]167</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, et_compromised, ipsum_level5, tags: aggregated,blocklist,bruteforce,compromised,emerging-threats,ipsum,multi-list,ssh</description>
-      <guid isPermaLink="false">e15d9dc3-1540-5361-986a-ddeb807923e1</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 95[.]85[.]116[.]130</title>
-      <description>Score 68, confidence medium, sources: blocklist_de_ssh, greensnow_blocklist, tags: blocklist,bruteforce,greensnow,ssh</description>
-      <guid isPermaLink="false">0636dcc5-3306-5bb5-ad8a-ae427c3a0113</guid>
-      <pubDate>Sun, 06 Dec 2026 22:56:21 +0000</pubDate>
-    </item>
-    <item>
-      <title>[76] ipv4: 2[.]57[.]121[.]112</title>
-      <description>Score 76, confidence medium, sources: binarydefense_banlist, blocklist_de_ssh, greensnow_blocklist, ipsum_level5, tags: aggregated,binarydefense,blocklist,bruteforce,greensnow,ipsum,multi-list,scanner,ssh</description>
-      <guid isPermaLink="false">57f8166c-a330-52e5-9735-fc7ffefbdba8</guid>
-      <pubDate>Sun, 06 Dec 2026 22:52:51 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 216[.]180[.]246[.]198</title>
-      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
-      <guid isPermaLink="false">13d1c932-4705-599b-a7b5-f9d9b844fd39</guid>
-      <pubDate>Sun, 06 Dec 2026 22:52:51 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 216[.]180[.]246[.]81</title>
-      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
-      <guid isPermaLink="false">bcbbbebc-4288-5c41-8aa4-f9e1ccb2d7d4</guid>
-      <pubDate>Sun, 06 Dec 2026 22:52:51 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 43[.]106[.]85[.]53</title>
-      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
-      <guid isPermaLink="false">97d2d693-489d-5929-820f-66d0b1d66782</guid>
-      <pubDate>Sun, 06 Dec 2026 22:52:51 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 45[.]144[.]52[.]239</title>
-      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, ipsum_level5, tags: aggregated,blocklist,cins,greensnow,ipsum,multi-list,scanner</description>
-      <guid isPermaLink="false">79aea683-c406-56ac-a577-9d1eab8049ab</guid>
-      <pubDate>Sun, 06 Dec 2026 22:52:51 +0000</pubDate>
-    </item>
-    <item>
-      <title>[68] ipv4: 78[.]128[.]114[.]174</title>
-      <description>Score 68, confidence medium, sources: ci_army_list, greensnow_blocklist, tags: blocklist,cins,greensnow,scanner</description>
-      <guid isPermaLink="false">348fbda5-3b29-5132-8988-88d04deac1ec</guid>
-      <pubDate>Sun, 06 Dec 2026 22:52:51 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] domain: royal[.]lviv[.]ua</title>
-      <description>Score 80, confidence high, sources: threatfox_export_json, tags: StrelaStealer,threatfox</description>
-      <guid isPermaLink="false">3f3284cd-2cfe-5f6f-86e1-ad45ab0c6d0f</guid>
-      <pubDate>Sun, 06 Dec 2026 22:51:47 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/Ammar-Abid92/Desired-Column-Star-pattern/refs/heads/main/public/fonts/fa-solid-400[.]woff2</title>
+      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/TajammalCodeLab/weatherApp/refs/heads/main/weatherApp[.]xcodeproj/project[.]xcworkspace/xcuserdata/sid[.]xcuserdatad/public/fonts/fa-solid-700[.]ttf</title>
       <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,VSCode</description>
-      <guid isPermaLink="false">6aac0d23-98ef-5a1f-9430-f53b2a4376a4</guid>
-      <pubDate>Sun, 06 Dec 2026 22:41:35 +0000</pubDate>
+      <guid isPermaLink="false">d09cc192-5384-50e2-adfc-56ca9b9b32a5</guid>
+      <pubDate>Sun, 06 Dec 2026 22:56:07 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/CarlosReinoso/stumbl/refs/heads/main/init</title>
+      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/hammad-umar/fullstack-todo-app/refs/heads/main/postcss[.]config[.]mjs</title>
       <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,TxDataHiding</description>
-      <guid isPermaLink="false">cbd46911-bf8f-5995-aeb9-4192da8197db</guid>
-      <pubDate>Sun, 06 Dec 2026 22:41:35 +0000</pubDate>
+      <guid isPermaLink="false">b949203f-6dfc-536c-afcc-dbc531a21c5d</guid>
+      <pubDate>Sun, 06 Dec 2026 22:56:05 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/Romicha935/problem-solving-start/refs/heads/main/public/fonts/fa-solid-700[.]ttf</title>
+      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/Hassannadeem861/React-Native-Single-Role-Boilerplate/refs/heads/main/init</title>
+      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,TxDataHiding</description>
+      <guid isPermaLink="false">4b67ba2a-f61d-5cf4-9ef7-2c1f4f9e844f</guid>
+      <pubDate>Sun, 06 Dec 2026 22:56:04 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] url: hxxp://112[.]248[.]104[.]8:50538/i</title>
+      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,None</description>
+      <guid isPermaLink="false">8fc61fa2-05ef-5ba5-a58e-70b3fa7c70dc</guid>
+      <pubDate>Sun, 06 Dec 2026 22:55:10 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] url: hxxp://115[.]63[.]151[.]90:39270/i</title>
+      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,None</description>
+      <guid isPermaLink="false">f2215170-ffe7-537a-a6f7-530c1d320d0d</guid>
+      <pubDate>Sun, 06 Dec 2026 22:55:10 +0000</pubDate>
+    </item>
+    <item>
+      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/CarlosReinoso/just-eat/refs/heads/main/public/fonts/fa-solid-700[.]ttf</title>
       <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,VSCode</description>
-      <guid isPermaLink="false">ef14e89e-1d7f-5f74-b4b4-03de1975ba02</guid>
-      <pubDate>Sun, 06 Dec 2026 22:41:35 +0000</pubDate>
+      <guid isPermaLink="false">f78c8c49-ffcd-5d97-a53e-46f45cb62cd5</guid>
+      <pubDate>Sun, 06 Dec 2026 22:55:10 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/jjeett0007/ContentCraftCore/refs/heads/staging-2/init</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,TxDataHiding</description>
-      <guid isPermaLink="false">8853428e-80e8-58d4-8e13-7b823444d625</guid>
-      <pubDate>Sun, 06 Dec 2026 22:41:35 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/marjanhasan/HypeMan-Frontend/refs/heads/main/vite[.]config[.]js</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,TxDataHiding</description>
-      <guid isPermaLink="false">db238279-0354-5bb7-92d3-d5e063f4359d</guid>
-      <pubDate>Sun, 06 Dec 2026 22:41:35 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/navaneetsharma22/Random_GIF_Generator/refs/heads/main/init</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,TxDataHiding</description>
-      <guid isPermaLink="false">55d79952-32f1-5de3-b22b-201961dcf780</guid>
-      <pubDate>Sun, 06 Dec 2026 22:41:35 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/navaneetsharma22/blogs_Context_app/refs/heads/main/init</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,TxDataHiding</description>
-      <guid isPermaLink="false">4338c461-1da3-516d-aa3c-7327671f4030</guid>
-      <pubDate>Sun, 06 Dec 2026 22:41:35 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/ramanakorada2611/agumentik/refs/heads/main/public/fonts/fa-solid-400[.]woff2</title>
+      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/TajammalCodeLab/ExpenseT/refs/heads/main/swiftDataWorking[.]xcodeproj/project[.]xcworkspace/xcuserdata/sid[.]xcuserdatad/public/fonts/fa-solid-700[.]ttf</title>
       <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,VSCode</description>
-      <guid isPermaLink="false">1407ede5-7c6d-5ebf-8228-417a444f23e2</guid>
-      <pubDate>Sun, 06 Dec 2026 22:41:35 +0000</pubDate>
+      <guid isPermaLink="false">91c0dc05-cd55-5a0c-a149-1b9a84748116</guid>
+      <pubDate>Sun, 06 Dec 2026 22:55:10 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/Ammar-Abid92/Typing-speed-tester/refs/heads/main/public/fonts/fa-solid-400[.]woff2</title>
+      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/TajammalCodeLab/LoopedCarouselBanner/refs/heads/main/carouselBanner[.]xcodeproj/project[.]xcworkspace/xcuserdata/sid[.]xcuserdatad/public/fonts/fa-solid-700[.]ttf</title>
       <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,VSCode</description>
-      <guid isPermaLink="false">491bac45-c8fb-5c75-a97d-98a50bd74165</guid>
-      <pubDate>Sun, 06 Dec 2026 22:41:34 +0000</pubDate>
+      <guid isPermaLink="false">0a2d2a89-38b8-5ef6-ac9b-de5701b66923</guid>
+      <pubDate>Sun, 06 Dec 2026 22:55:10 +0000</pubDate>
     </item>
     <item>
-      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/CarlosReinoso/faisal/refs/heads/master/init</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,TxDataHiding</description>
-      <guid isPermaLink="false">f7a11d94-b312-5e66-8994-6c51e87846d4</guid>
-      <pubDate>Sun, 06 Dec 2026 22:41:34 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/Jatin9026/FullStack_E-Commerce/refs/heads/main/client/init</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,TxDataHiding</description>
-      <guid isPermaLink="false">ec247ba5-45b0-56b0-b651-1423c2287d8b</guid>
-      <pubDate>Sun, 06 Dec 2026 22:41:34 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/Luishi9/barbershop-plp/refs/heads/main/frontend/postcss[.]config[.]mjs</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,TxDataHiding</description>
-      <guid isPermaLink="false">614c8c88-1b5d-5805-b7e3-9dc6231e9bf9</guid>
-      <pubDate>Sun, 06 Dec 2026 22:41:34 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/MuhammadFahad27/MERN-REAL-ESTATE/refs/heads/main/frontend/init</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,TxDataHiding</description>
-      <guid isPermaLink="false">1967e9d4-8085-5fef-bdc4-5de507b5a8e3</guid>
-      <pubDate>Sun, 06 Dec 2026 22:41:34 +0000</pubDate>
-    </item>
-    <item>
-      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/PereraMadhushani/chat-application/refs/heads/main/backend/init</title>
-      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,TxDataHiding</description>
-      <guid isPermaLink="false">81cf551a-2024-5b89-b467-ac5d48f0f0ce</guid>
-      <pubDate>Sun, 06 Dec 2026 22:41:34 +0000</pubDate>
+      <title>[80] url: hxxps://raw[.]githubusercontent[.]com/TajammalCodeLab/OnboardingWithScrollView/refs/heads/main/onBoardingWithScrollView[.]xcodeproj/project[.]xcworkspace/xcuserdata/mlbench-iosdev[.]xcuserdatad/public/fonts/fa-solid-700[.]ttf</title>
+      <description>Score 80, confidence high, sources: urlhaus_recent_urls, tags: malware,malware_download,DEVPOPPER,github,js,VSCode</description>
+      <guid isPermaLink="false">e7ac4391-c43c-5a36-9062-a972a9a8cb07</guid>
+      <pubDate>Sun, 06 Dec 2026 22:55:10 +0000</pubDate>
     </item>
 </channel></rss>
