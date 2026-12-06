@@ -2,24 +2,24 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-06T20:33:01Z_
+_Generated 2026-12-06T21:53:14Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-06T20:33:01Z |
+| Generated | 2026-12-06T21:53:14Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3752 |
+| Duplicates removed | 3749 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 875 |
-| Score (min / avg / max) | 55 / 79.1 / 96 |
-| High-score indicators (≥80) | 9089 |
-| 2+ reporting groups | 875 |
+| Multi-group overlaps | 872 |
+| Score (min / avg / max) | 55 / 79.0 / 96 |
+| High-score indicators (≥80) | 9082 |
+| 2+ reporting groups | 872 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-06T20:32:46Z |
+| Newest first_seen | 2026-12-06T21:52:58Z |
 
 ## Top indicators by score
 
@@ -40,42 +40,42 @@ _Generated 2026-12-06T20:33:01Z_
 
 | Source | Indicators |
 | --- | ---: |
-| urlhaus_recent_urls | 23139 |
+| urlhaus_recent_urls | 24200 |
 | ci_army_list | 15000 |
-| threatfox_export_json | 5662 |
-| blocklist_de_ssh | 4520 |
+| threatfox_export_json | 5665 |
+| blocklist_de_ssh | 4593 |
 | ipsum_level5 | 2610 |
-| malwarebazaar_recent | 2312 |
-| greensnow_blocklist | 1856 |
+| malwarebazaar_recent | 2191 |
+| greensnow_blocklist | 1862 |
 | cisa_kev | 1814 |
 | spamhaus_drop | 1759 |
-| nist_nvd_recent | 1647 |
+| nist_nvd_recent | 1541 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| url | 4527 |
+| url | 4431 |
 | cve | 1936 |
 | ipv4_cidr | 1793 |
-| ipv4 | 854 |
-| sha256 | 349 |
-| domain | 178 |
-| md5 | 122 |
-| sha1 | 122 |
+| ipv4 | 847 |
+| sha256 | 414 |
+| domain | 204 |
+| md5 | 121 |
+| sha1 | 121 |
 | ja3 | 97 |
-| ipv6 | 22 |
+| ipv6 | 36 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 4580 |
-| malware_download | 4278 |
-| github | 4142 |
-| DEVPOPPER | 4141 |
-| js | 4140 |
-| TxDataHiding | 2732 |
+| malware | 4492 |
+| malware_download | 4183 |
+| github | 4018 |
+| DEVPOPPER | 4017 |
+| js | 4016 |
+| TxDataHiding | 2417 |
 | cve | 1936 |
 | exploited-in-the-wild | 1814 |
 | drop | 1758 |
