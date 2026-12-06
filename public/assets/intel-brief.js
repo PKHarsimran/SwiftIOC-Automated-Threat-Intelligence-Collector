@@ -22,7 +22,7 @@
     add(details, 'summary', 'Evidence & dates'); add(details, 'p', text, 'vulnerability-meta');
   };
   const cards = new Map();
-  for (const [key, title] of [['cves', 'Security flaws attackers have used'], ['activity', 'Recent ransomware reports']]) {
+  for (const [key, title] of [['cves', 'Recently added to the US CISA list'], ['activity', 'Recent ransomware reports']]) {
     const parent = key === 'activity' ? document.querySelector('#group-intel') || host : host;
     const card = add(parent, 'article', '', 'intel-brief-card intel-brief-card-' + key);
     add(card, 'h3', title);
@@ -51,17 +51,20 @@
       const li = add(list, 'li', '', 'latest-report-row');
       const entry = link(li, '', '#cve=' + encodeURIComponent(item.cve_id));
       const report = item.reports.cisa_kev;
+      add(entry, 'span', item.cve_id, 'latest-report-id');
       add(entry, 'strong', report.title || item.title || item.cve_id);
-      add(entry, 'span', [item.cve_id, report.product].filter(Boolean).join(' · '));
-      if (report.description) add(entry, 'span', report.description, 'latest-report-description');
+      if (report.product) add(entry, 'span', report.product, 'latest-report-product');
       const date = add(li, 'time', new Date(item.reports.cisa_kev.date_added + 'T12:00:00Z').toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric', timeZone:'UTC'}));
       date.dateTime = item.reports.cisa_kev.date_added;
       add(li, 'small', 'Added to US CISA list');
     });
-    add(body, 'p', rows.length.toLocaleString() + ' security flaws in this collection · ' + recent.length + ' added to the US CISA list in the last 30 days', 'intel-brief-count');
+    const totals = add(body, 'div', '', 'latest-report-totals');
+    const total = add(totals, 'p', '', 'latest-report-total');
+    add(total, 'strong', rows.length.toLocaleString()); add(total, 'span', 'known exploited flaws in this collection');
+    const added = add(totals, 'p', '', 'latest-report-total');
+    add(added, 'strong', recent.length.toLocaleString()); add(added, 'span', 'added to the CISA list in the last 30 days');
     if (!rows.length) add(body, 'p', 'No known exploited records in this collection.');
     metadata(body, `Collection: ${timestamp(snapshot.generated_at)}. The date added to the list may differ from the date of an attack.`);
-    link(body, 'Browse vulnerabilities', '#vulnerabilities').className = 'intel-brief-action';
   });
   let groupModel;
   let refreshActivityLinks = () => {};
