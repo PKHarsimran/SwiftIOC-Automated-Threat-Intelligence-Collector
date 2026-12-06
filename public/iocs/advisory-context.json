@@ -1,315 +1,12 @@
 {
-  "generated_at": "2026-12-06T01:38:46.533995+00:00",
+  "generated_at": "2026-12-06T12:50:57.712664+00:00",
   "items": {
-    "CVE-2026-145366": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-jjv7-h974-mjch",
-        "updated_at": "2026-12-04T23:01:15Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20260112152740-3af7534ca9a9, < 0.0.0-20261202212950-4c5fb90c6cb8",
-            "fixed": "0.0.0-20261202212950-4c5fb90c6cb8"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-145367": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-2crx-44xc-8wq7",
-        "updated_at": "2026-12-04T23:00:05Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20260112152740-3af7534ca9a9, < 0.0.0-20261202191158-a07a301441fc",
-            "fixed": "0.0.0-20261202191158-a07a301441fc"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-145371": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-g435-phf9-7g5m",
-        "updated_at": "2026-12-04T22:59:19Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20260112152740-3af7534ca9a9, < 0.0.0-20261203004151-e22a6713da06",
-            "fixed": "0.0.0-20261203004151-e22a6713da06"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-145368": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-r567-vfff-9c27",
-        "updated_at": "2026-12-04T22:57:54Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20260112152740-3af7534ca9a9, < 0.0.0-20261203004201-f36614deb086",
-            "fixed": "0.0.0-20261203004201-f36614deb086"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-145372": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-vwc3-94w5-r373",
-        "updated_at": "2026-12-04T22:54:06Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20260112152740-3af7534ca9a9, < 0.0.0-20261203004201-f36614deb086",
-            "fixed": "0.0.0-20261203004201-f36614deb086"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-145369": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-94hp-7c48-x2x3",
-        "updated_at": "2026-12-04T22:53:31Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20260112152740-3af7534ca9a9, < 0.0.0-20261202224500-02f27003a69d",
-            "fixed": "0.0.0-20261202224500-02f27003a69d"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-145370": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-7vw6-2xxx-fch6",
-        "updated_at": "2026-12-04T22:53:19Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20260112152740-3af7534ca9a9, < 0.0.0-20261202224451-323fcd3afbb9",
-            "fixed": "0.0.0-20261202224451-323fcd3afbb9"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-145239": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-9gqj-583v-mpqp",
-        "updated_at": "2026-12-04T22:12:02Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20260112152740-3af7534ca9a9, < 0.0.0-20261104183325-d9fa8b0cb2f6",
-            "fixed": "0.0.0-20261104183325-d9fa8b0cb2f6"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-145236": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-7m6f-j3gp-2r53",
-        "updated_at": "2026-12-04T22:11:33Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20260112152740-3af7534ca9a9, < 0.0.0-20261107225437-4f9c89717ca8",
-            "fixed": "0.0.0-20261107225437-4f9c89717ca8"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-145240": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-cxwg-46mx-q8hf",
-        "updated_at": "2026-12-04T22:10:43Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20260112152740-3af7534ca9a9, < 0.0.0-20261107053927-dd6f272a9f0d",
-            "fixed": "0.0.0-20261107053927-dd6f272a9f0d"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-145238": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-635j-qv98-9275",
-        "updated_at": "2026-12-04T22:09:54Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20260112152740-3af7534ca9a9, < 0.0.0-20261106204328-1c37c1e13cf2",
-            "fixed": "0.0.0-20261106204328-1c37c1e13cf2"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-144412": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-fc57-wfhg-7c2w",
-        "updated_at": "2026-12-04T22:09:26Z",
-        "packages": [
-          {
-            "ecosystem": "rust",
-            "name": "gotatun",
-            "affected": "<= 0.9.2",
-            "fixed": "0.10.0"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-144417": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-cxjx-4v5m-2vfx",
-        "updated_at": "2026-12-04T22:08:42Z",
-        "packages": [
-          {
-            "ecosystem": "maven",
-            "name": "org.jeecgframework.jimureport:jimureport-spring-boot4-starter",
-            "affected": "< 2.5.4",
-            "fixed": "2.5.4"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-145364": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-rr2c-p22p-6r9r",
-        "updated_at": "2026-12-04T22:07:10Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20260112152740-3af7534ca9a9, < 0.0.0-20261106211527-30de921835cb",
-            "fixed": "0.0.0-20261106211527-30de921835cb"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-144421": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-8jw7-82jp-wr2c",
-        "updated_at": "2026-12-04T22:15:57Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20260112152740-3af7534ca9a9, < 0.0.0-20261107225427-1556b352b64d",
-            "fixed": "0.0.0-20261107225427-1556b352b64d"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-145237": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-gf6w-6mxv-5fj4",
-        "updated_at": "2026-12-04T22:16:07Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20260112152740-3af7534ca9a9, < 0.0.0-20261107225448-c8e9b6aa7312",
-            "fixed": "0.0.0-20261107225448-c8e9b6aa7312"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-144419": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-w44g-8m76-8gc5",
-        "updated_at": "2026-12-04T22:20:20Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20251015190908-65bd03319f07, < 0.0.0-20261020195841-fd5cd63c869d",
-            "fixed": "0.0.0-20261020195841-fd5cd63c869d"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-144420": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-7p2q-4xvg-vxc6",
-        "updated_at": "2026-12-04T22:19:23Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20251015190908-65bd03319f07, < 0.0.0-20261019151659-6b4910717df4",
-            "fixed": "0.0.0-20261019151659-6b4910717df4"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-144418": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-qm8v-g4f9-qhjx",
-        "updated_at": "2026-12-04T22:21:06Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "istio.io/istio",
-            "affected": ">= 0.0.0-20251015190908-65bd03319f07, < 0.0.0-20260916131226-4b210ceabf41",
-            "fixed": "0.0.0-20260916131226-4b210ceabf41"
-          }
-        ],
-        "checked_at": "2026-12-06T01:38:46.533995+00:00"
-      }
-    },
-    "CVE-2026-50522": {
-      "cert_eu": [
-        {
-          "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
-          "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-06T01:38:46.533995+00:00"
-        }
-      ]
-    },
-    "CVE-2026-58644": {
-      "cert_eu": [
-        {
-          "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
-          "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-06T01:38:46.533995+00:00"
-        }
-      ]
-    },
     "CVE-2026-56164": {
       "cert_eu": [
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
           "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-06T01:38:46.533995+00:00"
+          "checked_at": "2026-12-06T12:50:57.712664+00:00"
         }
       ]
     },
@@ -318,7 +15,7 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
           "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-06T01:38:46.533995+00:00"
+          "checked_at": "2026-12-06T12:50:57.712664+00:00"
         }
       ]
     },
@@ -327,7 +24,25 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
           "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-06T01:38:46.533995+00:00"
+          "checked_at": "2026-12-06T12:50:57.712664+00:00"
+        }
+      ]
+    },
+    "CVE-2026-58644": {
+      "cert_eu": [
+        {
+          "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
+          "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
+          "checked_at": "2026-12-06T12:50:57.712664+00:00"
+        }
+      ]
+    },
+    "CVE-2026-50522": {
+      "cert_eu": [
+        {
+          "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
+          "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
+          "checked_at": "2026-12-06T12:50:57.712664+00:00"
         }
       ]
     },
@@ -336,7 +51,7 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-005/",
           "title": "2026-005: High Vulnerability in the Linux Kernel (\"Copy Fail\")\n                            \n                            Thursday, April 30, 2026 11:25:30 AM CEST\n                            On 29 April 2026, a high local privilege escalation vulnerability in the Linux kernel, tracked as CVE-2026-314",
-          "checked_at": "2026-12-06T01:38:46.533995+00:00"
+          "checked_at": "2026-12-06T12:50:57.712664+00:00"
         }
       ]
     },
@@ -345,7 +60,7 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-002/",
           "title": "2026-002: Multiple Vulnerabilities in Cisco Products\n                            \n                            Thursday, February 26, 2026 07:38:52 PM CET\n                            On 25 February 2026, Cisco released security advisories addressing multiple high and critical severity vulnerabilities",
-          "checked_at": "2026-12-06T01:38:46.533995+00:00"
+          "checked_at": "2026-12-06T12:50:57.712664+00:00"
         }
       ]
     }
