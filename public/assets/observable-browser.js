@@ -127,14 +127,49 @@
     loadDisclosure(brief, body, async () => {
       const data = await json('collections/publisher-additions.json');
       body.replaceChildren();
-      text(body, 'p', 'Latest staggered first collections from distinct reporting publishers for currently retained indicators. Earliest available receipt: ' + (data.tracking_since || 'unavailable') + '.');
-      if (!data.events.length) text(body, 'p', 'No staggered publisher additions in the tracked records.');
-      for (const event of data.events) {
-        const line = text(body, 'p', '');
-        lookup(line, event.indicator);
-        text(line, 'span', ' · ' + event.earlier + ' first collected ' + event.earlier_at +
-          ' · ' + event.added + ' first collected ' + event.added_at);
+      const events = Array.isArray(data.events) ? data.events : [];
+      const intro = text(body, 'p', 'See when SwiftIOC first collected the same indicator from another reporting source. Collection dates do not establish independent reports or when an attack happened.');
+      intro.className = 'publisher-intro';
+      function dateLabel(value) {
+        const time = Date.parse(value);
+        return Number.isFinite(time)
+          ? new Date(time).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }) + ' UTC'
+          : 'Date unavailable';
       }
+      if (data.tracking_since) {
+        const coverage = text(body, 'p', 'Tracking available since ' + dateLabel(data.tracking_since));
+        coverage.className = 'publisher-coverage';
+      }
+      if (!events.length) {
+        const empty = text(body, 'p', 'No source additions are available in the tracked records.');
+        empty.className = 'publisher-empty';
+        return;
+      }
+      const list = document.createElement('ol');
+      list.className = 'publisher-events';
+      for (const event of events) {
+        const item = document.createElement('li');
+        item.className = 'publisher-event';
+        const heading = document.createElement('div');
+        heading.className = 'publisher-event-heading';
+        text(heading, 'span', 'Shared indicator').className = 'publisher-eyebrow';
+        lookup(heading, event.indicator);
+        item.appendChild(heading);
+        const timeline = document.createElement('div');
+        timeline.className = 'publisher-timeline';
+        for (const [label, source, at] of [['First collected', event.earlier, event.earlier_at], ['Also collected', event.added, event.added_at]]) {
+          const step = document.createElement('div');
+          step.className = 'publisher-step';
+          text(step, 'span', label).className = 'publisher-step-label';
+          text(step, 'strong', source || 'Source unavailable');
+          const date = text(step, 'time', dateLabel(at));
+          if (Number.isFinite(Date.parse(at))) date.dateTime = at;
+          timeline.appendChild(step);
+        }
+        item.appendChild(timeline);
+        list.appendChild(item);
+      }
+      body.appendChild(list);
     });
   }
 
