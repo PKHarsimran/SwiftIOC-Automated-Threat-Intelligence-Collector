@@ -1,0 +1,32 @@
+/* A quieter, consistent surface system for reading published evidence. */
+:root { --refine-edge: #496a79; --refine-surface: #1a2e40; --refine-raised: #223a4b; }
+.top-nav { border-bottom-color: #436574; }
+.top-nav .brand-mark { font-weight: 750; }
+:is(#ioc-lookup, #today, #vulnerabilities, #group-intel, #discovery) {
+  border-color: var(--refine-edge); box-shadow: 0 14px 34px rgba(4, 13, 24, .15), inset 0 1px rgba(255,255,255,.035);
+}
+:is(#today-heading, #vulnerability-heading, #discovery-heading, #group-intel-heading) { letter-spacing: -.03em; line-height: 1.2; }
+:is(.discovery-card, .vulnerability-card, .group-surface, .group-metric, .group-map-stat) {
+  border-color: var(--refine-edge); border-radius: .85rem;
+  box-shadow: 0 5px 18px rgba(3, 12, 23, .12);
+}
+:is(.discovery-card, .vulnerability-card, .group-metric):focus-within { border-color: #a2e8dc; }
+#today .latest-report-row { border-left-width: 3px; }
+:is(.group-table-wrap, .group-map-visual, .vulnerability-filter-panel) { border-radius: .8rem; border-color: var(--refine-edge); }
+:is(.button, .button-link, .group-views button, .vulnerability-views button) { border-radius: .65rem; }
+:is(input, select):focus-visible { outline: 3px solid #ffe099; outline-offset: 2px; }
+.group-page-heading h1 { max-width: 23ch; }
+.group-page-heading > div:first-child > p:not(.eyebrow) { max-width: 60ch; color: #cbdce0; }
+.group-view-explainer { border-radius: .55rem; }
+.group-table code, .observable-result-top a { font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.group-metric, .group-directory-chip, .tool-disclosure > summary) { transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease; }
+  .group-metric:hover { border-color: #82c9bd; background: var(--refine-raised); }
+}
+@media (max-width: 700px) {
+  .group-page-heading { margin-block: 1rem; }
+  .group-page-heading .group-hero-actions { width: 100%; }
+  .group-page-heading .group-hero-actions a { min-height: 44px; }
+  .group-metric { min-width: 0; }
+  .group-table code { overflow-wrap: anywhere; }
+}
