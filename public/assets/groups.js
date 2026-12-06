@@ -297,6 +297,9 @@
     const records = core.filter(model, { group: state.group, kind, query: state.q, coverage: state.coverage, type: kind === 'iocs' ? state.type : '' });
     const pages = Math.ceil(records.length / 20); page = Math.max(0, Math.min(page, pages - 1));
     $('[data-record-status]').textContent = `${records.length.toLocaleString()} ${labels[kind]}${state.group ? ` linked to ${state.group}` : ' across all groups'} · ${records.length ? '20 records per page.' : 'No matches. Try another group or clear the filters.'}`;
+    if (kind === 'iocs' && !state.group && Number.isInteger(model.groupsWithoutIocCollection)) {
+      $('[data-record-status]').textContent += ` · ${model.groupsWithoutIocCollection} groups have no IOC endpoint in this snapshot; their coverage is unknown.`;
+    }
     const body = $('[data-record-rows]');
     const scope = JSON.stringify([kind, state.group, state.coverage, state.type, state.q, page]);
     const expanded = new Set(body.dataset.scope === scope

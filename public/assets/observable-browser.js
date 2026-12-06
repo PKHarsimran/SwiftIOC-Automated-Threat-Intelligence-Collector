@@ -277,6 +277,13 @@
         }
         try {
           const correlations = await json('collections/ioc-correlations.json');
+          if (row.type === 'url' && correlations.coverage?.urlhaus) {
+            const coverage = correlations.coverage.urlhaus;
+            const note = text(body, 'p', '', 'discovery-scope');
+            note.textContent = 'URLhaus enrichment: ' + Number(coverage.requests || 0).toLocaleString() +
+              ' requests in this collection; ' + Number(coverage.due || 0).toLocaleString() +
+              ' eligible URLs were due at its start. A missing connection may not have been checked.';
+          }
           const canonical = (value) => String(value).replaceAll('[.]', '.').replace(/^hxxps:/i, 'https:').replace(/^hxxp:/i, 'http:');
           const normalized = canonical(row.indicator).toLowerCase();
           const hashLinks = (correlations.hash_audit?.links || []).filter(item =>
@@ -451,8 +458,13 @@
   }
 
   for (const control of [label, kind, view]) control.addEventListener('change', () => { page = 0; render(); });
-  search.addEventListener('input', () => { page = 0; render(); });
+  let searchTimer;
+  search.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { page = 0; render(); }, 180);
+  });
   clear.addEventListener('click', () => {
+    clearTimeout(searchTimer);
     search.value = ''; label.value = ''; kind.value = ''; view.value = '';
     page = 0; render(); search.focus();
   });
