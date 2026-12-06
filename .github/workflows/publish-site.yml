@@ -1,0 +1,92 @@
+name: Publish site without collecting
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: collect-swiftioc-refs/heads/main
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && vars.ENABLE_PAGES != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - name: Checkout current site
+        uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Find a successful collection
+        id: collection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          id="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/collect.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')"
+          [[ "$id" =~ ^[0-9]+$ ]] || { echo 'No successful collection found.'; exit 1; }
+          echo "run_id=$id" >> "$GITHUB_OUTPUT"
+      - name: Download last published collection
+        uses: actions/download-artifact@v8
+        with:
+          name: swiftioc-public-site
+          path: published
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.collection.outputs.run_id }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install verification dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Verify signed collection and apply site files
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python -m swiftioc.snapshot --root published --verify
+          manifest="$(python -c "import json; print(json.load(open('published/snapshot.json'))['manifest'])")"
+          identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/collect.yml@refs/heads/main"
+          cosign verify-blob --bundle "published/$manifest.sigstore.json" --certificate-identity "$identity" --certificate-oidc-issuer https://token.actions.githubusercontent.com "published/$manifest"
+          cp public/index.html public/groups.html published/
+          cp -a public/assets/. published/assets/
+          python -m swiftioc.snapshot --root published --verify
+          echo "Reused signed collection run ${{ steps.collection.outputs.run_id }}; no feed providers were queried." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/configure-pages@v6
+      - name: Upload Pages artifact
+        id: pages_archive
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: published
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Wait for Pages artifact metadata
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.pages_archive.outputs.artifact_id }}
+        run: |
+          set -Eeuo pipefail
+          [[ "$PAGES_ARTIFACT_ID" =~ ^[0-9]+$ ]] || exit 1
+          for attempt in {1..12}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq ".artifacts[] | select(.id == $PAGES_ARTIFACT_ID and .expired == false) | .id" | grep -qx "$PAGES_ARTIFACT_ID"; then
+              sleep 5
+              exit 0
+            fi
+            sleep 5
+          done
+          echo 'Pages artifact metadata did not become available.'
+          exit 1
+      - name: Deploy Pages
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}

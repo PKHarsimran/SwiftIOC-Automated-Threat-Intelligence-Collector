@@ -193,6 +193,28 @@ jobs:
           ABUSECH_AUTH_KEY: ${{ secrets.ABUSECH_AUTH_KEY }}
         run: python -m swiftioc.correlations
 
+      - name: Summarize correlation lookup usage
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PYCODE' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          path = Path('public/collections/ioc-correlations.json')
+          print('### Correlation lookup usage\n')
+          if not path.exists():
+              print('Coverage is unavailable for this run.')
+          else:
+              data = json.loads(path.read_text(encoding='utf-8'))
+              print(f"Snapshot: {data.get('generated_at', 'unknown')}; due counts are from before the batch.")
+              print('\n| Provider | Eligible | Due at start | Requests attempted | Status |')
+              print('| --- | ---: | ---: | ---: | --- |')
+              for name, item in data.get('coverage', {}).items():
+                  status = item.get('status') or item.get('error') or 'completed'
+                  print(f"| {name} | {item.get('eligible', 0)} | {item.get('due', 0)} | {item.get('requests', 0)} | {status} |")
+              print('\nIndividual workflow steps show collection timings.')
+          PYCODE
+
       - name: Build aggregate ransomware activity context
         env:
           RANSOMWARE_LIVE_API_KEY: ${{ secrets.RANSOMWARE_LIVE_API_KEY }}
