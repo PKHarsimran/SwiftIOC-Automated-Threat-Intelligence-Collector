@@ -193,3 +193,17 @@ test('malformed optional group fields and orphan records cannot break the publis
   assert.equal(core.filter(model, { kind: 'ttps', group: 'D' }).length, 0);
   assert.equal(model.records.some((record) => record.value === 'orphan.example'), false);
 });
+
+test('group index preserves record order and receipt index keeps the first matching observation', () => {
+  const data = fixture();
+  data.evidence_history = { observations: {
+    first: { group: 'A', kind: 'cves', type: 'cve', value: 'CVE-2025-1234', first_observed: 'first' },
+    duplicate: { group: 'A', kind: 'cves', type: 'cve', value: 'CVE-2025-1234', first_observed: 'second' },
+  } };
+  const model = core.build(data);
+  assert.deepEqual(model.byGroup.get('A'), model.records.filter(record => record.groups.includes('A')));
+  assert.deepEqual(model.byGroup.get('B'), model.records.filter(record => record.groups.includes('B')));
+  const record = model.records.find(item => item.kind === 'cves');
+  assert.equal(core.receipt(model, record, 'A').first_observed, 'first');
+  assert.equal(core.receipt(model, record, 'B'), null);
+});

@@ -41,7 +41,8 @@
         detail, guidanceAt: guidance?.generated_at || null });
     });
     records.sort((a, b) => Number(b.matched) - Number(a.matched) || b.groups.length - a.groups.length || a.value.localeCompare(b.value));
-    const byGroup = new Map([...groups.keys()].map((name) => [name, records.filter((r) => r.groups.includes(name))]));
+    const byGroup = new Map([...groups.keys()].map((name) => [name, []]));
+    for (const record of records) for (const name of record.groups) byGroup.get(name).push(record);
     const byIdentity = new Map(records.map((r) => [`${r.type}:${identity(r.value, r.type)}`, r]));
     return { groups, records, byGroup, byIdentity, generatedAt: data.generated_at, history: data.evidence_history || null,
       groupsWithoutIocCollection: Number.isInteger(data.groups_without_ioc_endpoint) ? data.groups_without_ioc_endpoint : null };
@@ -149,7 +150,16 @@
     return rows.sort((a, b) => (field ? b[field] - a[field] : 0) || a.name.localeCompare(b.name));
   }
   function receipt(model, record, group) {
-    return Object.values(model.history?.observations || {}).find((item) => item.group === group && item.kind === record.kind && item.type === record.type && item.value === record.value) || null;
+    if (!model.receiptIndex) {
+      const index = new Map();
+      for (const item of Object.values(model.history?.observations || {})) {
+        if (!item || typeof item !== 'object') continue;
+        const key = JSON.stringify([item.group, item.kind, item.type, item.value]);
+        if (!index.has(key)) index.set(key, item);
+      }
+      model.receiptIndex = index;
+    }
+    return model.receiptIndex.get(JSON.stringify([group, record.kind, record.type, record.value])) || null;
   }
   function officialCveContext(signals, cveId) {
     const official = signals?.items?.[cveId]?.official_cve;
