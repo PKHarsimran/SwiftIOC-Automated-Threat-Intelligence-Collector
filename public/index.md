@@ -2,24 +2,24 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-06T21:53:14Z_
+_Generated 2026-12-06T22:36:06Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-06T21:53:14Z |
+| Generated | 2026-12-06T22:36:06Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3749 |
+| Duplicates removed | 3719 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 872 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
-| High-score indicators (≥80) | 9082 |
+| High-score indicators (≥80) | 9081 |
 | 2+ reporting groups | 872 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-06T21:52:58Z |
+| Newest first_seen | 2026-12-06T22:35:51Z |
 
 ## Top indicators by score
 
@@ -40,43 +40,43 @@ _Generated 2026-12-06T21:53:14Z_
 
 | Source | Indicators |
 | --- | ---: |
-| urlhaus_recent_urls | 24200 |
+| urlhaus_recent_urls | 25070 |
 | ci_army_list | 15000 |
-| threatfox_export_json | 5665 |
-| blocklist_de_ssh | 4593 |
+| threatfox_export_json | 5602 |
+| blocklist_de_ssh | 4601 |
 | ipsum_level5 | 2610 |
-| malwarebazaar_recent | 2191 |
-| greensnow_blocklist | 1862 |
+| malwarebazaar_recent | 2093 |
+| greensnow_blocklist | 1860 |
 | cisa_kev | 1814 |
 | spamhaus_drop | 1759 |
-| nist_nvd_recent | 1541 |
+| nist_nvd_recent | 1474 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| url | 4431 |
-| cve | 1936 |
+| url | 4480 |
+| cve | 1935 |
 | ipv4_cidr | 1793 |
 | ipv4 | 847 |
-| sha256 | 414 |
-| domain | 204 |
+| sha256 | 390 |
+| domain | 178 |
 | md5 | 121 |
 | sha1 | 121 |
 | ja3 | 97 |
-| ipv6 | 36 |
+| ipv6 | 38 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 4492 |
-| malware_download | 4183 |
-| github | 4018 |
-| DEVPOPPER | 4017 |
-| js | 4016 |
-| TxDataHiding | 2417 |
-| cve | 1936 |
+| malware | 4543 |
+| malware_download | 4238 |
+| github | 4070 |
+| DEVPOPPER | 4068 |
+| js | 4067 |
+| TxDataHiding | 2453 |
+| cve | 1935 |
 | exploited-in-the-wild | 1814 |
 | drop | 1758 |
 | spamhaus | 1758 |
