@@ -2,24 +2,24 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-05T16:46:09Z_
+_Generated 2026-12-06T01:25:44Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-05T16:46:09Z |
+| Generated | 2026-12-06T01:25:44Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 4664 |
+| Duplicates removed | 4977 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 873 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
-| High-score indicators (≥80) | 9085 |
+| High-score indicators (≥80) | 9080 |
 | 2+ reporting groups | 873 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-05T16:45:47Z |
+| Newest first_seen | 2026-12-06T01:25:25Z |
 
 ## Top indicators by score
 
@@ -41,45 +41,45 @@ _Generated 2026-12-05T16:46:09Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 6582 |
-| blocklist_de_ssh | 4423 |
-| urlhaus_recent_urls | 3732 |
-| malwarebazaar_recent | 3449 |
-| nist_nvd_recent | 3392 |
+| threatfox_export_json | 6446 |
+| blocklist_de_ssh | 4424 |
+| urlhaus_recent_urls | 4010 |
+| malwarebazaar_recent | 3356 |
+| nist_nvd_recent | 2983 |
+| greensnow_blocklist | 2181 |
 | ipsum_level5 | 2113 |
-| greensnow_blocklist | 1873 |
 | cisa_kev | 1814 |
-| spamhaus_drop | 1758 |
+| spamhaus_drop | 1759 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 2607 |
-| sha256 | 1932 |
-| url | 1873 |
-| ipv4_cidr | 1796 |
-| ipv4 | 1058 |
-| domain | 372 |
+| cve | 2705 |
+| url | 2058 |
+| sha256 | 1842 |
+| ipv4_cidr | 1427 |
+| ipv4 | 1078 |
+| domain | 526 |
 | md5 | 121 |
 | sha1 | 121 |
 | ja3 | 97 |
-| ipv6 | 23 |
+| ipv6 | 25 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 3074 |
-| cve | 2607 |
-| threatfox | 2012 |
+| malware | 3151 |
+| cve | 2705 |
+| threatfox | 2125 |
 | exploited-in-the-wild | 1814 |
-| drop | 1757 |
-| spamhaus | 1757 |
-| malware_download | 1607 |
-| nvd | 1256 |
-| blocklist | 778 |
-| elf | 681 |
+| malware_download | 1811 |
+| drop | 1391 |
+| spamhaus | 1391 |
+| nvd | 1354 |
+| blocklist | 780 |
+| github | 657 |
 
 ## Multi-group reporting overlaps
 
