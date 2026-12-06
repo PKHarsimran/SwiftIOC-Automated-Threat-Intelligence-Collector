@@ -152,6 +152,12 @@ node --test public/assets/dashboard-core.test.js public/assets/group-intel-core.
 
 Browser tests use Playwright with synthetic snapshots; see [Development and testing](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Development-and-Testing). Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. SwiftIOC is MIT-licensed; upstream feed rights remain with their providers.
 
+### Publish a frontend-only change
+
+Run **Publish site without collecting** from GitHub Actions on `main` when only the homepage, group page, or assets change. It downloads the latest successful collection artifact, verifies its snapshot and signature, overlays the current site files, then deploys without querying feed providers. Artifacts expire after three days: if the latest one is unavailable, run **Collect – SwiftIOC** first. This workflow does not apply changes to collection logic or generated data; those require a fresh collection. Check the workflow's run summary for the collection run it reused. Only deploy frontend changes compatible with that snapshot's data schema.
+
+Collection runs include a **Correlation lookup usage** summary with attempted requests and due-at-start counts. Ransomware.live provider health is reported separately, and the Actions step list shows execution time. These are local measurements, not authoritative provider quota balances.
+
 ### IOC evidence correlations
 
 The collector publishes two metadata exports under `collections/`.
