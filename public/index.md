@@ -2,24 +2,24 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-06T23:13:19Z_
+_Generated 2026-12-07T05:53:04Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-06T23:13:19Z |
+| Generated | 2026-12-07T05:53:04Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3697 |
+| Duplicates removed | 3818 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 872 |
-| Score (min / avg / max) | 55 / 79.0 / 96 |
-| High-score indicators (≥80) | 9078 |
-| 2+ reporting groups | 872 |
+| Multi-group overlaps | 874 |
+| Score (min / avg / max) | 55 / 79.1 / 96 |
+| High-score indicators (≥80) | 9083 |
+| 2+ reporting groups | 874 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-06T23:13:02Z |
+| Newest first_seen | 2026-12-07T05:52:44Z |
 
 ## Top indicators by score
 
@@ -40,46 +40,46 @@ _Generated 2026-12-06T23:13:19Z_
 
 | Source | Indicators |
 | --- | ---: |
-| urlhaus_recent_urls | 25819 |
+| urlhaus_recent_urls | 33150 |
 | ci_army_list | 15000 |
-| threatfox_export_json | 5585 |
-| blocklist_de_ssh | 4616 |
-| ipsum_level5 | 2610 |
-| malwarebazaar_recent | 2084 |
-| greensnow_blocklist | 1853 |
+| threatfox_export_json | 6078 |
+| blocklist_de_ssh | 4644 |
+| ipsum_level5 | 2525 |
+| greensnow_blocklist | 2287 |
 | cisa_kev | 1814 |
+| malwarebazaar_recent | 1808 |
 | spamhaus_drop | 1759 |
-| nist_nvd_recent | 1474 |
+| nist_nvd_recent | 1708 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| url | 4508 |
-| cve | 1935 |
-| ipv4_cidr | 1796 |
+| url | 5831 |
+| cve | 2270 |
 | ipv4 | 847 |
-| sha256 | 358 |
-| domain | 180 |
+| domain | 265 |
+| sha256 | 241 |
+| ipv4_cidr | 175 |
 | md5 | 121 |
-| sha1 | 120 |
+| sha1 | 121 |
 | ja3 | 97 |
-| ipv6 | 38 |
+| ipv6 | 32 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 4535 |
-| malware_download | 4267 |
-| github | 4172 |
-| DEVPOPPER | 4170 |
-| js | 4170 |
-| TxDataHiding | 2549 |
-| cve | 1935 |
+| malware | 5685 |
+| malware_download | 5531 |
+| github | 5375 |
+| js | 5370 |
+| DEVPOPPER | 5369 |
+| TxDataHiding | 3260 |
+| cve | 2270 |
+| VSCode | 2108 |
 | exploited-in-the-wild | 1814 |
-| drop | 1758 |
-| spamhaus | 1758 |
+| threatfox | 962 |
 
 ## Multi-group reporting overlaps
 
@@ -92,8 +92,8 @@ _Generated 2026-12-06T23:13:19Z_
 | ipv4: 103[.]248[.]120[.]6 | blocklist_de_ssh, et_compromised, greensnow_blocklist, ipsum_level5, threatfox_export_json |
 | ipv4: 109[.]160[.]32[.]131 | binarydefense_banlist, blocklist_de_ssh, greensnow_blocklist, ipsum_level5, threatfox_export_json |
 | ipv4: 167[.]94[.]146[.]57 | binarydefense_banlist, blocklist_de_ssh, ci_army_list, greensnow_blocklist, ipsum_level5 |
+| ipv4: 167[.]94[.]146[.]58 | binarydefense_banlist, blocklist_de_ssh, ci_army_list, greensnow_blocklist, ipsum_level5 |
 | ipv4: 18[.]116[.]101[.]220 | binarydefense_banlist, blocklist_de_ssh, ci_army_list, greensnow_blocklist, ipsum_level5 |
 | ipv4: 18[.]218[.]118[.]203 | binarydefense_banlist, blocklist_de_ssh, ci_army_list, greensnow_blocklist, ipsum_level5 |
-| ipv4: 193[.]32[.]162[.]15 | binarydefense_banlist, blocklist_de_ssh, et_compromised, greensnow_blocklist, ipsum_level5 |
 
 For more detail see [diagnostics/REPORT.md](diagnostics/REPORT.md) and the machine-readable feeds in [iocs/](iocs/).
