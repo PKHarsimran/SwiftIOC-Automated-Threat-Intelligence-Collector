@@ -2,24 +2,24 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-07T12:44:16Z_
+_Generated 2026-12-07T21:19:12Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-07T12:44:16Z |
+| Generated | 2026-12-07T21:19:12Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 3676 |
+| Duplicates removed | 3520 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 873 |
-| Score (min / avg / max) | 55 / 79.1 / 96 |
-| High-score indicators (≥80) | 9084 |
+| Score (min / avg / max) | 55 / 79.0 / 96 |
+| High-score indicators (≥80) | 9076 |
 | 2+ reporting groups | 873 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-07T12:43:51Z |
+| Newest first_seen | 2026-12-07T21:18:54Z |
 
 ## Top indicators by score
 
@@ -40,46 +40,46 @@ _Generated 2026-12-07T12:44:16Z_
 
 | Source | Indicators |
 | --- | ---: |
-| urlhaus_recent_urls | 35313 |
+| urlhaus_recent_urls | 45558 |
 | ci_army_list | 15000 |
-| threatfox_export_json | 6039 |
-| blocklist_de_ssh | 4831 |
+| threatfox_export_json | 5938 |
+| blocklist_de_ssh | 5085 |
 | ipsum_level5 | 2525 |
-| greensnow_blocklist | 1921 |
-| malwarebazaar_recent | 1842 |
-| cisa_kev | 1814 |
-| nist_nvd_recent | 1782 |
-| spamhaus_drop | 1759 |
+| nist_nvd_recent | 2235 |
+| greensnow_blocklist | 2035 |
+| malwarebazaar_recent | 1949 |
+| cisa_kev | 1815 |
+| spamhaus_drop | 1758 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| url | 4356 |
-| cve | 1936 |
-| ipv4_cidr | 1675 |
-| ipv4 | 886 |
-| sha256 | 494 |
-| domain | 283 |
-| md5 | 121 |
-| sha1 | 121 |
+| url | 6296 |
+| cve | 1965 |
+| ipv4 | 843 |
+| sha256 | 219 |
+| ipv4_cidr | 175 |
+| domain | 121 |
+| md5 | 120 |
+| sha1 | 120 |
 | ja3 | 97 |
-| ipv6 | 31 |
+| ipv6 | 44 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 4325 |
-| malware_download | 4133 |
-| github | 3876 |
-| DEVPOPPER | 3861 |
-| js | 3859 |
-| TxDataHiding | 2442 |
-| cve | 1936 |
-| exploited-in-the-wild | 1814 |
-| drop | 1637 |
-| spamhaus | 1637 |
+| malware | 6260 |
+| malware_download | 6168 |
+| github | 6105 |
+| DEVPOPPER | 6068 |
+| js | 6068 |
+| TxDataHiding | 4942 |
+| cve | 1965 |
+| exploited-in-the-wild | 1815 |
+| VSCode | 1126 |
+| blocklist | 792 |
 
 ## Multi-group reporting overlaps
 
