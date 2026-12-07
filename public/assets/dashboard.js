@@ -3273,10 +3273,15 @@
       const facts = dashboardCore.vulnerabilityFacts(item);
       drawerTitle.textContent = item.cve_id;
       drawerBody.replaceChildren();
-      addText(drawerBody, 'p', item.title && item.title !== item.cve_id ? item.title : 'Title not supplied.', 'vulnerability-title');
+      const overview = document.createElement('div');
+      overview.className = 'drawer-overview';
+      const evidenceColumn = document.createElement('div');
+      evidenceColumn.className = 'drawer-evidence-column';
+      drawerBody.append(overview, evidenceColumn);
+      addText(overview, 'p', item.title && item.title !== item.cve_id ? item.title : 'Title not supplied.', 'vulnerability-title');
       const priority = document.createElement('div');
-      drawerBody.appendChild(priority);
-      if (facts.rejected) addText(drawerBody, 'p', 'NVD has rejected this record. Consult the provider record for details.', 'vulnerability-caution');
+      overview.appendChild(priority);
+      if (facts.rejected) addText(overview, 'p', 'NVD has rejected this record. Consult the provider record for details.', 'vulnerability-caution');
       const grid = document.createElement('dl');
       grid.className = 'vulnerability-drawer-grid';
       const kev = item.reports?.cisa_kev;
@@ -3293,30 +3298,31 @@
         addText(fact, 'dd', value);
         grid.appendChild(fact);
       }
-      drawerBody.appendChild(grid);
+      overview.appendChild(grid);
       const description = document.createElement('section');
       description.className = 'drawer-content-card';
       addText(description, 'h4', 'What is the issue?');
       addText(description, 'p', item.description || 'No description supplied.');
-      drawerBody.appendChild(description);
+      overview.appendChild(description);
       const groupSection = document.createElement('section');
       groupSection.className = 'drawer-group-evidence';
-      drawerBody.appendChild(groupSection);
+      overview.appendChild(groupSection);
+      addText(evidenceColumn, 'h4', 'Evidence & guidance', 'drawer-evidence-heading');
       if (kev?.required_action) {
-        const action = document.createElement('section');
-        action.className = 'drawer-content-card drawer-action-card';
-        addText(action, 'h4', 'CISA required action');
+        const action = document.createElement('details');
+        action.className = 'drawer-action-card';
+        addText(action, 'summary', 'CISA required action');
         addText(action, 'p', kev.required_action);
-        drawerBody.appendChild(action);
+        evidenceColumn.appendChild(action);
       }
-      window.SwiftIOCObservableEvidence?.cveChanges(drawerBody, item.cve_id, false);
+      window.SwiftIOCObservableEvidence?.cveChanges(evidenceColumn, item.cve_id, false);
       const history = document.createElement('details');
       const heading = addText(history, 'summary', 'Evidence timeline');
       const timeline = document.createElement('ol');
       timeline.className = 'vulnerability-timeline';
       history.appendChild(timeline);
       const external = document.createElement('details');
-      drawerBody.append(history, external);
+      evidenceColumn.append(history, external);
       updateOpenDrawerGroup = () => {
         priority.replaceChildren();
         addPriority(priority, item, Date.now() / 1000);
@@ -3325,17 +3331,17 @@
       updateOpenDrawerSignals = () => renderDrawerSignals(item, external);
       updateOpenDrawerGroup();
       updateOpenDrawerSignals();
-      addReport(drawerBody, 'CISA KEV evidence & action', item.reports?.cisa_kev, [
+      addReport(evidenceColumn, 'CISA KEV evidence & action', item.reports?.cisa_kev, [
         ['vendor', 'Vendor'], ['product', 'Product'], ['description', 'CISA description'], ['date_added', 'Added to catalog'],
         ['catalog_checked_at', 'Catalog checked'], ['required_action', 'Required action'], ['due_date', 'Federal directive due date'], ['ransomware_use', 'Known ransomware campaign use'], ['notes', 'Notes'],
       ]);
-      addReport(drawerBody, 'NVD publication & severity', item.reports?.nvd, [
+      addReport(evidenceColumn, 'NVD publication & severity', item.reports?.nvd, [
         ['published_at', 'Published'], ['modified_at', 'Modified'], ['status', 'Status'], ['severity', 'Severity'], ['description', 'NVD description'],
       ]);
       if (!item.reports?.cisa_kev && !item.reports?.nvd && safeHttpUrl(item.reference)) {
-        const link = addText(drawerBody, 'a', 'Open authoritative CVE record ↗'); link.href = safeHttpUrl(item.reference); link.target = '_blank'; link.rel = 'noopener noreferrer';
+        const link = addText(evidenceColumn, 'a', 'Open authoritative CVE record ↗'); link.href = safeHttpUrl(item.reference); link.target = '_blank'; link.rel = 'noopener noreferrer';
       }
-      addText(drawerBody, 'p', `Sources: ${(item.sources || []).join(', ') || 'Not supplied'}`, 'vulnerability-meta');
+      addText(evidenceColumn, 'p', `Sources: ${(item.sources || []).join(', ') || 'Not supplied'}`, 'vulnerability-meta');
     };
     const openDrawer = (item) => {
       if (!item) return;
