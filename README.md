@@ -160,9 +160,14 @@ Collection runs include a **Correlation lookup usage** summary with attempted re
 
 ### IOC evidence correlations
 
-The collector publishes two metadata exports under `collections/`.
+The collector publishes these metadata exports under `collections/`.
 
 - `source-observations.json` preserves retained public IOC reports before cross-feed merging, including source, reference, context, tags, and available same-file hashes. Parser timestamps retain the underlying feed's semantics.
-- `ioc-correlations.json` contains a hash audit, URLhaus URL-to-file observations, delayed group matches and their UTC daily additions, RIPEstat routing observations, and lookup coverage. Exact hashes and provider-backed aliases are distinguished. Ambiguous aliases are excluded. The first run establishes the daily-delta baseline.
+- `ioc-correlations.json` contains a hash audit, URLhaus URL-to-file observations, per-URL check receipts (including checks with no results), delayed group matches, RIPEstat routing observations, and lookup coverage. Exact hashes and provider-backed aliases are distinguished. Ambiguous aliases are excluded.
+- `indicator-warnings.json` matches retained IPs against selected MISP shared-infrastructure lists. Matches warn about potential collateral effects; they do not prove an address is benign. Each list includes its check date and current or stale status.
+
+Source history distinguishes feeds collected in this run from earlier receipts; an unavailable or incomplete source has unknown current status. Dates may be source-reported or collector timestamps, depending on the adapter. A feed removal means only that a record left the retained set. When the current eligible archive still contains it, the change view says so. Neither a score nor multiple publishers proves independent observations.
+
+The advisory collector checks the latest reviewed GitHub advisories and at most 12 targeted CVEs per run, with a 45-second targeted batch limit and seven-day positive and negative caching. Half the batch is reserved for group-linked CVEs when available; remaining slots rotate through other CVEs. Group-linked EPSS history accumulates from daily downloads, up to 30 score dates, with model changes kept explicit. No additional EPSS requests are made for history.
 
 The job uses the existing ransomware.live snapshot. Each collection makes at most 12 MalwareBazaar hash lookups, 24 URLhaus metadata requests, and 12 RIPEstat requests. Up to half of the URLhaus batch is reserved for exact matches between group-reported URLs and the retained URLhaus feed; unused capacity goes to other eligible URLs. Successful responses, including empty results, are cached for seven days. A provider error stops that provider's batch and is reported in coverage. Historical feed sightings, aliases, and lookup results are retained for up to 90 days in the workflow cache. A cold cache resets historical coverage. A routing prefix describes the network at lookup time and a returned payload hash describes observed content. Neither establishes ransomware attribution.

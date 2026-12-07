@@ -388,7 +388,9 @@ def main() -> int:
     )
 
     write_observable_evidence(out_dir, rows, previous_rows, fresh_sources, run_ts,
-                              previous_generated_at if baseline_available else None)
+                              previous_generated_at if baseline_available else None,
+                              eligible_keys={row.key() for row in eligible_rows if row.type != "cve"},
+                              source_coverage=stats.get("source_coverage", {}))
     retained_keys = {row.key() for row in rows}
     write_json_document(out_dir / "collections/source-observations.json", {
         "generated_at": run_ts, "items": [r for r in stats.get("observations", [])
@@ -489,6 +491,7 @@ def main() -> int:
             if s:
                 stored_counts[s] = stored_counts.get(s, 0) + 1
     stored_counts = dict(sorted(stored_counts.items(), key=lambda kv: kv[1], reverse=True))
+    eligible_key_set = {row.key() for row in eligible_rows}
     diag = {
         "window_hours": args.window_hours,
         "total": len(rows),
@@ -520,6 +523,9 @@ def main() -> int:
         "high_confidence_score": args.high_confidence_score,
         "detection_pack": detection_manifest["artifacts"],
         "delta_counts": delta["counts"],
+        "delta_left_still_eligible": (sum(1 for prior in previous_rows if prior.key() not in retained_keys
+                                          and prior.key() in eligible_key_set)
+                                       if baseline_available else None),
         "delta_baseline_available": delta["baseline_available"],
         "counts": counts,
         "source_newest_first_seen": stats.get("source_newest_first_seen", {}),

@@ -554,13 +554,13 @@
         factors.confidence_base + ' + publisher bonus ' +
         factors.corroboration_bonus + ', adjusted for ' + age +
         ' using a ' + Math.round(factors.half_life_hours / 24) + '-day half-life. Reporting publishers: ' +
-        groups + '. Distinct groups do not prove independent observation. This score is not CVE severity, exploitation evidence, or an automatic block decision.';
+        groups + '. Publishers may include historical reports, and distinct groups do not prove independent observation. This score is not CVE severity, exploitation evidence, or an automatic block decision.';
     }
     const sourceText = (row?.sourceCount || 0) >= 2
       ? 'listed by ' + row.sourceCount + ' reporting publishers (not independent verification)'
       : (row?.sourceCount || 0) === 1 ? 'listed by one reporting group' : 'listed by aggregate/context feeds only';
     const age = formatRelativeTimeFromNow(row?.bestTimestamp);
-    const freshnessText = age ? ' and last seen ' + age : '';
+    const freshnessText = age ? ' and last collected or reported ' + age : '';
     if (typeof row?.score === 'number') {
       return scoreBandLabel(row) + ' collector relevance: ' + sourceText + freshnessText +
         '. Score combines source-assigned confidence, reporting publishers, and freshness; it is not CVE severity, proof of exploitation, or a block decision.';
@@ -1767,6 +1767,12 @@
       setStatText('delta-added', formatNumber(delta.added));
       setStatText('delta-updated', formatNumber(delta.updated));
       setStatText('delta-removed', formatNumber(delta.removed));
+      const archiveNote = qs('[data-delta-archive]');
+      const stillEligible = dataset?.diag?.delta_left_still_eligible;
+      if (archiveNote && Number.isInteger(stillEligible)) {
+        archiveNote.textContent = `${formatNumber(stillEligible)} of the records that left are still in this collection’s archive.`;
+        archiveNote.hidden = false;
+      } else if (archiveNote) archiveNote.hidden = true;
     }
     const hcPct =
       stats.total > 0 ? ((stats.highConfidence ?? 0) / stats.total) * 100 : 0;
@@ -2294,7 +2300,7 @@
       tr.appendChild(sourcesCell);
 
       const seenCell = document.createElement('td');
-      seenCell.dataset.title = 'Last seen';
+      seenCell.dataset.title = 'Last collected or reported';
       seenCell.textContent = row.lastSeenDisplay || row.firstSeenDisplay || '—';
       tr.appendChild(seenCell);
 
@@ -2390,7 +2396,7 @@
       else sources.appendChild(document.createTextNode('Source unavailable'));
       const dates = document.createElement('div');
       dates.className = 'preview-detail-dates';
-      dates.append(detailField('First seen', row.firstSeenDisplay), detailField('Last seen', row.lastSeenDisplay));
+      dates.append(detailField('First collected or reported', row.firstSeenDisplay), detailField('Last collected or reported', row.lastSeenDisplay));
       overview.append(sources, dates);
       const context = document.createElement('div');
       context.className = 'preview-detail-context';
@@ -3226,6 +3232,14 @@
       external.replaceChildren();
       addText(external, 'summary', 'Additional public CVE signals');
       if (publicSignal.epss) addText(external, 'p', `FIRST EPSS: ${(publicSignal.epss.probability * 100).toFixed(1)}% estimated chance of observed exploitation activity in the next 30 days (${(publicSignal.epss.percentile * 100).toFixed(1)} percentile). Forecast only—not current exploitation, severity or local risk.`);
+      const history = publicSignal.epss_history || [];
+      if (history.length > 1) {
+        const first = history[0], last = history[history.length - 1];
+        const comparable = first.model && first.model === last.model;
+        addText(external, 'p', comparable
+          ? `EPSS history: ${(first.probability * 100).toFixed(1)}% on ${first.date} → ${(last.probability * 100).toFixed(1)}% on ${last.date}. This forecast is not a count of attacks.`
+          : `EPSS history: ${history.length} saved daily scores. Model versions differ or are unavailable, so the scores are not compared.`);
+      }
       const official = publicSignal.official_cve;
       if (official) {
         const freshness = dashboardCore.evidenceFreshness(official.checked_at);

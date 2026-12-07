@@ -305,6 +305,9 @@ def build(root, cache_dir, url_budget=24, network_budget=12, sample_budget=12):
     write_json_document(folder / "ioc-correlations.json", dict(schema_version=1, generated_at=stamp,
                         group_snapshot_at=group_doc.get("generated_at"), hash_audit=audit, delivery=payloads,
                         delayed_matches=delayed, daily_additions=daily, routing=networks,
+                        url_checks={url: {"checked_at": url_cache[url]["checked_at"],
+                                          "matches": len(url_cache[url]["result"])}
+                                    for url in sorted(set(urls) & url_cache.keys())},
                         coverage={"malwarebazaar": sample_status, "urlhaus": url_status, "ripestat": net_status}))
     write_json_document(state_path, dict(aliases=aliases, seen=seen, delayed=events if groups else previous,
                                        day=today, daily=daily, samples=samples, urls=url_cache, networks=net_cache))

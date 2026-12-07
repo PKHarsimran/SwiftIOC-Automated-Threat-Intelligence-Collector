@@ -42,3 +42,10 @@ See [CVE intelligence](CVE-and-Exposure) for exploitation/severity distinctions 
 
 ---
 [Wiki home](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki) · [Documentation map](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki/Reference-and-Glossary)
+
+
+### Reading collection and warning evidence
+
+**Reporting history & related indicators** separates sources collected in the current run from earlier receipts. Collection dates do not establish when an attack occurred. A source with incomplete coverage has unknown current status. For selected IP addresses, MISP shared-infrastructure warnings show the list and check date; a match does not establish that an address is safe.
+
+Changes to the retained feed can reflect its size limit. When a removed indicator is still in the eligible archive, the change view says so. The archive describes the current collection and is not a permanent record. URLhaus coverage distinguishes a recorded check returning no payloads from a URL that has not been checked.

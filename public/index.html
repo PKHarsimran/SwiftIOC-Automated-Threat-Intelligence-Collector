@@ -345,22 +345,26 @@
         <div class="score-bar" data-score-bar role="img"
           aria-label="Proportion of indicators by score band"></div>
       </section>
-      <p class="discovery-scope">The score considers source confidence, how many publishers reported an item, and how recent the reports are. A higher score is a reason to review an item.</p>
+      <p class="discovery-scope">The score uses source confidence, reporting history and the latest available date. A source may be historical, and collection dates are not necessarily attack dates. Use the score to guide review.</p>
 
       <section class="delta-strip" data-delta-root hidden aria-labelledby="delta-heading">
         <div class="delta-copy">
           <p class="eyebrow">SOC Delta · since the previous collection</p>
           <h2 id="delta-heading">What changed</h2>
-          <p>Poll the small event stream for additions, material updates, and removals from the published feed.</p>
+          <p>Changes compare the retained feed with the previous publication. A removal does not mean an indicator is safe.</p>
         </div>
         <dl class="delta-counts">
-          <div><dt>Added</dt><dd data-stat="delta-added">0</dd></div>
+          <div><dt>Entered feed</dt><dd data-stat="delta-added">0</dd></div>
           <div><dt>Updated</dt><dd data-stat="delta-updated">0</dd></div>
-          <div><dt>Removed</dt><dd data-stat="delta-removed">0</dd></div>
+          <div><dt>Left feed</dt><dd data-stat="delta-removed">0</dd></div>
         </dl>
+        <p class="discovery-scope" data-delta-archive hidden></p>
         <div class="delta-actions">
           <a class="button-link primary" href="iocs/delta.json" download>Delta JSON</a>
           <a class="button-link" href="iocs/delta.jsonl" download>Event stream</a>
+          <a class="button-link" href="?retention=Left#observable-browser">See indicators that left</a>
+          <a class="button-link" href="#vulnerabilities">Review security flaws</a>
+          <a class="button-link" href="groups.html">Explore group reports</a>
         </div>
       </section>
 
@@ -784,7 +788,7 @@
                     <th scope="col" aria-sort="none"><button class="sort-button" data-preview-sort="type">Type <span aria-hidden="true">↕</span></button></th>
                     <th scope="col" aria-sort="descending"><button class="sort-button" data-preview-sort="score">Score <span aria-hidden="true">↓</span></button></th>
                     <th scope="col" aria-sort="none"><button class="sort-button" data-preview-sort="sources">Sources <span aria-hidden="true">↕</span></button></th>
-                    <th scope="col" aria-sort="none"><button class="sort-button" data-preview-sort="lastSeen">Last seen <span aria-hidden="true">↕</span></button></th>
+                    <th scope="col" aria-sort="none"><button class="sort-button" data-preview-sort="lastSeen">Last collected or reported <span aria-hidden="true">↕</span></button></th>
                     <th scope="col"><span class="sr-only">Row actions</span></th>
                   </tr>
                 </thead>
@@ -1107,8 +1111,8 @@
     <script defer src="assets/group-intel.js?v=51"></script>
     <script defer src="assets/activity-core.js?v=1"></script>
     <script defer src="assets/intel-brief.js?v=10"></script>
-    <script defer src="assets/observable-browser.js?v=16"></script>
-    <script defer src="assets/dashboard.js?v=82"></script>
+    <script defer src="assets/observable-browser.js?v=17"></script>
+    <script defer src="assets/dashboard.js?v=83"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>
 </html>

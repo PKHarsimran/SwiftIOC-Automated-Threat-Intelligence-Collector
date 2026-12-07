@@ -132,6 +132,28 @@ def previous_cache(path: Path) -> dict:
         return {}
 
 
+def epss_history(previous: dict, items: dict, group_ids: list[str], header: str | None) -> None:
+    """Keep up to 30 published daily scores for group CVEs; no extra API calls."""
+    def metadata(value):
+        date = re.search(r"score_date:(\d{4}-\d{2}-\d{2})", value or "")
+        model = re.search(r"model_version:([^,\s]+)", value or "")
+        return (date.group(1), model.group(1) if model else None) if date else (None, None)
+    today, model = metadata(header)
+    prior_date, prior_model = metadata(previous.get("epss_header"))
+    old_items = previous.get("items", {})
+    for cve in group_ids:
+        old = _object(old_items.get(cve))
+        days = {point["date"]: point for point in _array(old.get("epss_history"))
+                if isinstance(point, dict) and isinstance(point.get("date"), str) and isinstance(point.get("probability"), (float, int))}
+        prior_score = _object(old.get("epss")).get("probability")
+        if prior_date and isinstance(prior_score, (float, int)) and 0 <= prior_score <= 1:
+            days[prior_date] = {"date": prior_date, "probability": prior_score, "model": prior_model}
+        score = _object(items[cve].get("epss")).get("probability")
+        if today and isinstance(score, (float, int)) and 0 <= score <= 1:
+            days[today] = {"date": today, "probability": score, "model": model}
+        if days:
+            items[cve]["epss_history"] = [days[day] for day in sorted(days)[-30:]]
+
 def build(feed: Path, group_file: Path, output: Path, *, session: requests.Session | None = None,
           now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
@@ -156,6 +178,7 @@ def build(feed: Path, group_file: Path, output: Path, *, session: requests.Sessi
         if previous:
             return previous
         raise
+    epss_history(previous, items, group_ids, epss_date)
     # Keep earlier successful details with their original check date. A fresh
     # EPSS download must never make an old CVE detail look freshly confirmed.
     previous_items = previous.get("items", {})

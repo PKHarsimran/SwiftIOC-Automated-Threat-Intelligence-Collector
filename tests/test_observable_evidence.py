@@ -27,3 +27,15 @@ def test_membership_and_fresh_collection_receipts(tmp_path):
     assert [(e["event"], e["indicator"]) for e in changes] == [("Entered", "c.example"), ("Left", "b.example")]
     receipts = json.loads((tmp_path / "iocs/observable-history.json").read_text())["items"]
     assert receipts["domain:a.example"] == {"first": ["day1", "day1"], "second": ["day2", "day2"]}
+
+
+def test_changes_distinguish_retention_cutoff_and_record_current_sources(tmp_path):
+    a, b = indicator("a.example", "domain"), indicator("b.example", "domain")
+    write_observable_evidence(tmp_path, [a], [], {a.key(): ["first"]}, "day1", None)
+    write_observable_evidence(tmp_path, [b], [a], {b.key(): ["second"]}, "day2", "day1",
+                              eligible_keys={a.key(), b.key()}, source_coverage={"first": {"state": "failed"}})
+    evidence = json.loads((tmp_path / "collections/observable-evidence.json").read_text(encoding="utf-8"))
+    assert next(x for x in evidence["changes"] if x["event"] == "Left")["membership_reason"] == "outside_main_feed"
+    history = json.loads((tmp_path / "iocs/observable-history.json").read_text(encoding="utf-8"))
+    assert history["current_sources"]["domain:b.example"] == ["second"]
+    assert history["source_coverage"]["first"]["state"] == "failed"

@@ -58,7 +58,7 @@ def relationships(rows):
     return links
 
 
-def write_observable_evidence(root, rows, previous, fresh, stamp, baseline):
+def write_observable_evidence(root, rows, previous, fresh, stamp, baseline, *, eligible_keys=None, source_coverage=None):
     current = {r.key(): r for r in rows if r.type != "cve"}
     prior = {r.key(): r for r in previous if r.type != "cve"}
     changes = []
@@ -67,8 +67,11 @@ def write_observable_evidence(root, rows, previous, fresh, stamp, baseline):
             for key in sorted(dataset.keys() - other.keys()):
                 row = dataset[key]
                 label = malware_label(row)
+                reason = ("outside_main_feed" if eligible_keys is not None and key in eligible_keys else
+                          "not_in_eligible_collection" if eligible_keys is not None else "unknown") if event == "Left" else "entered_main_feed"
                 changes.append(dict(event=event, type=row.type, indicator=row.indicator,
-                                        label=label[0] if label else "", feed=label[1] if label else "", last_seen=row.last_seen, source=row.source))
+                                        label=label[0] if label else "", feed=label[1] if label else "", last_seen=row.last_seen, source=row.source,
+                                        membership_reason=reason))
     history_path = root / "iocs/observable-history.json"
     old = json.loads(history_path.read_text(encoding="utf-8")) if history_path.exists() else {}
     prior_history = old.get("items", {}) if old.get("generated_at") == baseline and baseline else {}
@@ -81,7 +84,10 @@ def write_observable_evidence(root, rows, previous, fresh, stamp, baseline):
             receipts[source] = [first, stamp]
         if receipts:
             history[identity] = receipts
-    write_json_document(history_path, {"generated_at": stamp, "items": history})
+    write_json_document(history_path, {"generated_at": stamp, "items": history,
+        "source_coverage": source_coverage or {},
+        "current_sources": {f"{kind}:{value}": sorted(set(fresh.get((kind, value), ())))
+                            for kind, value in current if fresh.get((kind, value))}})
     additions = []
     for (kind, value), row in current.items():
         receipts = history.get(f"{kind}:{value}", {})

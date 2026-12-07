@@ -102,8 +102,10 @@
     }
     if (evidence.previous_at && (label.value || view.value)) {
       const entered = changes.filter((row) => row.event === 'Entered').length;
-      text(profile, 'p', entered + ' entered · ' + (changes.length - entered) + ' left between publications ' +
-        evidence.previous_at + ' and ' + evidence.generated_at + '. Counts cover all supported types.');
+      const moved = changes.filter((row) => row.membership_reason === 'outside_main_feed').length;
+      const archiveStatus = changes.some((row) => row.membership_reason) ? moved + ' of those that left were still in the eligible archive.' : 'Archive status is unavailable for this older comparison.';
+      text(profile, 'p', entered + ' entered the retained feed · ' + (changes.length - entered) + ' left between publications ' +
+        evidence.previous_at + ' and ' + evidence.generated_at + '. ' + archiveStatus + ' Leaving does not mean safe. Counts cover all supported types.');
     } else if (!evidence.previous_at) text(profile, 'p', 'A comparable previous publication is unavailable.');
   }
 
@@ -191,7 +193,7 @@
       advisoryBody.replaceChildren();
       const record = data.items[id] || {};
       if (!record.github && !record.cert_eu?.length) {
-        text(advisoryBody, 'p', 'No related advisory found in the checked sources. Coverage is limited to recent advisories.');
+        text(advisoryBody, 'p', 'No related advisory was found in the checked sources. Coverage is limited; this CVE may not have been checked individually.');
         return;
       }
       if (record.github) {
@@ -251,10 +253,15 @@
         if (context.labels[key]) profileLink(body, context.labels[key][0]);
         const receipts = Object.entries(history.items[key] || {}).sort((a, b) => a[1][0].localeCompare(b[1][0]));
         text(body, 'h4', 'Feed collection history');
-        text(body, 'p', 'First and latest collection runs that retrieved this indicator from each feed during its tracked retention period. Older provider activity can predate tracking.');
+        text(body, 'p', 'Dates show when SwiftIOC collected each feed, not necessarily when the provider first observed activity. Publishers may share data.');
+        const hasCurrentSources = history.current_sources && Object.hasOwn(history.current_sources, key);
+        const currentSources = new Set(history.current_sources?.[key] || []);
         for (const [source, [first, latest]] of receipts) {
           const publisher = window.SwiftIOCCore?.sourceProviders({source})[0]?.label || source;
-          text(body, 'p', publisher + ' · ' + source + ' · first collected ' + first + ' · latest ' + latest);
+          const state = history.source_coverage?.[source]?.state;
+          const status = !hasCurrentSources && !history.current_sources ? 'Current collection status unavailable' : currentSources.has(source) ? 'Collected this run' :
+            state === 'collected' ? 'Not in the latest collected records' : 'Current status unknown (source coverage incomplete or unavailable)';
+          text(body, 'p', publisher + ' · ' + status + ' · first collected ' + timestampForAdvisory(first) + ' · last collected ' + timestampForAdvisory(latest));
         }
         if (!receipts.length) text(body, 'p', 'No dated feed receipts yet for this retained record.');
         try {
@@ -285,6 +292,32 @@
         } catch {
           text(body, 'p', 'Source-specific descriptions are currently unavailable.');
         }
+        if (row.type === 'ipv4' || row.type === 'ipv6') {
+          try {
+            const warnings = await json('collections/indicator-warnings.json');
+            const names = warnings.items?.[key] || [];
+            if (names.length) {
+              text(body, 'h4', 'Shared infrastructure context');
+              text(body, 'p', 'This address matches a selected shared infrastructure range. A report may still be valid; blocking an entire shared service can affect unrelated users.');
+              for (const name of names) {
+                const info = warnings.sources?.[name] || {};
+                const line = text(body, 'p', name + ' · list checked ' + timestampForAdvisory(info.checked_at) + (info.status === 'stale' ? ' · older cached list' : ''));
+                if (info.url && /^https:\/\/raw\.githubusercontent\.com\/MISP\/misp-warninglists\//.test(info.url)) {
+                  const link = text(line, 'a', ' · View source ↗'); link.href = info.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+                }
+              }
+            }
+          } catch { /* Optional warning lists may be absent in older publications. */ }
+        }
+        try {
+          const groups = await json('group_evidence.json');
+          const canonical = value => String(value).replaceAll('[.]', '.').replace(/^hxxps:/i, 'https:').replace(/^hxxp:/i, 'http:');
+          const exact = (groups.iocs || []).find(item => item.type === row.type && canonical(item.indicator) === canonical(row.indicator));
+          if (exact?.groups?.length) {
+            text(body, 'h4', 'Reported group connection');
+            text(body, 'p', 'ransomware.live reports this exact indicator for ' + exact.groups.join(', ') + '. Provider snapshot: ' + timestampForAdvisory(groups.generated_at) + '. This does not establish current use or a local compromise.');
+          }
+        } catch { /* Group context is optional. */ }
         const related = context.relationships[key] || [];
         if (related.length) {
           text(body, 'h4', row.type === 'domain' ? 'Retained URLs with this exact hostname' : 'Retained network ranges containing this IP');
@@ -315,9 +348,11 @@
           if (row.type === 'url' && correlations.coverage?.urlhaus) {
             const coverage = correlations.coverage.urlhaus;
             const note = text(body, 'p', '', 'discovery-scope');
-            note.textContent = 'URLhaus enrichment: ' + Number(coverage.requests || 0).toLocaleString() +
-              ' requests in this collection; ' + Number(coverage.due || 0).toLocaleString() +
-              ' eligible URLs were due at its start. A missing connection may not have been checked.';
+            const check = correlations.url_checks?.[row.indicator];
+            note.textContent = check ? 'URLhaus checked this URL ' + timestampForAdvisory(check.checked_at) +
+              '; ' + Number(check.matches || 0).toLocaleString() + ' payload links returned. Results may change.' :
+              'This URL has no recorded URLhaus enrichment check in this snapshot. ' + Number(coverage.requests || 0).toLocaleString() +
+              ' requests were attempted from ' + Number(coverage.due || 0).toLocaleString() + ' due URLs; absence of a link is not proof none exists.';
           }
           const canonical = (value) => String(value).replaceAll('[.]', '.').replace(/^hxxps:/i, 'https:').replace(/^hxxp:/i, 'http:');
           const normalized = canonical(row.indicator).toLowerCase();
@@ -422,14 +457,15 @@
       const providers = window.SwiftIOCCore?.sourceProviders({source: row.source}) || [];
       const names = [...new Set(providers.map(provider => provider.label).filter(Boolean))];
       const reporting = text(summary, 'span', sources.length
-        ? 'Reported by ' + (names.length ? names.join(', ') : sources.join(', '))
+        ? 'Reported by, currently or previously: ' + (names.length ? names.join(', ') : sources.join(', '))
         : 'Reporting source unavailable');
       reporting.className = 'observable-source';
+      if (row.event === 'Left') text(summary, 'span', row.membership_reason === 'outside_main_feed' ? 'Still collected, outside the retained feed' : row.membership_reason === 'not_in_eligible_collection' ? 'Not in the eligible collection this run' : 'No longer in the retained feed');
       if (row.label) text(summary, 'span', 'Malware label: ' + row.label);
       if (row.last_seen && Number.isFinite(Date.parse(row.last_seen))) {
         const date = document.createElement('time');
         date.dateTime = row.last_seen;
-        date.textContent = (row.event === 'Left' ? 'Last listed: ' : 'Last seen: ') +
+        date.textContent = (row.event === 'Left' ? 'Last listed: ' : 'Last collected or reported: ') +
           new Date(row.last_seen).toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'});
         summary.appendChild(date);
       }

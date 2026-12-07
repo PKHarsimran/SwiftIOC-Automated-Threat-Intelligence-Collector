@@ -62,3 +62,15 @@ def test_sidecar_uses_daily_file_and_one_official_record_then_cache(tmp_path):
     assert result["items"]["CVE-2026-2000"]["official_cve"]["status"] == "PUBLISHED"
     assert build(feed, groups, output, session=cast(requests.Session, session), now=now) == result
     assert session.calls == 2
+
+
+def test_group_epss_history_uses_published_score_dates_and_preserves_models():
+    from swiftioc.cve_signals import epss_history
+    previous = {"epss_header": "#model_version:v1,score_date:2026-12-05T12:00:00Z", "items": {
+        "CVE-2026-1234": {"epss": {"probability": .1}}}}
+    items = {"CVE-2026-1234": {"epss": {"probability": .2}}}
+    epss_history(previous, items, ["CVE-2026-1234"], "#model_version:v2,score_date:2026-12-06T12:00:00Z")
+    assert items["CVE-2026-1234"]["epss_history"] == [
+        {"date": "2026-12-05", "probability": .1, "model": "v1"},
+        {"date": "2026-12-06", "probability": .2, "model": "v2"},
+    ]
