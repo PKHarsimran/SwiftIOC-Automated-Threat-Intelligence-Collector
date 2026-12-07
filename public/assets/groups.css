@@ -282,3 +282,33 @@
   .group-views button { white-space: normal; line-height: 1.25; overflow-wrap: anywhere; }
   .groups-page .group-table tbody tr.group-receipt-row td { background: transparent; }
 }
+
+/* CVE evidence links: clear destinations with a little motion. */
+.group-cve-signals .group-signal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.5rem;
+  padding: .45rem .7rem;
+  border: 1px solid #55798c;
+  border-radius: .65rem;
+  background: #203c4e;
+  color: #e0f1f2;
+  font-size: .76rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.group-cve-signals .group-signal-link::after { content: '↗'; color: #a1e6d9; font-size: .9rem; }
+.group-cve-signals .group-signal-link.has-kev { color: #ffe3bd; background: #443b31; border-color: #a8865f; }
+.group-cve-signals .group-signal-link.has-kev::after { color: #ffd29d; }
+.group-cve-signals .group-signal-link:hover { background: #2a5262; border-color: #a1e6d9; color: #fff; }
+.group-cve-signals .group-signal-link.has-kev:hover { background: #584938; border-color: #ffd29d; }
+.group-cve-signals .group-signal-link:focus-visible { outline: 3px solid #a1e6d9; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .group-cve-signals .group-signal-link { transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease; }
+  .group-cve-signals .group-signal-link:hover { transform: translateY(-2px); }
+}
+@media (forced-colors: active) {
+  .group-cve-signals .group-signal-link { border: 1px solid LinkText; }
+}

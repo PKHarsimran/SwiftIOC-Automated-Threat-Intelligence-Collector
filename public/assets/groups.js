@@ -130,8 +130,20 @@
     if (!info) { host.appendChild(el('small', 'Provider descriptions not available here.', 'group-small')); return host; }
     if (info.title !== record.value) host.appendChild(el('strong', info.title, 'group-cve-title'));
     const signals = el('div', '', 'group-cve-signals');
-    signals.appendChild(el('span', info.knownExploited ? 'CISA KEV · known exploited' : 'Known exploitation not established here', info.knownExploited ? 'has-kev' : ''));
-    if (info.severity) signals.appendChild(el('span', `NVD severity: ${info.severity}`));
+    if (info.knownExploited) {
+      const kev = link('CISA KEV · known exploited', 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog', true);
+      kev.className = 'group-signal-link has-kev';
+      kev.setAttribute('aria-label', `Open the CISA catalog to look up ${record.value} (opens in a new tab)`);
+      signals.appendChild(kev);
+    } else {
+      signals.appendChild(el('span', 'Known exploitation not established here'));
+    }
+    if (info.severity) {
+      const severity = link(`NVD severity: ${info.severity}`, `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(record.value)}`, true);
+      severity.className = 'group-signal-link';
+      severity.setAttribute('aria-label', `Open NVD details for ${record.value}, severity ${info.severity} (opens in a new tab)`);
+      signals.appendChild(severity);
+    }
     if (info.rejected) signals.appendChild(el('span', 'NVD record rejected'));
     host.appendChild(signals);
     if (!compact) {
