@@ -460,7 +460,7 @@
         ? 'Reported by, currently or previously: ' + (names.length ? names.join(', ') : sources.join(', '))
         : 'Reporting source unavailable');
       reporting.className = 'observable-source';
-      if (row.event === 'Left') text(summary, 'span', row.membership_reason === 'outside_main_feed' ? 'Still collected, outside the retained feed' : row.membership_reason === 'not_in_eligible_collection' ? 'Not in the eligible collection this run' : 'No longer in the retained feed');
+      if (row.event === 'Left') text(summary, 'span', row.membership_reason === 'outside_main_feed' ? 'Still eligible in the current archive' : row.membership_reason === 'not_in_eligible_collection' ? 'Not in the eligible collection this run' : 'No longer in the retained feed');
       if (row.label) text(summary, 'span', 'Malware label: ' + row.label);
       if (row.last_seen && Number.isFinite(Date.parse(row.last_seen))) {
         const date = document.createElement('time');
