@@ -3294,14 +3294,20 @@
         grid.appendChild(fact);
       }
       drawerBody.appendChild(grid);
-      addText(drawerBody, 'h4', 'Description');
-      addText(drawerBody, 'p', item.description || 'No description supplied.');
+      const description = document.createElement('section');
+      description.className = 'drawer-content-card';
+      addText(description, 'h4', 'What is the issue?');
+      addText(description, 'p', item.description || 'No description supplied.');
+      drawerBody.appendChild(description);
       const groupSection = document.createElement('section');
       groupSection.className = 'drawer-group-evidence';
       drawerBody.appendChild(groupSection);
       if (kev?.required_action) {
-        addText(drawerBody, 'h4', 'CISA required action');
-        addText(drawerBody, 'p', kev.required_action);
+        const action = document.createElement('section');
+        action.className = 'drawer-content-card drawer-action-card';
+        addText(action, 'h4', 'CISA required action');
+        addText(action, 'p', kev.required_action);
+        drawerBody.appendChild(action);
       }
       window.SwiftIOCObservableEvidence?.cveChanges(drawerBody, item.cve_id, false);
       const history = document.createElement('details');
