@@ -4662,15 +4662,15 @@
       indicator.className = 'lookup-indicator';
       indicator.textContent = first.indicator;
       const scope = document.createElement('p');
-      scope.textContent = 'SwiftIOC collected this indicator and kept it outside the retained feed for this publication.';
+      scope.textContent = 'This indicator is eligible in the current archive but is outside the retained feed. It may have been carried forward from an earlier collection.';
       resultBox.append(heading, indicator, scope);
       const observation = (row) => {
         const facts = document.createElement('dl');
         facts.className = 'lookup-detail-grid';
         appendDetail(facts, 'Type', row.type);
         appendDetail(facts, 'Sources', row.source);
-        appendDetail(facts, 'First seen', formatTimestampForDisplay(row.first_seen));
-        appendDetail(facts, 'Last seen', formatTimestampForDisplay(row.last_seen));
+        appendDetail(facts, 'First collected or reported', formatTimestampForDisplay(row.first_seen));
+        appendDetail(facts, 'Last collected or reported', formatTimestampForDisplay(row.last_seen));
         return facts;
       };
       resultBox.appendChild(observation(first));
@@ -4732,8 +4732,8 @@
           'Sources',
           row.sourceList?.length ? row.sourceList.join(', ') : row.source
         );
-        appendDetail(details, 'First seen', row.firstSeenDisplay);
-        appendDetail(details, 'Last seen', row.lastSeenDisplay);
+        appendDetail(details, 'First collected or reported', row.firstSeenDisplay);
+        appendDetail(details, 'Last collected or reported', row.lastSeenDisplay);
         if (typeof row.sightings === 'number' && row.sightings > 0) {
           appendDetail(details,
             'Sightings',
