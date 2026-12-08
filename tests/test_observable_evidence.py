@@ -39,3 +39,11 @@ def test_changes_distinguish_retention_cutoff_and_record_current_sources(tmp_pat
     history = json.loads((tmp_path / "iocs/observable-history.json").read_text(encoding="utf-8"))
     assert history["current_sources"]["domain:b.example"] == ["second"]
     assert history["source_coverage"]["first"]["state"] == "failed"
+
+
+def test_score_comparison_is_relative_to_previous_retained_snapshot(tmp_path):
+    previous = replace(indicator("a.example", "domain"), score=60)
+    current = replace(previous, score=80)
+    write_observable_evidence(tmp_path, [current], [previous], {}, "day2", "day1")
+    evidence = json.loads((tmp_path / "collections/observable-evidence.json").read_text(encoding="utf-8"))
+    assert evidence["score_changes"]["domain:a.example"] == {"before": 60, "after": 80}

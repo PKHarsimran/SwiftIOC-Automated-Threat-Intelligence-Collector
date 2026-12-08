@@ -1,4 +1,5 @@
 """Build defensive evidence exports from published metadata and bounded provider lookups."""
+import gzip
 import ipaddress
 import json
 import os
@@ -34,6 +35,9 @@ class LookupCoverage(LookupCounts, total=False):
     http_status: int
     status: str
     priority_error: str
+    archive_status: str
+    retained_eligible: int
+    archive_eligible: int
 
 
 def cutoff_at(stamp, days):
@@ -185,6 +189,30 @@ def refresh_url_batch(cache, urls, priority_urls, lookup, stamp, budget):
     return initial
 
 
+def refresh_scoped_url_batch(cache, urls, priority_urls, retained_urls, lookup, stamp, budget):
+    """Share the fixed URL budget between retained and archived URLs."""
+    urls, retained_urls = set(urls), set(retained_urls) & set(urls)
+    priority_urls = set(priority_urls) & urls
+    status = refresh(cache, urls, lookup, stamp, 0)
+    priority_budget = budget // 3 if priority_urls else 0
+    attempts = 0
+    for values, allocation in ((priority_urls, priority_budget),
+                               (retained_urls, (budget - priority_budget) // 2),
+                               (urls - retained_urls, budget - priority_budget - (budget - priority_budget) // 2),
+                               (urls, budget)):
+        available = min(allocation, budget - attempts)
+        if available <= 0:
+            continue
+        result = refresh(cache, values, lookup, stamp, available)
+        attempts += result["requests"]
+        if result.get("error"):
+            status["error"] = result.get("error", "Unknown error")
+            if "http_status" in result:
+                status["http_status"] = result["http_status"]
+            break
+    status["requests"] = attempts
+    return status
+
 def build(root, cache_dir, url_budget=24, network_budget=12, sample_budget=12):
     folder = root / "collections"
     receipts = read(folder / "source-observations.json")
@@ -197,6 +225,20 @@ def build(root, cache_dir, url_budget=24, network_budget=12, sample_budget=12):
         for line in stream:
             row = json.loads(line)
             current[identity(row["type"], row["indicator"])] = row
+    archive = {}
+    archive_path = root / "iocs/archive.jsonl.gz"
+    archive_available = False
+    try:
+        manifest = read(root / "iocs/archive-manifest.json")
+        if manifest.get("generated_at") == stamp:
+            with gzip.open(archive_path, "rt", encoding="utf-8") as stream:
+                for line in stream:
+                    row = json.loads(line)
+                    if row.get("type") in {"url", "sha256"}:
+                        archive[identity(row["type"], row["indicator"])] = row
+            archive_available = True
+    except (OSError, ValueError, KeyError, TypeError):
+        archive = {}
     state_path = cache_dir / "state.json"
     state = read(state_path)
     aliases = {k: v for k, v in state.get("aliases", {}).items() if v["at"] >= cutoff}
@@ -233,6 +275,8 @@ def build(root, cache_dir, url_budget=24, network_budget=12, sample_budget=12):
                 if kind != "sha256" and value not in item["aliases"].get(kind, []):
                     item["aliases"].setdefault(kind, []).append(value)
     audit = hash_audit(groups, aliases, current)
+    for link in audit["links"]:
+        link["currently_archived"] = identity("sha256", link["sha256"]) in archive if archive_available else None
     seen = {k: v for k, v in state.get("seen", {}).items() if v[1] >= cutoff}
     for key, feeds in read(root / "iocs/observable-history.json").get("items", {}).items():
         kind, value = key.split(":", 1)
@@ -274,8 +318,11 @@ def build(root, cache_dir, url_budget=24, network_budget=12, sample_budget=12):
     if "delayed" in state and group_doc.get("generated_at"):
         daily.extend(e for k,e in events.items() if k not in previous and e not in daily)
     url_cache, net_cache = state.get("urls", {}), state.get("networks", {})
-    urls = [r["indicator"] for r in current.values() if r["type"] == "url" and
-            "urlhaus_recent_urls" in r["source"].split(",")]
+    retained_urls = {r["indicator"] for r in current.values() if r["type"] == "url" and
+                     "urlhaus_recent_urls" in r["source"].split(",")}
+    archived_urls = {r["indicator"] for r in archive.values() if r["type"] == "url" and
+                     "urlhaus_recent_urls" in r["source"].split(",")}
+    urls = retained_urls | archived_urls
     ips = [defang_min(str(addr)) for r in groups if r["type"] in {"ipv4", "ipv6"}
            and (addr := ipaddress.ip_address(refang(r["indicator"]))).is_global]
     # Reserve half of each batch for group-linked URLs; the remainder rotates fairly.
@@ -288,9 +335,12 @@ def build(root, cache_dir, url_budget=24, network_budget=12, sample_budget=12):
     ))
     key = os.getenv("ABUSECH_AUTH_KEY")
     with requests.Session() as session:
-        url_status = refresh_url_batch(url_cache, urls, priority_urls,
-                                       lambda v: lookup_urls(session, v, key), stamp,
-                                       url_budget if key else 0)
+        url_status = refresh_scoped_url_batch(url_cache, urls, priority_urls, retained_urls,
+                                              lambda v: lookup_urls(session, v, key), stamp,
+                                              url_budget if key else 0)
+        url_status["archive_status"] = "available" if archive_available else "unavailable"
+        url_status["retained_eligible"] = len(retained_urls)
+        url_status["archive_eligible"] = len(archived_urls)
         if not key:
             url_status["status"] = "missing authentication"
         net_status = refresh(net_cache, ips, lambda v: lookup_network(session, v), stamp, network_budget)
@@ -299,6 +349,9 @@ def build(root, cache_dir, url_budget=24, network_budget=12, sample_budget=12):
             if cache[value]["checked_at"] < cutoff:
                 del cache[value]
     payloads = [dict(url=url, checked_at=url_cache[url]["checked_at"],
+                     url_scope="retained" if url in retained_urls else "archive",
+                     file_scope="retained" if identity("sha256", p["sha256"]) in current else
+                                "archive" if identity("sha256", p["sha256"]) in archive else "not_found" if archive_available else "unknown",
                      in_feed=identity("sha256", p["sha256"]) in current, **p)
                 for url in sorted(set(urls) & url_cache.keys()) for p in url_cache[url]["result"]]
     networks = [dict(ip=ip, **net_cache[ip]) for ip in sorted(set(ips) & net_cache.keys())]

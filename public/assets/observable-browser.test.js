@@ -13,7 +13,7 @@ function element(tag = 'div') {
     querySelector() { return null; },
   };
 }
-function setup(payload, fixtures) {
+function setup(payload, fixtures, shared = false) {
   const controls = new Map();
   const root = element('details');
   root.querySelector = selector => {
@@ -23,8 +23,11 @@ function setup(payload, fixtures) {
   const panel = element('details');
   const body = element();
   panel.querySelector = () => body;
+  const sharedPanel = element('details');
+  const sharedBody = element();
+  sharedPanel.querySelector = () => sharedBody;
   const document = {
-    querySelector(selector) { return selector === '#observable-browser' ? root : selector === '[data-publisher-brief]' ? panel : null; },
+    querySelector(selector) { return selector === '#observable-browser' ? root : selector === '[data-publisher-brief]' ? panel : selector === '[data-shared-files]' && shared ? sharedPanel : null; },
     createElement: element,
   };
   let requests = 0;
@@ -32,7 +35,7 @@ function setup(payload, fixtures) {
     fetch: async path => { requests++; const value = fixtures ? fixtures[path] : payload;
       return { ok: value !== undefined, json: async () => value }; } };
   vm.runInNewContext(fs.readFileSync(require.resolve('./observable-browser.js'), 'utf8'), context);
-  return { panel, body, window: context.window, requests: () => requests };
+  return { panel, body, sharedPanel, sharedBody, window: context.window, requests: () => requests };
 }
 
 test('publisher additions show readable collection dates and preserve indicator links', async () => {
@@ -61,12 +64,13 @@ test('publisher additions handle missing events and invalid dates', async () => 
 test('indicator evidence distinguishes current sources, older reports and shared infrastructure', async () => {
   const key = 'ipv4:8[.]8[.]8[.]8';
   const fixtures = {
-    'collections/observable-evidence.json': { labels: {}, relationships: {}, related_sources: {} },
+    'collections/observable-evidence.json': { labels: {}, relationships: {}, related_sources: {}, score_changes: { [key]: { before: 60, after: 80 } }, previous_at: '2026-12-06', generated_at: '2026-12-07' },
     'iocs/observable-history.json': { items: { [key]: { current: ['2026-12-01', '2026-12-07'], old: ['2026-12-01', '2026-12-02'] } },
       current_sources: { [key]: ['current'] }, source_coverage: { old: { state: 'failed' } } },
     'collections/source-observations.json': { items: [] },
     'collections/indicator-warnings.json': { items: { [key]: ['cloudflare'] }, sources: {
       cloudflare: { checked_at: '2026-12-07', status: 'current', url: 'https://raw.githubusercontent.com/MISP/misp-warninglists/main/lists/cloudflare/list.json' } } },
+    'collections/host-relationships.json': { hosts: { '8.8.8.8': { url_count: 1, indicators: [], urls: [{indicator: 'hxxp://8[.]8[.]8[.]8/a', scope: 'archive', sources: 'feed', last_seen: '2026-12-07'}] } } },
     'group_evidence.json': { iocs: [], generated_at: '2026-12-07' },
     'collections/ioc-correlations.json': { routing: [], hash_audit: { links: [] }, delivery: [] },
   };
@@ -82,4 +86,22 @@ test('indicator evidence distinguishes current sources, older reports and shared
   assert.match(rendered, /Current status unknown/);
   assert.match(rendered, /Shared infrastructure context/);
   assert.match(rendered, /unrelated users/);
+  assert.match(rendered, /score changed from 60 to 80/);
+  assert.match(rendered, /Reports sharing this exact host/);
+  assert.ok(body.children.some(node => node.tag === 'ul' && node.children.some(item => item.children.some(child => child.textContent.includes('Current archive')))));
+});
+
+
+test('shared file view groups checked URLs and describes evidence limits', async () => {
+  const fixture = { 'collections/ioc-correlations.json': { delivery: [
+    {sha256: 'a'.repeat(64), url: 'hxxps://one[.]example/a', checked_at: '2026-12-08T12:00:00Z', url_scope: 'retained'},
+    {sha256: 'a'.repeat(64), url: 'hxxps://two[.]example/b', checked_at: '2026-12-08T12:00:00Z', url_scope: 'archive'},
+  ], coverage: { urlhaus: { requests: 2, due: 100 } } } };
+  const { sharedPanel, sharedBody } = setup(null, fixture, true);
+  sharedPanel.open = true;
+  await sharedPanel.listeners.toggle();
+  assert.ok(sharedBody.children.some(node => node.textContent.includes('does not establish common ownership')));
+  const file = sharedBody.children.find(node => node.tag === 'details');
+  assert.match(file.children[0].textContent, /2 reported URLs/);
+  assert.equal(file.children.find(node => node.tag === 'ul').children.length, 2);
 });

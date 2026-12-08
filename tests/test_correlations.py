@@ -40,3 +40,54 @@ def test_url_batch_stops_immediately_on_provider_error():
     assert calls == ["b"]
     assert status["requests"] == 1
     assert status.get("error") == "Timeout"
+
+
+def test_scoped_url_budget_includes_archived_and_retained():
+    from swiftioc.correlations import refresh_scoped_url_batch
+    cache = {}
+    result = refresh_scoped_url_batch(cache, {"r1", "r2", "a1", "a2"}, set(), {"r1", "r2"},
+                                      str.upper, "2026-10-01T12:00:00Z", 2)
+    assert result["requests"] == 2
+    assert any(x.startswith("r") for x in cache)
+    assert any(x.startswith("a") for x in cache)
+
+
+def test_scoped_url_stops_on_provider_error():
+    from swiftioc.correlations import refresh_scoped_url_batch
+    calls = []
+    def fail(value):
+        calls.append(value)
+        raise requests.Timeout()
+    result = refresh_scoped_url_batch({}, {"r", "a"}, set(), {"r"}, fail, "2026-10-01T12:00:00Z", 2)
+    assert result["requests"] == 1 and result.get("error") == "Timeout"
+    assert len(calls) == 1
+
+
+def test_archive_url_and_file_evidence_survive_main_feed_cutoff(tmp_path, monkeypatch):
+    import gzip
+    import json
+    from swiftioc.correlations import build
+    folder = tmp_path / "collections"
+    iocs = tmp_path / "iocs"
+    cache = tmp_path / "cache"
+    folder.mkdir()
+    iocs.mkdir()
+    cache.mkdir()
+    stamp = "2026-10-01T12:00:00Z"
+    url, sha = "hxxps://example[.]org/file", "a" * 64
+    (folder / "source-observations.json").write_text(json.dumps({"generated_at": stamp, "items": []}), encoding="utf-8")
+    (folder / "observables.jsonl").write_text("", encoding="utf-8")
+    (tmp_path / "group_evidence.json").write_text(json.dumps({"iocs": [], "evidence_history": {}}), encoding="utf-8")
+    (iocs / "archive-manifest.json").write_text(json.dumps({"generated_at": stamp}), encoding="utf-8")
+    with gzip.open(iocs / "archive.jsonl.gz", "wt", encoding="utf-8") as stream:
+        for row in [{"type": "url", "indicator": url, "source": "urlhaus_recent_urls"},
+                    {"type": "sha256", "indicator": sha, "source": "malwarebazaar_recent"}]:
+            stream.write(json.dumps(row) + "\n")
+    (cache / "state.json").write_text(json.dumps({"urls": {url: {"checked_at": stamp, "result": [{"sha256": sha}]}}}), encoding="utf-8")
+    monkeypatch.delenv("ABUSECH_AUTH_KEY", raising=False)
+    build(tmp_path, cache, url_budget=0, network_budget=0, sample_budget=0)
+    output = json.loads((folder / "ioc-correlations.json").read_text(encoding="utf-8"))
+    assert output["coverage"]["urlhaus"]["archive_status"] == "available"
+    assert output["delivery"][0]["url_scope"] == "archive"
+    assert output["delivery"][0]["file_scope"] == "archive"
+    assert output["url_checks"][url]["matches"] == 1

@@ -1,0 +1,15 @@
+/* Compact, source-led file relationships. */
+.shared-file-panel > p { color: #c8dadd; font-size: .9rem; line-height: 1.55; }
+.shared-file-panel > details { margin: .6rem 0; border: 1px solid #436575; border-radius: .75rem; background: #183343; }
+.shared-file-panel > details > summary { min-height: 2.8rem; padding: .8rem 1rem; color: #e4f7f3; font-weight: 700; cursor: pointer; }
+.shared-file-panel > details > :not(summary) { margin-left: 1rem; margin-right: 1rem; }
+.shared-file-panel > details > :last-child:not(summary) { margin-bottom: 1rem; }
+.shared-file-panel ul { padding-left: 1.2rem; }
+.shared-file-panel li { margin: .6rem 0; overflow-wrap: anywhere; line-height: 1.5; }
+.shared-file-panel a { color: #a2e8dc; overflow-wrap: anywhere; }
+.shared-file-panel small { color: #c5dadd; }
+.shared-file-panel summary:focus-visible, .shared-file-panel a:focus-visible { outline: 3px solid #a2e8dc; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .shared-file-panel > details { transition: border-color 160ms ease, background-color 160ms ease; }
+  .shared-file-panel > details:hover { border-color: #8ad2c5; background: #1d3d4c; }
+}

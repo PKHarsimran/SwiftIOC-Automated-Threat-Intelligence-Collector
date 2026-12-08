@@ -113,6 +113,9 @@ def write_observable_evidence(root, rows, previous, fresh, stamp, baseline, *, e
     write_json_document(root / "collections/observable-evidence.json", {
         "generated_at": stamp, "previous_at": baseline, "changes": changes,
         "relationships": relations,
+        "score_changes": {f"{kind}:{value}": {"before": prior[(kind, value)].score, "after": current[(kind, value)].score}
+                          for kind, value in current.keys() & prior.keys()
+                          if baseline and current[(kind, value)].score != prior[(kind, value)].score},
         "related_sources": {r.indicator: r.source for r in current.values() if r.indicator in targets},
         "labels": {f"{r.type}:{r.indicator}": label for r in current.values() if (label := malware_label(r))},
     })

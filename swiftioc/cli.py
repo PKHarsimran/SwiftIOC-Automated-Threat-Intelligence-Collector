@@ -16,6 +16,7 @@ import yaml
 from . import http_client
 from .archive import write_archive
 from .collect import collect_from_yaml, parse_name_int_pairs, top_tags, type_breakdown
+from .host_relationships import write_host_relationships
 from .observable_evidence import write_observable_evidence
 from .collections import write_collections
 from .detections import write_detection_pack
@@ -360,6 +361,9 @@ def main() -> int:
         out_dir / "iocs", (row for row in eligible_rows if row.key() not in retained_keys),
         generated_at=run_ts,
     )
+
+    # Keep exact-host relationships across both retained and eligible archive records.
+    write_host_relationships(out_dir, eligible_rows, retained_keys, run_ts)
 
     # outputs
     write_csv(out_dir / "iocs" / "latest.csv", rows)

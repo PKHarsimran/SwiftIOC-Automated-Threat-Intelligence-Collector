@@ -3265,10 +3265,39 @@
         });
         section.appendChild(chips);
         addText(section, 'p', 'These groups are linked to this CVE in ransomware.live reporting. Current use and local exposure require separate evidence.');
+        const techniques = new Map();
+        for (const group of record.groups) {
+          for (const id of groupModel?.groups?.get(group)?.ttps || []) {
+            if (!/^T\d{4}(?:\.\d{3})?$/.test(id)) continue;
+            if (!techniques.has(id)) techniques.set(id, []);
+            techniques.get(id).push(group);
+          }
+        }
+        if (techniques.size) {
+          const related = document.createElement('details');
+          addText(related, 'summary', `Other techniques reported for these groups · ${techniques.size}`);
+          addText(related, 'p', 'These techniques are reported for the groups separately. This does not establish that they were used through this CVE.');
+          for (const [id, names] of [...techniques].slice(0, 12)) {
+            const line = addText(related, 'p', `${names.join(', ')} · `);
+            const link = addText(line, 'a', `${id} · MITRE ATT&CK ↗`);
+            link.href = `https://attack.mitre.org/techniques/${id.replace('.', '/')}/`;
+            link.target = '_blank'; link.rel = 'noopener noreferrer';
+          }
+          if (techniques.size > 12) addText(related, 'p', `Showing 12 of ${techniques.size} reported techniques.`);
+          section.appendChild(related);
+        }
         addText(section, 'a', 'View CVE on evidence map').href = groupMapUrl(record);
         window.SwiftIOCObservableEvidence?.cveChanges(section, item.cve_id, true, false);
       }
       const events = dashboardCore.vulnerabilityTimeline(item, record, observationsFor(record));
+      const epssHistory = signalFor(item.cve_id)?.epss_history || [];
+      for (const point of epssHistory.slice(-5)) {
+        const time = Date.parse(point.date + 'T00:00:00Z') / 1000;
+        if (Number.isFinite(time) && time >= 0 && time <= Date.now() / 1000 && Number.isFinite(point.probability) && point.probability >= 0 && point.probability <= 1) {
+          events.push({ time, dateOnly: point.date, label: `EPSS forecast ${(point.probability * 100).toFixed(1)}%`, source: `FIRST · ${point.model || 'model unknown'} · forecast, not an attack` });
+        }
+      }
+      events.sort((a, b) => a.time - b.time || a.label.localeCompare(b.label));
       heading.textContent = 'Evidence timeline · ' + events.length + (events.length === 1 ? ' event' : ' events');
       timeline.replaceChildren();
       events.forEach((event) => {
@@ -3332,6 +3361,7 @@
       window.SwiftIOCObservableEvidence?.cveChanges(evidenceColumn, item.cve_id, false);
       const history = document.createElement('details');
       const heading = addText(history, 'summary', 'Evidence timeline');
+      addText(history, 'p', 'Dates reflect source records and collection checks. Up to five recent EPSS forecasts are shown; forecasts are not attack reports.');
       const timeline = document.createElement('ol');
       timeline.className = 'vulnerability-timeline';
       history.appendChild(timeline);
@@ -3342,7 +3372,7 @@
         addPriority(priority, item, Date.now() / 1000);
         renderDrawerGroup(item, groupSection, timeline, heading);
       };
-      updateOpenDrawerSignals = () => renderDrawerSignals(item, external);
+      updateOpenDrawerSignals = () => { renderDrawerSignals(item, external); renderDrawerGroup(item, groupSection, timeline, heading); };
       updateOpenDrawerGroup();
       updateOpenDrawerSignals();
       addReport(evidenceColumn, 'CISA KEV evidence & action', item.reports?.cisa_kev, [
@@ -4694,6 +4724,7 @@
       resultBox.dataset.iocType = first.type;
       resultBox.dataset.iocValue = first.indicator;
       window.SwiftIOCGroupIntel?.decorate(first.type, first.indicator, resultBox);
+      if (first.type !== 'cve') window.SwiftIOCObservableEvidence?.attach(resultBox, first);
     };
 
     const renderResult = (state, row, checkedFull) => {

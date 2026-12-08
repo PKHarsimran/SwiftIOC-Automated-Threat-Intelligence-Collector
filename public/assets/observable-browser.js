@@ -175,6 +175,44 @@
     });
   }
 
+  const sharedFiles = document.querySelector('[data-shared-files]');
+  if (sharedFiles) {
+    const body = sharedFiles.querySelector('[data-shared-files-body]');
+    loadDisclosure(sharedFiles, body, async () => {
+      const correlations = await json('collections/ioc-correlations.json');
+      body.replaceChildren();
+      const files = new Map();
+      for (const entry of correlations.delivery || []) {
+        if (!entry.sha256 || !entry.url) continue;
+        if (!files.has(entry.sha256)) files.set(entry.sha256, new Map());
+        files.get(entry.sha256).set(entry.url, entry);
+      }
+      const shared = [...files.entries()].filter(([, urls]) => urls.size > 1).sort((a, b) => b[1].size - a[1].size);
+      text(body, 'p', 'URLhaus reported these files at multiple URLs. Shared content does not establish common ownership or current activity. Only URLs checked by SwiftIOC are included.');
+      const coverage = correlations.coverage?.urlhaus;
+      if (coverage) {
+        text(body, 'p', `${Number(coverage.requests || 0).toLocaleString()} URLhaus requests attempted in this run · ${Number(coverage.due || 0).toLocaleString()} were due at its start. Unchecked URLs may contain additional connections.`);
+        if (coverage.error || coverage.status === 'missing authentication') text(body, 'p', 'The URLhaus batch did not complete normally; coverage may be limited.');
+        if (coverage.archive_status === 'unavailable') text(body, 'p', 'Archive coverage was unavailable for URL enrichment in this snapshot.');
+      }
+      if (!shared.length) { text(body, 'p', 'No shared files in the checked URLs of this snapshot.'); return; }
+      for (const [sha, urls] of shared.slice(0, 8)) {
+        const details = document.createElement('details');
+        text(details, 'summary', `${urls.size} reported URLs for file ${sha.slice(0, 12)}…`);
+        const file = text(details, 'p', 'File: '); lookup(file, sha);
+        const list = document.createElement('ul');
+        for (const entry of [...urls.values()].slice(0, 20)) {
+          const item = text(list, 'li', ''); lookup(item, entry.url);
+          text(item, 'small', ' · URLhaus checked ' + timestampForAdvisory(entry.checked_at) + (entry.url_scope === 'archive' ? ' · current archive' : entry.url_scope === 'retained' ? ' · retained feed' : ''));
+        }
+        details.appendChild(list);
+        if (urls.size > 20) text(details, 'p', `Showing 20 of ${urls.size} URLs.`);
+        body.appendChild(details);
+      }
+      if (shared.length > 8) text(body, 'p', `Showing 8 of ${shared.length} shared files.`);
+    });
+  }
+
   const timestampForAdvisory = value => Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString() : 'Unknown';
   function cveChanges(host, id, includeChanges = true, includeAdvisories = true) {
     const panel = document.createElement('details');
@@ -251,6 +289,16 @@
         body.replaceChildren();
         const key = row.type + ':' + row.indicator;
         if (context.labels[key]) profileLink(body, context.labels[key][0]);
+        const change = (context.changes || []).find(item => item.type === row.type && item.indicator === row.indicator);
+        const scoreChange = context.score_changes?.[key];
+        if (change || scoreChange) {
+          text(body, 'h4', 'Changes since the previous publication');
+          if (change) text(body, 'p', change.event === 'Entered' ? 'Entered the retained feed in this publication.' :
+            change.membership_reason === 'outside_main_feed' ? 'Moved out of the retained feed but remains eligible in the current archive.' :
+            'No longer in the retained feed; this does not establish that the indicator is safe.');
+          if (scoreChange) text(body, 'p', `Collector review score changed from ${scoreChange.before} to ${scoreChange.after}. The score is not a probability of compromise.`);
+          text(body, 'p', `Compared ${timestampForAdvisory(context.previous_at)} with ${timestampForAdvisory(context.generated_at)}. Collection dates are not attack dates.`);
+        }
         const receipts = Object.entries(history.items[key] || {}).sort((a, b) => a[1][0].localeCompare(b[1][0]));
         text(body, 'h4', 'Feed collection history');
         text(body, 'p', 'Dates show when SwiftIOC collected each feed, not necessarily when the provider first observed activity. Publishers may share data.');
@@ -263,7 +311,7 @@
             state === 'collected' ? 'Not in the latest collected records' : 'Current status unknown (source coverage incomplete or unavailable)';
           text(body, 'p', publisher + ' · ' + status + ' · first collected ' + timestampForAdvisory(first) + ' · last collected ' + timestampForAdvisory(latest));
         }
-        if (!receipts.length) text(body, 'p', 'No dated feed receipts yet for this retained record.');
+        if (!receipts.length) text(body, 'p', 'No dated feed receipts are available for this record.');
         try {
           const observations = await json('collections/source-observations.json');
           const reports = (observations.items || []).filter(item => item.type === row.type && item.indicator === row.indicator);
@@ -318,8 +366,32 @@
             text(body, 'p', 'ransomware.live reports this exact indicator for ' + exact.groups.join(', ') + '. Provider snapshot: ' + timestampForAdvisory(groups.generated_at) + '. This does not establish current use or a local compromise.');
           }
         } catch { /* Group context is optional. */ }
+        let shownHostLinks = false;
+        try {
+          const hostData = await json('collections/host-relationships.json');
+          const refang = value => String(value).replaceAll('[.]', '.').replace(/^hxxps:/i, 'https:').replace(/^hxxp:/i, 'http:');
+          let hostName = '';
+          if (row.type === 'url') {
+            try { hostName = new URL(refang(row.indicator)).hostname.replace(/^\[|\]$/g, ''); } catch { /* Invalid URL has no host. */ }
+          } else if (['domain', 'ipv4', 'ipv6'].includes(row.type)) hostName = refang(row.indicator);
+          hostName = hostName.toLowerCase().replace(/\.$/, '');
+          const host = hostData.hosts?.[hostName];
+          if (host) {
+            shownHostLinks = true;
+            text(body, 'h4', 'Reports sharing this exact host');
+            text(body, 'p', `${host.url_count} URLs in the current eligible collection share this exact hostname. Shared hosting, compromise and changing content mean this does not establish common ownership. Source names may include historical reports.`);
+            const list = document.createElement('ul');
+            for (const entry of [...(host.indicators || []), ...(host.urls || [])]) {
+              const item = text(list, 'li', ''); lookup(item, entry.indicator);
+              text(item, 'small', ` · ${entry.scope === 'retained' ? 'Retained feed' : 'Current archive'} · Sources: ${entry.sources || 'unavailable'} · Last collected or reported ${timestampForAdvisory(entry.last_seen)}`);
+            }
+            body.appendChild(list);
+            if (host.url_count > (host.urls || []).length) text(body, 'p', `Showing ${(host.urls || []).length} of ${host.url_count} URLs for this host.`);
+            if (hostData.hosts_truncated) text(body, 'p', 'The hostname index is bounded; some hosts were not included.');
+          } else if (hostData.hosts_truncated) text(body, 'p', 'The hostname index is bounded; this host may not have been included.');
+        } catch { /* The host index may be absent in older publications. */ }
         const related = context.relationships[key] || [];
-        if (related.length) {
+        if (related.length && !(shownHostLinks && row.type === 'domain')) {
           text(body, 'h4', row.type === 'domain' ? 'Retained URLs with this exact hostname' : 'Retained network ranges containing this IP');
           const links = document.createElement('ul');
           for (const value of related) {
@@ -329,7 +401,7 @@
           }
           body.appendChild(links);
           text(body, 'p', 'Open a match for its reporting sources and dates.');
-        } else if (['domain','ipv4','ipv6'].includes(row.type)) {
+        } else if (!related.length && !shownHostLinks && ['domain','ipv4','ipv6'].includes(row.type)) {
           text(body, 'p', 'No matching URL hostname or containing range in the retained collection.');
         }
         if (row.type === 'ipv4' || row.type === 'ipv6') {
@@ -366,7 +438,9 @@
             for (const match of hashLinks.slice(0, 10)) {
               const item = text(groupList, 'li', '');
               text(item, 'span', match.groups.join(', ') + ' · ' + match.basis);
-              if (match.first_collected) text(item, 'small', ' · SwiftIOC collected this file ' + timestampForAdvisory(match.first_collected) + (match.currently_retained ? ' · in current feed' : ' · historical record'));
+              if (match.first_collected) text(item, 'small', ' · SwiftIOC first collected this file ' + timestampForAdvisory(match.first_collected));
+              if (match.currently_retained) text(item, 'small', ' · File in retained feed');
+              else if (match.currently_archived) text(item, 'small', ' · File in current archive');
               if (match.indicator.toLowerCase() !== normalized) {
                 text(item, 'span', ' · Related hash: ');
                 lookup(item, match.indicator);
@@ -393,7 +467,7 @@
             for (const match of matches.slice(0, 10)) {
               const item = text(results, 'li', '');
               lookup(item, row.type === 'url' ? match.sha256 : match.url);
-              text(item, 'small', ' · URLhaus checked ' + timestampForAdvisory(match.checked_at));
+              text(item, 'small', ' · URLhaus checked ' + timestampForAdvisory(match.checked_at) + (match.url_scope === 'archive' ? ' · URL in current archive' : match.url_scope === 'retained' ? ' · URL in retained feed' : ''));
               if (match.first_seen) text(item, 'small', ' · first observed ' + timestampForAdvisory(match.first_seen));
               if (row.type === 'url') {
                 const fileLabel = context.labels['sha256:' + match.sha256];
@@ -402,10 +476,13 @@
                   link.sha256.toLowerCase() === match.sha256.toLowerCase());
                 if (fileGroups.length) {
                   const names = [...new Set(fileGroups.flatMap(link => link.groups))];
-                  text(item, 'p', 'ransomware.live reports a file hash for: ' + names.join(', ') +
-                    '. The group-to-file connection does not establish a group-to-URL connection.');
+                  text(item, 'p', 'Evidence trail: URLhaus reported this URL-to-file observation; ransomware.live separately reports a file hash for ' + names.join(', ') + '. Group snapshot: ' + timestampForAdvisory(correlations.group_snapshot_at) + '. A same-file alias, when used, comes from MalwareBazaar. This does not establish that the groups operated the URL.');
+                  for (const fileGroup of fileGroups.slice(0, 3)) {
+                    const detail = text(item, 'p', `Reported ${fileGroup.type.toUpperCase()} · ${fileGroup.basis}: `);
+                    lookup(detail, fileGroup.indicator);
+                  }
                 }
-                if (!match.in_feed) text(item, 'p', 'This file is outside the current retained feed.');
+                if (!match.in_feed) text(item, 'p', match.file_scope === 'archive' ? 'This file is in the current archive, outside the retained feed.' : match.file_scope === 'unknown' ? 'Archive coverage is unavailable for this file.' : 'This file is outside the current retained feed.');
               }
             }
             if (matches.length > 10) text(body, 'p', 'Showing 10 of ' + matches.length + ' observations.');
