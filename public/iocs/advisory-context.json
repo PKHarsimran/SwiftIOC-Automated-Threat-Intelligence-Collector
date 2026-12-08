@@ -1,253 +1,19 @@
 {
-  "generated_at": "2026-12-08T09:47:11.809692+00:00",
+  "generated_at": "2026-12-08T22:59:13.212041+00:00",
   "items": {
-    "CVE-2026-97379": {
+    "CVE-2026-77576": {
       "github": {
-        "url": "https://github.com/advisories/GHSA-m823-94r5-rmmj",
-        "updated_at": "2026-12-07T23:00:58Z",
-        "packages": [
-          {
-            "ecosystem": "rubygems",
-            "name": "dragonfly",
-            "affected": "< 1.4.2",
-            "fixed": "1.4.2"
-          }
-        ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
-      }
-    },
-    "CVE-2026-84991": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-647v-fx48-f595",
-        "updated_at": "2026-12-07T23:00:59Z",
-        "packages": [
-          {
-            "ecosystem": "npm",
-            "name": "whatsapp-api-js",
-            "affected": "<= 6.2.1",
-            "fixed": "6.2.2"
-          }
-        ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
-      }
-    },
-    "CVE-2026-85281": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-5r4m-2pw8-7gvw",
-        "updated_at": "2026-12-07T22:58:48Z",
-        "packages": [
-          {
-            "ecosystem": "npm",
-            "name": "express-restify-mongoose",
-            "affected": "< 9.0.13",
-            "fixed": "9.0.13"
-          }
-        ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
-      }
-    },
-    "CVE-2026-81492": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-4h7c-rcfg-mqmw",
-        "updated_at": "2026-12-07T22:57:54Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "github.com/nyaruka/phonenumbers",
-            "affected": "<= 1.8.0",
-            "fixed": "1.8.1"
-          },
-          {
-            "ecosystem": "go",
-            "name": "github.com/nyaruka/phonenumbers/v2",
-            "affected": ">= 2.0.0, < 2.0.4",
-            "fixed": "2.0.4"
-          }
-        ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
-      }
-    },
-    "CVE-2026-81193": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-374v-j3m9-frpm",
-        "updated_at": "2026-12-07T22:56:49Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "github.com/nyaruka/phonenumbers",
-            "affected": "<= 1.8.0",
-            "fixed": "1.8.1"
-          },
-          {
-            "ecosystem": "go",
-            "name": "github.com/nyaruka/phonenumbers/v2",
-            "affected": ">= 2.0.0, < 2.0.4",
-            "fixed": "2.0.4"
-          }
-        ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
-      }
-    },
-    "CVE-2026-63008": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-9cxw-hp3c-637x",
-        "updated_at": "2026-12-07T22:55:15Z",
-        "packages": [
-          {
-            "ecosystem": "composer",
-            "name": "kimai/kimai",
-            "affected": "<= 2.59.0",
-            "fixed": "2.60.0"
-          }
-        ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
-      }
-    },
-    "CVE-2026-62970": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-x88r-fhx7-52h6",
-        "updated_at": "2026-12-07T22:54:21Z",
+        "url": "https://github.com/advisories/GHSA-6x95-wq6m-qwpf",
+        "updated_at": "2026-12-08T18:35:03Z",
         "packages": [
           {
             "ecosystem": "pip",
-            "name": "nextcloud-mcp-server",
-            "affected": "<= 0.126.3",
-            "fixed": "0.126.4"
+            "name": "pygeoapi",
+            "affected": ">= 0.23.0, < 0.23.5",
+            "fixed": "0.23.5"
           }
         ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
-      }
-    },
-    "CVE-2026-64854": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-h9jm-vfr6-ppcp",
-        "updated_at": "2026-12-07T22:48:52Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "github.com/versity/versitygw",
-            "affected": "< 1.7.0",
-            "fixed": "1.7.0"
-          }
-        ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
-      }
-    },
-    "CVE-2026-64853": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-4j3m-92w4-89g3",
-        "updated_at": "2026-12-07T22:42:48Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "github.com/versity/versitygw",
-            "affected": "< 1.7.0",
-            "fixed": "1.7.0"
-          }
-        ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
-      }
-    },
-    "CVE-2026-62375": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-q4wx-wj4j-4657",
-        "updated_at": "2026-12-07T22:41:53Z",
-        "packages": [
-          {
-            "ecosystem": "maven",
-            "name": "org.openidentityplatform.opendj:opendj-server-legacy",
-            "affected": "<= 5.1.1",
-            "fixed": "5.1.2"
-          }
-        ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
-      }
-    },
-    "CVE-2026-62373": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-qj63-3vrg-vcfx",
-        "updated_at": "2026-12-07T22:41:28Z",
-        "packages": [
-          {
-            "ecosystem": "maven",
-            "name": "org.openidentityplatform.opendj:opendj-server-legacy",
-            "affected": "<= 5.1.1",
-            "fixed": "5.1.2"
-          }
-        ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
-      }
-    },
-    "CVE-2026-77304": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-fpxw-qr53-pxfp",
-        "updated_at": "2026-12-07T22:40:53Z",
-        "packages": [
-          {
-            "ecosystem": "pip",
-            "name": "llm-council-core",
-            "affected": ">= 0.22.0, < 0.39.0",
-            "fixed": "0.39.0"
-          }
-        ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
-      }
-    },
-    "CVE-2026-59972": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-2756-j7rr-9464",
-        "updated_at": "2026-12-07T22:12:28Z",
-        "packages": [
-          {
-            "ecosystem": "npm",
-            "name": "unzipper",
-            "affected": "<= 0.12.3",
-            "fixed": "0.12.4"
-          }
-        ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
-      }
-    },
-    "CVE-2026-115875": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-grm3-hcqf-hm28",
-        "updated_at": "2026-12-07T20:17:28Z",
-        "packages": [
-          {
-            "ecosystem": "pip",
-            "name": "everos",
-            "affected": "< 1.1.4",
-            "fixed": "1.1.4"
-          },
-          {
-            "ecosystem": "pip",
-            "name": "everos",
-            "affected": ">= 1.2.0rc1, < 1.2.1",
-            "fixed": "1.2.1"
-          }
-        ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
-      }
-    },
-    "CVE-2026-104088": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-rh46-vc3j-w2w3",
-        "updated_at": "2026-12-07T20:15:07Z",
-        "packages": [
-          {
-            "ecosystem": "go",
-            "name": "github.com/openbao/openbao",
-            "affected": "<= 1.1.5",
-            "fixed": null
-          },
-          {
-            "ecosystem": "go",
-            "name": "github.com/openbao/openbao/v2",
-            "affected": "< 2.6.2",
-            "fixed": "2.6.2"
-          }
-        ],
-        "checked_at": "2026-12-08T09:47:11.809692+00:00"
+        "checked_at": "2026-12-08T22:59:13.212041+00:00"
       }
     },
     "CVE-2026-145693": {
@@ -255,25 +21,7 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-023/",
           "title": "2026-023: Critical Zero-Day Vulnerability in Microsoft Exchange Server\n                            \n                            Monday, December 07, 2026 03:16:17 PM CET\n                            On 6 December 2026, Microsoft published a security advisory for a vulnerability affecting Exchange Ser",
-          "checked_at": "2026-12-08T09:47:11.809692+00:00"
-        }
-      ]
-    },
-    "CVE-2026-32201": {
-      "cert_eu": [
-        {
-          "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
-          "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-08T09:47:11.809692+00:00"
-        }
-      ]
-    },
-    "CVE-2026-56164": {
-      "cert_eu": [
-        {
-          "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
-          "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-08T09:47:11.809692+00:00"
+          "checked_at": "2026-12-08T22:59:13.212041+00:00"
         }
       ]
     },
@@ -282,16 +30,7 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
           "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-08T09:47:11.809692+00:00"
-        }
-      ]
-    },
-    "CVE-2026-50522": {
-      "cert_eu": [
-        {
-          "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
-          "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-08T09:47:11.809692+00:00"
+          "checked_at": "2026-12-08T22:59:13.212041+00:00"
         }
       ]
     },
@@ -300,7 +39,34 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
           "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-08T09:47:11.809692+00:00"
+          "checked_at": "2026-12-08T22:59:13.212041+00:00"
+        }
+      ]
+    },
+    "CVE-2026-32201": {
+      "cert_eu": [
+        {
+          "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
+          "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
+          "checked_at": "2026-12-08T22:59:13.212041+00:00"
+        }
+      ]
+    },
+    "CVE-2026-50522": {
+      "cert_eu": [
+        {
+          "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
+          "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
+          "checked_at": "2026-12-08T22:59:13.212041+00:00"
+        }
+      ]
+    },
+    "CVE-2026-56164": {
+      "cert_eu": [
+        {
+          "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
+          "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
+          "checked_at": "2026-12-08T22:59:13.212041+00:00"
         }
       ]
     },
@@ -309,7 +75,7 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-005/",
           "title": "2026-005: High Vulnerability in the Linux Kernel (\"Copy Fail\")\n                            \n                            Thursday, April 30, 2026 11:25:30 AM CEST\n                            On 29 April 2026, a high local privilege escalation vulnerability in the Linux kernel, tracked as CVE-2026-314",
-          "checked_at": "2026-12-08T09:47:11.809692+00:00"
+          "checked_at": "2026-12-08T22:59:13.212041+00:00"
         }
       ]
     },
@@ -318,9 +84,79 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-002/",
           "title": "2026-002: Multiple Vulnerabilities in Cisco Products\n                            \n                            Thursday, February 26, 2026 07:38:52 PM CET\n                            On 25 February 2026, Cisco released security advisories addressing multiple high and critical severity vulnerabilities",
-          "checked_at": "2026-12-08T09:47:11.809692+00:00"
+          "checked_at": "2026-12-08T22:59:13.212041+00:00"
         }
       ]
+    },
+    "CVE-2021-44228": {
+      "github": {
+        "url": "https://github.com/advisories/GHSA-jfh8-c2jp-5v3q",
+        "updated_at": "2025-10-22T19:13:26Z",
+        "packages": [
+          {
+            "ecosystem": "maven",
+            "name": "org.apache.logging.log4j:log4j-core",
+            "affected": ">= 2.13.0, < 2.15.0",
+            "fixed": "2.15.0"
+          },
+          {
+            "ecosystem": "maven",
+            "name": "org.apache.logging.log4j:log4j-core",
+            "affected": ">= 2.4, < 2.12.2",
+            "fixed": "2.12.2"
+          },
+          {
+            "ecosystem": "maven",
+            "name": "com.guicedee.services:log4j-core",
+            "affected": "<= 1.2.1.2-jre17",
+            "fixed": null
+          },
+          {
+            "ecosystem": "maven",
+            "name": "org.xbib.elasticsearch:log4j",
+            "affected": "= 6.3.2.1",
+            "fixed": null
+          },
+          {
+            "ecosystem": "maven",
+            "name": "uk.co.nichesolutions.logging.log4j:log4j-core",
+            "affected": "= 2.6.3-CUSTOM",
+            "fixed": null
+          },
+          {
+            "ecosystem": "maven",
+            "name": "org.apache.logging.log4j:log4j-core",
+            "affected": ">= 2.0-beta9, < 2.3.1",
+            "fixed": "2.3.1"
+          },
+          {
+            "ecosystem": "maven",
+            "name": "org.ops4j.pax.logging:pax-logging-log4j2",
+            "affected": ">= 1.8.0, < 1.9.2",
+            "fixed": "1.9.2"
+          },
+          {
+            "ecosystem": "maven",
+            "name": "org.ops4j.pax.logging:pax-logging-log4j2",
+            "affected": ">= 1.10.0, < 1.10.8",
+            "fixed": "1.10.8"
+          },
+          {
+            "ecosystem": "maven",
+            "name": "org.ops4j.pax.logging:pax-logging-log4j2",
+            "affected": ">= 1.11.0, < 1.11.10",
+            "fixed": "1.11.10"
+          },
+          {
+            "ecosystem": "maven",
+            "name": "org.ops4j.pax.logging:pax-logging-log4j2",
+            "affected": ">= 2.0.0, < 2.0.11",
+            "fixed": "2.0.11"
+          }
+        ],
+        "checked_at": "2026-12-08T22:59:13.212041+00:00",
+        "matching_advisories": 1
+      }
     },
     "CVE-2006-1547": {
       "github": {
@@ -338,19 +174,20 @@
         "matching_advisories": 1
       }
     },
-    "CVE-2026-88992": {
+    "CVE-2023-0669": {
       "github": {
-        "url": "https://github.com/advisories/GHSA-c7hh-3mcg-3rjx",
-        "updated_at": "2026-12-03T22:05:49Z",
+        "url": "https://github.com/advisories/GHSA-6pm2-j2v8-h3cj",
+        "updated_at": "2025-07-30T11:45:25Z",
         "packages": [
           {
-            "ecosystem": "composer",
-            "name": "silverstripe/userforms",
-            "affected": "< 7.1.4",
-            "fixed": "7.1.4"
+            "ecosystem": "rubygems",
+            "name": "metasploit-framework",
+            "affected": "<= 6.0.33",
+            "fixed": null
           }
         ],
-        "checked_at": "2026-12-07T21:19:36.763711+00:00"
+        "checked_at": "2026-12-08T22:59:13.212041+00:00",
+        "matching_advisories": 1
       }
     }
   },
@@ -359,8 +196,8 @@
       "status": "ok",
       "scope": "latest 100 reviewed advisories",
       "targeted": {
-        "eligible": 1976,
-        "due": 1952,
+        "eligible": 3523,
+        "due": 3487,
         "requests": 12,
         "error": null
       }

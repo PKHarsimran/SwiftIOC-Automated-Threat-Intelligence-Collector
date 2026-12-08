@@ -1,23 +1,23 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-08T09:33:57Z_
+_Generated 2026-12-08T22:58:57Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-08T09:33:57Z |
+| Generated | 2026-12-08T22:58:57Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 5028 |
+| Duplicates removed | 4442 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 871 |
+| Multi-group overlaps | 874 |
 | Score (min / avg / max) | 55 / 79.0 / 96 |
-| High-score indicators (≥80) | 9073 |
-| 2+ reporting groups | 871 |
+| High-score indicators (≥80) | 9071 |
+| 2+ reporting groups | 874 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-08T09:33:32Z |
+| Newest first_seen | 2026-12-08T22:58:26Z |
 
 ## Top indicators by score
 
@@ -38,26 +38,26 @@ _Generated 2026-12-08T09:33:57Z_
 
 | Source | Indicators |
 | --- | ---: |
-| urlhaus_recent_urls | 57891 |
+| urlhaus_recent_urls | 45996 |
 | ci_army_list | 15000 |
-| threatfox_export_json | 6531 |
-| blocklist_de_ssh | 5141 |
+| threatfox_export_json | 5958 |
+| nist_nvd_recent | 5250 |
+| blocklist_de_ssh | 5161 |
 | ipsum_level5 | 2947 |
-| greensnow_blocklist | 2402 |
-| nist_nvd_recent | 2118 |
-| malwarebazaar_recent | 1851 |
+| malwarebazaar_recent | 2258 |
+| greensnow_blocklist | 1827 |
 | cisa_kev | 1815 |
-| spamhaus_drop | 1759 |
+| spamhaus_drop | 1757 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| url | 4721 |
-| cve | 1988 |
-| ipv4_cidr | 1674 |
-| ipv4 | 878 |
-| sha256 | 232 |
+| url | 4528 |
+| cve | 3512 |
+| ipv4 | 840 |
+| sha256 | 436 |
+| ipv4_cidr | 177 |
 | domain | 120 |
 | md5 | 120 |
 | sha1 | 120 |
@@ -68,16 +68,16 @@ _Generated 2026-12-08T09:33:57Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 4733 |
-| malware_download | 4560 |
-| js | 4400 |
-| github | 4398 |
-| DEVPOPPER | 4392 |
-| TxDataHiding | 3572 |
-| cve | 1988 |
+| malware | 4565 |
+| malware_download | 4388 |
+| github | 4291 |
+| js | 4285 |
+| DEVPOPPER | 4284 |
+| cve | 3512 |
+| TxDataHiding | 3413 |
+| nvd | 2164 |
 | exploited-in-the-wild | 1815 |
-| drop | 1637 |
-| spamhaus | 1637 |
+| high | 1171 |
 
 ## Multi-group reporting overlaps
 
