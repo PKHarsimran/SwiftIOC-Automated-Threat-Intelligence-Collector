@@ -26,7 +26,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          ref: main
+          persist-credentials: false
 
       - name: Check recent changelog totals
         id: zero_check
