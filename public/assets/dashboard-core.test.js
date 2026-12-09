@@ -631,7 +631,7 @@ test('vulnerability aggregation ranks structured vendors and products determinis
 test('page references current asset cache keys', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
   for (const [asset, version] of Object.entries({ 'styles.css': 69, 'today.css': 53, 'intel-brief.js': 10, 'activity-core.js': 1,
-    'dashboard.js': 88, 'cve-drawer.css': 2, 'evidence-paths.css': 1, 'dashboard-core.js': 68, 'group-intel.js': 51, 'group-intel-core.js': 65,
+    'dashboard.js': 89, 'cve-drawer.css': 2, 'evidence-paths.css': 1, 'dashboard-core.js': 69, 'group-intel.js': 51, 'group-intel-core.js': 65,
     'snapshot-loader.js': 3, 'archive-search.js': 3 })) {
     assert.ok(html.includes(`assets/${asset}?v=${version}`));
   }
@@ -814,4 +814,17 @@ test('guidance links come from CISA notes and do not assume a patch exists', () 
     { url: 'https://www.cisa.gov/advice', host: 'www.cisa.gov' },
   ]);
   assert.deepEqual(core.vulnerabilityGuidanceLinks({}), []);
+});
+
+test('guidance highlights a verified vendor domain and safely falls back', () => {
+  const item = { reports: { cisa_kev: { vendor: 'Microsoft', notes: 'https://www.cisa.gov/info https://msrc.microsoft.com/update-guide/CVE-123 https://msrc.microsoft.com.evil.example/trick' } } };
+  const choice = core.vulnerabilityGuidanceChoice(item);
+  assert.equal(choice.primary.host, 'msrc.microsoft.com');
+  assert.equal(choice.vendor, true);
+  assert.equal(choice.others.length, 2);
+  item.reports.cisa_kev.notes = 'https://msrc.microsoft.com.evil.example/trick https://www.cisa.gov/info';
+  const fallback = core.vulnerabilityGuidanceChoice(item);
+  assert.equal(fallback.vendor, false);
+  assert.equal(fallback.primary.host, 'msrc.microsoft.com.evil.example');
+  assert.equal(core.vulnerabilityGuidanceChoice({}).primary, null);
 });

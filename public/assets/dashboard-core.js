@@ -755,6 +755,26 @@
     return [...links.values()];
   };
 
+  // Only call a link a vendor page when the CISA vendor and hostname both
+  // match a known publisher. Other links remain clearly labeled as CISA-listed.
+  const vulnerabilityGuidanceChoice = (item) => {
+    const links = vulnerabilityGuidanceLinks(item);
+    const vendor = lower(item?.reports?.cisa_kev?.vendor).trim();
+    const hosts = {
+      microsoft: ['msrc.microsoft.com'],
+      cisco: ['sec.cloudapps.cisco.com', 'tools.cisco.com', 'cisco.com'],
+      fortinet: ['fortiguard.com'],
+      'palo alto networks': ['security.paloaltonetworks.com'],
+      adobe: ['helpx.adobe.com'],
+      apple: ['support.apple.com'],
+      vmware: ['support.broadcom.com'],
+    }[vendor] || [];
+    const isVendor = (link) => hosts.some((host) => link.host === host || link.host.endsWith(`.${host}`));
+    const selected = links.find(isVendor) || links[0] || null;
+    return { primary: selected, vendor: !!selected && isVendor(selected),
+      others: links.filter((link) => link !== selected) };
+  };
+
   const vulnerabilityPriority = (item, group = null, now = Date.now() / 1000) => {
     const facts = vulnerabilityFacts(item, now);
     const severity = lower(item.reports?.nvd?.severity);
@@ -871,6 +891,7 @@
     vulnerabilityFacts,
     vulnerabilityPriority,
     vulnerabilityGuidanceLinks,
+    vulnerabilityGuidanceChoice,
     vulnerabilityTimeline,
     vulnerabilityAggregation,
     normaliseVulnerabilityView,

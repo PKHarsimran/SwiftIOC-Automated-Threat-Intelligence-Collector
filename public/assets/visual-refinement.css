@@ -79,3 +79,11 @@
   .vulnerability-card > .vulnerability-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vulnerability-card > .vulnerability-priority { align-items: flex-start; }
 }
+
+.vulnerability-drawer-body .vulnerability-guidance-intro { margin-top: .1rem; margin-bottom: .7rem; }
+.vulnerability-drawer-body a.vulnerability-guidance-primary { display: inline-flex; align-items: center; min-height: 2.65rem; padding: .55rem .8rem; border: 1px solid #80d9c8; border-radius: .6rem; background: #a2ead7; color: #102e35; font-size: .8rem; font-weight: 750; text-decoration: none; }
+.vulnerability-drawer-body a.vulnerability-guidance-primary:hover { background: #c0f5e5; }
+.vulnerability-drawer-body .vulnerability-guidance-source { margin-top: .45rem; color: #bbd4d6; font-size: .73rem; }
+.vulnerability-drawer-body details.vulnerability-guidance-more { margin-top: .45rem; background: #15313c; }
+.vulnerability-drawer-body .vulnerability-guidance-more > summary { min-height: 2.4rem; font-size: .78rem; }
+.vulnerability-drawer-body .vulnerability-guidance-availability { padding: .55rem .65rem; border-left: 2px solid #dfc18d; border-radius: .25rem; background: #273f42; font-size: .78rem; }

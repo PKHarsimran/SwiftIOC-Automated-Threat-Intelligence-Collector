@@ -3357,23 +3357,40 @@
       addText(evidenceColumn, 'h4', 'Evidence & guidance', 'drawer-evidence-heading');
       const action = document.createElement('details');
       action.className = 'drawer-action-card'; action.dataset.vulnerabilityGuidance = '';
-      addText(action, 'summary', 'Recommended action & guidance');
-      if (kev?.required_action) addText(action, 'p', kev.required_action);
-      else addText(action, 'p', 'No specific action is supplied in this collection. Check the official record and the product provider for current guidance.');
-      if (kev?.notes) addText(action, 'p', kev.notes, 'vulnerability-guidance-notes');
-      const guidanceLinks = dashboardCore.vulnerabilityGuidanceLinks(item);
-      if (guidanceLinks.length) {
-        addText(action, 'p', 'Links included in CISA’s notes. Check the provider page for affected versions and available fixes.');
+      addText(action, 'summary', 'Updates & recommended action');
+      const choice = dashboardCore.vulnerabilityGuidanceChoice(item);
+      const nextStep = addText(action, 'p', 'Check affected versions and follow the provider’s instructions. A fix may not be available yet.', 'vulnerability-guidance-intro');
+      nextStep.setAttribute('role', 'note');
+      // Show the provider's own availability wording without inferring that a fix exists.
+      const availability = typeof kev?.notes === 'string' ? kev.notes.split(/(?<=[.!?])\s+/)
+        .find((sentence) => sentence.length <= 220 && !sentence.includes('http') && /\b(?:update|patch|fix)\b/i.test(sentence)
+          && /\b(?:available|availability)\b/i.test(sentence)) : null;
+      if (availability) addText(action, 'p', `CISA note: ${availability}`, 'vulnerability-guidance-availability');
+      if (choice.primary) {
+        const link = addText(action, 'a', choice.vendor ? 'Open vendor update guidance ↗' : 'Open CISA-listed guidance ↗', 'vulnerability-guidance-primary');
+        link.href = choice.primary.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        addText(action, 'p', `Source: ${choice.primary.host} · Listed by CISA`, 'vulnerability-guidance-source');
+      } else {
+        addText(action, 'p', 'No direct guidance link is listed here. Check the official CVE record and the product provider.', 'vulnerability-guidance-source');
+        const official = safeHttpUrl(item.reports?.nvd?.reference || item.reference);
+        if (official) { const link = addText(action, 'a', 'Open official CVE record ↗', 'vulnerability-guidance-primary'); link.href = official; link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+      }
+      if (choice.others.length) {
+        const more = document.createElement('details'); more.className = 'vulnerability-guidance-more';
+        addText(more, 'summary', `More source links (${choice.others.length})`);
         const list = document.createElement('ul'); list.className = 'vulnerability-guidance-links';
-        guidanceLinks.forEach(({ url, host }) => {
-          const li = document.createElement('li'); const link = addText(li, 'a', `Guidance: ${host} ↗`);
+        choice.others.forEach(({ url, host }) => {
+          const li = document.createElement('li'); const link = addText(li, 'a', `${host} ↗`);
           link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; list.appendChild(li);
         });
-        action.appendChild(list);
-      } else {
-        addText(action, 'p', 'No direct guidance link was supplied in CISA’s notes. A patch may not be available; check the official record.');
-        const official = safeHttpUrl(item.reports?.nvd?.reference || item.reference);
-        if (official) { const link = addText(action, 'a', 'Open the official CVE record ↗'); link.href = official; link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+        more.appendChild(list); action.appendChild(more);
+      }
+      if (kev?.required_action || kev?.notes) {
+        const original = document.createElement('details'); original.className = 'vulnerability-guidance-more';
+        addText(original, 'summary', 'Read CISA’s full guidance');
+        if (kev.required_action) addText(original, 'p', kev.required_action);
+        if (kev.notes) addText(original, 'p', kev.notes, 'vulnerability-guidance-notes');
+        action.appendChild(original);
       }
       evidenceColumn.appendChild(action);
       window.SwiftIOCObservableEvidence?.cveChanges(evidenceColumn, item.cve_id, false);
