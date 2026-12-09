@@ -3968,6 +3968,8 @@
     const exportGraph = qs('[data-campaign-export]', root);
     const shortcuts = qs('[data-campaign-shortcuts]', root);
     const shortcutList = qs('[data-campaign-shortcut-list]', root);
+    const findings = qs('[data-campaign-findings]', root);
+    const findingsList = qs('[data-campaign-findings-list]', root);
     const viewStatus = qs('[data-campaign-view-status]', root);
     const empty = qs('[data-campaign-empty]', root);
     const title = qs('[data-campaign-title]', root);
@@ -3997,6 +3999,7 @@
     let graph = null;
     let selected = null;
     let hovered = null;
+    let highlightedPair = null;
     let focusMode = false;
     let rotation = 0;
     let baseView = { width: 1000, height: 760 };
@@ -4075,6 +4078,20 @@
         focusButton.setAttribute('aria-pressed', String(Boolean(neighborhood)));
         focusButton.textContent = neighborhood ? 'Show all links' : 'Focus links';
       }
+      if (highlightedPair && !hovered) {
+        const ids = new Set([highlightedPair.left, highlightedPair.right, ...highlightedPair.pivots]);
+        qsa('[data-graph-node]', svg).forEach((element) => {
+          const inPath = ids.has(element.dataset.graphNode);
+          element.classList.toggle('is-connected', inPath);
+          element.classList.toggle('is-dimmed', !inPath);
+        });
+        qsa('[data-graph-edge]', svg).forEach((element) => {
+          const inPath = highlightedPair.pivots.includes(element.dataset.source) &&
+            (element.dataset.target === highlightedPair.left || element.dataset.target === highlightedPair.right);
+          element.classList.toggle('is-connected', inPath);
+          element.classList.toggle('is-dimmed', !inPath);
+        });
+      }
       const shown = graph.nodes.filter((node) => node.kind === 'indicator' && (!neighborhood || neighborhood.nodes.has(node.id)));
       setText(high, formatNumber(shown.filter((node) => node.score >= 80).length));
       setText(corroborated, formatNumber(shown.filter((node) => node.sourceCount >= 2).length));
@@ -4083,7 +4100,8 @@
       const status = neighborhood
         ? `Focused on ${selected.label}: ${shown.length} of ${graph.stats.indicators} indicators and ${neighborhood.edges.size} of ${graph.edges.length} links shown. Other links are hidden, not removed from the data.`
         : `${graph.stats.indicators} indicators and ${graph.edges.length} links shown. ${selected ? `Use Focus links to isolate ${selected.label}'s direct connections.` : 'Select a node to focus its direct connections.'}`;
-      if (viewStatus?.textContent !== status) setText(viewStatus, status);
+      const message = highlightedPair && !hovered ? 'Highlighted: two reports and their shared sources or tags in this displayed sample.' : status;
+      if (viewStatus?.textContent !== message) setText(viewStatus, message);
     };
 
     const centerNeighborhood = () => {
@@ -4101,6 +4119,7 @@
     };
 
     const selectNode = (node) => {
+      highlightedPair = null;
       selected = node;
       if (reset) reset.disabled = false;
       if (exportGraph) exportGraph.textContent = 'Export selected relationships';
@@ -4225,6 +4244,7 @@
       svg.appendChild(defs);
       selected = null;
       hovered = null;
+      highlightedPair = null;
       root.dataset.campaignView = style?.value === 'lanes' ? 'lanes' : 'orbit';
       if (remix) remix.textContent = root.dataset.campaignView === 'orbit' ? 'Rotate map' : 'Reverse rows';
       const nextSelected = graph.nodes.find((node) => node.id === selectedId) || null;
@@ -4254,6 +4274,27 @@
           return button;
         }));
         shortcuts.hidden = !leading.length;
+      }
+      if (findings && findingsList && dashboardCore.interestingGraphConnections) {
+        const results = dashboardCore.interestingGraphConnections(graph);
+        const byId = new Map(graph.nodes.map((node) => [node.id, node]));
+        findingsList.replaceChildren(...results.map((pair) => {
+          const card = document.createElement('article'); card.className = 'campaign-finding';
+          const names = document.createElement('strong');
+          names.textContent = `${byId.get(pair.left).label} ↔ ${byId.get(pair.right).label}`;
+          const reason = document.createElement('p');
+          reason.textContent = `Shared: ${pair.pivots.map((id) => {
+            const pivot = byId.get(id);
+            return `${pivot.label} (${pivot.pivotKind === 'tag' ? 'tag' : pivot.role === 'aggregate' ? 'aggregate feed' : 'source'})`;
+          }).join(' · ')}`;
+          const action = document.createElement('button'); action.type = 'button'; action.textContent = 'Highlight connection';
+          action.addEventListener('click', () => {
+            focusMode = false; selectNode(byId.get(pair.left)); highlightedPair = pair; if (exportGraph) exportGraph.textContent = 'Export highlighted connection'; paintHighlight();
+            svg.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+          });
+          card.append(names, reason, action); return card;
+        }));
+        findings.hidden = !results.length;
       }
       updateSearch();
       setText(high, formatNumber(graph.stats.highScore));
@@ -4464,6 +4505,8 @@
     });
     focusButton?.addEventListener('click', () => {
       if (!selected) return;
+      highlightedPair = null;
+      if (exportGraph) exportGraph.textContent = 'Export selected relationships';
       focusMode = !focusMode;
       hovered = null;
       paintHighlight();
@@ -4472,13 +4515,14 @@
     });
     exportGraph?.addEventListener('click', () => {
       if (!graph?.edges.length) return;
-      const edges = selected ? graph.edges.filter((edge) => edge.source === selected.id || edge.target === selected.id) : graph.edges;
+      const edges = highlightedPair ? graph.edges.filter((edge) => highlightedPair.pivots.includes(edge.source) && [highlightedPair.left, highlightedPair.right].includes(edge.target))
+        : selected ? graph.edges.filter((edge) => edge.source === selected.id || edge.target === selected.id) : graph.edges;
       const ids = new Set(edges.flatMap((edge) => [edge.source, edge.target]));
       const nodes = graph.nodes.filter((node) => ids.has(node.id));
       downloadDetection(JSON.stringify({
         schema_version: 1,
         exported_at: new Date().toISOString(),
-        scope: selected ? 'selected-neighborhood' : 'displayed-graph',
+        scope: highlightedPair ? 'highlighted-connection' : selected ? 'selected-neighborhood' : 'displayed-graph',
         selected_node: selected?.id || null,
         mode: graph.mode,
         sample_indicator_count: entries.filter((row) => normaliseLower(row.type) !== 'cve').length,

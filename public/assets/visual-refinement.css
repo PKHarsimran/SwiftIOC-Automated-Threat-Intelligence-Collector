@@ -41,3 +41,14 @@
   #today .latest-report-row { padding: .7rem; }
   .tool-disclosure > summary small { line-height: 1.35; }
 }
+
+/* Explainable connection leads in the relationship map. */
+.campaign-findings { padding: .85rem 1rem; border-bottom: 1px solid var(--border-soft); background: var(--card-bg-soft); }
+.campaign-findings-heading h3 { margin: 0; font-size: .95rem; }
+.campaign-findings-heading p { color: var(--text-muted); font-size: .78rem; line-height: 1.45; margin: .25rem 0 .65rem; }
+.campaign-findings-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .5rem; }
+.campaign-finding { min-width: 0; display: grid; align-content: start; gap: .35rem; padding: .7rem; border: 1px solid var(--border-soft); border-radius: .7rem; background: var(--card-bg-strong); }
+.campaign-finding strong { font-size: .78rem; line-height: 1.4; overflow-wrap: anywhere; }
+.campaign-finding p { margin: 0; color: var(--text-muted); font-size: .75rem; line-height: 1.4; overflow-wrap: anywhere; }
+.campaign-finding button { justify-self: start; min-height: 2.3rem; padding: .3rem .55rem; border: 1px solid var(--border-control); border-radius: .5rem; color: var(--text-primary); background: var(--card-bg-soft); cursor: pointer; font: inherit; font-size: .75rem; }
+.campaign-finding button:is(:hover, :focus-visible) { border-color: var(--accent); outline-offset: 2px; }

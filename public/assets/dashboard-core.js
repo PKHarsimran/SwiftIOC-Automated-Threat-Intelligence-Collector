@@ -370,6 +370,39 @@
     };
   };
 
+  // Rank only paths present in the displayed graph. Rarer shared pivots get
+  // more attention; this is a browsing aid, not a probability or attribution.
+  const interestingGraphConnections = (graph, limit = 3) => {
+    const nodes = new Map((graph?.nodes || []).map((node) => [node.id, node]));
+    const neighbors = new Map();
+    for (const edge of graph?.edges || []) {
+      if (nodes.get(edge.source)?.kind !== 'pivot' || nodes.get(edge.target)?.kind !== 'indicator') continue;
+      if (!neighbors.has(edge.source)) neighbors.set(edge.source, new Set());
+      neighbors.get(edge.source).add(edge.target);
+    }
+    const pairs = new Map();
+    for (const [pivotId, values] of neighbors) {
+      const ids = [...values].sort();
+      for (let i = 0; i < ids.length; i += 1) for (let j = i + 1; j < ids.length; j += 1) {
+        const key = JSON.stringify([ids[i], ids[j]]);
+        if (!pairs.has(key)) pairs.set(key, { left: ids[i], right: ids[j], pivots: [], rank: 0 });
+        const pair = pairs.get(key);
+        pair.pivots.push(pivotId);
+        pair.rank += 1 / Math.max(ids.length - 1, 1);
+      }
+    }
+    const ordered = [...pairs.values()].sort((a, b) => b.pivots.length - a.pivots.length || b.rank - a.rank
+      || a.left.localeCompare(b.left) || a.right.localeCompare(b.right));
+    const used = new Set(), result = [];
+    const max = Math.max(0, Math.min(Number.isFinite(limit) ? Math.floor(limit) : 3, 10));
+    for (const pair of ordered) {
+      if (used.has(pair.left) || used.has(pair.right)) continue;
+      if (result.length >= max) break;
+      pair.pivots.sort(); result.push(pair); used.add(pair.left); used.add(pair.right);
+    }
+    return result;
+  };
+
   // Layout is presentation only: it never adds or removes evidence edges.
   // The orbit groups IOCs by their first displayed pivot, then spaces them
   // evenly so the bounded graph remains readable without a force simulation.
@@ -824,6 +857,7 @@
     normaliseVulnerabilityView,
     compareRows,
     buildCampaignGraph,
+    interestingGraphConnections,
     layoutCampaignGraph,
     campaignGraphNeighborhood,
     graphNodeMatches,

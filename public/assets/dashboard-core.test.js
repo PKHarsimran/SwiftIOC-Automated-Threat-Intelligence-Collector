@@ -631,7 +631,7 @@ test('vulnerability aggregation ranks structured vendors and products determinis
 test('page references current asset cache keys', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
   for (const [asset, version] of Object.entries({ 'styles.css': 69, 'today.css': 53, 'intel-brief.js': 10, 'activity-core.js': 1,
-    'dashboard.js': 85, 'cve-drawer.css': 2, 'evidence-paths.css': 1, 'dashboard-core.js': 66, 'group-intel.js': 51, 'group-intel-core.js': 65,
+    'dashboard.js': 86, 'cve-drawer.css': 2, 'evidence-paths.css': 1, 'dashboard-core.js': 67, 'group-intel.js': 51, 'group-intel-core.js': 65,
     'snapshot-loader.js': 3, 'archive-search.js': 3 })) {
     assert.ok(html.includes(`assets/${asset}?v=${version}`));
   }
@@ -785,4 +785,24 @@ test('complete CVE searches match identity rather than prefixes or incidental me
   assert.deepEqual(core.filterVulnerabilities(items, ' cve-2026-1234 ').map(x => x.cve_id), ['CVE-2026-1234']);
   assert.equal(core.filterVulnerabilities(items, 'Related to').length, 1);
   assert.equal(core.filterVulnerabilities(items, 'CVE-2026-12').length, 3);
+});
+
+test('connection leads are deterministic, bounded, and use only displayed shared pivots', () => {
+  const graph = { nodes: [
+    { id: 'p1', kind: 'pivot' }, { id: 'p2', kind: 'pivot' },
+    ...['a', 'b', 'c', 'd'].map((id) => ({ id, kind: 'indicator' })),
+  ], edges: [
+    { source: 'p1', target: 'a' }, { source: 'p1', target: 'b' },
+    { source: 'p2', target: 'a' }, { source: 'p2', target: 'b' },
+    { source: 'p1', target: 'c' }, { source: 'p1', target: 'd' },
+    { source: 'missing', target: 'a' },
+  ] };
+  const leads = core.interestingGraphConnections(graph);
+  assert.deepEqual(leads.map(({ left, right, pivots }) => ({ left, right, pivots })), [
+    { left: 'a', right: 'b', pivots: ['p1', 'p2'] },
+    { left: 'c', right: 'd', pivots: ['p1'] },
+  ]);
+  assert.deepEqual(core.interestingGraphConnections({ ...graph, edges: graph.edges.slice().reverse() }), leads);
+  assert.equal(core.interestingGraphConnections(graph, 0).length, 0);
+  assert.deepEqual(core.interestingGraphConnections({ nodes: [], edges: [] }), []);
 });
