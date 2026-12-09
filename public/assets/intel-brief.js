@@ -95,16 +95,16 @@
     metadata(body, `Context snapshot: ${timestamp(data.generated_at)}. Counts describe the bounded sample of published reports.`);
     const details = document.createElement('details'); details.className = 'intel-activity'; details.id = 'reporting-sample';
     const summary = add(details, 'summary', 'Explore the reporting sample');
-    const intro = add(details, 'p', `${sample.total} sampled victim reports from ransomware.live${sample.firstDay ? ` · ${sample.firstDay} to ${sample.lastDay}` : ''}. Independent breakdowns of this sample; changing a view does not filter the other charts.`, 'intel-activity-note');
+    const intro = add(details, 'p', `${sample.total.toLocaleString()} reports in this ransomware.live sample${sample.firstDay ? ` · ${sample.firstDay} to ${sample.lastDay}` : ''}`, 'intel-activity-note intel-activity-intro');
     intro.id = 'activity-sample-note';
     const grid = add(details, 'div', '', 'intel-activity-grid');
     const categoryPanel = add(grid, 'section', '', 'intel-activity-panel');
-    const categoryHeading = add(categoryPanel, 'h3', 'Where reports are classified');
+    const categoryHeading = add(categoryPanel, 'h3', 'Explore by category');
     categoryHeading.id = 'activity-category-heading'; categoryPanel.setAttribute('aria-labelledby', categoryHeading.id);
     const controls = add(categoryPanel, 'div', '', 'intel-activity-controls');
-    const label = add(controls, 'label', 'Breakdown'); label.htmlFor = 'activity-breakdown';
+    const label = add(controls, 'label', 'View'); label.htmlFor = 'activity-breakdown';
     const select = add(controls, 'select', ''); select.id = 'activity-breakdown'; select.setAttribute('aria-describedby', intro.id);
-    for (const [value, text] of [['sectors', 'Sectors'], ['countries', 'Countries'], ['groups', 'groups in the published data']]) {
+    for (const [value, text] of [['sectors', 'Sectors'], ['countries', 'Countries'], ['groups', 'Reported groups']]) {
       const option = add(select, 'option', text); option.value = value;
     }
     const status = add(categoryPanel, 'p', '', 'intel-activity-note'); status.setAttribute('role', 'status');
@@ -117,7 +117,7 @@
       const rows = sample.breakdowns[select.value]; const visible = expanded ? rows : rows.slice(0, 8);
       chart.replaceChildren();
       const shown = visible.reduce((sum, row) => sum + row.count, 0);
-      status.textContent = rows.length ? `${visible.length} of ${rows.length} published categories · ${shown} of ${sample.total} sampled reports shown. Remaining reports may be unclassified or outside the displayed categories.` : 'No usable breakdown is published for this sample.';
+      status.textContent = rows.length ? `${visible.length} of ${rows.length} categories · ${shown} of ${sample.total} reports shown` : 'No usable breakdown is published for this sample.';
       for (const row of visible) {
         const li = add(chart, 'li', ''); const heading = add(li, 'div', '', 'intel-activity-bar-label');
         let name = row.name;
@@ -131,7 +131,7 @@
         const track = add(li, 'div', '', 'intel-activity-track'); track.setAttribute('aria-hidden', 'true');
         const bar = add(track, 'span', ''); bar.style.width = `${sample.total ? row.count / sample.total * 100 : 0}%`;
       }
-      more.hidden = rows.length <= 8; more.textContent = expanded ? 'Show fewer categories' : `Show all ${rows.length} published categories`;
+      more.hidden = rows.length <= 8; more.textContent = expanded ? 'Show fewer categories' : `Show all ${rows.length} categories`;
       more.setAttribute('aria-expanded', String(expanded));
     };
     select.addEventListener('change', () => { expanded = false; renderCategories(); });
@@ -139,22 +139,26 @@
     refreshActivityLinks = renderCategories; renderCategories();
     const dailyPanel = add(grid, 'section', '', 'intel-activity-panel');
     const dailyHeading = add(dailyPanel, 'h3', 'Reports by date'); dailyHeading.id = 'activity-daily-heading'; dailyPanel.setAttribute('aria-labelledby', dailyHeading.id);
-    add(dailyPanel, 'p', 'Dates are from the sampled reports. The latest day may be incomplete; this bounded sample cannot establish whether attacks are rising or falling.', 'intel-activity-note');
+    add(dailyPanel, 'p', 'Report dates in this sample. The latest day may be incomplete.', 'intel-activity-note');
     const days = sample.days.slice(-31);
     if (days.length) {
       const dailyList = add(dailyPanel, 'ol', '', 'intel-activity-bars intel-activity-days');
       const peak = Math.max(1, ...days.map((row) => row.count));
+      const liPeak = (row) => { row.classList.add('is-peak'); };
       for (const day of days) {
         const row = add(dailyList, 'li', ''); const heading = add(row, 'div', '', 'intel-activity-bar-label');
         const date = add(heading, 'time', new Date(`${day.date}T12:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })); date.dateTime = day.date;
         add(heading, 'span', `${day.count} reports`, 'intel-activity-value');
+        if (day.count === peak) liPeak(row);
         const track = add(row, 'div', '', 'intel-activity-track'); track.setAttribute('aria-hidden', 'true');
         add(track, 'span', '').style.width = `${day.count / peak * 100}%`;
       }
-      add(dailyPanel, 'p', `Showing ${days.length} published dates${sample.days.length > 31 ? ' (latest 31)' : ''}. Missing dates are not assumed to have zero reports. Bar length is relative to the largest displayed day.`, 'intel-activity-note');
+      add(dailyPanel, 'p', `Showing ${days.length} published dates${sample.days.length > 31 ? ' (latest 31)' : ''}. Bars scale to the largest day; missing dates are not counted as zero.`, 'intel-activity-note');
     } else add(dailyPanel, 'p', 'Report dates unavailable in this sample.', 'intel-activity-note');
-    add(details, 'p', 'groups in the published data are not confirmed attribution. Group links open existing evidence where an exact group name is available. Sector and country counts describe this sample, not global exposure.', 'intel-activity-note');
-    link(details, 'Read the aggregate JSON', 'ransomware_context.json');
+    const about = add(details, 'details', '', 'intel-activity-about');
+    add(about, 'summary', 'About this sample');
+    add(about, 'p', 'These are independent views of a limited reporting sample, not a count of all attacks or global exposure. Some reports may not have a category. Changing the category does not filter the date chart. Group names are reported associations, not confirmed attribution.', 'intel-activity-note');
+    link(about, 'View source data ↗', 'ransomware_context.json');
     cards.get('activity').closest('article').after(details);
     const explore = add(body, 'button', 'Explore the reporting sample', 'intel-brief-action'); explore.type = 'button';
     explore.addEventListener('click', () => { details.open = true; summary.focus(); details.scrollIntoView({ behavior: 'instant', block: 'nearest' }); });

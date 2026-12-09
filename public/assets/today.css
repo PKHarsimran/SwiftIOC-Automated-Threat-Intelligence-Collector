@@ -45,3 +45,30 @@
 @media (max-width: 700px) { .intel-activity-grid { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } .intel-activity { padding: 1rem; } }
 @media (max-width: 900px) { .today-cards { grid-template-columns: minmax(0, 1fr); } .today-heading { align-items: start; flex-direction: column; } }
 @media (max-width: 480px) { .today-desk { padding: 1rem; margin: .8rem 0 1.5rem; } }
+
+/* Reporting sample: two compact, clearly labeled chart panels. */
+.intel-activity { padding: 1rem; border-radius: .9rem; }
+.intel-activity > summary { display: flex; align-items: center; gap: .6rem; list-style: none; font-weight: 700; }
+.intel-activity > summary::-webkit-details-marker { display: none; }
+.intel-activity > summary::before { content: '+'; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; flex: 0 0 1.8rem; border-radius: .5rem; background: var(--card-bg-strong); color: var(--accent); }
+.intel-activity[open] > summary::before { content: '−'; }
+.intel-activity .intel-activity-intro { margin: .55rem 0 .9rem; color: var(--text-muted); font-size: .8rem; }
+.intel-activity-grid { gap: .7rem; margin: .7rem 0; align-items: start; }
+.intel-activity-panel { padding: 1rem; border: 1px solid var(--border-soft); border-radius: .8rem; background: var(--card-bg-strong); }
+.intel-activity .intel-activity-panel h3 { margin: 0 0 .65rem; font-size: .95rem; }
+.intel-activity .intel-activity-note { margin: .5rem 0; color: var(--text-muted); font-size: .78rem; line-height: 1.5; }
+.intel-activity-controls { justify-content: space-between; gap: .5rem; }
+.intel-activity-controls label { color: var(--text-muted); font-size: .8rem; font-weight: 650; }
+.intel-activity-controls select { width: min(15rem, 100%); border-radius: .55rem; font-size: .82rem; }
+.intel-activity-bars { gap: .75rem; margin: .85rem 0; }
+.intel-activity-bar-label { margin-bottom: .3rem; font-size: .82rem; line-height: 1.35; }
+.intel-activity-value { font-size: .78rem; font-weight: 650; }
+.intel-activity-track { height: .45rem; border-radius: 999px; }
+.intel-activity-track span { background: linear-gradient(90deg, #54bbae, #a6eadc); }
+.intel-activity-days .is-peak .intel-activity-value { color: var(--accent-soft); }
+.intel-activity .intel-activity-panel > button { font-size: .78rem; border-radius: .55rem; }
+.intel-activity-about { margin-top: .65rem; padding-top: .65rem; border-top: 1px solid var(--border-soft); }
+.intel-activity-about > summary { font-size: .8rem; color: var(--accent-soft); }
+.intel-activity-about a { display: inline-block; margin: .3rem 0; font-size: .78rem; }
+@media (prefers-reduced-motion: no-preference) { .intel-activity-track span { transition: width 240ms ease; } }
+@media (max-width: 700px) { .intel-activity-grid { grid-template-columns: minmax(0, 1fr); gap: .6rem; } .intel-activity-panel { padding: .85rem; } }
