@@ -30,3 +30,14 @@
   .group-metric { min-width: 0; }
   .group-table code { overflow-wrap: anywhere; }
 }
+
+/* A consistent, compact reading rhythm for the main desk. */
+#ioc-lookup, #today, #vulnerabilities, #group-intel, #discovery { scroll-margin-top: 1.5rem; }
+#today .latest-report-list { gap: .45rem; }
+#today .latest-report-row { padding: .7rem .85rem; }
+#today .today-intro, #group-intel .discovery-scope { max-width: 68ch; line-height: 1.5; }
+.tool-disclosure > summary { gap: .75rem; }
+@media (max-width: 650px) {
+  #today .latest-report-row { padding: .7rem; }
+  .tool-disclosure > summary small { line-height: 1.35; }
+}

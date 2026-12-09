@@ -8,7 +8,7 @@
     <meta name="description" content="Explore ransomware group associations with IOCs, CVEs and ATT&CK techniques. Trace shared reporting with the SwiftIOC evidence map." />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/styles.css?v=68" />
-    <link rel="stylesheet" href="assets/groups.css?v=71" />
+    <link rel="stylesheet" href="assets/groups.css?v=72" />
     <link rel="stylesheet" href="assets/accessible-theme.css?v=1" />
     <link rel="stylesheet" href="assets/mobile-experience.css?v=1" />
     <link rel="stylesheet" href="assets/visual-refinement.css?v=1" />
@@ -22,8 +22,8 @@
       </nav>
       <main id="group-content">
         <header class="group-page-heading">
-          <div><p class="eyebrow">Ransomware intelligence / ransomware.live</p><h1>Explore ransomware reports</h1><p>Choose a group, explore what has been reported, and check the source.</p></div>
-          <div class="group-hero-actions"><a class="button ghost" href="index.html">← Intelligence desk</a></div>
+          <div><p class="eyebrow">Ransomware reports · ransomware.live</p><h1>Explore ransomware reports</h1><p>Choose a group, explore what has been reported, and check the source.</p></div>
+          <div class="group-hero-actions"><a class="button ghost" href="index.html">← Back to home</a></div>
         </header>
         <div class="group-page-status" data-page-status role="status">Loading group evidence…</div>
         <button type="button" class="button ghost" data-page-retry hidden>Reload group evidence</button>
@@ -52,11 +52,11 @@
               <section class="group-surface"><h2 data-overview-title>Browse groups</h2>
                 <div data-group-directory>
                   <div class="group-directory-controls">
-                    <label class="group-directory-search">Filter group directory<input type="search" data-directory-search placeholder="Group, CVE, product or technique…" autocomplete="off" aria-describedby="directory-help" /></label>
-                    <label>Evidence available<select data-directory-kind><option value="">All groups</option><option value="cves">With reported CVEs</option><option value="kev" disabled>With CISA KEV CVEs</option><option value="iocs">With reported IOCs</option><option value="ttps">With techniques</option></select></label>
-                    <label>Order groups<select data-directory-sort><option value="name">Name A–Z</option><option value="cves">Most CVEs</option><option value="iocs">Most IOCs</option><option value="ttps">Most techniques</option></select></label>
+                    <label class="group-directory-search">Search groups<input type="search" data-directory-search placeholder="Name, security flaw, product or technique…" autocomplete="off" aria-describedby="directory-help" /></label>
+                    <label>Show groups<select data-directory-kind><option value="">All groups</option><option value="cves">With reported security flaws</option><option value="kev" disabled>With flaws on the CISA list</option><option value="iocs">With reported addresses or files</option><option value="ttps">With techniques</option></select></label>
+                    <label>Order groups<select data-directory-sort><option value="name">Name A–Z</option><option value="cves">Most security flaws</option><option value="iocs">Most addresses and files</option><option value="ttps">Most techniques</option></select></label>
                   </div>
-                  <p id="directory-help" class="group-small">Search published group associations. Record counts describe coverage, not a risk ranking.</p>
+                  <p id="directory-help" class="group-small">Search reported connections. Counts show available reports, not how dangerous a group is.</p>
                   <p class="group-small" data-directory-status role="status"></p>
                   <div class="group-directory-list" data-directory-rows></div>
                   <div class="group-pagination"><button type="button" class="button ghost" data-directory-prev aria-label="Previous groups">Previous</button><span data-directory-page role="status"></span><button type="button" class="button ghost" data-directory-next aria-label="Next groups">Next</button></div>
@@ -64,7 +64,7 @@
                 </div>
                 <div class="group-shortlist" data-overview-groups></div>
               </section>
-              <section class="group-surface"><h2>Reported vulnerabilities</h2><p class="group-small">CISA KEV evidence first, newest catalog additions at the top. Read provider details in the CVE view.</p><div class="group-shortlist" data-overview-cves></div></section>
+              <section class="group-surface"><h2>Reported security flaws</h2><p class="group-small">Flaws on the US CISA list appear first, with the newest additions at the top.</p><div class="group-shortlist" data-overview-cves></div></section>
             </div>
           </section>
           <section data-panel="changes" class="group-surface" aria-label="Evidence changes" hidden>
@@ -74,17 +74,17 @@
           </section>
           <section data-panel="records" aria-label="Reported evidence" hidden>
             <div class="group-record-toolbar">
-              <label>Search evidence<input type="search" data-record-search placeholder="Indicator or CVE…" autocomplete="off" /></label>
+              <label>Search reports<input type="search" data-record-search placeholder="Address, file or CVE ID…" autocomplete="off" /></label>
               <label data-coverage-label>Coverage<select data-record-coverage><option value="all">All evidence</option><option value="matched">In SwiftIOC</option><option value="new">Research candidates</option></select></label>
-              <label data-type-label hidden>IOC type<select data-record-type><option value="">All types</option></select></label>
+              <label data-type-label hidden>Type<select data-record-type><option value="">All types</option></select></label>
             </div>
             <p class="group-small" data-record-status role="status"></p>
             <div class="group-table-wrap"><table class="group-table"><caption class="sr-only">Reported associations from ransomware.live</caption><thead><tr><th scope="col">Evidence</th><th scope="col">Coverage</th><th scope="col">Reported groups</th><th scope="col">Details</th></tr></thead><tbody data-record-rows></tbody></table></div>
             <div class="group-pagination"><button type="button" class="button ghost" data-prev>Previous</button><span data-page-label role="status"></span><button type="button" class="button ghost" data-next>Next</button></div>
           </section>
           <section data-panel="graph" aria-labelledby="evidence-map-title" hidden>
-            <div class="group-map-heading"><div><p class="eyebrow">Bounded evidence network</p><h2 id="evidence-map-title">Trace a reported connection</h2><p class="group-small">Explore direct group-to-record links. Select an evidence node to inspect its source, or a group to pivot. Proximity and layout do not imply attribution or collaboration.</p></div><button type="button" class="button ghost" data-map-export>Export map data</button></div>
-            <div class="group-map-controls"><label>Map evidence<select data-map-kind><option value="cves">CVEs</option><option value="iocs">IOCs</option><option value="ttps">ATT&amp;CK techniques</option></select></label><label>Find evidence in this group<input type="search" data-map-search placeholder="CVE, IOC or technique…" autocomplete="off" /></label><label>Selected evidence<select data-map-evidence></select></label></div>
+            <div class="group-map-heading"><div><p class="eyebrow">Reported connections</p><h2 id="evidence-map-title">Trace a reported connection</h2><p class="group-small">Select an item to see its source, or select a group to explore its reports. A line shows a reported connection; it does not prove groups worked together.</p></div><button type="button" class="button ghost" data-map-export>Export map data</button></div>
+            <div class="group-map-controls"><label>Show on map<select data-map-kind><option value="cves">CVEs</option><option value="iocs">IOCs</option><option value="ttps">ATT&amp;CK techniques</option></select></label><label>Find an item<input type="search" data-map-search placeholder="CVE, IOC or technique…" autocomplete="off" /></label><label>Selected item<select data-map-evidence></select></label></div>
             <div class="group-map-results" data-map-results hidden></div>
             <div class="group-map-summary" data-map-summary aria-label="Map snapshot summary"></div>
             <p class="group-small" data-map-status role="status"></p>
@@ -99,7 +99,7 @@
             </div>
             <details class="group-map-relationships" data-map-relationships-wrap><summary>Read the displayed connections as a list</summary><div data-map-relationships></div></details>
           </section>
-          </div><div class="group-story-step group-story-last"><span class="group-story-dot" aria-hidden="true"></span><div class="group-story-label"><strong>Check the source</strong><span>Understand what these reports mean.</span></div><details class="group-evidence-notes"><summary>How to read this evidence</summary><p>These are associations reported by ransomware.live. They do not establish current use, local exposure, a shared campaign, or collaboration between groups. Group techniques describe the group’s reported behavior; they are not automatically attributed to each IOC.</p><p>“In SwiftIOC” means an exact record match in the retained feed. Research candidates do not automatically enter scores or blocklists. An empty result does not prove a group has no such activity.</p><p>Source data refreshes daily; SwiftIOC matches are checked each collection. Source: <a href="https://ransomware.live/" target="_blank" rel="noopener noreferrer">ransomware.live</a>. <a href="group_evidence.json">Download derived evidence JSON</a>.</p></details></div>
+          </div><div class="group-story-step group-story-last"><span class="group-story-dot" aria-hidden="true"></span><div class="group-story-label"><strong>Check the source</strong><span>Understand what these reports mean.</span></div><details class="group-evidence-notes"><summary>How to read these reports</summary><p>These are associations reported by ransomware.live. They do not establish current use, local exposure, a shared campaign, or collaboration between groups. Group techniques describe the group’s reported behavior; they are not automatically attributed to each IOC.</p><p>“In SwiftIOC” means an exact record match in the retained feed. Research candidates do not automatically enter scores or blocklists. An empty result does not prove a group has no such activity.</p><p>Source data refreshes daily; SwiftIOC matches are checked each collection. Source: <a href="https://ransomware.live/" target="_blank" rel="noopener noreferrer">ransomware.live</a>. <a href="group_evidence.json">Download derived evidence JSON</a>.</p></details></div>
         </div>
       </main>
       <footer class="site-footer"><span>SwiftIOC / Open-source threat intelligence</span><a href="index.html">Back to the intelligence desk</a></footer>
@@ -109,6 +109,6 @@
     <script defer src="assets/group-intel-core.js?v=65"></script>
     <script defer src="assets/group-intel.js?v=51"></script>
     <script defer src="assets/vendor/cytoscape-3.34.3/cytoscape.min.js"></script>
-    <script defer src="assets/groups.js?v=73"></script>
+    <script defer src="assets/groups.js?v=74"></script>
   </body>
 </html>

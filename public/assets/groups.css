@@ -331,3 +331,34 @@
 .attack-map-note { color: #b7cad1; font-size: .78rem; line-height: 1.5; margin: 0; }
 .attack-map-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
 @media (prefers-reduced-motion: reduce) { .attack-technique { transition: none; } .attack-technique:hover, .attack-technique:focus-visible { transform: none; } }
+
+/* Compact, readable overview panels. */
+.group-overview-grid { align-items: start; grid-template-columns: minmax(0, 1.3fr) minmax(17rem, .7fr); gap: .8rem; }
+.group-surface { min-width: 0; padding: 1rem; background: var(--card-bg-soft); }
+.group-surface h2 { font-size: 1.05rem; margin-bottom: .5rem; }
+.group-surface > .group-small { line-height: 1.5; margin: 0 0 .8rem; }
+.group-metrics { gap: .65rem; margin: .75rem 0; }
+.group-metric { grid-template-columns: auto 1fr; align-items: center; column-gap: .7rem; padding: .8rem; }
+.group-metric strong { grid-row: span 2; font-size: 1.5rem; }
+.group-metric span { font-weight: 650; line-height: 1.2; }
+.group-metric small { font-size: .75rem; line-height: 1.3; }
+.group-directory-row { padding: .7rem 0; }
+.group-directory-row h3 { margin-bottom: .35rem; }
+.group-short-row { padding: .65rem; border: 1px solid var(--border-soft); border-radius: .65rem; background: var(--card-bg-strong); }
+.group-short-row .group-link-button { font-weight: 700; }
+.group-short-row .group-cve-summary { margin: 0; }
+.group-short-row .group-cve-title { font-size: .87rem; line-height: 1.4; }
+.group-view-explainer { margin: -.4rem 0 .75rem; padding: .55rem .75rem; }
+.attack-tactic-map { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .5rem; }
+.attack-tactic-lane { padding: .6rem; }
+.attack-technique { padding: .45rem .55rem; }
+@media (max-width: 800px) { .group-overview-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .group-metrics { grid-template-columns: 1fr; gap: .4rem; }
+  .group-metric { grid-template-columns: 3.5rem 1fr; min-height: 3.6rem; }
+  .group-metric strong { text-align: center; }
+  .group-metric span, .group-metric small { grid-column: 2; }
+  .group-surface { padding: .85rem; }
+}
+.attack-map-more > summary { cursor: pointer; color: var(--accent-soft); font-size: .85rem; font-weight: 650; padding: .35rem 0; }
+.attack-map-more > .attack-tactic-map { margin-top: .55rem; }

@@ -233,7 +233,7 @@
       const title = el('h3'); title.appendChild(button(group.name, () => selectGroup(group.name))); row.appendChild(title);
       const counts = el('div', '', 'group-directory-counts');
       for (const kind of ['cves', 'iocs', 'ttps']) {
-        const count = button(`${group[kind]} ${labels[kind]}`, () => navigate({ group: group.name, view: kind, q: '', coverage: 'all', type: '' }), 'group-directory-chip');
+        const count = button(`${group[kind]} ${{ cves: 'flaws', iocs: 'addresses & files', ttps: 'techniques' }[kind]}`, () => navigate({ group: group.name, view: kind, q: '', coverage: 'all', type: '' }), 'group-directory-chip');
         count.disabled = group[kind] === 0;
         count.setAttribute('aria-label', `${group.name}: ${group[kind]} ${labels[kind]}`); counts.appendChild(count);
       }
@@ -265,10 +265,11 @@
     for (const kind of ['cves', 'iocs', 'ttps']) {
       const matches = records.filter((r) => r.kind === kind);
       const card = button('', () => navigate({ view: kind, q: '', coverage: 'all', type: '' }), 'group-metric');
-      card.append(el('strong', matches.length.toLocaleString()), el('span', labels[kind]), el('small', kind === 'ttps' ? 'Reported techniques' : `${matches.filter((r) => r.matched).length} in the top feed`)); metrics.appendChild(card);
+      const titles = { cves: 'Security flaws', iocs: 'Addresses & files', ttps: 'Techniques' };
+      card.append(el('strong', matches.length.toLocaleString()), el('span', titles[kind]), el('small', kind === 'ttps' ? 'Reported methods' : `${matches.filter((r) => r.matched).length} also in SwiftIOC`)); metrics.appendChild(card);
     }
     const shortlist = $('[data-overview-groups]'); shortlist.replaceChildren();
-    $('[data-overview-title]').textContent = state.group ? 'Reported techniques' : 'Browse groups';
+    $('[data-overview-title]').textContent = state.group ? 'Reported techniques' : 'Find a group';
     $('[data-group-directory]').hidden = Boolean(state.group);
     if (state.group) {
       if (model.groups.get(state.group)?.ioc_endpoint_available === false) {
@@ -279,7 +280,7 @@
       else {
         const intro = el('div', '', 'attack-map-intro');
         intro.append(el('strong', `${ttps.length} reported techniques`, 'attack-map-count'),
-          el('p', 'Explore the behaviors reported for this group, organized by MITRE ATT&CK tactic.', 'group-small'));
+          el('p', 'Reported methods, grouped by the stage of an attack using MITRE ATT&CK.', 'group-small'));
         shortlist.appendChild(intro);
         const tacticOrder = ['reconnaissance', 'resource-development', 'initial-access', 'execution', 'persistence', 'privilege-escalation', 'defense-evasion', 'credential-access', 'discovery', 'lateral-movement', 'collection', 'command-and-control', 'exfiltration', 'impact'];
         const buckets = new Map();
@@ -289,10 +290,12 @@
         });
         const map = el('div', '', 'attack-tactic-map');
         map.setAttribute('aria-label', 'Reported techniques grouped by MITRE ATT&CK tactic');
-        [...buckets.entries()].sort(([a], [b]) => {
+        const extraMap = el('div', '', 'attack-tactic-map');
+        const orderedTactics = [...buckets.entries()].sort(([a], [b]) => {
           const ai = tacticOrder.indexOf(a), bi = tacticOrder.indexOf(b);
           return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) || a.localeCompare(b);
-        }).forEach(([tactic, items]) => {
+        });
+        orderedTactics.forEach(([tactic, items], index) => {
           const lane = el('section', '', 'attack-tactic-lane');
           const heading = el('div', '', 'attack-tactic-heading');
           const title = tactic.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -313,10 +316,15 @@
             const rest = el('div', '', 'attack-technique-list'); items.slice(3).forEach((record) => addTechnique(record, rest));
             more.appendChild(rest); list.appendChild(more);
           }
-          lane.appendChild(list); map.appendChild(lane);
+          lane.appendChild(list); (index < 4 ? map : extraMap).appendChild(lane);
         });
         shortlist.appendChild(map);
-        shortlist.appendChild(el('p', 'Highlighted techniques are reported by ransomware.live. Tactics come from MITRE; a technique can appear under more than one tactic. This does not confirm current activity.', 'attack-map-note'));
+        if (orderedTactics.length > 4) {
+          const moreTactics = el('details', '', 'attack-map-more');
+          moreTactics.appendChild(el('summary', `Show ${orderedTactics.length - 4} more categories`));
+          moreTactics.appendChild(extraMap); shortlist.appendChild(moreTactics);
+        }
+        shortlist.appendChild(el('p', 'Methods are reported by ransomware.live; categories come from MITRE ATT&CK. One method can appear in several categories. Reports do not confirm current activity.', 'attack-map-note'));
         const actions = el('div', '', 'attack-map-actions');
         actions.append(button('View all techniques →', () => navigate({ view: 'ttps', q: '' })), button('Open evidence map →', () => navigate({ view: 'graph', mapKind: 'ttps' })));
         shortlist.appendChild(actions);

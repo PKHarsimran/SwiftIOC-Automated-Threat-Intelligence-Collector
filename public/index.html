@@ -47,7 +47,7 @@
     <link rel="stylesheet" href="assets/accessible-theme.css?v=16" />
     <link rel="stylesheet" href="assets/mobile-experience.css?v=1" />
     <link rel="stylesheet" href="assets/dashboard-polish.css?v=4" />
-    <link rel="stylesheet" href="assets/visual-refinement.css?v=1" />
+    <link rel="stylesheet" href="assets/visual-refinement.css?v=2" />
     <link rel="stylesheet" href="assets/intelligence-desk.css?v=2" />
     <link rel="stylesheet" href="assets/cve-drawer.css?v=2" />
     <link rel="stylesheet" href="assets/evidence-paths.css?v=1" />
@@ -164,7 +164,7 @@
           <button type="button" data-vulnerability-view="priority" aria-pressed="false">All CVEs</button>
           <select data-vulnerability-extra-view aria-label="Additional vulnerability views"><option value="">More views…</option><option value="ransomware">Ransomware evidence</option><option value="kev30">Added to KEV · 30 days</option><option value="published7">Published · 7 days</option><option value="updated7">Updated · 7 days</option></select>
         </div>
-        <p class="discovery-scope" data-vulnerability-view-help>CISA KEV records, newest catalog additions first. Known exploitation does not establish a current attack.</p>
+        <p class="discovery-scope" data-vulnerability-view-help>Flaws on the US CISA list, newest additions first. A past report does not mean an attack is happening now.</p>
         <div class="vulnerability-toolbar">
           <label>Find a vulnerability
             <input type="search" data-vulnerability-search placeholder="CVE, vendor, product, or description" autocomplete="off" />
@@ -370,8 +370,8 @@
       </section>
 
       <details class="collection-notes" data-archive-root>
-        <summary>Search older collected records</summary>
-        <p>Search eligible observations that were collected but did not fit the 10,000-item feed. This archive is a research index, not a blocklist; it is loaded only when you search.</p>
+        <summary>Search older reports</summary>
+        <p>Look beyond the current feed for older collected records. The archive loads when you search and is not a blocklist.</p>
         <form class="archive-search-form" data-archive-form>
           <label>Indicator <input data-archive-query maxlength="2048" placeholder="IP, domain, URL, hash, or CVE" autocomplete="off" required /></label>
           <button type="submit" class="button ghost">Search archive</button>
@@ -392,7 +392,7 @@
             
             <h2 id="group-intel-heading">Ransomware groups</h2>
             <p data-group-summary role="status">Loading group coverage…</p>
-            <p class="discovery-scope">Explore addresses, security flaws, and techniques reported for ransomware groups by ransomware.live.</p>
+            <p class="discovery-scope">See the addresses, files, security flaws and methods reported for ransomware groups.</p>
           </div>
           <div class="group-summary-actions"><a class="button ghost" href="groups.html">Explore groups</a><a href="groups.html#view=graph">Evidence map →</a></div>
         </div>
@@ -438,7 +438,7 @@
               <option value="Left">Left retained feed</option>
             </select></label>
           </div>
-          <p class="discovery-scope">Labels come from MalwareBazaar signatures or a ThreatFox record whose context matches one of its tags. Other records remain searchable by type.</p>
+          <p class="discovery-scope">Names come from security reports. You can also browse records without a malware name.</p>
           <div class="observable-filter-actions"><button type="button" class="button ghost" data-observable-clear>Clear filters</button><a data-observable-permalink hidden>Share these filters</a></div>
           <div data-malware-profile></div>
           <p data-observable-status role="status"></p>
