@@ -3558,9 +3558,16 @@
         addPriority(card, item, now);
         const timeline = document.createElement('div');
         timeline.className = 'vulnerability-dates';
-        if (kev) addText(timeline, 'p', `Added to KEV: ${day(facts.added)}`);
-        addText(timeline, 'p', `NVD published: ${day(facts.published)}`);
-        if (facts.modified != null) addText(timeline, 'p', `NVD updated: ${day(facts.modified)}`);
+        const addDate = (label, value) => {
+          const entry = document.createElement('p');
+          addText(entry, 'span', label, 'vulnerability-date-label');
+          const date = addText(entry, value == null ? 'span' : 'time', day(value), 'vulnerability-date-value');
+          if (value != null) date.dateTime = day(value);
+          timeline.appendChild(entry);
+        };
+        if (kev) addDate('Added to CISA list', facts.added);
+        addDate('Published', facts.published);
+        if (facts.modified != null) addDate('Updated', facts.modified);
         card.appendChild(timeline);
         const signals = document.createElement('div');
         signals.className = 'vulnerability-signal-row';
