@@ -275,11 +275,52 @@
         shortlist.appendChild(el('p', 'This group has no IOC endpoint in the provider snapshot. Missing IOCs are an evidence gap, not evidence of no activity.', 'group-small'));
       }
       const ttps = records.filter((r) => r.kind === 'ttps');
-      const chips = el('div', '', 'group-inline-links'); ttps.slice(0, 8).forEach((r) => chips.appendChild(link(r.value, `https://attack.mitre.org/techniques/${r.value.replace('.', '/')}/`, true)));
-      shortlist.appendChild(chips);
-      if (!ttps.length) shortlist.appendChild(el('p', 'No techniques in this snapshot.', 'group-small'));
-      if (ttps.length > 8) shortlist.appendChild(button(`View all ${ttps.length} techniques →`, () => navigate({ view: 'ttps', q: '' })));
-      shortlist.appendChild(button('Open the evidence map →', () => navigate({ view: 'graph' })));
+      if (!ttps.length) shortlist.appendChild(el('p', 'No techniques were reported for this group in this snapshot.', 'group-small'));
+      else {
+        const intro = el('div', '', 'attack-map-intro');
+        intro.append(el('strong', `${ttps.length} reported techniques`, 'attack-map-count'),
+          el('p', 'Explore the behaviors reported for this group, organized by MITRE ATT&CK tactic.', 'group-small'));
+        shortlist.appendChild(intro);
+        const tacticOrder = ['reconnaissance', 'resource-development', 'initial-access', 'execution', 'persistence', 'privilege-escalation', 'defense-evasion', 'credential-access', 'discovery', 'lateral-movement', 'collection', 'command-and-control', 'exfiltration', 'impact'];
+        const buckets = new Map();
+        ttps.forEach((record) => {
+          const tactics = record.tactics.length ? record.tactics : ['Tactic unavailable'];
+          tactics.forEach((tactic) => { if (!buckets.has(tactic)) buckets.set(tactic, []); buckets.get(tactic).push(record); });
+        });
+        const map = el('div', '', 'attack-tactic-map');
+        map.setAttribute('aria-label', 'Reported techniques grouped by MITRE ATT&CK tactic');
+        [...buckets.entries()].sort(([a], [b]) => {
+          const ai = tacticOrder.indexOf(a), bi = tacticOrder.indexOf(b);
+          return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) || a.localeCompare(b);
+        }).forEach(([tactic, items]) => {
+          const lane = el('section', '', 'attack-tactic-lane');
+          const heading = el('div', '', 'attack-tactic-heading');
+          const title = tactic.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+          heading.append(el('h3', title), el('span', String(items.length), 'attack-tactic-total'));
+          lane.appendChild(heading);
+          const list = el('div', '', 'attack-technique-list');
+          const addTechnique = (record, target) => {
+            const item = link('', `https://attack.mitre.org/techniques/${record.value.replace('.', '/')}/`, true);
+            item.className = 'attack-technique';
+            item.append(el('span', record.value, 'attack-technique-id'), el('span', record.name || 'Technique details', 'attack-technique-name'));
+            item.setAttribute('aria-label', `${record.value}: ${record.name || 'View technique'} on MITRE ATT&CK (opens in a new tab)`);
+            target.appendChild(item);
+          };
+          items.slice(0, 3).forEach((record) => addTechnique(record, list));
+          if (items.length > 3) {
+            const more = el('details', '', 'attack-tactic-more');
+            more.appendChild(el('summary', `Show ${items.length - 3} more`));
+            const rest = el('div', '', 'attack-technique-list'); items.slice(3).forEach((record) => addTechnique(record, rest));
+            more.appendChild(rest); list.appendChild(more);
+          }
+          lane.appendChild(list); map.appendChild(lane);
+        });
+        shortlist.appendChild(map);
+        shortlist.appendChild(el('p', 'Highlighted techniques are reported by ransomware.live. Tactics come from MITRE; a technique can appear under more than one tactic. This does not confirm current activity.', 'attack-map-note'));
+        const actions = el('div', '', 'attack-map-actions');
+        actions.append(button('View all techniques →', () => navigate({ view: 'ttps', q: '' })), button('Open evidence map →', () => navigate({ view: 'graph', mapKind: 'ttps' })));
+        shortlist.appendChild(actions);
+      }
       shortlist.appendChild(link('Group source ↗', `https://ransomware.live/group/${encodeURIComponent(state.group)}`, true));
     } else {
       renderDirectory();
