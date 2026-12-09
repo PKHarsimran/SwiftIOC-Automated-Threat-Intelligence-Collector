@@ -3092,12 +3092,16 @@
     })).filter((entry) => entry.receipt) : [];
     const priorityFor = (item, now = Date.now() / 1000) => dashboardCore.vulnerabilityPriority(item,
       groupEvidence.get(item.cve_id.toLowerCase()) || null, now);
-    const addPriority = (parent, item, now) => {
+    const addPriority = (parent, item, now, interactive = true) => {
       const priority = priorityFor(item, now);
       const row = document.createElement('div');
       row.className = 'vulnerability-priority';
       row.dataset.tier = priority.key;
-      addText(row, 'strong', priority.label);
+      if (priority.key === 'act' && interactive) {
+        const action = addText(row, 'button', priority.label, 'vulnerability-action-trigger');
+        action.type = 'button'; action.setAttribute('aria-label', `View recommended action and guidance for ${item.cve_id}`);
+        action.addEventListener('click', (event) => { event.stopPropagation(); openDrawer(item, true); });
+      } else addText(row, 'strong', priority.label);
       addText(row, 'p', priority.why);
       parent.appendChild(row);
       return priority;
@@ -3351,13 +3355,27 @@
       groupSection.className = 'drawer-group-evidence';
       overview.appendChild(groupSection);
       addText(evidenceColumn, 'h4', 'Evidence & guidance', 'drawer-evidence-heading');
-      if (kev?.required_action) {
-        const action = document.createElement('details');
-        action.className = 'drawer-action-card';
-        addText(action, 'summary', 'CISA required action');
-        addText(action, 'p', kev.required_action);
-        evidenceColumn.appendChild(action);
+      const action = document.createElement('details');
+      action.className = 'drawer-action-card'; action.dataset.vulnerabilityGuidance = '';
+      addText(action, 'summary', 'Recommended action & guidance');
+      if (kev?.required_action) addText(action, 'p', kev.required_action);
+      else addText(action, 'p', 'No specific action is supplied in this collection. Check the official record and the product provider for current guidance.');
+      if (kev?.notes) addText(action, 'p', kev.notes, 'vulnerability-guidance-notes');
+      const guidanceLinks = dashboardCore.vulnerabilityGuidanceLinks(item);
+      if (guidanceLinks.length) {
+        addText(action, 'p', 'Links included in CISA’s notes. Check the provider page for affected versions and available fixes.');
+        const list = document.createElement('ul'); list.className = 'vulnerability-guidance-links';
+        guidanceLinks.forEach(({ url, host }) => {
+          const li = document.createElement('li'); const link = addText(li, 'a', `Guidance: ${host} ↗`);
+          link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; list.appendChild(li);
+        });
+        action.appendChild(list);
+      } else {
+        addText(action, 'p', 'No direct guidance link was supplied in CISA’s notes. A patch may not be available; check the official record.');
+        const official = safeHttpUrl(item.reports?.nvd?.reference || item.reference);
+        if (official) { const link = addText(action, 'a', 'Open the official CVE record ↗'); link.href = official; link.target = '_blank'; link.rel = 'noopener noreferrer'; }
       }
+      evidenceColumn.appendChild(action);
       window.SwiftIOCObservableEvidence?.cveChanges(evidenceColumn, item.cve_id, false);
       const history = document.createElement('details');
       const heading = addText(history, 'summary', 'Evidence timeline');
@@ -3369,7 +3387,7 @@
       evidenceColumn.append(history, external);
       updateOpenDrawerGroup = () => {
         priority.replaceChildren();
-        addPriority(priority, item, Date.now() / 1000);
+        addPriority(priority, item, Date.now() / 1000, false);
         renderDrawerGroup(item, groupSection, timeline, heading);
       };
       updateOpenDrawerSignals = () => { renderDrawerSignals(item, external); renderDrawerGroup(item, groupSection, timeline, heading); };
@@ -3387,7 +3405,7 @@
       }
       addText(evidenceColumn, 'p', `Sources: ${(item.sources || []).join(', ') || 'Not supplied'}`, 'vulnerability-meta');
     };
-    const openDrawer = (item) => {
+    const openDrawer = (item, showAction = false) => {
       if (!item) return;
       if (!drawer.open) drawerItems = [...currentMatches];
       const index = drawerItems.findIndex((entry) => entry.cve_id === item.cve_id);
@@ -3400,6 +3418,10 @@
       drawer.dataset.cveId = item.cve_id;
       if (!drawer.open) drawer.showModal();
       drawerBody.scrollTop = 0;
+      if (showAction) {
+        const guidance = drawerBody.querySelector('[data-vulnerability-guidance]');
+        if (guidance) { guidance.open = true; guidance.querySelector('summary')?.focus(); guidance.scrollIntoView({ block: 'nearest', behavior: 'instant' }); }
+      }
     };
     const render = () => {
       const now = Date.now() / 1000;

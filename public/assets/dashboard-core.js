@@ -737,6 +737,24 @@
     ransomware: item.exploitation_status === 'known_exploited' && lower(item.reports?.cisa_kev?.ransomware_use) === 'known',
   });
 
+  // CISA catalog notes may contain multiple guidance links, including vendor
+  // pages and government instructions. Do not infer that any is a patch.
+  const vulnerabilityGuidanceLinks = (item) => {
+    const notes = item?.reports?.cisa_kev?.notes;
+    if (typeof notes !== 'string') return [];
+    const links = new Map();
+    for (const match of notes.match(/https:\/\/[^\s<>"']+/gi) || []) {
+      const raw = match.replace(/[),.;\]}]+$/, '');
+      try {
+        const url = new URL(raw);
+        if (url.protocol !== 'https:' || url.username || url.password || !url.hostname || url.port) continue;
+        if (!links.has(url.href)) links.set(url.href, { url: url.href, host: url.hostname });
+      } catch { /* Ignore malformed references. */ }
+      if (links.size >= 8) break;
+    }
+    return [...links.values()];
+  };
+
   const vulnerabilityPriority = (item, group = null, now = Date.now() / 1000) => {
     const facts = vulnerabilityFacts(item, now);
     const severity = lower(item.reports?.nvd?.severity);
@@ -852,6 +870,7 @@
     filterVulnerabilities,
     vulnerabilityFacts,
     vulnerabilityPriority,
+    vulnerabilityGuidanceLinks,
     vulnerabilityTimeline,
     vulnerabilityAggregation,
     normaliseVulnerabilityView,

@@ -631,7 +631,7 @@ test('vulnerability aggregation ranks structured vendors and products determinis
 test('page references current asset cache keys', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
   for (const [asset, version] of Object.entries({ 'styles.css': 69, 'today.css': 53, 'intel-brief.js': 10, 'activity-core.js': 1,
-    'dashboard.js': 86, 'cve-drawer.css': 2, 'evidence-paths.css': 1, 'dashboard-core.js': 67, 'group-intel.js': 51, 'group-intel-core.js': 65,
+    'dashboard.js': 87, 'cve-drawer.css': 2, 'evidence-paths.css': 1, 'dashboard-core.js': 68, 'group-intel.js': 51, 'group-intel-core.js': 65,
     'snapshot-loader.js': 3, 'archive-search.js': 3 })) {
     assert.ok(html.includes(`assets/${asset}?v=${version}`));
   }
@@ -805,4 +805,13 @@ test('connection leads are deterministic, bounded, and use only displayed shared
   assert.deepEqual(core.interestingGraphConnections({ ...graph, edges: graph.edges.slice().reverse() }), leads);
   assert.equal(core.interestingGraphConnections(graph, 0).length, 0);
   assert.deepEqual(core.interestingGraphConnections({ nodes: [], edges: [] }), []);
+});
+
+test('guidance links come from CISA notes and do not assume a patch exists', () => {
+  const item = { reports: { cisa_kev: { notes: 'Guidance: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145693 ; https://www.cisa.gov/advice. Duplicate https://www.cisa.gov/advice. Ignore http://unsafe.example and https://user:pass@example.com/x' } } };
+  assert.deepEqual(core.vulnerabilityGuidanceLinks(item), [
+    { url: 'https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145693', host: 'msrc.microsoft.com' },
+    { url: 'https://www.cisa.gov/advice', host: 'www.cisa.gov' },
+  ]);
+  assert.deepEqual(core.vulnerabilityGuidanceLinks({}), []);
 });
