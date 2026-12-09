@@ -4,7 +4,7 @@ To browse intelligence, [open the hosted dashboard](https://harsim.ca/SwiftIOC-A
 
 ## macOS and Linux
 
-Requires Git and Python 3.10 or newer.
+Requires Git and Python 3.10 or newer. Set `ABUSECH_AUTH_KEY` in your shell before collecting authenticated abuse.ch feeds. Without it, those feeds cannot be fetched and the collection may be partial.
 
 ```bash
 git clone https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector.git
@@ -15,10 +15,11 @@ python -m pip install -e .
 cp sources.example.yml sources.yml
 python -m swiftioc --self-test
 python -m swiftioc --sources sources.yml --out-dir public --persist-feed --max-age-days 30 --max-store 10000
+python -m swiftioc.snapshot --root public
 python -m http.server 8765 --directory public
 ```
 
-Open [localhost:8765](http://localhost:8765). The collection command makes network requests; the self-test does not. Stop the local web server with Ctrl+C.
+Open [localhost:8765](http://localhost:8765). The collection command makes network requests; the self-test does not. The snapshot command creates the local publication manifest. Local snapshots are not automatically signed. Stop the local web server with Ctrl+C.
 
 ## Windows PowerShell
 
@@ -32,6 +33,7 @@ py -3 -m venv .venv
 Copy-Item sources.example.yml sources.yml
 .\.venv\Scripts\python.exe -m swiftioc --self-test
 .\.venv\Scripts\python.exe -m swiftioc --sources sources.yml --out-dir public --persist-feed --max-age-days 30 --max-store 10000
+.\.venv\Scripts\python.exe -m swiftioc.snapshot --root public
 .\.venv\Scripts\python.exe -m http.server 8765 --directory public
 ```
 
