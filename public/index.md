@@ -2,24 +2,24 @@
 
 This site is generated automatically from the latest SwiftIOC collection run.
 
-_Generated 2026-12-10T02:15:56Z_
+_Generated 2026-12-10T19:12:02Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-10T02:15:56Z |
+| Generated | 2026-12-10T19:12:02Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 5206 |
+| Duplicates removed | 5055 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 895 |
-| Score (min / avg / max) | 56 / 79.0 / 96 |
-| High-score indicators (≥80) | 8891 |
-| 2+ reporting groups | 895 |
+| Multi-group overlaps | 892 |
+| Score (min / avg / max) | 55 / 79.1 / 96 |
+| High-score indicators (≥80) | 9017 |
+| 2+ reporting groups | 892 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-10T02:13:34Z |
+| Newest first_seen | 2026-12-10T19:09:36Z |
 
 ## Top indicators by score
 
@@ -31,55 +31,55 @@ _Generated 2026-12-10T02:15:56Z_
 | ipv4: `154[.]116[.]254[.]157` | score 96, 4 reporting groups |
 | ipv4: `165[.]154[.]162[.]74` | score 96, 4 reporting groups |
 | ipv4: `165[.]154[.]227[.]8` | score 96, 4 reporting groups |
+| ipv4: `195[.]178[.]110[.]26` | score 96, 4 reporting groups |
 | ipv4: `211[.]230[.]3[.]71` | score 96, 4 reporting groups |
 | ipv4: `216[.]155[.]93[.]75` | score 96, 4 reporting groups |
 | ipv4: `54[.]86[.]87[.]30` | score 96, 4 reporting groups |
-| ipv4: `77[.]90[.]185[.]34` | score 96, 4 reporting groups |
 
 ## Per-source totals
 
 | Source | Indicators |
 | --- | ---: |
-| urlhaus_recent_urls | 27399 |
+| urlhaus_recent_urls | 18952 |
 | ci_army_list | 15000 |
-| nist_nvd_recent | 5818 |
-| threatfox_export_json | 5329 |
-| blocklist_de_ssh | 4695 |
+| nist_nvd_recent | 4935 |
+| threatfox_export_json | 4872 |
+| blocklist_de_ssh | 4648 |
 | ipsum_level5 | 3312 |
-| malwarebazaar_recent | 2423 |
-| greensnow_blocklist | 2310 |
-| cisa_kev | 1821 |
-| spamhaus_drop | 1756 |
+| malwarebazaar_recent | 2410 |
+| greensnow_blocklist | 2083 |
+| cisa_kev | 1824 |
+| spamhaus_drop | 1757 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| url | 4313 |
-| cve | 2336 |
-| ipv4_cidr | 1312 |
-| ipv4 | 985 |
-| sha256 | 561 |
+| url | 3973 |
+| cve | 2397 |
+| sha256 | 1336 |
+| ipv4 | 1259 |
+| ipv4_cidr | 548 |
 | domain | 121 |
-| md5 | 120 |
-| sha1 | 120 |
+| md5 | 121 |
+| sha1 | 121 |
 | ja3 | 97 |
-| ipv6 | 35 |
+| ipv6 | 27 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 4503 |
-| malware_download | 4167 |
-| github | 4024 |
-| DEVPOPPER | 4022 |
-| js | 4021 |
-| TxDataHiding | 3336 |
-| cve | 2336 |
-| exploited-in-the-wild | 1821 |
-| drop | 1268 |
-| spamhaus | 1268 |
+| malware | 4943 |
+| malware_download | 3785 |
+| github | 2763 |
+| DEVPOPPER | 2745 |
+| cve | 2397 |
+| TxDataHiding | 2394 |
+| exploited-in-the-wild | 1824 |
+| js | 1500 |
+| py | 1246 |
+| threatfox | 1166 |
 
 ## Multi-group reporting overlaps
 
