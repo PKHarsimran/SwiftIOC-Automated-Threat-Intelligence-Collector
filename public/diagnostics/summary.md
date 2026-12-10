@@ -1,23 +1,23 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-09T09:14:09Z_
+_Generated 2026-12-10T02:15:56Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-09T09:14:09Z |
+| Generated | 2026-12-10T02:15:56Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 5027 |
+| Duplicates removed | 5206 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 880 |
-| Score (min / avg / max) | 55 / 79.1 / 96 |
-| High-score indicators (≥80) | 9077 |
-| 2+ reporting groups | 880 |
+| Multi-group overlaps | 895 |
+| Score (min / avg / max) | 56 / 79.0 / 96 |
+| High-score indicators (≥80) | 8891 |
+| 2+ reporting groups | 895 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-09T09:13:27Z |
+| Newest first_seen | 2026-12-10T02:13:34Z |
 
 ## Top indicators by score
 
@@ -29,55 +29,55 @@ _Generated 2026-12-09T09:14:09Z_
 | ipv4: `154[.]116[.]254[.]157` | score 96, 4 reporting groups |
 | ipv4: `165[.]154[.]162[.]74` | score 96, 4 reporting groups |
 | ipv4: `165[.]154[.]227[.]8` | score 96, 4 reporting groups |
-| ipv4: `195[.]178[.]110[.]26` | score 96, 4 reporting groups |
 | ipv4: `211[.]230[.]3[.]71` | score 96, 4 reporting groups |
 | ipv4: `216[.]155[.]93[.]75` | score 96, 4 reporting groups |
 | ipv4: `54[.]86[.]87[.]30` | score 96, 4 reporting groups |
+| ipv4: `77[.]90[.]185[.]34` | score 96, 4 reporting groups |
 
 ## Per-source totals
 
 | Source | Indicators |
 | --- | ---: |
-| urlhaus_recent_urls | 41975 |
+| urlhaus_recent_urls | 27399 |
 | ci_army_list | 15000 |
-| threatfox_export_json | 5441 |
-| nist_nvd_recent | 5029 |
-| blocklist_de_ssh | 5019 |
-| ipsum_level5 | 3238 |
-| malwarebazaar_recent | 2313 |
-| greensnow_blocklist | 2309 |
-| cisa_kev | 1815 |
-| spamhaus_drop | 1757 |
+| nist_nvd_recent | 5818 |
+| threatfox_export_json | 5329 |
+| blocklist_de_ssh | 4695 |
+| ipsum_level5 | 3312 |
+| malwarebazaar_recent | 2423 |
+| greensnow_blocklist | 2310 |
+| cisa_kev | 1821 |
+| spamhaus_drop | 1756 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| url | 5440 |
-| cve | 1936 |
-| ipv4 | 981 |
-| sha256 | 605 |
-| ipv4_cidr | 545 |
+| url | 4313 |
+| cve | 2336 |
+| ipv4_cidr | 1312 |
+| ipv4 | 985 |
+| sha256 | 561 |
 | domain | 121 |
-| md5 | 121 |
+| md5 | 120 |
 | sha1 | 120 |
 | ja3 | 97 |
-| ipv6 | 34 |
+| ipv6 | 35 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 5648 |
-| malware_download | 5290 |
-| github | 5154 |
-| js | 5147 |
-| DEVPOPPER | 5100 |
-| TxDataHiding | 3907 |
-| cve | 1936 |
-| exploited-in-the-wild | 1815 |
-| VSCode | 1277 |
-| threatfox | 906 |
+| malware | 4503 |
+| malware_download | 4167 |
+| github | 4024 |
+| DEVPOPPER | 4022 |
+| js | 4021 |
+| TxDataHiding | 3336 |
+| cve | 2336 |
+| exploited-in-the-wild | 1821 |
+| drop | 1268 |
+| spamhaus | 1268 |
 
 ## Multi-group reporting overlaps
 
