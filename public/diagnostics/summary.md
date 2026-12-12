@@ -1,23 +1,23 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-12T05:02:28Z_
+_Generated 2026-12-12T23:39:36Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-12T05:02:28Z |
+| Generated | 2026-12-12T23:39:36Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 5167 |
+| Duplicates removed | 4702 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 908 |
+| Multi-group overlaps | 904 |
 | Score (min / avg / max) | 55 / 79.1 / 96 |
-| High-score indicators (≥80) | 9084 |
-| 2+ reporting groups | 908 |
+| High-score indicators (≥80) | 9005 |
+| 2+ reporting groups | 904 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-12T04:59:07Z |
+| Newest first_seen | 2026-12-12T23:37:28Z |
 
 ## Top indicators by score
 
@@ -39,45 +39,45 @@ _Generated 2026-12-12T05:02:28Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| threatfox_export_json | 4555 |
-| blocklist_de_ssh | 4441 |
-| urlhaus_recent_urls | 3935 |
-| nist_nvd_recent | 3398 |
+| threatfox_export_json | 4201 |
+| blocklist_de_ssh | 4189 |
 | ipsum_level5 | 3175 |
-| greensnow_blocklist | 2393 |
-| malwarebazaar_recent | 2176 |
+| greensnow_blocklist | 1949 |
 | cisa_kev | 1826 |
 | et_compromised | 1801 |
+| spamhaus_drop | 1757 |
+| nist_nvd_recent | 1711 |
+| malwarebazaar_recent | 1513 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| cve | 2812 |
-| sha256 | 2108 |
-| ipv4_cidr | 1797 |
-| ipv4 | 1789 |
-| url | 937 |
-| domain | 194 |
+| cve | 2384 |
+| sha256 | 2281 |
+| ipv4 | 1754 |
+| url | 1662 |
+| ipv4_cidr | 1308 |
+| domain | 242 |
 | md5 | 121 |
 | sha1 | 121 |
 | ja3 | 97 |
-| ipv6 | 24 |
+| ipv6 | 30 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| cve | 2812 |
-| threatfox | 2442 |
-| malware | 2205 |
+| threatfox | 2833 |
+| malware | 2661 |
+| cve | 2384 |
 | exploited-in-the-wild | 1826 |
-| drop | 1756 |
-| spamhaus | 1756 |
-| nvd | 1467 |
-| blocklist | 794 |
-| malware_download | 649 |
-| Mirai | 623 |
+| malware_download | 1300 |
+| drop | 1268 |
+| spamhaus | 1268 |
+| nvd | 1039 |
+| blocklist | 797 |
+| github | 749 |
 
 ## Multi-group reporting overlaps
 
