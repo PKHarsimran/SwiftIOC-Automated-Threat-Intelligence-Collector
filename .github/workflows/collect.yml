@@ -218,6 +218,11 @@ jobs:
               for name, item in data.get('coverage', {}).items():
                   status = item.get('status') or item.get('error') or 'completed'
                   print(f"| {name} | {item.get('eligible', 0)} | {item.get('due', 0)} | {item.get('requests', 0)} | {status} |")
+              audit = data['hash_audit']
+              print(f"\nGroup hash records resolved: {audit['resolved_group_hashes']}. "
+                    f"Distinct files: {audit['unique_resolved_files']}. "
+                    f"With MalwareBazaar labels: {audit['labeled_files']}. "
+                    f"In the retained feed: {audit['unique_matched_files']}.")
               print('\nIndividual workflow steps show collection timings.')
           PYCODE
 

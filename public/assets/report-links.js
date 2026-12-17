@@ -34,6 +34,10 @@
       if (!link.sha256 || !link.indicator || !link.type) continue;
       const file = item('sha256', link.sha256);
       const original = item(link.type, link.indicator);
+      const label = link.malware_label;
+      if (!file.label && label?.name && label.source === 'MalwareBazaar') {
+        file.label = [label.name, label.source, label.checked_at];
+      }
       if (file !== original && link.basis === 'MalwareBazaar same-file hashes') {
         file.aliases.add(original);
         original.aliases.add(file);
@@ -95,7 +99,8 @@
       const lookup = text(box, 'a', record.value);
       lookup.href = '#ioc=' + encodeURIComponent(record.value);
       if (record.label) {
-        text(box, 'p', 'Malware label from ' + record.label[1]);
+        const checked = record.label[2] ? ' · ' + record.label[2].slice(0, 10) : '';
+        text(box, 'p', 'Malware label from ' + record.label[1] + checked);
         const filter = text(box, 'button', record.label[0] + ' · Find related items');
         filter.type = 'button';
         filter.onclick = () => open('malware', null, record.label[0], true);

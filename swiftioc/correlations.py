@@ -21,6 +21,8 @@ class HashAudit(TypedDict):
     unique_matched_files: int
     new_via_alias: int
     ambiguous_excluded: int
+    unique_resolved_files: int
+    labeled_files: int
     links: list[dict]
 
 
@@ -83,14 +85,35 @@ def hash_audit(rows, aliases, current) -> HashAudit:
                 matched.add(sha)
                 if identity(kind, value) not in current:
                     new.add(sha)
-            links.append(dict(type=kind, indicator=value, sha256=sha, groups=row["groups"],
-                              basis="exact SHA-256" if kind == "sha256" else "MalwareBazaar same-file hashes"))
+            link = dict(type=kind, indicator=value, sha256=sha, groups=row["groups"],
+                        basis="exact SHA-256" if kind == "sha256" else "MalwareBazaar same-file hashes")
+            if label := aliases.get(sha, {}).get("malware_label"):
+                link["malware_label"] = label
+            links.append(link)
     return HashAudit(group_hashes_checked=len(checked), resolved_group_hashes=len(resolved),
                 unique_matched_files=len(matched), new_via_alias=len(new),
+                unique_resolved_files=len({x["sha256"] for x in links}),
+                labeled_files=len({x["sha256"] for x in links if "malware_label" in x}),
                 ambiguous_excluded=len(ambiguous), links=links)
 
 
 HASH_LENGTH = {"md5": 32, "sha1": 40, "sha256": 64}
+
+
+def signature(value):
+    if not isinstance(value, str):
+        return None
+    name = value.strip()
+    if not name or len(name) > 120 or not name.isprintable():
+        return None
+    if name.casefold().startswith("unknown") or name.casefold() in {"n/a", "na", "none", "null", "malware", "-"}:
+        return None
+    return name
+
+
+def remember_label(item, name, stamp):
+    if name and stamp >= item.get("malware_label", {}).get("checked_at", ""):
+        item["malware_label"] = {"name": name, "source": "MalwareBazaar", "checked_at": stamp}
 
 
 def lookup_sample(session, value, key):
@@ -109,6 +132,8 @@ def lookup_sample(session, value, key):
                   if re.fullmatch(rf"[0-9a-fA-F]{{{size}}}", str(row.get(k + "_hash")))}
         if hashes.get(kind) != digest or "sha256" not in hashes:
             raise ValueError("MalwareBazaar response did not identify the requested sample")
+        # Presence of this key distinguishes a checked but unnamed file from old cache entries.
+        hashes["signature"] = signature(row.get("signature"))
         matches.append(hashes)
     if not matches:
         raise ValueError("Missing MalwareBazaar sample metadata")
@@ -242,10 +267,15 @@ def build(root, cache_dir, url_budget=24, network_budget=12, sample_budget=12):
     state_path = cache_dir / "state.json"
     state = read(state_path)
     aliases = {k: v for k, v in state.get("aliases", {}).items() if v["at"] >= cutoff}
+    for item in aliases.values():
+        if item.get("malware_label", {}).get("checked_at", "") < cutoff:
+            item.pop("malware_label", None)
     for row in receipts["items"]:
         if row.get("aliases"):
             item = aliases.setdefault(row["indicator"], {"aliases": {}})
             item["at"] = stamp
+            if row.get("source") == "malwarebazaar_recent" and row.get("context", "").startswith("MalwareBazaar:"):
+                remember_label(item, signature(row["context"].partition(":")[2]), stamp)
             for kind, value in row["aliases"].items():
                 bucket = item["aliases"].setdefault(kind, [])
                 if value not in bucket:
@@ -259,20 +289,41 @@ def build(root, cache_dir, url_budget=24, network_budget=12, sample_budget=12):
     pending = group_hashes - known - {k for k in current if k.startswith("sha256:")}
     key = os.getenv("ABUSECH_AUTH_KEY")
     samples = state.get("samples", {})
+    # Backfill old hash-only cache entries once per distinct file, within the existing cap.
+    recheck = cutoff_at(stamp, 30)
+    previous_links = hash_audit(groups, aliases, current)["links"]
+    backfill = {"sha256:" + link["sha256"] for link in previous_links
+                if "malware_label" not in link
+                and aliases.get(link["sha256"], {}).get("signature_checked_at", "") < recheck}
+    budget = max(0, sample_budget) if key else 0
     with requests.Session() as session:
-        sample_status = refresh(samples, pending, lambda v: lookup_sample(session, v, key),
-                                stamp, sample_budget if key else 0)
+        def fetch_sample(value):
+            return lookup_sample(session, value, key)
+
+        older = refresh(samples, backfill, fetch_sample, stamp, min(3, budget // 4))
+        remaining = 0 if older.get("error") else budget - older["requests"]
+        sample_status = refresh(samples, pending, fetch_sample, stamp, remaining)
+    sample_status["eligible"] += older["eligible"]
+    sample_status["due"] += older["due"]
+    sample_status["requests"] += older["requests"]
+    if older.get("error"):
+        sample_status["error"] = older["error"]
+        if "http_status" in older:
+            sample_status["http_status"] = older["http_status"]
     if not key:
         sample_status["status"] = "missing authentication"
-    for digest in group_hashes & samples.keys():
+    for digest in sorted((group_hashes | backfill) & samples.keys()):
         response = samples[digest]
         if response["checked_at"] < cutoff:
             continue
         for hashes in response["result"]:
             item = aliases.setdefault(hashes["sha256"], {"aliases": {}, "at": response["checked_at"]})
             item["at"] = max(item["at"], response["checked_at"])
+            if "signature" in hashes:
+                item["signature_checked_at"] = max(item.get("signature_checked_at", ""), response["checked_at"])
+                remember_label(item, signature(hashes["signature"]), response["checked_at"])
             for kind, value in hashes.items():
-                if kind != "sha256" and value not in item["aliases"].get(kind, []):
+                if kind in {"md5", "sha1"} and value not in item["aliases"].get(kind, []):
                     item["aliases"].setdefault(kind, []).append(value)
     audit = hash_audit(groups, aliases, current)
     for link in audit["links"]:
@@ -286,11 +337,11 @@ def build(root, cache_dir, url_budget=24, network_budget=12, sample_budget=12):
                 old = seen.get(key, dates)
                 seen[key] = [min(old[0], dates[0]), max(old[1], dates[1])]
     for link in audit["links"]:
+        link["currently_retained"] = identity("sha256", link["sha256"]) in current
         historical = seen.get(identity("sha256", link["sha256"]))
         if historical:
             link["first_collected"] = historical[0]
             link["last_collected"] = historical[1]
-            link["currently_retained"] = identity("sha256", link["sha256"]) in current
     aligned = {(x["type"], x["indicator"]): x for x in audit["links"]}
     delayed = []
     for obs in group_doc.get("evidence_history", {}).get("observations", {}).values():

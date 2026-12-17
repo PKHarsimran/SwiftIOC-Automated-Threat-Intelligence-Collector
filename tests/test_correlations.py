@@ -91,3 +91,63 @@ def test_archive_url_and_file_evidence_survive_main_feed_cutoff(tmp_path, monkey
     assert output["delivery"][0]["url_scope"] == "archive"
     assert output["delivery"][0]["file_scope"] == "archive"
     assert output["url_checks"][url]["matches"] == 1
+
+
+def test_hash_lookup_keeps_only_named_signatures():
+    from swiftioc.correlations import lookup_sample
+    from unittest.mock import Mock
+    sha = "a" * 64
+    session = Mock()
+    for name, expected in [(" Example ", "Example"), (None, None), ("unknown", None), ("n/a", None)]:
+        session.post.return_value.json.return_value = {
+            "query_status": "ok", "data": [{"sha256_hash": sha, "signature": name}]}
+        assert lookup_sample(session, "sha256:" + sha, "test") == [{"sha256": sha, "signature": expected}]
+
+
+def test_backfill_uses_existing_budget_and_preserves_file_identity(tmp_path, monkeypatch):
+    import json
+    from swiftioc import correlations
+
+    folder = tmp_path / "collections"
+    cache = tmp_path / "cache"
+    folder.mkdir()
+    cache.mkdir()
+    stamp = "2026-10-01T12:00:00Z"
+    (folder / "source-observations.json").write_text(json.dumps({"generated_at": stamp, "items": []}))
+    (folder / "observables.jsonl").write_text("")
+    aliases = {str(i)*64: {"at": stamp, "aliases": {"md5": [str(i)*32]}} for i in range(4)}
+    (cache / "state.json").write_text(json.dumps({"aliases": aliases}))
+    groups = [{"type": "md5", "indicator": str(i)*32, "groups": ["Example"]} for i in range(4)]
+    groups.extend({"type": "sha256", "indicator": f"{i:064x}", "groups": ["Example"]} for i in range(20))
+    (tmp_path / "group_evidence.json").write_text(json.dumps({"iocs": groups}))
+    monkeypatch.setenv("ABUSECH_AUTH_KEY", "fixture")
+    calls = []
+
+    def lookup(session, value, key):
+        calls.append(value)
+        return [{"sha256": value.split(":")[1], "signature": "Example" if value.endswith("0"*64) else None}]
+
+    monkeypatch.setattr(correlations, "lookup_sample", lookup)
+    correlations.build(tmp_path, cache)
+    assert len(calls) == 12
+    assert calls[:3] == ["sha256:" + str(i)*64 for i in range(3)]
+    audit = json.loads((folder / "ioc-correlations.json").read_text())["hash_audit"]
+    assert audit["labeled_files"] == 1
+    assert audit["unique_resolved_files"] == 13
+    assert audit["resolved_group_hashes"] == 14
+    assert sum("malware_label" in link for link in audit["links"]) == 2
+    assert not any(link["currently_retained"] for link in audit["links"])
+    state = json.loads((cache / "state.json").read_text())
+    assert "signature" not in state["aliases"]["0"*64]["aliases"]
+    calls.clear()
+
+    def fail(session, value, key):
+        calls.append(value)
+        raise requests.Timeout()
+
+    monkeypatch.setattr(correlations, "lookup_sample", fail)
+    correlations.build(tmp_path, cache)
+    assert calls == ["sha256:" + "3"*64]
+    result = json.loads((folder / "ioc-correlations.json").read_text())
+    assert result["coverage"]["malwarebazaar"]["requests"] == 1
+    assert result["hash_audit"]["labeled_files"] == 1

@@ -21,11 +21,12 @@ const assert = require('node:assert/strict');
     const sha = 'a'.repeat(64);
     const md5 = 'b'.repeat(32);
     await context.route('**/collections/observable-evidence.json', route => route.fulfill({ json: {
-      labels: { ['sha256:' + sha]: ['Example', 'MalwareBazaar'], 'domain:example.org': ['Example', 'ThreatFox'],
+      labels: { 'domain:example.org': ['Example', 'ThreatFox'],
         'domain:example.net': ['ExamplePlus', 'ThreatFox'] },
     } }));
     await context.route('**/collections/ioc-correlations.json', route => route.fulfill({ json: {
-      hash_audit: { links: [{ sha256: sha, type: 'md5', indicator: md5, groups: ['Fixture group'], basis: 'MalwareBazaar same-file hashes' }] },
+      hash_audit: { links: [{ sha256: sha, type: 'md5', indicator: md5, groups: ['Fixture group'],
+        malware_label: { name: 'Example', source: 'MalwareBazaar', checked_at: '2026-10-01T00:00:00Z' }, basis: 'MalwareBazaar same-file hashes' }] },
       delivery: [{ url: 'https://example.org/Case', sha256: sha }],
     } }));
     const page = await context.newPage();
@@ -69,6 +70,7 @@ const assert = require('node:assert/strict');
     await trace.getByText('Fixture group', { exact: false }).first().waitFor();
     assert.match(await trace.innerText(), /URLhaus/);
     assert.match(await trace.innerText(), /Same file/);
+    assert.match(await trace.innerText(), /Malware label from MalwareBazaar · 2026-10-01/);
     await trace.getByText('Example · Find related items').click();
     assert.equal(await page.locator('[data-link-count]').innerText(), '1 of 4');
     await page.locator('[data-link-mode=reports]').click();
