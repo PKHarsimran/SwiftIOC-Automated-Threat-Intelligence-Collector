@@ -1,3 +1,5 @@
+> **Local reference only.** This page describes the earlier full dashboard or optional integrations. The [public site](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/) now publishes only CISA KEV statistics. Historical deployment, credential and feed instructions are retired. Check [current permissions and operations](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/blob/main/PUBLICATION.md) before enabling any source.
+
 # Architecture and execution flow
 
 SwiftIOC has two runtimes connected by published files: a scheduled Python producer and a browser consumer. Static hosting distributes the output. Readers browse published intelligence without submitting files or completing tasks.

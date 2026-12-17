@@ -8,9 +8,10 @@ on:
       - "scripts/**"
       - "briefing/**"
       - "tests/**"
-      - "public/index.html"
-      - "public/groups.html"
-      - "public/assets/**"
+      - "public/**"
+      - "_private/**"
+      - "_site/**"
+      - "sources.yml"
       - "sources*.yml"
       - "requirements*.txt"
       - "pyproject.toml"
@@ -42,6 +43,15 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - name: Reject tracked collection outputs and local configuration
+        shell: bash
+        run: |
+          set -eu
+          if git ls-files -- public/ _private/ _site/ sources.yml | grep -Ev '^public/(assets/.*|splunk/.*|diagnostics/(summary|index)\.html|(index|groups|ransomware-workbench)\.html)$'; then
+            echo 'Unexpected local or generated files. Keep provider data outside Git.'
+            exit 1
+          fi
 
       - name: Test dashboard JavaScript
         shell: bash

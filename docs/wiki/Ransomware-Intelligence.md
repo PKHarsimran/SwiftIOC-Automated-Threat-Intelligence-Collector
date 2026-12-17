@@ -1,3 +1,5 @@
+> **Local reference only.** This page describes the earlier full dashboard or optional integrations. The [public site](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/) now publishes only CISA KEV statistics. Historical deployment, credential and feed instructions are retired. Check [current permissions and operations](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/blob/main/PUBLICATION.md) before enabling any source.
+
 # Ransomware intelligence: what is reported, not what is proven
 
 SwiftIOC can add **optional** ransomware.live PRO context when the project has permission to use and publish derived data. The core IOC/CVE collector does not require this key. The provider's group associations are kept separate from CISA exploitation evidence, NVD product applicability, and SwiftIOC's own retained feed.

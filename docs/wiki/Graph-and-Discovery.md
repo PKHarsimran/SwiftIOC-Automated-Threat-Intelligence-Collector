@@ -1,3 +1,5 @@
+> **Local reference only.** This page describes the earlier full dashboard or optional integrations. The [public site](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/) now publishes only CISA KEV statistics. Historical deployment, credential and feed instructions are retired. Check [current permissions and operations](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/blob/main/PUBLICATION.md) before enabling any source.
+
 # Read the graph as evidence
 
 The graph connects observable indicators to reporting-provider and tag pivots. It makes shared evidence visible without claiming that every cluster is a real campaign.

@@ -1,3 +1,5 @@
+> **Local reference only.** This page describes the earlier full dashboard or optional integrations. The [public site](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/) now publishes only CISA KEV statistics. Historical deployment, credential and feed instructions are retired. Check [current permissions and operations](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/blob/main/PUBLICATION.md) before enabling any source.
+
 # Explain SwiftIOC confidently
 
 Use these as practice material, then describe the work you personally understand and can demonstrate. Be precise about your contribution, assistance and evidence. Do not claim customer scale, measured performance, security guarantees or production impact without supporting measurements.

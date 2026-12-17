@@ -1,3 +1,5 @@
+> **Local reference only.** This page describes the earlier full dashboard or optional integrations. The [public site](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/) now publishes only CISA KEV statistics. Historical deployment, credential and feed instructions are retired. Check [current permissions and operations](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/blob/main/PUBLICATION.md) before enabling any source.
+
 # Trust boundaries and privacy
 
 Threat feeds are untrusted data. Source configuration, imported parser code and the operator's environment are trusted components. A defensive tool must avoid turning upstream content into unsafe requests, executable markup, malformed rules or public credential leaks.

@@ -1,3 +1,5 @@
+> **Local reference only.** This page describes the earlier full dashboard or optional integrations. The [public site](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/) now publishes only CISA KEV statistics. Historical deployment, credential and feed instructions are retired. Check [current permissions and operations](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/blob/main/PUBLICATION.md) before enabling any source.
+
 # Configure and extend collection
 
 `sources.yml` defines API/text sources and optional RSS inputs. The CLI falls back to `sources.example.yml` if the configured file is missing. The global lookback is the CLI's `--window-hours` (48 hours by default); the example YAML's top-level `window_hours` does not override it.
