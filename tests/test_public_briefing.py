@@ -43,7 +43,7 @@ def test_totals_only(tmp_path):
 
 def test_browser_only_report_sources():
     policy = json.loads((ROOT / "policy.json").read_text(encoding="utf-8"))
-    assert len(browser_reports(policy)) == 10
+    assert len(browser_reports(policy)) == 12
     config = policy["browser_only"]
     scanner = config["rolling"]["scanner"]
     config["rolling"]["scanner"] = "other"

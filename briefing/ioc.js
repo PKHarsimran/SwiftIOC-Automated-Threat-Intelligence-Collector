@@ -29,7 +29,7 @@ function parseReport(text, hashes) {
   if (!hashes && lines.shift() !== 'type,indicator,classification,detected_date') throw Error();
   const rows = [];
   for (const line of lines) {
-    const [type, raw, label, date] = hashes ? ['sha256',line,'Malware sample',''] : line.split(',');
+    const [type, raw, label, date] = hashes ? ['sha256',line,'File listed in ESET research',''] : line.split(',');
     const kind = {domain:'Domain', ip:'IPv4', ipv4:'IPv4', url:'URL', sha256:'SHA-256'}[type];
     const id = identify(raw);
     if (!id || id.kind !== kind || !label || (!hashes && !/^\d{4}-\d\d-\d\d$/.test(date))) throw Error();
@@ -71,6 +71,31 @@ function parseRolling(source, text, now = Date.now()) {
   return {rows:[...rows.values()],stamp:new Date(latest).toISOString().slice(0,16).replace('T',' ') + ' UTC'};
 }
 
+// Only curated report names and exact tags create paths. Never inherit labels from a host or peer.
+const research = new Map([
+  ['Embargo · Ransomware toolkit','embargo-ransomware-rocknrust'],
+  ['RansomHub · EDRKillShifter','shifting-sands-ransomhub-edrkillshifter'],
+  ['NukeSped / Lazarus',null],
+  ['Stantinko · Cryptominer',null]
+]);
+const tags = new Map([
+  ['#asyncrat','AsyncRAT'], ['#valleyrat','ValleyRAT'], ['#remcos','Remcos'],
+  ['#ransomware','Ransomware (group unspecified)']
+]);
+
+function topicsFor(hit) {
+  if (hit.publisher === 'ESET' && research.has(hit.title)) {
+    const article = research.get(hit.title);
+    return [{name:hit.title,kind:article ? 'Ransomware research' : 'Malware research',
+      link:article ? 'https://www.welivesecurity.com/en/eset-research/'+article+'/' : hit.link}];
+  }
+  if (hit.publisher === 'Infoblox' && hit.label?.toLowerCase() === 'voltastealer')
+    return [{name:'Volta Stealer',kind:'Infoblox label',link:hit.link}];
+  if (hit.publisher === 'TweetFeed')
+    return (hit.topics || []).map(name=>({name,kind:'Community tag'}));
+  return [];
+}
+
 function communityRows(text, now = Date.now()) {
   const posts = new Map();
   let latest = 0;
@@ -86,7 +111,9 @@ function communityRows(text, now = Date.now()) {
     latest = Math.max(latest,time);
     if (!posts.has(post[1])) posts.set(post[1],new Map());
     const members = posts.get(post[1]);
-    members.set(id.key,{...id,date:stamp.slice(0,10),link:'https://x.com/i/status/'+post[1],
+    const topics = new Set(members.get(id.key)?.topics);
+    for (const tag of parts[4].toLowerCase().split(/\s+/)) if (tags.has(tag)) topics.add(tags.get(tag));
+    members.set(id.key,{topics:[...topics],...id,date:stamp.slice(0,10),link:'https://x.com/i/status/'+post[1],
       title:'Community report',publisher:'TweetFeed',label:'Mentioned in a public post',members});
   }
   if (!latest || latest < now-48*3600000) throw Error();
@@ -126,6 +153,9 @@ function graphEdges(id, hits, hosts, listedHost = false) {
   if (id.host && (hits.length || listedHost)) connect('host',id.host,'Host in this URL');
   for (const url of hosts.get(id.key)?.values() || []) connect('host',url,'URL on this host');
   for (const hit of hits) {
+    for (const topic of topicsFor(hit)) {
+      edges.set('topic:'+topic.name,{type:'topic',name:topic.name,label:topic.kind});
+    }
     for (const other of hit.members?.values() || []) connect('post',other,'Same public post');
   }
   const sources = new Map();
@@ -152,25 +182,28 @@ else {
   }
   const map = byId('network'), canvas = byId('canvas'), pager = byId('pager');
   let filter = 'all', offset = 0, edges = [], center, examples = [], cursor = 0;
+  const topics = new Map(), picker = byId('topics');
+  let activeTopic = '';
+  picker.onchange = () => visit('',true,picker.value);
   const trail = [];
   const limit = 4;
   function display(row) {
     return row.key.replace(/^http/,'hxxp').replaceAll('.','[.]');
   }
-  function visit(value,remember = true) {
-    if (remember && input.value && input.value !== value) {
-      trail.push({value:input.value,filter,offset});
+  function visit(value,remember = true,topic = '') {
+    if (remember && (input.value || activeTopic) && (input.value !== value || activeTopic !== topic)) {
+      trail.push({value:input.value,topic:activeTopic,filter,offset});
       if (trail.length > 30) trail.shift();
     }
     input.value = value;
-    render();
+    render(topic);
     byId('mapTitle').focus({preventScroll:true});
     map.scrollIntoView({block:'start'});
   }
   byId('mapBack').onclick = () => {
     const previous = trail.pop();
     if (!previous) return;
-    visit(previous.value,false);
+    visit(previous.value,false,previous.topic);
     filter = previous.filter;
     offset = previous.offset;
     drawMap();
@@ -209,12 +242,14 @@ else {
       btn.disabled = !edges.some(e=>mode==='all'||e.type===mode);
       btn.setAttribute('aria-pressed',String(filter===mode));
     }
-    byId('mapFilters').hidden = !edges.length;
+    byId('mapFilters').hidden = !edges.length || !!activeTopic;
     canvas.replaceChildren();
     canvas.hidden = !shown.length;
     pager.hidden = shown.length <= limit;
     byId('mapHint').textContent = !center ? 'Search above or explore a connection from the loaded reports.' :
       !shown.length ? 'No connections in the loaded reports.' :
+      activeTopic ? topics.get(activeTopic).note :
+      edges.some(e=>e.type==='topic') ? 'Follow a report or label to see other entries. A link alone cannot identify who used a file.' :
       'Choose a branch to follow it. A shared post does not prove file delivery or common ownership.';
     if (!shown.length) return;
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -222,6 +257,7 @@ else {
     canvas.append(svg);
     const origin = item(canvas,'div','');
     origin.className = 'origin';
+    origin.dataset.kind = center.kind;
     item(origin,'small',center.kind+' · Selected');
     item(origin,'code',display(center));
     item(origin,'span',edges.length+' connection'+(edges.length===1?'':'s'));
@@ -231,12 +267,14 @@ else {
       const node = item(column,'button','');
       node.className = 'branch';
       node.dataset.type = edge.type;
+      if (edge.row) node.dataset.kind = edge.row.kind;
       const title = edge.row ? display(edge.row) : edge.name;
       item(node,'small',edge.label + (edge.row ? ' · '+edge.row.kind : ''));
       item(node,'code',title);
       node.title = title;
       node.onclick = () => {
         if (edge.row) return visit(edge.row.key);
+        if (edge.type === 'topic') return visit('',true,edge.name);
         const card = result.querySelectorAll('article')[edge.index];
         card.tabIndex = -1;
         card.focus();
@@ -287,12 +325,25 @@ else {
     parent.append(node);
     return node;
   };
-  function render() {
+  function render(topic = '') {
+    activeTopic = picker.value = topic;
     result.replaceChildren();
     center = null;
     edges = [];
     filter = 'all';
     offset = 0;
+    if (topic) {
+      const {kind,rows,link} = topics.get(topic);
+      center = {kind,key:topic};
+      edges = [...rows.values()].map(row=>({type:'topic',row,label:research.has(topic) ? 'In this report' : 'Tagged entry'}));
+      if (link) {
+        const source = item(result,'a',kind==='Ransomware research' ? 'Read the ESET study ↗' : 'View the publisher’s list ↗');
+        source.href = link;
+        source.target = '_blank';
+        source.rel = 'noopener noreferrer';
+      }
+      return drawMap();
+    }
     if (!input.value.trim()) return drawMap();
     const id = identify(input.value);
     if (!id) {
@@ -318,6 +369,7 @@ else {
       item(card,'small',(hit.kind === id.kind ? 'Exact' : 'Host only') + ' · ' + hit.publisher);
       item(card,'h3',hit.title);
       item(card,'p',hit.label + (hit.stamp ? ' · Feed snapshot ' + hit.stamp : hit.date ? ' · ' + hit.date : ''));
+      if (hit.topics?.length) item(card,'p','Community tags · '+hit.topics.join(' · '));
       if (hit.members) connections(card,[...hit.members.values()].filter(r=>r.key!==hit.key),'In the same post');
       const link = item(card,'a',hit.members ? 'Original post ↗' : 'Source report ↗');
       link.href = hit.link;
@@ -446,6 +498,15 @@ else {
       if (lookup(host).length) matchedHosts.push(host.key);
     }
     for (const hits of records.values()) for (const hit of hits) {
+      for (const topic of topicsFor(hit)) {
+        if (!topics.has(topic.name)) {
+          const note = research.has(topic.name)
+            ? 'ESET listed these files in the study. Tools can be shared across groups. Choose a file to check its sources.'
+            : 'These entries share a reported label. Choose one to check the source. Labels are not verified attributions.';
+          topics.set(topic.name,{...topic,note,rows:new Map()});
+        }
+        topics.get(topic.name).rows.set(hit.key,hit);
+      }
       if (!hit.members || posts.has(hit.members)) continue;
       posts.add(hit.members);
       const members = [...hit.members.values()];
@@ -455,6 +516,15 @@ else {
         if (kinds.has('IPv4')) ipHashes.add(member.key);
       }
     }
+    for (const kind of ['Ransomware research','Malware research','Infoblox label','Community tag']) {
+      const group = document.createElement('optgroup');
+      group.label = kind;
+      for (const {name,rows,kind:category} of topics.values()) {
+        if (kind === category) group.append(new Option(name+' · '+rows.size.toLocaleString(),name));
+      }
+      if (group.children.length) picker.append(group);
+    }
+    byId('topicPicker').hidden = !topics.size;
     const summary = byId('connections');
     item(summary,'b',matchedHosts.length.toLocaleString()+' URL hosts also listed as domains or IPs');
     if (posts.size) item(summary,'p','Distinct hashes in posts with URLs: '+urlHashes.size+

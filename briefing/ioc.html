@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IOC lookup · Check IPs, domains, URLs and SHA-256 hashes | SwiftIOC</title><meta name="description" content="Check a domain, IPv4 address, URL or SHA-256 file hash against selected Infoblox and ESET security reports in your browser."><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=4"></head>
+<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=5"></head>
 <body><header><a class="logo" href="./">SwiftIOC</a><nav><a href="./">Overview</a><a href="ioc.html">IOC lookup</a><a href="groups.html">Ransomware</a><a href="policy.html">About &amp; privacy</a></nav></header>
 <main><p class="stamp">Indicators of compromise &nbsp; / &nbsp; Private lookup</p>
 <h1>Check a reported indicator</h1>
 <p>Check an IP address, domain, URL or file hash. See which sources agree and what they reported together.</p>
 <section><h2>Search on this device</h2>
-<p>Load updated IP, domain and hash lists plus ten historical files from GitHub once for this tab. GitHub sees the download requests. Your searches stay in this tab and never visit the address you enter.</p>
+<p>Load updated IP, domain and hash lists plus twelve historical files from GitHub once for this tab. GitHub sees the download requests. Your searches stay in this tab and never visit the address you enter.</p>
 <div class="feeds">
 <div><b>Scanner IPs</b> · <a href="https://github.com/zenmorro/Scanner-List">Zen Morro</a> · <a href="scanner-license.txt">MIT</a>
 <p id="scanner">Daily list of IPv4 addresses seen by a honeypot. Addresses can be shared or reassigned.</p></div>
@@ -31,17 +31,19 @@
 <div id="network" role="region" aria-labelledby="mapTitle">
 <div class="map-top"><h2 id="mapTitle" tabindex="-1">Relationship graph</h2>
 <div><button id="mapBack" disabled>← Back</button> <button id="mapExample" hidden>Explore an example</button></div></div>
+<div id="topicPicker" hidden><label for="topics">Malware &amp; ransomware groups</label>
+<select id="topics"><option value="">Explore by report or label…</option></select></div>
 <p id="mapHint"></p>
 <div id="mapFilters" role="group" aria-label="Connection type" hidden>
-<button data-mode="all">All</button><button data-mode="host">Host links</button><button data-mode="post">Same post</button><button data-mode="source">Sources</button>
+<button data-mode="all">All</button><button data-mode="host">Host links</button><button data-mode="post">Same post</button><button data-mode="topic">Reports &amp; labels</button><button data-mode="source">Sources</button>
 </div>
 <div id="canvas" hidden></div>
 <div id="pager" hidden><button id="earlier">Previous</button><span id="pageLabel" aria-live="polite"></span><button id="later">Next</button></div>
 </div>
 <div id="result" aria-live="polite"></div></div></section>
 <section><h2>What’s included</h2>
-<p>Seven campaign reports from <a href="https://github.com/infobloxopen/threat-intelligence/tree/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv">Infoblox Threat Intel</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and three malware hash lists from <a href="https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f">ESET Research</a> (<a href="eset-license.txt">BSD license and copyright</a>).</p>
+<p>Seven campaign reports from <a href="https://github.com/infobloxopen/threat-intelligence/tree/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv">Infoblox Threat Intel</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and five research hash lists from <a href="https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f">ESET Research</a> (<a href="eset-license.txt">BSD license and copyright</a>).</p>
 <p>SwiftIOC standardizes spelling, groups identical entries and separates host matches from full URL matches. Report dates can be historical. Rolling feeds require a snapshot or update within 48 hours when loaded. Snapshot dates do not indicate when individual items were seen. Shared posts do not establish a download, infection or common operator. Reopen this page for a new check. The historical selection below stays fixed.</p>
-<details><summary>View the ten historical source files</summary><ul>$report_links</ul></details></section>
-<script src="reports.js?v=4" defer></script><script src="ioc.js?v=4" defer></script></main>
+<details><summary>View the twelve historical source files</summary><ul>$report_links</ul></details></section>
+<script src="reports.js?v=5" defer></script><script src="ioc.js?v=5" defer></script></main>
 <footer><a href="policy.html#contact">Corrections &amp; removal</a> · <a href="https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector">Open-source code</a></footer></body></html>

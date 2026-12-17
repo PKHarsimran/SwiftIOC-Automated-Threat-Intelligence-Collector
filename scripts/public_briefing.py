@@ -72,7 +72,7 @@ def browser_reports(policy):
     }:
         raise PermissionError("Unapproved rolling source")
     files = config["reports"]
-    if len(files) != 10:
+    if len(files) != 12:
         raise ValueError("Review the coverage disclosure before changing the selection")
     for title, path, digest in files:
         if not (re.fullmatch(r"(?:infobloxopen/threat-intelligence/[a-f0-9]{40}/indicators/csv/[a-z0-9_]+\.csv"

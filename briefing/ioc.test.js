@@ -75,3 +75,21 @@ test('graph labels literal hosts separately from shared posts and deduplicates r
   assert.equal(graphEdges(identify('https://example.org/unknown'),[],hosts).length,0);
   assert.equal(graphEdges(identify('https://example.org/unknown'),[],hosts,true)[0].type,'host');
 });
+
+test('only reviewed research from the correct publisher links a file to a group report', () => {
+  const file = identify('a'.repeat(64));
+  const hit = {publisher:'ESET',title:'Embargo · Ransomware toolkit'};
+  const topics = hits => graphEdges(file,hits,new Map()).filter(e=>e.type==='topic');
+  assert.deepEqual(topics([hit,hit]),[{type:'topic',name:hit.title,label:'Ransomware research'}]);
+  assert.deepEqual(topics([{...hit,publisher:'Other'},{...hit,title:'Groundbait'}]),[]);
+});
+
+test('community tags stay on the exact row and never name a group from a generic tag', () => {
+  const line = (domain,tags) => '2026-03-01 09:00:00,user,domain,'+domain+','+tags+',https://x.com/user/status/1';
+  const rows = communityRows([line('example.org','#Ransomware #AsyncRAT'),
+    line('example.org','#AsyncRAT'),line('example.net','#AsyncRATfoo')].join('\n'),
+    Date.parse('2026-03-01T10:00:00Z')).rows;
+  const names = row => graphEdges(row,[row],new Map()).filter(e=>e.type==='topic').map(e=>e.name);
+  assert.deepEqual(names(rows[0]),['Ransomware (group unspecified)','AsyncRAT']);
+  assert.deepEqual(names(rows[1]),[]);
+});

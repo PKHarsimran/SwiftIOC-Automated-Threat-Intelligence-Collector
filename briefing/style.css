@@ -62,3 +62,13 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 #canvas path.post{animation:flow 2s linear 2}
 @keyframes flow{to{stroke-dashoffset:-45}}
 }
+
+#topicPicker:not([hidden]){display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}
+#topicPicker label{font-size:.88rem;color:#ffc3d8}
+#topics{min-width:0;max-width:100%;flex:1 1 18rem;min-height:44px;padding:.6rem;border-radius:.7rem;border:1px solid #925979;background:#251e34;color:#ffdfed;font:inherit;font-size:.91rem;text-overflow:ellipsis}
+#topics:focus-visible{outline:2px solid #ffc3d8;outline-offset:3px}
+#canvas .topic,[data-type=topic]{--line:#ffaaca}
+#canvas .branch[data-type=topic]{background:linear-gradient(110deg,#37283e,#192f44)}
+#canvas .branch[data-type=topic]:hover{border-color:var(--line)}
+@container(max-width:559px){#mapFilters button:first-child{grid-column:1/-1}}
+#canvas [data-kind="SHA-256"] code{display:block}
