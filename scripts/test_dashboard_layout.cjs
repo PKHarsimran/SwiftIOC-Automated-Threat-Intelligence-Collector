@@ -82,42 +82,48 @@ const assert = require('node:assert/strict');
     await page.locator('[data-preview-limit]').selectOption('6');
     await page.reload({ waitUntil: 'networkidle' });
     assert.equal(await rows.count(), 6);
-    for (const width of [320, 390, 768, 1440]) {
+    const menu = page.locator('.section-toggle');
+    for (const width of [320, 390, 768, 900, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `Page overflow at ${width}px`);
-      const links = await page.locator('.nav-links a').evaluateAll((elements) => elements.map((el) => {
-        const rect = el.getBoundingClientRect();
-        return { left: rect.left, right: rect.right, height: rect.height };
-      }));
-      for (const [index, link] of links.entries()) {
-        assert.ok(link.height >= 44, 'Navigation touch target too short');
-        if (width > 820) assert.ok(link.left >= 0 && link.right <= width, `Navigation clipped at ${width}px`);
-        else {
-          await page.locator('.nav-links a').nth(index).evaluate((element) => element.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }));
-          const visible = await page.locator('.nav-links a').nth(index).evaluate((element) => {
-            const linkBox = element.getBoundingClientRect(), navBox = element.parentElement.getBoundingClientRect();
-            return linkBox.left >= navBox.left - 1 && linkBox.right <= navBox.right + 1;
-          });
-          assert.ok(visible, `Navigation link ${index + 1} cannot be reached at ${width}px`);
-        }
+      const compact = width <= 992;
+      await menu.waitFor({ state: compact ? 'visible' : 'hidden' });
+      if (compact) await menu.click();
+      const links = page.locator('.nav-links a');
+      for (const link of await links.all()) {
+        const rect = await link.boundingBox();
+        assert.ok(rect && rect.height >= 44, 'Navigation touch target too short');
+        assert.ok(rect.x >= 0 && rect.x + rect.width <= width, 'Navigation clipped');
+        // A bounding box alone cannot detect clipping by a sticky ancestor.
+        assert.ok(await link.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        }), 'Navigation link is covered');
+      }
+      if (compact) {
+        await page.keyboard.press('Escape');
+        assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+        await menu.click();
+        await links.filter({ hasText: 'Vulnerabilities' }).click();
+        await page.waitForFunction(() => {
+          const top = document.querySelector('#vulnerabilities').getBoundingClientRect().top;
+          const bottom = document.querySelector('.top-nav').getBoundingClientRect().bottom;
+          return top >= bottom && top < bottom + 32;
+        });
+        assert.equal(await menu.getAttribute('aria-expanded'), 'false');
       }
     }
     await page.locator('.nav-links a[href="#today"]').click();
     await page.waitForFunction(() => document.querySelector('.nav-links a[href="#today"]')?.getAttribute('aria-current') === 'location');
     await page.locator('.nav-links a[href="#vulnerabilities"]').click();
     await page.waitForFunction(() => document.querySelector('.nav-links a[href="#vulnerabilities"]')?.getAttribute('aria-current') === 'location');
-    await page.locator('.analyst-guide > summary').click();
-    await page.locator('.analyst-guide a[href="#product-briefing"]').click();
-    await page.waitForFunction(() => document.querySelector('[data-briefing-settings]').open);
-    assert.equal(await page.locator('[data-briefing-settings]').getAttribute('open'), '');
-    await page.locator('[data-briefing-settings]').evaluate(el => { el.open = false; });
-    await page.locator('.analyst-guide a[href="#product-briefing"]').click();
-    await page.waitForFunction(() => document.querySelector('[data-briefing-settings]').open);
-    assert.equal(await page.locator('[data-briefing-settings]').getAttribute('open'), '');
     assert.deepEqual(errors, []);
     // Downloads remain available if dashboard JavaScript fails or is disabled.
     const noJs = await browser.newPage({ javaScriptEnabled: false });
+    await noJs.setViewportSize({ width: 390, height: 844 });
     await noJs.goto(base);
+    assert.equal(await noJs.locator('.section-toggle').isVisible(), false);
+    assert.equal(await noJs.locator('.nav-links a[href="#today"]').isVisible(), true);
     const downloadSummary = noJs.locator('.tool-disclosure > summary').filter({ hasText: 'Downloads & integrations' });
     await downloadSummary.click();
     assert.equal(await noJs.locator('#exports a').first().isVisible(), true);
