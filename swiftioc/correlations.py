@@ -308,7 +308,7 @@ def build(root, cache_dir, url_budget=24, network_budget=12, sample_budget=12):
     sample_status["eligible"] += older["eligible"]
     sample_status["due"] += older["due"]
     sample_status["requests"] += older["requests"]
-    if older.get("error"):
+    if "error" in older:
         sample_status["error"] = older["error"]
         if "http_status" in older:
             sample_status["http_status"] = older["http_status"]
