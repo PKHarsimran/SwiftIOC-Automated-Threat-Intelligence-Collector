@@ -47,7 +47,7 @@
     <link rel="stylesheet" href="assets/accessible-theme.css?v=16" />
     <link rel="stylesheet" href="assets/mobile-experience.css?v=1" />
     <link rel="stylesheet" href="assets/dashboard-polish.css?v=4" />
-    <link rel="stylesheet" href="assets/visual-refinement.css?v=12" />
+    <link rel="stylesheet" href="assets/visual-refinement.css?v=13" />
     <link rel="stylesheet" href="assets/intelligence-desk.css?v=2" />
     <link rel="stylesheet" href="assets/cve-drawer.css?v=2" />
     <link rel="stylesheet" href="assets/evidence-paths.css?v=1" />
@@ -351,9 +351,9 @@
 
       <section class="delta-strip" data-delta-root hidden aria-labelledby="delta-heading">
         <div class="delta-copy">
-          <p class="eyebrow">SOC Delta · since the previous collection</p>
+          <p class="eyebrow">Since the previous collection</p>
           <h2 id="delta-heading">What changed</h2>
-          <p>Changes compare the retained feed with the previous publication. A removal does not mean an indicator is safe.</p>
+          <p>Bars show each category’s share of changes. Items that left the feed may still be unsafe.</p>
         </div>
         <dl class="delta-counts">
           <div><dt>Entered feed</dt><dd data-stat="delta-added">0</dd></div>
@@ -910,7 +910,7 @@
             <div class="table-card">
               <div class="table-card-header">
                 <h3>Sources</h3>
-                <p>Top sources by indicator contribution.</p>
+                <p>Share of all feed listings. An item can appear in several feeds.</p>
               </div>
               <table>
                 <caption class="sr-only">Indicator contribution by source</caption>
@@ -942,7 +942,7 @@
             >
               <div class="table-card-header">
                 <h3 id="indicator-types-heading">Types</h3>
-                <p>Indicator types observed in this IOC bundle.</p>
+                <p>Share of items by type.</p>
               </div>
               <table>
                 <caption class="sr-only">Indicator totals by type</caption>
@@ -974,7 +974,7 @@
             >
               <div class="table-card-header">
                 <h3 id="tags-heading">Tags</h3>
-                <p>Top tags across the full indicator set.</p>
+                <p>Share of all tags applied. An item can have several tags.</p>
               </div>
               <table>
                 <caption class="sr-only">Most frequent indicator tags</caption>
@@ -1012,9 +1012,9 @@
         aria-labelledby="top-threats-heading"
       >
         <div class="section-heading">
-          <h2 id="top-threats-heading" class="panel-title">Top threats right now</h2>
+          <h2 id="top-threats-heading" class="panel-title">Highest review scores</h2>
           <p class="panel-subtitle">
-            The highest-scoring, most cross-source-confirmed indicators from the latest run.
+            Select an item to see its report. Scores help prioritize review and do not measure danger.
           </p>
         </div>
         <div class="top-threats-grid" data-top-threats></div>
@@ -1140,7 +1140,7 @@
     <script defer src="assets/intel-brief.js?v=11"></script>
     <script defer src="assets/observable-browser.js?v=21"></script>
     <script defer src="assets/report-links.js?v=2"></script>
-    <script defer src="assets/dashboard.js?v=95"></script>
+    <script defer src="assets/dashboard.js?v=96"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>
 </html>

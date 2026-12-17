@@ -491,3 +491,48 @@
   .vulnerability-card > .vulnerability-dates { grid-template-columns:1fr }
   .vulnerability-card > .vulnerability-dates p { grid-template-columns:1fr auto; align-items:center }
 }
+
+/* Collection comparisons */
+.summary-tables [data-table=sources] { --meter:#8ae4d2 }
+.summary-tables [data-table=types] { --meter:#95c8ff }
+.summary-tables [data-table=tags] { --meter:#c2acff }
+.summary-tables td.has-bar .cell-bar { top:auto; bottom:4px; height:4px; transform:none; background:var(--meter); transform-origin:left }
+.summary-tables td.has-bar::after { content:""; position:absolute; inset:auto 0 4px; height:4px; background:#9fbac629; border-radius:4px }
+.summary-tables .table-card tbody td.has-bar { padding-bottom:.75rem }
+.summary-tables .table-card tbody tr[hidden] { display:none }
+.summary-tables .table-card tbody tr:hover { background:#284358 }
+.collection-overview .delta-counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem }
+.collection-overview .delta-counts div { min-width:0; border-radius:.7rem; background:#182f42; padding:.65rem .4rem; color:#92ebd5; display:flex; flex-direction:column }
+.delta-counts div:nth-child(2) { color:#98c9ff }
+.delta-counts div:nth-child(3) { color:#ffd19a }
+.collection-overview .delta-counts dd { color:inherit; margin-top:auto; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.delta-counts div::after { content:""; display:block; margin-top:.4rem; border-radius:3px; height:5px; background:linear-gradient(to right,currentColor var(--share,0%),#405364 var(--share,0%)); transform-origin:left }
+.top-threats-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr)) }
+.threat-card { min-width:0; grid-template-columns:auto minmax(0,1fr); align-items:start }
+.threat-card .threat-score { background:none; border:0; padding:0; gap:.25rem }
+.threat-card .threat-indicator { display:block; max-height:none; color:#b7e9fa; text-decoration:underline; text-underline-offset:.22em }
+.threat-card .threat-indicator:hover { color:#fff }
+.threat-card .threat-tags span { overflow-wrap:anywhere; white-space:normal }
+.threat-score .review-dial,.score-display .review-dial {
+  display:inline-grid; place-items:center; border:0; border-radius:50%; padding:0; width:2.5rem; height:2.5rem; flex:none;
+  background:radial-gradient(closest-side,#142536 80%,transparent 85%),conic-gradient(#87ead6 var(--score),#425967 0);
+  color:#f0fbff; font-variant-numeric:tabular-nums; font-size:.88rem;
+}
+.threat-score .review-dial { width:3rem; height:3rem; font-size:1rem }
+@media(prefers-reduced-motion:no-preference) {
+  .summary-tables .cell-bar,.delta-counts div::after { animation:feed-span .48s ease-out both }
+  .review-dial { animation:report-in .28s ease-out both }
+  .threat-card { transition:border-color .2s,background-color .2s }
+  .threat-card:is(:hover,:focus-within) { border-color:#85dbc8 }
+}
+.metric-card .metric-value[style*="--portion"]::after {
+  content:""; display:block; margin:.45rem 0 .2rem; height:5px; border-radius:4px;
+  background:linear-gradient(to right,#8ae4d2 var(--portion),#41586d var(--portion)); transform-origin:left;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .metric-card .metric-value[style*="--portion"]::after { animation:feed-span .45s ease-out both }
+}
+@media(max-width:760px) {
+  .preview-table .score-display { flex-wrap:nowrap; white-space:normal }
+  .preview-table .score-band { white-space:normal }
+}

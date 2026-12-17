@@ -808,36 +808,7 @@
       });
     };
 
-    const toRows = (map, labelKey) => {
-      const entries = Array.from(map.entries());
-      const total = entries.reduce((sum, [, count]) => sum + count, 0) || 1;
-
-      const max = entries.reduce((m, [, count]) => Math.max(m, count), 0) || 1;
-      return entries
-        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-        .map(([label, count]) => {
-          const pct = (count / total) * 100;
-          return [
-            {
-              title: labelKey,
-              value: label,
-            },
-            {
-              title: 'Count',
-              value: formatNumber(count),
-              numeric: true,
-            },
-            {
-              title: 'Share',
-              value: `${pct.toFixed(1)}%`,
-              numeric: true,
-              // Bar width is relative to the largest row so small feeds stay
-              // visible; the label still shows the true share of total.
-              bar: (count / max) * 100,
-            },
-          ];
-        });
-    };
+    const toRows = (map, labelKey) => countsObjectToRows(Object.fromEntries(map), labelKey) || [];
 
     const toTagRows = () =>
       toRows(tags, 'Tag');
@@ -856,11 +827,10 @@
   const countsObjectToRows = (obj, labelKey) => {
     if (!obj || typeof obj !== 'object') return null;
     const entries = Object.entries(obj).filter(
-      ([, count]) => typeof count === 'number'
+      ([, count]) => Number.isFinite(count) && count >= 0
     );
     if (!entries.length) return null;
     const total = entries.reduce((sum, [, count]) => sum + count, 0) || 1;
-    const max = entries.reduce((m, [, count]) => Math.max(m, count), 0) || 1;
     return entries
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([label, count]) => {
@@ -870,9 +840,9 @@
           { title: 'Count', value: formatNumber(count), numeric: true },
           {
             title: 'Share',
-            value: `${pct.toFixed(1)}%`,
+            value: pct > 0 && pct < .05 ? '<0.1%' : `${pct.toFixed(1)}%`,
             numeric: true,
-            bar: (count / max) * 100,
+            bar: pct,
           },
         ];
       });
@@ -884,6 +854,16 @@
 
   const getTableTargets = (name) =>
     qsa(`[data-table="${name}"]`, document);
+
+  const feedNames = new Map(Object.entries({
+    threatfox_export_json: 'ThreatFox', cisa_kev: 'CISA · Known exploited flaws',
+    spamhaus_drop: 'Spamhaus DROP', malwarebazaar_recent: 'MalwareBazaar · Recent files',
+    nist_nvd_recent: 'NIST · Recent vulnerabilities', urlhaus_recent_urls: 'URLhaus · Recent URLs',
+    ipsum_level5: 'IPsum · Level 5', greensnow_blocklist: 'GreenSnow blocklist',
+    et_compromised: 'Emerging Threats · Compromised hosts', blocklist_de_ssh: 'blocklist.de · SSH',
+    ci_army_list: 'CINS Army', binarydefense_banlist: 'Binary Defense blocklist',
+    openphish_feed: 'OpenPhish', sslbl_ja3: 'SSLBL · JA3 fingerprints', dshield_block: 'DShield blocklist',
+  }));
 
   const populateTable = (name, rows, emptyMessage) => {
     getTableTargets(name).forEach((tbody) => {
@@ -910,15 +890,20 @@
           td.dataset.title = cell.title;
           if (cell.numeric) td.classList.add('numeric');
           if (typeof cell.bar === 'number') {
-            // Share cell: proportion bar behind a right-aligned value.
+            // Older local snapshots scaled bars to the largest row.
             td.classList.add('has-bar');
             const fill = document.createElement('span');
             fill.className = 'cell-bar';
-            fill.style.width = `${Math.max(2, Math.min(100, cell.bar))}%`;
+            const shown = Number.parseFloat(cell.value);
+            const width = Number.isFinite(shown) && Math.abs(shown - cell.bar) > .051 ? shown : cell.bar;
+            fill.style.width = Math.max(0, Math.min(100, width)) + '%';
             const val = document.createElement('span');
             val.className = 'cell-bar-value';
             val.textContent = cell.value;
             td.append(fill, val);
+          } else if (name === 'sources' && index === 0 && feedNames.has(cell.value)) {
+            td.textContent = feedNames.get(cell.value);
+            td.title = cell.value;
           } else {
             td.textContent = cell.value;
           }
@@ -1762,8 +1747,15 @@
     const deltaRoot = qs('[data-delta-root]');
     const delta = dataset?.diag?.delta_counts;
     const hasDeltaBaseline = dataset?.diag?.delta_baseline_available === true;
-    if (deltaRoot) deltaRoot.hidden = !hasDeltaBaseline;
-    if (hasDeltaBaseline && delta) {
+    const changes = ['added', 'updated', 'removed'];
+    const validDelta = hasDeltaBaseline && changes.every(key => Number.isInteger(delta?.[key]) && delta[key] >= 0);
+    if (deltaRoot) deltaRoot.hidden = !validDelta;
+    if (validDelta) {
+      const totalChanges = changes.reduce((sum, key) => sum + delta[key], 0);
+      for (const key of changes) {
+        const count = qs('[data-stat="delta-' + key + '"]', deltaRoot);
+        count?.parentElement.style.setProperty('--share', (totalChanges ? delta[key] * 100 / totalChanges : 0) + '%');
+      }
       setStatText('delta-added', formatNumber(delta.added));
       setStatText('delta-updated', formatNumber(delta.updated));
       setStatText('delta-removed', formatNumber(delta.removed));
@@ -1779,7 +1771,11 @@
     setStatText('high-confidence-caption', `${hcPct.toFixed(1)}% of the feed`);
     const corrPct =
       stats.total > 0 ? ((stats.corroborated ?? 0) / stats.total) * 100 : 0;
-    setStatText('corroborated-caption', `${corrPct.toFixed(1)}% multiple-publisher reporting`);
+    setStatText('corroborated-caption', `${corrPct.toFixed(1)}% listed by 2+ publishers`);
+    for (const [key, pct] of [['high-confidence', hcPct], ['corroborated', corrPct]]) {
+      const stat = qs('.metric-card [data-stat="' + key + '"]');
+      stat?.style.setProperty('--portion', Math.max(0, Math.min(100, pct)) + '%');
+    }
 
     renderScoreDistribution(stats);
 
@@ -1827,25 +1823,9 @@
     const typeRows = stats.typesTable || dataset?.typesTable || [];
     const tagRows = stats.tagsTable || dataset?.tagsTable || [];
 
-    if (sourceRows.length) {
-      populateTable('sources', sourceRows, 'No active sources in this run.');
-      clampTableRows('sources');
-    }
-
-    if (typeRows.length) {
-      populateTable(
-        'types',
-        typeRows,
-        'No indicator types could be derived.'
-      );
-      clampTableRows('types');
-    }
-
-    if (tagRows.length) {
-      populateTable('tags', tagRows, 'No tags were present across indicators.');
-      clampTableRows('tags');
-    }
-
+    populateTable('sources', sourceRows, 'No active sources in this run.');
+    populateTable('types', typeRows, 'No indicator types available.');
+    populateTable('tags', tagRows, 'No tags in this collection.');
     ['sources', 'types', 'tags'].forEach(clampTableRows);
   };
 
@@ -2290,6 +2270,7 @@
         : row.type === 'cve' ? 'CVE evidence'
         : row.sourceCount >= 2 ? 'Multiple reports' : row.sourceCount === 1 ? 'Single report' : 'Context';
       scoreDisplay.append(number, band);
+      markReviewScore(number, row.score);
       scoreCell.appendChild(scoreDisplay);
       tr.appendChild(scoreCell);
 
@@ -4678,6 +4659,13 @@
 
   };
 
+  function markReviewScore(node, score) {
+    if (!Number.isFinite(score)) return;
+    node.classList.add('review-dial');
+    node.style.setProperty('--score', Math.max(0, Math.min(100, score)) + '%');
+    node.title = 'Review score ' + score + ' out of 100';
+  }
+
   const makeThreatCard = (row) => {
     const card = document.createElement('article');
     card.className = `threat-card ${scoreBandClass(row.score)}`;
@@ -4693,12 +4681,14 @@
     const lbl = document.createElement('span');
     lbl.className = 'threat-score-label';
     lbl.textContent = 'score';
+    markReviewScore(num, row.score);
     scoreBox.append(num, lbl);
 
     const body = document.createElement('div');
     body.className = 'threat-body';
 
-    const ind = document.createElement('div');
+    const ind = document.createElement(row.indicator ? 'a' : 'div');
+    if (row.indicator) ind.href = '#ioc=' + encodeURIComponent(row.indicator);
     ind.className = 'threat-indicator';
     ind.textContent = row.indicator || '—';
     if (row.indicator) ind.title = row.indicator;
@@ -4745,7 +4735,7 @@
         return;
       }
       const ranked = entries
-        .slice()
+        .filter(entry => Number.isFinite(entry.score))
         .sort((a, b) => {
           const sa = typeof a.score === 'number' ? a.score : -1;
           const sb = typeof b.score === 'number' ? b.score : -1;
