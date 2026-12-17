@@ -1,15 +1,15 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-17T15:18:43Z_
+_Generated 2026-12-17T15:29:57Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-17T15:18:43Z |
+| Generated | 2026-12-17T15:29:57Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 4988 |
+| Duplicates removed | 4991 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 949 |
@@ -17,7 +17,7 @@ _Generated 2026-12-17T15:18:43Z_
 | High-score indicators (≥80) | 9092 |
 | 2+ reporting groups | 949 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-17T15:18:22Z |
+| Newest first_seen | 2026-12-17T15:29:22Z |
 
 ## Top indicators by score
 
@@ -39,13 +39,13 @@ _Generated 2026-12-17T15:18:43Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| urlhaus_recent_urls | 12583 |
-| threatfox_export_json | 6292 |
-| blocklist_de_ssh | 4479 |
+| urlhaus_recent_urls | 12464 |
+| threatfox_export_json | 6305 |
+| blocklist_de_ssh | 4476 |
 | malwarebazaar_recent | 4404 |
 | ipsum_level5 | 4041 |
-| nist_nvd_recent | 3541 |
-| greensnow_blocklist | 2654 |
+| nist_nvd_recent | 3986 |
+| greensnow_blocklist | 2663 |
 | cisa_kev | 1850 |
 | et_compromised | 1785 |
 
@@ -53,12 +53,12 @@ _Generated 2026-12-17T15:18:43Z_
 
 | Type | Indicators |
 | --- | ---: |
-| url | 3274 |
-| cve | 1973 |
-| ipv4_cidr | 1675 |
-| sha256 | 1197 |
-| ipv4 | 1079 |
-| domain | 442 |
+| url | 2973 |
+| cve | 2273 |
+| ipv4_cidr | 1790 |
+| sha256 | 1149 |
+| ipv4 | 1018 |
+| domain | 437 |
 | md5 | 122 |
 | sha1 | 122 |
 | ja3 | 97 |
@@ -68,16 +68,16 @@ _Generated 2026-12-17T15:18:43Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| threatfox | 3220 |
-| malware | 2164 |
-| cve | 1973 |
+| threatfox | 3019 |
+| cve | 2273 |
+| malware | 1949 |
 | exploited-in-the-wild | 1850 |
-| drop | 1643 |
-| spamhaus | 1643 |
-| malware_download | 1021 |
-| github | 906 |
-| DEVPOPPER | 904 |
+| drop | 1758 |
+| spamhaus | 1758 |
+| nvd | 928 |
+| malware_download | 812 |
 | blocklist | 794 |
+| github | 731 |
 
 ## Multi-group reporting overlaps
 
