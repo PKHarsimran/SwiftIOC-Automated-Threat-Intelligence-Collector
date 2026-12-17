@@ -3533,7 +3533,8 @@
         const caption = addText(table, 'caption', 'Filtered vulnerability results', 'sr-only');
         caption.textContent = `${matches.length} filtered vulnerability results`;
         const head = document.createElement('thead'); const headRow = document.createElement('tr');
-        ['CVE / title', 'Priority', 'Severity', 'Product', 'Evidence', 'Groups', 'Key date', 'Details'].forEach((label) => { const th = addText(headRow, 'th', label); th.scope = 'col'; });
+        const columns = ['CVE / title', 'Priority', 'Severity', 'Product', 'Evidence', 'Groups', 'Key date', 'Details'];
+        columns.forEach((label) => { const th = addText(headRow, 'th', label); th.scope = 'col'; });
         head.appendChild(headRow); table.appendChild(head);
         const body = document.createElement('tbody');
         currentPageItems.forEach((item, index) => {
@@ -3552,6 +3553,7 @@
           addText(row, 'td', day(facts.added ?? facts.published));
           const actionCell = document.createElement('td'); const open = addText(actionCell, 'button', 'Details', 'button ghost');
           open.type = 'button'; open.addEventListener('click', (event) => { event.stopPropagation(); openDrawer(item); }); row.appendChild(actionCell);
+          Array.from(row.cells).forEach((cell, i) => { cell.dataset.label = columns[i]; });
           row.addEventListener('click', () => openDrawer(item)); body.appendChild(row);
         });
         table.appendChild(body); wrap.appendChild(table); cards.appendChild(wrap);
@@ -3778,13 +3780,22 @@
       applyView({ view: groupEvidence.has(item.cve_id.toLowerCase()) ? 'group-linked' : 'priority', search: item.cve_id, layout, includeRejected: true });
       openDrawer(item);
     });
+    // A late group snapshot or manual retry must not reset a reader's filters.
+    let handledCveHash = '';
     const reviewLinkedCve = () => {
       const match = /^#cve=(CVE-\d{4}-\d{4,19})$/i.exec(window.location.hash);
-      if (match && !loading && !failed && (!drawer.open || drawer.dataset.cveId !== match[1].toUpperCase())) {
-        window.dispatchEvent(new CustomEvent('swiftioc:review-cve', { detail: match[1].toUpperCase() }));
+      if (!match || loading || failed || handledCveHash === window.location.hash) return;
+      const id = match[1].toUpperCase();
+      if (!allCurrentItems.some((entry) => entry.cve_id === id)) return;
+      handledCveHash = window.location.hash;
+      if (!drawer.open || drawer.dataset.cveId !== id) {
+        window.dispatchEvent(new CustomEvent('swiftioc:review-cve', { detail: id }));
       }
     };
-    window.addEventListener('hashchange', reviewLinkedCve);
+    window.addEventListener('hashchange', () => {
+      handledCveHash = '';
+      reviewLinkedCve();
+    });
     qs('[data-vulnerability-drawer-close]', root).addEventListener('click', () => drawer.close());
     qs('[data-drawer-copy-id]', drawer).addEventListener('click', () => {
       copyOrPrompt(drawer.dataset.cveId, 'CVE copied.', 'Copy CVE:');

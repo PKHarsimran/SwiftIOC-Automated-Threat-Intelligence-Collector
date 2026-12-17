@@ -191,3 +191,146 @@
   .vulnerability-desk .vulnerability-views > * { padding-inline: .4rem; }
   #ioc-lookup .lookup-input::placeholder { font-size: .86rem; }
 }
+
+/* Let controls shrink around long option names, including inside disclosures. */
+.vulnerability-display-bar .vulnerability-tools-menu[open] { flex: 1 0 100%; min-width: 0; }
+.vulnerability-tools-menu[open] > summary { width: fit-content; margin-left: auto; }
+.vulnerability-tools-content { padding: .65rem; border-radius: .65rem; gap: .5rem; }
+.vulnerability-tools-content > *, .vulnerability-compare-controls label,
+.observable-fields label { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.page-wrapper :is(.observable-fields, .vulnerability-tools-content, .vulnerability-compare-controls) :is(input, select) {
+  width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; min-height: 44px;
+}
+.vulnerability-compare-controls label { flex: 1 1 11rem; }
+.vulnerability-desk .vulnerability-card { padding: clamp(.75rem, 1.25vw, 1rem); }
+.vulnerability-card > .vulnerability-dates { padding: .5rem; gap: .4rem; }
+.vulnerability-card > .vulnerability-priority { margin-block: 0 .55rem; }
+.vulnerability-card .vulnerability-card-footer { padding-top: .5rem; }
+.vulnerability-card .vulnerability-title { text-wrap: pretty; }
+
+/* Size the table against its panel, since the story rail also takes up space. */
+.vulnerability-table-wrap { container-type: inline-size; box-sizing: border-box; border-radius: .75rem; }
+.vulnerability-table { min-width: 0; table-layout: fixed; }
+.vulnerability-table :is(th, td) { padding: .55rem .4rem; line-height: 1.45; overflow-wrap: anywhere; }
+.vulnerability-table th { background: #20394b; }
+.vulnerability-table th:first-child { width: 30%; }
+.vulnerability-table th:nth-child(4) { width: 14%; }
+.vulnerability-table .vulnerability-action-trigger, .vulnerability-table .button { padding-inline: .45rem; min-height: 44px; }
+.vulnerability-table tbody tr:hover td { background: transparent; }
+.vulnerability-table tbody tr:nth-child(even) { background: #1c3144; }
+.vulnerability-table tbody tr:is(:hover, :focus-within, .is-keyboard-active) { background: #254759; }
+@container (max-width: 56rem) {
+  .vulnerability-table, .vulnerability-table tbody { display: block; }
+  .vulnerability-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .vulnerability-table tbody tr {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: .75rem; gap: .5rem .75rem; border-top: 1px solid var(--border-soft);
+  }
+  .vulnerability-table tbody td { padding: 0; border: 0; min-width: 0; max-width: none; }
+  .vulnerability-table td:first-child { grid-column: 1 / -1; }
+  .vulnerability-table td .vulnerability-table-title { max-width: none; margin-top: .15rem; }
+  .vulnerability-table td:not(:first-child, :last-child, :nth-child(2))::before {
+    display: block; content: attr(data-label); color: #a5c5cb; font-size: .72rem;
+  }
+  .vulnerability-table td:nth-child(2), .vulnerability-table td:last-child { order: 1; align-self: center; }
+  .vulnerability-table td:last-child { grid-column: -2 / -1; justify-self: end; }
+  .vulnerability-table td:nth-child(2) { grid-column: 1 / -2; }
+}
+@container (max-width: 35rem) {
+  .vulnerability-table tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vulnerability-table td:nth-child(4) { grid-column: 1 / -1; grid-row: 2; }
+}
+
+@media (max-width: 760px) {
+  .preview-table tbody tr:not(.preview-detail-row) { padding: .75rem; gap: .4rem; }
+  .preview-table tbody tr:not(.preview-detail-row) td[data-title] {
+    display: grid; grid-template-columns: 4rem minmax(0, 1fr); padding: 0;
+    white-space: normal; gap: .25rem; overflow-wrap: anywhere; align-items: center;
+  }
+  .preview-table tbody tr:not(.preview-detail-row) td:is(:first-child, :nth-child(5), :last-child)[data-title] {
+    grid-template-columns: minmax(0, 1fr); gap: .1rem;
+  }
+  .preview-table tbody td[data-title]::before { color: #aac7d0; font-size: .73rem; }
+  .preview-table .score-display { flex-wrap: wrap; }
+  .preview-table .preview-row-actions { gap: .5rem; justify-content: flex-end; }
+  .preview-table .preview-row-actions .row-action { min-width: 44px; }
+  .vulnerability-tools-content > * { flex: 1 1 12rem; }
+}
+
+/* Keep report actions together without shortening the underlying evidence. */
+.groups-page .group-table .group-record-row td:last-child > :is(a, button) {
+  display: inline-flex; align-items: center; justify-content: center; margin: 0;
+  min-height: 44px; box-sizing: border-box; padding: .35rem .45rem; border-radius: .55rem;
+}
+.group-table .group-cve-summary { margin: .3rem 0 0; }
+.group-table .group-cve-title { line-height: 1.35; }
+.group-table .group-cve-summary p { margin: .25rem 0; }
+.group-table .group-cve-signals { margin: .4rem 0; }
+@media (max-width: 700px) {
+  .groups-page .group-table tbody .group-record-row { padding: .8rem; gap: .35rem; }
+  .groups-page .group-table tbody .group-record-row td { padding: 0; min-width: 0; overflow-wrap: anywhere; }
+  .group-table .group-record-row td:is(:first-child, :last-child)::before { display: none; }
+  .group-table .group-record-row td:is(:nth-child(2), :nth-child(3)) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem;
+  }
+  .group-table .group-record-row td::before { margin: 0; }
+  .groups-page .group-table .group-record-row td:last-child {
+    display: flex; flex-wrap: wrap; gap: .3rem; padding-top: .4rem; border-top: 1px solid var(--border-soft);
+  }
+}
+
+.preview-toolbar .facet-menu fieldset { grid-template-columns: minmax(0, 1fr); box-sizing: border-box; }
+.preview-toolbar .facet-menu fieldset label { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.preview-toolbar .facet-menu input { flex-shrink: 0; }
+.preview-toolbar .feed-options[open] .toolbar-controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+#discovery .discovery-card { padding: .9rem; }
+#discovery .discovery-card h3 { margin-block: .6rem; }
+#discovery .discovery-reason-label { margin: 0 0 .35rem; }
+#discovery .discovery-reason { margin: 0; line-height: 1.45; }
+#discovery .discovery-card > details { margin-top: .6rem; padding-block: .15rem; }
+#discovery .discovery-card summary { line-height: 1.5; padding-block: .65rem; }
+#discovery .discovery-card-actions { padding-top: .2rem; }
+@media (min-width: 761px) and (max-width: 1120px) {
+  .preview-table-wrapper .preview-table :is(td, th) { padding-inline: .4rem; white-space: normal; overflow-wrap: anywhere; }
+  .preview-table-wrapper .preview-table th:first-child { width: 28%; }
+  .preview-table-wrapper .preview-table th:last-child { width: 7.5rem; }
+  .preview-table-wrapper .score-display { flex-wrap: wrap; }
+}
+@media (max-width: 760px) {
+  .preview-toolbar .feed-options .facet-menu fieldset { margin-inline: 0; width: 100%; }
+  .metrics-strip .metric-card:nth-child(n) { padding-block: .65rem; }
+}
+.preview-summary .preview-summary-meta { display: flex; flex-wrap: wrap; gap: .4rem; }
+.preview-summary .preview-summary-pill { max-width: 100%; overflow-wrap: anywhere; box-sizing: border-box; }
+
+/* Compact statistics in narrow columns, even with the desktop rail visible. */
+.summary-tables .table-card { container-type: inline-size; min-width: 0; }
+.summary-tables .table-card table { table-layout: fixed; width: 100%; }
+.summary-tables .table-card thead { display: table-header-group; }
+.summary-tables .table-card thead th:first-child { width: 48%; }
+.summary-tables .table-card :is(th, td) { display: table-cell; white-space: normal; overflow-wrap: anywhere; }
+.summary-tables .table-card tbody td[data-title]::before { display: none; }
+.summary-tables .table-card td.numeric { text-align: right; }
+@container (max-width: 17rem) {
+  .summary-tables .table-card thead { display: none; }
+  .summary-tables .table-card :is(table, tbody) { display: block; }
+  .summary-tables .table-card tbody tr:not([hidden]) {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border: 0;
+    border-bottom: 1px solid var(--border-soft); border-radius: 0;
+  }
+  .summary-tables .table-card tbody :is(th, td) { padding: .2rem .35rem; border: 0; }
+  .summary-tables .table-card tbody :is(th, td[colspan]) { grid-column: 1 / -1; }
+  .summary-tables .table-card tbody td.numeric { text-align: left; }
+  .summary-tables .table-card tbody td[data-title]::before {
+    content: attr(data-title); display: block; color: #c5dadd; font-size: .7rem;
+  }
+}
+@media (max-width: 760px) {
+  .summary-tables .table-card { padding-bottom: 0; }
+  .summary-tables .table-card:not(:has(button[aria-expanded="true"])) { max-height: none; }
+  .summary-tables .table-card-actions:has(button:not([hidden])) {
+    display: flex; position: sticky; bottom: 0; z-index: 1; padding-block: .25rem; background: #1a2b3b;
+  }
+}

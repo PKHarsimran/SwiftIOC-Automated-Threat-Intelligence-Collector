@@ -86,6 +86,12 @@ const assert = require('node:assert/strict');
     for (const width of [320, 390, 768, 900, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `Page overflow at ${width}px`);
+      if (width <= 760) {
+        const row = rows.first();
+        assert.ok(await row.locator('[data-title="Sources"]').isVisible());
+        assert.ok(await row.evaluate(el => el.scrollWidth <= el.clientWidth), 'Feed row overflow');
+        assert.equal(await row.locator('td').nth(4).evaluate(el => getComputedStyle(el).whiteSpace), 'normal');
+      }
       const compact = width <= 992;
       await menu.waitFor({ state: compact ? 'visible' : 'hidden' });
       if (compact) await menu.click();

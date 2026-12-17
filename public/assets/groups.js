@@ -377,7 +377,7 @@
       if (r.kind === 'cves') value.appendChild(cveSummary(r));
       const groups = el('td'); groups.appendChild(groupLinks(r.groups));
       const actions = el('td'); actions.appendChild(investigate(r));
-      actions.appendChild(button('Map connection', () => {
+      actions.appendChild(button('View map', () => {
         navigate({ view: 'graph', group: state.group || r.groups[0] || '', mapKind: r.kind, evidence: r.key });
       }));
       row.append(value, el('td', coverageLabel(r)), groups, actions);
@@ -388,11 +388,12 @@
         extra.hidden = true;
         extra.id = 'receipt-' + kind + '-' + index;
         const cell = el('td'); cell.colSpan = 4; extra.appendChild(cell); body.appendChild(extra);
-        const toggle = button('Evidence receipt', () => {
+        const toggle = button('Evidence', () => {
           if (!cell.firstChild) cell.appendChild(receiptPanel(r));
           extra.hidden = !extra.hidden;
           toggle.setAttribute('aria-expanded', String(!extra.hidden));
         });
+        toggle.setAttribute('aria-label', 'Evidence for ' + r.value);
         toggle.setAttribute('aria-controls', extra.id);
         toggle.setAttribute('aria-expanded', 'false');
         if (expanded.has(extra.id)) {
