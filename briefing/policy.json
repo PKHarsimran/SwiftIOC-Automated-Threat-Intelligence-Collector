@@ -88,6 +88,10 @@
         "eset/malware-ioc/b32ec0c4fba9c45421d72749fe09ae8b703d318f/groundbait/samples.sha256",
         "d8bfe5eeeac996617fdb153c4c84d100bd5fca6ae7a4855048bfa3e2a1a0979a"
       ]
-    ]
+    ],
+    "rolling": {
+      "scanner": "zenmorro/Scanner-List/main/blocklist.txt",
+      "phishunt": "0xDanielLopez/phishunt-feed/main/feed.json"
+    }
   }
 }

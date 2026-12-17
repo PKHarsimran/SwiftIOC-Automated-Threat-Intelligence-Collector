@@ -27,7 +27,7 @@ def test_totals_only(tmp_path):
     out = tmp_path / "site"
     build(out, stats)
     assert {p.name for p in out.iterdir()} == {
-        "ioc.html", "ioc.js", "reports.js", "eset-license.txt",
+        "ioc.html", "ioc.js", "reports.js", "eset-license.txt", "scanner-license.txt",
         "index.html", "groups.html", "policy.html", "sitemap.xml", "lookup.js", "style.css",
         "ransomware-cves.html", "known-exploited-vulnerabilities.html"}
     for path in out.iterdir():
@@ -44,6 +44,11 @@ def test_browser_only_report_sources():
     policy = json.loads((ROOT / "policy.json").read_text(encoding="utf-8"))
     assert len(browser_reports(policy)) == 10
     config = policy["browser_only"]
+    scanner = config["rolling"]["scanner"]
+    config["rolling"]["scanner"] = "other"
+    with pytest.raises(PermissionError):
+        browser_reports(policy)
+    config["rolling"]["scanner"] = scanner
     config["send_queries"] = True
     with pytest.raises(PermissionError):
         browser_reports(policy)

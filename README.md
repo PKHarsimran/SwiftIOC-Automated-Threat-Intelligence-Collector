@@ -6,7 +6,7 @@
 
 ## [Search indicators on your device](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/ioc.html)
 
-Load a fixed selection of Infoblox campaign indicators and ESET SHA-256 lists directly from GitHub. SwiftIOC checks their file digests, normalizes entries and searches locally. Coverage is historical and weighted toward domains and hashes. A host match does not mean a particular URL was reported. See [source permissions](PUBLICATION.md).
+Load the daily Zen Morro Scanner List alongside ten historical Infoblox and ESET files. Visitors aged 16 or older can opt into suspected phishing URLs under Phishunt’s terms. SwiftIOC checks historical file digests and rolling feed dates, then searches locally. Reload for newer data. A host match does not mean a particular URL was reported. See [source permissions](PUBLICATION.md).
 
 ## Public site
 

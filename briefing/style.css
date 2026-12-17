@@ -14,3 +14,8 @@ button,input{font:inherit;color:#0b2430;background:#96eed8;border:0;border-radiu
 summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 @media(max-width:650px){#coverage{grid-template-columns:1fr 1fr}#clear{padding:.6rem}.entry input{padding:.7rem}}
 @media(prefers-reduced-motion:no-preference){#coverage span{animation:widen .4s ease-out both}@keyframes widen{from{transform:scaleX(0)}}}
+.feeds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.8rem;margin:1rem 0}
+.feeds div{background:#102235;border:1px solid #38546c;border-radius:.85rem;padding:1rem;font-size:.92rem}
+.feeds p{margin:.5rem 0;color:#b7ccdd}.feeds label{display:block;cursor:pointer}
+.feeds input{width:1.15rem;height:1.15rem;vertical-align:middle;accent-color:#86ead2}
+.feeds [data-error]{color:#ffd192}

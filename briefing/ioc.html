@@ -1,12 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IOC lookup · Check IPs, domains, URLs and SHA-256 hashes | SwiftIOC</title><meta name="description" content="Check a domain, IPv4 address, URL or SHA-256 file hash against selected Infoblox and ESET security reports in your browser."><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css"></head>
+<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=2"></head>
 <body><header><a class="logo" href="./">SwiftIOC</a><nav><a href="./">Overview</a><a href="ioc.html">IOC lookup</a><a href="groups.html">Ransomware</a><a href="policy.html">About &amp; privacy</a></nav></header>
 <main><p class="stamp">Indicators of compromise &nbsp; / &nbsp; Private lookup</p>
 <h1>Check a reported indicator</h1>
-<p>Look for an exact match in selected historical reports. Most entries are domains and file hashes. Coverage of IPv4 addresses and URLs is limited.</p>
+<p>Check recently reported IP addresses and optional phishing URLs alongside historical domains and file hashes.</p>
 <section><h2>Search on this device</h2>
-<p>Load ten files from GitHub once for this tab. GitHub sees the download requests. Your searches stay in this tab and never visit the address you enter.</p>
+<p>Load the latest IP list and ten historical files from GitHub once for this tab. GitHub sees the download requests. Your searches stay in this tab and never visit the address you enter.</p>
+<div class="feeds">
+<div><b>Scanner IPs</b> · <a href="https://github.com/zenmorro/Scanner-List">Zen Morro</a> · <a href="scanner-license.txt">MIT</a>
+<p id="scanner">Daily list of IPv4 addresses seen by a honeypot. Addresses can be shared or reassigned.</p></div>
+<div><b>Suspected phishing URLs</b> · <a href="https://github.com/0xDanielLopez/phishunt-feed">Phishunt</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>
+<p id="phishunt">Optional rolling feed. Suspicion alone does not confirm phishing.</p>
+<label><input id="consent" type="checkbox" autocomplete="off"> Include Phishunt. I’m at least 16 and agree to the <a href="https://phishunt.io/tos/" target="_blank" rel="noopener noreferrer">Phishunt terms</a>.</label></div>
+</div>
 <button id="fetch" hidden>Load reports from GitHub</button><noscript>Enable JavaScript for local matching or use the original sources below.</noscript>
 <p id="progress" role="status"></p>
 <div id="search" hidden>
@@ -16,7 +23,7 @@
 <div id="result" aria-live="polite"></div></div></section>
 <section><h2>What’s included</h2>
 <p>Seven campaign reports from <a href="https://github.com/infobloxopen/threat-intelligence/tree/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv">Infoblox Threat Intel</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and three malware hash lists from <a href="https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f">ESET Research</a> (<a href="eset-license.txt">BSD license and copyright</a>).</p>
-<p>SwiftIOC standardizes spelling, groups identical entries and separates host matches from full URL matches. Report dates can be historical. The selection is fixed and does not cover all threats.</p>
-<details><summary>View all ten source files</summary><ul>$report_links</ul></details></section>
-<script src="reports.js" defer></script><script src="ioc.js" defer></script></main>
+<p>SwiftIOC standardizes spelling, groups identical entries and separates host matches from full URL matches. Report dates can be historical. Rolling files older than 48 hours are excluded when loaded. Reopen this page for a new check. The historical selection below stays fixed.</p>
+<details><summary>View the ten historical source files</summary><ul>$report_links</ul></details></section>
+<script src="reports.js?v=2" defer></script><script src="ioc.js?v=2" defer></script></main>
 <footer><a href="policy.html#contact">Corrections &amp; removal</a> · <a href="https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector">Open-source code</a></footer></body></html>
