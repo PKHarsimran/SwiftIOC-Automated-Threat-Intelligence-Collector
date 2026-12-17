@@ -300,7 +300,9 @@ def build(root, cache_dir, url_budget=24, network_budget=12, sample_budget=12):
         def fetch_sample(value):
             return lookup_sample(session, value, key)
 
-        older = refresh(samples, backfill, fetch_sample, stamp, min(3, budget // 4))
+        # Favor known files while catching up. Reserve a quarter for discovery
+        # and return unused slots immediately when fewer files need labels.
+        older = refresh(samples, backfill, fetch_sample, stamp, budget * 3 // 4)
         remaining = 0 if older.get("error") else budget - older["requests"]
         sample_status = refresh(samples, pending, fetch_sample, stamp, remaining)
     sample_status["eligible"] += older["eligible"]

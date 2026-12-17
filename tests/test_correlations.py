@@ -115,9 +115,9 @@ def test_backfill_uses_existing_budget_and_preserves_file_identity(tmp_path, mon
     stamp = "2026-10-01T12:00:00Z"
     (folder / "source-observations.json").write_text(json.dumps({"generated_at": stamp, "items": []}))
     (folder / "observables.jsonl").write_text("")
-    aliases = {str(i)*64: {"at": stamp, "aliases": {"md5": [str(i)*32]}} for i in range(4)}
+    aliases = {str(i)*64: {"at": stamp, "aliases": {"md5": [str(i)*32]}} for i in range(10)}
     (cache / "state.json").write_text(json.dumps({"aliases": aliases}))
-    groups = [{"type": "md5", "indicator": str(i)*32, "groups": ["Example"]} for i in range(4)]
+    groups = [{"type": "md5", "indicator": str(i)*32, "groups": ["Example"]} for i in range(10)]
     groups.extend({"type": "sha256", "indicator": f"{i:064x}", "groups": ["Example"]} for i in range(20))
     (tmp_path / "group_evidence.json").write_text(json.dumps({"iocs": groups}))
     monkeypatch.setenv("ABUSECH_AUTH_KEY", "fixture")
@@ -130,7 +130,7 @@ def test_backfill_uses_existing_budget_and_preserves_file_identity(tmp_path, mon
     monkeypatch.setattr(correlations, "lookup_sample", lookup)
     correlations.build(tmp_path, cache)
     assert len(calls) == 12
-    assert calls[:3] == ["sha256:" + str(i)*64 for i in range(3)]
+    assert calls[:9] == ["sha256:" + str(i)*64 for i in range(9)]
     audit = json.loads((folder / "ioc-correlations.json").read_text())["hash_audit"]
     assert audit["labeled_files"] == 1
     assert audit["unique_resolved_files"] == 13
@@ -147,7 +147,7 @@ def test_backfill_uses_existing_budget_and_preserves_file_identity(tmp_path, mon
 
     monkeypatch.setattr(correlations, "lookup_sample", fail)
     correlations.build(tmp_path, cache)
-    assert calls == ["sha256:" + "3"*64]
+    assert calls == ["sha256:" + "9"*64]
     result = json.loads((folder / "ioc-correlations.json").read_text())
     assert result["coverage"]["malwarebazaar"]["requests"] == 1
     assert result["hash_audit"]["labeled_files"] == 1
