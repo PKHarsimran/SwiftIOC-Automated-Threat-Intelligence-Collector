@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from scripts.public_briefing import ROOT, authorize, build, calculate
+from scripts.public_briefing import ROOT, authorize, browser_reports, build, calculate
 
 
 def test_publication_denied_without_permission():
@@ -27,6 +27,7 @@ def test_totals_only(tmp_path):
     out = tmp_path / "site"
     build(out, stats)
     assert {p.name for p in out.iterdir()} == {
+        "ioc.html", "ioc.js", "reports.js", "eset-license.txt",
         "index.html", "groups.html", "policy.html", "sitemap.xml", "lookup.js", "style.css",
         "ransomware-cves.html", "known-exploited-vulnerabilities.html"}
     for path in out.iterdir():
@@ -37,3 +38,16 @@ def test_totals_only(tmp_path):
     records[1] = records[0]
     with pytest.raises(ValueError):
         calculate(data)
+
+
+def test_browser_only_report_sources():
+    policy = json.loads((ROOT / "policy.json").read_text(encoding="utf-8"))
+    assert len(browser_reports(policy)) == 10
+    config = policy["browser_only"]
+    config["send_queries"] = True
+    with pytest.raises(PermissionError):
+        browser_reports(policy)
+    config["send_queries"] = False
+    config["reports"][0][1] = "unapproved/url"
+    with pytest.raises(ValueError):
+        browser_reports(policy)

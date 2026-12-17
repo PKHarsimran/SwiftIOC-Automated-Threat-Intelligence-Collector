@@ -4,6 +4,10 @@
 
 [Public briefing](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/) · [Ransomware trends](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/groups.html) · [Privacy, terms and corrections](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/policy.html)
 
+## [Search indicators on your device](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/ioc.html)
+
+Load a fixed selection of Infoblox campaign indicators and ESET SHA-256 lists directly from GitHub. SwiftIOC checks their file digests, normalizes entries and searches locally. Coverage is historical and weighted toward domains and hashes. A host match does not mean a particular URL was reported. See [source permissions](PUBLICATION.md).
+
 ## Public site
 
 SwiftIOC counts vulnerabilities in the [CISA Known Exploited Vulnerabilities catalog](https://github.com/cisagov/kev-data), calculates rolling comparisons and shows ransomware campaign overlap. The daily build fetches one CC0 catalog. A visitor can choose to download the catalog directly from GitHub for an in-browser CVE check. No search terms are sent by the tool.

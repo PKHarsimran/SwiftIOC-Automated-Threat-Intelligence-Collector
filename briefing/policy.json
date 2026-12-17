@@ -33,5 +33,61 @@
     "Tor",
     "Feodo Tracker",
     "SSLBL"
-  ]
+  ],
+  "browser_only": {
+    "host_records": false,
+    "send_queries": false,
+    "reports": [
+      [
+        "Trusted Until the Last Click",
+        "infobloxopen/threat-intelligence/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv/trusted_until_the_last_click_20261210_iocs.csv",
+        "8cfaceb3c301badee551c773f9f49f5901d9df474fe314718c7862e874905905"
+      ],
+      [
+        "One Gate, Many Payloads",
+        "infobloxopen/threat-intelligence/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv/one_gate_many_payloads_20261201_iocs.csv",
+        "75a05b586326b45d7535b3b8e3c17b56c55f3b9d3a7a406cec1ef9fea79dec8c"
+      ],
+      [
+        "Ultra Trail",
+        "infobloxopen/threat-intelligence/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv/ultra_trail_20261030_iocs.csv",
+        "05897d6f402f58e0e4a090dd10b1b229df23e2919823844e75d7c54d8d3b01fa"
+      ],
+      [
+        "Volta Stealer",
+        "infobloxopen/threat-intelligence/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv/volta_stealer_20260629_iocs.csv",
+        "fee8aa7fa42a6a07353fb454d928652dfed6f4403394fa6237d3eb7f11a0c633"
+      ],
+      [
+        "Keitaro abuse",
+        "infobloxopen/threat-intelligence/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv/keitaro_abuse_20260331.csv",
+        "bb79eedd2a961b22ba549099f4296d145db523c2ddd1bbc84beaf65bc058e64f"
+      ],
+      [
+        "Morphing Meerkat",
+        "infobloxopen/threat-intelligence/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv/morphing_meerkat_20250327.csv",
+        "be86a66771a1c32c8fac391aa54019b3493eb28fc7143416ce284c04e9cfee89"
+      ],
+      [
+        "Prolific Puma",
+        "infobloxopen/threat-intelligence/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv/prolific_puma_20231031.csv",
+        "796358d143ce4ebdc60c5030d9f012b6e8bbc40f10089cbbba367871c169ce84"
+      ],
+      [
+        "Stantinko · Cryptominer",
+        "eset/malware-ioc/b32ec0c4fba9c45421d72749fe09ae8b703d318f/stantinko/cryptominer/samples.sha256",
+        "b67631472c410277e915841c5eca3be6a8b03764ed070e8162976c5c229990ea"
+      ],
+      [
+        "NukeSped / Lazarus",
+        "eset/malware-ioc/b32ec0c4fba9c45421d72749fe09ae8b703d318f/nukesped_lazarus/samples.sha256",
+        "3247fe5177d3ad917224d56de578a1a2d8776dc1298e6043f02ccc19e4331571"
+      ],
+      [
+        "Groundbait",
+        "eset/malware-ioc/b32ec0c4fba9c45421d72749fe09ae8b703d318f/groundbait/samples.sha256",
+        "d8bfe5eeeac996617fdb153c4c84d100bd5fca6ae7a4855048bfa3e2a1a0979a"
+      ]
+    ]
+  }
 }
