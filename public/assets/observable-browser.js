@@ -35,6 +35,11 @@
     return cache.get(path);
   }
   const evidenceFile = 'collections/observable-evidence.json';
+  // Reuse the same publication requests across both explorers.
+  window.SwiftIOCReportData = {
+    labels: () => json(evidenceFile),
+    files: () => json('collections/ioc-correlations.json'),
+  };
   function text(parent, tag, value) {
     const node = document.createElement(tag);
     node.textContent = value;

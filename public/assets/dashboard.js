@@ -4178,6 +4178,9 @@
     const selectNode = (node) => {
       highlightedPair = null;
       selected = node;
+      const trace = qs('[data-trace-item]', root);
+      trace.hidden = node.kind !== 'indicator';
+      trace.onclick = () => root.dispatchEvent(new CustomEvent('trace-item', { detail: node.row }));
       if (reset) reset.disabled = false;
       if (exportGraph) exportGraph.textContent = 'Export selection';
       const connected = new Set();
@@ -4371,7 +4374,8 @@
       const hasGraph = graph.nodes.length > 0 && graph.edges.length > 0;
       if (empty) empty.hidden = hasGraph;
       svg.hidden = !hasGraph;
-      root.hidden = !entries.length;
+      root.hidden = false;
+      qs('[data-trace-item]', root).hidden = true;
       if (stats) stats.hidden = !hasGraph;
       if (reset) reset.disabled = true;
       if (exportGraph) {

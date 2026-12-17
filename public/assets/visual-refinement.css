@@ -365,3 +365,29 @@
   .report-path { padding: .7rem; }
   .report-path-bar strong { width: 100%; }
 }
+
+#campaign-graph { scroll-margin-top: calc(var(--nav-height, 5rem) + 1rem); }
+.link-modes, [data-link-nav] { display:flex; align-items:center; gap:.4rem; padding:.65rem; flex-wrap:wrap; }
+.link-modes button, [data-link-path] button {
+  color:#d6f4f2; background:#203c50; border:1px solid #496a79; min-height:44px;
+  border-radius:.7rem; cursor:pointer; padding:.5rem; overflow-wrap:anywhere;
+}
+.link-modes button { flex:1 1 auto; font-weight:650; }
+.link-modes button[aria-pressed=true] { color:#102633; background:#9de4d6; }
+.link-reader { padding:clamp(.75rem,2vw,1.3rem); max-width:54rem; margin:auto; overflow-wrap:anywhere; }
+.link-reader h2 { font-size:1.2rem; margin:0 0 .65rem; }
+.link-reader input { display:block; margin-top:.35rem; width:100%; box-sizing:border-box; padding:.65rem; min-height:44px; color:white; background:#122333; border:1px solid #537686; border-radius:.65rem; }
+.link-reader p, .link-reader label { color:#c5dbe2; font-size:.84rem; }
+[data-link-nav] { justify-content:space-between; padding:.35rem 0 .8rem; font-size:.82rem; }
+[data-link-path] > div { position:relative; background:#152d41; border:1px solid #46677b; border-radius:.85rem; padding:.85rem; margin-bottom:1rem; }
+[data-link-path] > div + div::before { content:''; position:absolute; bottom:100%; left:1.3rem; height:calc(1rem + 2px); width:2px; background:#80dacc; }
+[data-link-path] small { display:block; font-size:.78rem; color:#b1cad9; }
+[data-link-path] a { display:inline-block; max-width:100%; padding:.55rem 0; margin-right:.7rem; color:#abf3df; font-weight:650; }
+[data-link-path] a:first-of-type { font:600 .88rem/1.5 monospace; }
+[data-link-path] p { margin:.25rem 0; }
+
+#campaign-graph .report-branch { margin: .3rem 0 .5rem .35rem; border-left: 2px solid #528b92; padding-left: .85rem; }
+#campaign-graph .report-branch button { display: block; position: relative; margin: .35rem 0; width: 100%; text-align: left; font: .78rem/1.45 monospace; }
+#campaign-graph .report-branch button::before { content: ''; position: absolute; right: 100%; top: 50%; width: .9rem; height: 2px; background: #528b92; }
+#campaign-graph .report-branch button:is(:hover,:focus-visible) { background: #225359; border-color: #80dacc; }
+#campaign-graph [data-link-path] a { min-height: 44px; box-sizing: border-box; }

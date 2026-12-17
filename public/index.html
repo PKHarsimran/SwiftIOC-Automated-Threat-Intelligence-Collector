@@ -47,7 +47,7 @@
     <link rel="stylesheet" href="assets/accessible-theme.css?v=16" />
     <link rel="stylesheet" href="assets/mobile-experience.css?v=1" />
     <link rel="stylesheet" href="assets/dashboard-polish.css?v=4" />
-    <link rel="stylesheet" href="assets/visual-refinement.css?v=9" />
+    <link rel="stylesheet" href="assets/visual-refinement.css?v=10" />
     <link rel="stylesheet" href="assets/intelligence-desk.css?v=2" />
     <link rel="stylesheet" href="assets/cve-drawer.css?v=2" />
     <link rel="stylesheet" href="assets/evidence-paths.css?v=1" />
@@ -455,7 +455,7 @@
       </details>
 
       <details class="tool-disclosure" data-tool-disclosure>
-        <summary><span><strong>Relationship graph</strong><small>Explore shared tags and reporting sources</small></span><span class="disclosure-symbol" aria-hidden="true">+</span></summary>
+        <summary><span><strong>Relationship graph</strong><small>Explore shared sources, ransomware groups and malware</small></span><span class="disclosure-symbol" aria-hidden="true">+</span></summary>
         <section
         id="campaign-graph"
         class="panel campaign-graph-section"
@@ -463,6 +463,24 @@
         aria-labelledby="campaign-graph-heading"
         hidden
       >
+        <div class="link-modes" role="group" aria-label="Connection view">
+          <button type="button" data-link-mode="reports" aria-pressed="true">Reporting</button>
+          <button type="button" data-link-mode="groups" aria-pressed="false">Ransomware</button>
+          <button type="button" data-link-mode="malware" aria-pressed="false">Malware</button>
+        </div>
+        <section class="link-reader" data-link-reader hidden>
+          <h2 data-link-title></h2>
+          <label>Search the published collection<input type="search" data-link-query autocomplete="off" /></label>
+          <p data-link-status role="status"></p>
+          <div data-link-nav hidden>
+            <button class="button ghost" type="button" data-link-prev>Previous</button>
+            <span data-link-count></span>
+            <button class="button ghost" type="button" data-link-next>Next</button>
+          </div>
+          <div data-link-path aria-live="polite"></div>
+          <button type="button" class="button ghost" data-link-retry hidden>Retry</button>
+        </section>
+        <div data-report-view>
         <div class="panel-header campaign-graph-header">
           <div>
             <p class="eyebrow">Reporting map · provider coverage</p>
@@ -587,8 +605,10 @@
             <a class="button ghost campaign-reference" data-campaign-report hidden>View full report</a>
             <a class="button ghost campaign-reference" data-campaign-reference
               target="_blank" rel="noopener noreferrer" hidden>Open source report</a>
+            <button type="button" class="button ghost" data-trace-item hidden>Check group &amp; malware links</button>
             <p class="campaign-summary" data-campaign-summary>Building graph…</p>
           </aside>
+        </div>
         </div>
       </section>
       </details>
@@ -1118,8 +1138,9 @@
     <script defer src="assets/group-intel.js?v=51"></script>
     <script defer src="assets/activity-core.js?v=1"></script>
     <script defer src="assets/intel-brief.js?v=11"></script>
-    <script defer src="assets/observable-browser.js?v=19"></script>
-    <script defer src="assets/dashboard.js?v=92"></script>
+    <script defer src="assets/observable-browser.js?v=20"></script>
+    <script defer src="assets/report-links.js?v=1"></script>
+    <script defer src="assets/dashboard.js?v=93"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>
 </html>

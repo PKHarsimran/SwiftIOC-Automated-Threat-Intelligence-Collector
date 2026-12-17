@@ -18,6 +18,16 @@ const assert = require('node:assert/strict');
     })).join('\n');
     await context.route('**/snapshot.json*', (route) => route.fulfill({ status: 404, body: 'Legacy fixture' }));
     await context.route('**/iocs/dashboard.jsonl', (route) => route.fulfill({ contentType: 'application/x-ndjson', body: feed }));
+    const sha = 'a'.repeat(64);
+    const md5 = 'b'.repeat(32);
+    await context.route('**/collections/observable-evidence.json', route => route.fulfill({ json: {
+      labels: { ['sha256:' + sha]: ['Example', 'MalwareBazaar'], 'domain:example.org': ['Example', 'ThreatFox'],
+        'domain:example.net': ['ExamplePlus', 'ThreatFox'] },
+    } }));
+    await context.route('**/collections/ioc-correlations.json', route => route.fulfill({ json: {
+      hash_audit: { links: [{ sha256: sha, type: 'md5', indicator: md5, groups: ['Fixture group'], basis: 'MalwareBazaar same-file hashes' }] },
+      delivery: [{ url: 'https://example.org/Case', sha256: sha }],
+    } }));
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -53,6 +63,15 @@ const assert = require('node:assert/strict');
       await page.goto(`${base}/#${id}`, { waitUntil: 'networkidle' });
       assert.equal(await page.locator(`#${id}`).evaluate((element) => element.closest('details').open), true);
     }
+    await page.locator('[data-link-mode=groups]').click();
+    const trace = page.locator('[data-link-path]');
+    await page.locator('[data-link-query]').fill('https://example.org/Case');
+    await trace.getByText('Fixture group', { exact: false }).first().waitFor();
+    assert.match(await trace.innerText(), /URLhaus/);
+    assert.match(await trace.innerText(), /Same file/);
+    await trace.getByText('Example · Find related items').click();
+    assert.equal(await page.locator('[data-link-count]').innerText(), '1 of 4');
+    await page.locator('[data-link-mode=reports]').click();
     const pair = page.locator('.report-steps');
     await pair.waitFor();
     await page.locator('[data-pair-next]').click();
