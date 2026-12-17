@@ -4156,7 +4156,7 @@
       setText(visible, formatNumber(shown.length));
       const status = neighborhood
         ? `Focused on ${selected.label}: ${shown.length} of ${graph.stats.indicators} indicators and ${neighborhood.edges.size} of ${graph.edges.length} links shown. Other links are hidden, not removed from the data.`
-        : `${graph.stats.indicators} indicators and ${graph.edges.length} links shown. ${selected ? `Use Focus links to isolate ${selected.label}'s direct connections.` : 'Select a node to focus its direct connections.'}`;
+        : `${graph.stats.indicators} indicators and ${graph.edges.length} links shown. ${selected ? `Use Focus links to isolate ${selected.label}'s direct connections.` : 'Select an item to focus its direct connections.'}`;
       const message = highlightedPair && !hovered ? 'Highlighted: two reports and their shared sources or tags in this displayed sample.' : status;
       if (viewStatus?.textContent !== message) setText(viewStatus, message);
     };
@@ -4179,7 +4179,7 @@
       highlightedPair = null;
       selected = node;
       if (reset) reset.disabled = false;
-      if (exportGraph) exportGraph.textContent = 'Export selected relationships';
+      if (exportGraph) exportGraph.textContent = 'Export selection';
       const connected = new Set();
       graph.edges.forEach((edge) => {
         if (edge.source === node.id) connected.add(edge.target);
@@ -4239,7 +4239,7 @@
           return button;
         }));
       }
-      if (relatedHeading) relatedHeading.textContent = `${node.kind === 'pivot' ? 'Connected indicators' : 'Relationship pivots'} (${relatedNodes.length})`;
+      if (relatedHeading) relatedHeading.textContent = `${node.kind === 'pivot' ? 'Connected indicators' : 'Linked sources and tags'} (${relatedNodes.length})`;
       if (relatedBlock) relatedBlock.hidden = !relatedNodes.length;
       if (fullReport) {
         fullReport.hidden = node.kind !== 'indicator' || !node.row?.indicator;
@@ -4274,11 +4274,73 @@
       }));
       setText(searchStatus, query
         ? `${matches.length} matching nodes in the displayed graph. Main filters control the sample; this search does not expand it.`
-        : 'Search the displayed sample. Use the main filters to change its coverage.');
+        : 'Search only the items shown here.');
     };
+
+    const prevPair = qs('[data-pair-prev]', root);
+    const nextPair = qs('[data-pair-next]', root);
+    const showPair = qs('[data-pair-show]', root);
+    let pairs = [], pairIndex = 0;
+    const back = qs('[data-pair-back]', root);
+    back.addEventListener('click', () => {
+      showPair.focus({ preventScroll: true });
+      findings.scrollIntoView({ block: 'start' });
+    });
+    const inspect = (node) => {
+      selectNode(node);
+      const panel = qs('[data-campaign-inspector]', root);
+      panel.tabIndex = -1;
+      panel.focus({ preventScroll: true });
+      panel.scrollIntoView({ block: 'start' });
+    };
+    const drawPair = () => {
+      const pair = pairs[pairIndex];
+      findings.hidden = !pair;
+      back.hidden = !pair;
+      if (!pair) return;
+      const byId = new Map(graph.nodes.map(node => [node.id, node]));
+      const step = (label, ids) => {
+        const box = document.createElement('div');
+        const heading = document.createElement('small');
+        heading.textContent = label;
+        box.appendChild(heading);
+        ids.forEach(id => {
+          const node = byId.get(id);
+          const button = document.createElement('button');
+          button.type = 'button';
+          const type = node.pivotKind === 'tag' ? 'Tag' : node.role === 'aggregate' ? 'Aggregate feed' : 'Source';
+          button.textContent = node.kind === 'pivot' ? type + ' · ' + node.label : node.label;
+          button.addEventListener('click', () => inspect(node));
+          box.appendChild(button);
+        });
+        return box;
+      };
+      findingsList.replaceChildren(step('First item', [pair.left]), step('Shared by both', pair.pivots), step('Second item', [pair.right]));
+      setText(qs('[data-pair-index]', root), `${pairIndex + 1} of ${pairs.length}`);
+      prevPair.disabled = pairIndex === 0;
+      nextPair.disabled = pairIndex === pairs.length - 1;
+    };
+    const highlight = () => {
+      const pair = pairs[pairIndex];
+      if (!pair) return;
+      focusMode = false;
+      zoom = 1; viewX = 0; viewY = 0; applyViewport();
+      selectNode(graph.nodes.find(node => node.id === pair.left));
+      highlightedPair = pair;
+      exportGraph.textContent = 'Export connection';
+      paintHighlight();
+    };
+    prevPair.addEventListener('click', () => { pairIndex--; drawPair(); highlight(); });
+    nextPair.addEventListener('click', () => { pairIndex++; drawPair(); highlight(); });
+    showPair.addEventListener('click', () => {
+      highlight();
+      svg.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
 
     const render = () => {
       const selectedId = selected?.id;
+      const previousPair = pairs[pairIndex];
+      const retainHighlight = Boolean(selected && highlightedPair);
       graph = dashboardCore.buildCampaignGraph(entries, {
         mode: mode?.value || 'all',
         maxPivots: 8,
@@ -4333,25 +4395,10 @@
         shortcuts.hidden = !leading.length;
       }
       if (findings && findingsList && dashboardCore.interestingGraphConnections) {
-        const results = dashboardCore.interestingGraphConnections(graph);
-        const byId = new Map(graph.nodes.map((node) => [node.id, node]));
-        findingsList.replaceChildren(...results.map((pair) => {
-          const card = document.createElement('article'); card.className = 'campaign-finding';
-          const names = document.createElement('strong');
-          names.textContent = `${byId.get(pair.left).label} ↔ ${byId.get(pair.right).label}`;
-          const reason = document.createElement('p');
-          reason.textContent = `Shared: ${pair.pivots.map((id) => {
-            const pivot = byId.get(id);
-            return `${pivot.label} (${pivot.pivotKind === 'tag' ? 'tag' : pivot.role === 'aggregate' ? 'aggregate feed' : 'source'})`;
-          }).join(' · ')}`;
-          const action = document.createElement('button'); action.type = 'button'; action.textContent = 'Highlight connection';
-          action.addEventListener('click', () => {
-            focusMode = false; selectNode(byId.get(pair.left)); highlightedPair = pair; if (exportGraph) exportGraph.textContent = 'Export highlighted connection'; paintHighlight();
-            svg.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-          });
-          card.append(names, reason, action); return card;
-        }));
-        findings.hidden = !results.length;
+        pairs = dashboardCore.interestingGraphConnections(graph, 8);
+        pairIndex = Math.max(0, pairs.findIndex(pair =>
+          pair.left === previousPair?.left && pair.right === previousPair?.right));
+        drawPair();
       }
       updateSearch();
       setText(high, formatNumber(graph.stats.highScore));
@@ -4360,13 +4407,13 @@
       setText(visible, formatNumber(graph.stats.indicators));
       if (summary) {
         summary.textContent = hasGraph
-          ? `${formatNumber(graph.stats.relationships)} displayed links · ${formatNumber(graph.stats.tagPivots)} tag pivots · ${formatNumber(graph.stats.sourcePivots)} source pivots (${graph.stats.mappedProviders} mapped publisher${graph.stats.mappedProviders === 1 ? '' : 's'}, ${graph.stats.aggregates} aggregate feed${graph.stats.aggregates === 1 ? '' : 's'}, ${graph.stats.unmappedFeeds} unmapped feed${graph.stats.unmappedFeeds === 1 ? '' : 's'}). Indicator rings mark 2+ mapped publishers; color reflects the collector score. These links describe shared reporting or tags, not independent verification or campaign attribution.`
+          ? `${graph.stats.relationships} links · ${graph.stats.sourcePivots} sources · ${graph.stats.tagPivots} tags. Rings mark items with two or more publishers. Scores reflect the feed’s ranking.`
           : 'No repeated tags or sources were found in the current preview.';
       }
       const evidenceBlock = qs('[data-campaign-feed-evidence]', root);
       if (evidenceBlock) evidenceBlock.parentElement.hidden = true;
-      if (title) title.textContent = 'Select a node';
-      if (description) description.textContent = 'Choose a pivot to understand its reach, or an indicator to read its evidence.';
+      if (title) title.textContent = 'Select an item';
+      if (description) description.textContent = 'Choose a source, tag or item to read the details here.';
       if (meta) meta.hidden = true;
       if (tagBlock) tagBlock.hidden = true;
       if (relatedBlock) relatedBlock.hidden = true;
@@ -4507,7 +4554,9 @@
         nodeLayer.appendChild(group);
       });
       svg.appendChild(nodeLayer);
-      if (nextSelected) selectNode(nextSelected);
+      if (retainHighlight && pairs[pairIndex]?.left === previousPair?.left &&
+          pairs[pairIndex]?.right === previousPair?.right) highlight();
+      else if (nextSelected) selectNode(nextSelected);
       else paintHighlight();
     };
 
@@ -4518,12 +4567,13 @@
       render();
     });
     svg.addEventListener('pointerdown', (event) => {
-      if (event.pointerType !== 'mouse' || event.button !== 0 || zoom <= 1 || event.target.closest('[data-graph-node]') || !graph?.edges.length) return;
-      drag = { x: event.clientX, y: event.clientY, viewX, viewY, moved: false };
+      if (!event.isPrimary || event.button !== 0 || zoom <= 1 || event.target.closest('[data-graph-node]') || !graph?.edges.length) return;
+      ignoreNextClick = false;
+      drag = { pointer: event.pointerId, x: event.clientX, y: event.clientY, viewX, viewY, moved: false };
       svg.setPointerCapture(event.pointerId);
     });
     svg.addEventListener('pointermove', (event) => {
-      if (!drag) return;
+      if (drag?.pointer !== event.pointerId) return;
       const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
       if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
       if (!drag.moved) return;
@@ -4534,8 +4584,8 @@
       applyViewport();
     });
     const endDrag = (event) => {
-      if (!drag) return;
-      ignoreNextClick = drag.moved;
+      if (drag?.pointer !== event.pointerId) return;
+      ignoreNextClick = drag.moved && event.type === 'pointerup';
       drag = null;
       svg.classList.remove('is-panning');
       if (svg.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
@@ -4563,7 +4613,7 @@
     focusButton?.addEventListener('click', () => {
       if (!selected) return;
       highlightedPair = null;
-      if (exportGraph) exportGraph.textContent = 'Export selected relationships';
+      if (exportGraph) exportGraph.textContent = 'Export selection';
       focusMode = !focusMode;
       hovered = null;
       paintHighlight();

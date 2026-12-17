@@ -47,7 +47,7 @@
     <link rel="stylesheet" href="assets/accessible-theme.css?v=16" />
     <link rel="stylesheet" href="assets/mobile-experience.css?v=1" />
     <link rel="stylesheet" href="assets/dashboard-polish.css?v=4" />
-    <link rel="stylesheet" href="assets/visual-refinement.css?v=8" />
+    <link rel="stylesheet" href="assets/visual-refinement.css?v=9" />
     <link rel="stylesheet" href="assets/intelligence-desk.css?v=2" />
     <link rel="stylesheet" href="assets/cve-drawer.css?v=2" />
     <link rel="stylesheet" href="assets/evidence-paths.css?v=1" />
@@ -468,25 +468,25 @@
             <p class="eyebrow">Reporting map · provider coverage</p>
             <h2 id="campaign-graph-heading" class="panel-title">Reporting &amp; relationship graph</h2>
             <p class="panel-subtitle">
-              See which reports share a provider or tag. Select a point to explore its connections and sources.
+              Choose an item or source to see what connects it to other reports.
             </p>
-            <p class="discovery-scope"><a href="groups.html#view=graph">Explore group-linked IOCs, CVEs and techniques in the evidence map →</a></p>
+            <p class="discovery-scope"><a href="groups.html#view=graph">Explore ransomware connections →</a></p>
           </div>
           <div class="campaign-controls" aria-label="Campaign graph controls">
             <div class="campaign-control-field">
               <label for="campaign-mode">Connect through</label>
               <select id="campaign-mode" data-campaign-mode>
-                <option value="all">Providers + tags</option>
-                <option value="tags">Behavior tags</option>
-                <option value="sources" selected>Reporting providers</option>
+                <option value="all">Both</option>
+                <option value="tags">Tags</option>
+                <option value="sources" selected>Sources</option>
               </select>
             </div>
             <div class="campaign-control-field">
               <label for="campaign-density">Detail level</label>
               <select id="campaign-density" data-campaign-density>
-                <option value="24" selected>Focused · 24 IOCs</option>
-                <option value="36">Expanded · 36 IOCs</option>
-                <option value="48">Maximum · 48 IOCs</option>
+                <option value="24" selected>24 items</option>
+                <option value="36">36 items</option>
+                <option value="48">48 items</option>
               </select>
             </div>
             <div class="campaign-control-field">
@@ -502,11 +502,21 @@
           </div>
         </div>
         <div class="panel-body campaign-graph-body">
-          <p class="campaign-interaction-hint">Select a point to see its details. Use <strong>Focus links</strong> to show only its connections. Zoom in and drag to move around.</p>
+          <section class="report-path" data-campaign-findings hidden aria-label="Shared connections">
+            <div class="report-path-bar">
+              <strong>Shared connections</strong>
+              <button type="button" class="button ghost" data-pair-prev aria-label="Previous connection">←</button>
+              <span data-pair-index></span>
+              <button type="button" class="button ghost" data-pair-next aria-label="Next connection">→</button>
+              <button type="button" class="button ghost" data-pair-show>Highlight links</button>
+            </div>
+            <div class="report-steps" data-campaign-findings-list aria-live="polite"></div>
+            <p>Shared sources or tags can help explain why two items appear together. They don’t prove a shared attack.</p>
+          </section>
           <div class="campaign-stage" data-campaign-stage>
             <div class="campaign-search-tools">
               <label for="campaign-search">Find in this graph</label>
-              <input id="campaign-search" type="search" data-campaign-search placeholder="Indicator, provider, tag or feed name" autocomplete="off" aria-describedby="campaign-search-status" />
+              <input id="campaign-search" type="search" data-campaign-search placeholder="Address, source or tag" autocomplete="off" aria-describedby="campaign-search-status" />
               <p id="campaign-search-status" data-campaign-search-status role="status">Search the displayed sample. Use the main filters to change its coverage.</p>
               <div class="campaign-search-results" data-campaign-search-results hidden></div>
               <div class="campaign-search-actions">
@@ -525,10 +535,6 @@
               <span>Start with a connection</span>
               <div data-campaign-shortcut-list></div>
             </div>
-            <section class="campaign-findings" data-campaign-findings hidden aria-labelledby="campaign-findings-title">
-              <div class="campaign-findings-heading"><h3 id="campaign-findings-title">Connections to explore</h3><p>Ranked by shared sources or tags in the graph below. These are leads, not proof of a shared attack.</p></div>
-              <div class="campaign-findings-list" data-campaign-findings-list></div>
-            </section>
             <dl class="campaign-stage-stats" data-campaign-stats hidden>
               <div><dt>Score 80+</dt><dd data-campaign-high>0</dd></div>
               <div><dt>2+ publishers</dt><dd data-campaign-corroborated>0</dd></div>
@@ -552,10 +558,11 @@
               <span><i class="legend-node indicator"></i>Indicator · number is feed score</span>
             </div>
             <p class="campaign-view-status" data-campaign-view-status role="status" aria-live="polite"></p>
-            <p class="campaign-reading-note">A line means a shared report source or tag. It does not prove the items are related to the same attack.</p>
+            <p class="campaign-reading-note">Each line joins an item to a source or tag. Zoom in, then drag the background to pan.</p>
           </div>
           <aside class="campaign-inspector" data-campaign-inspector aria-live="polite">
-            <p class="eyebrow">Selected node</p>
+            <button type="button" class="button ghost" data-pair-back hidden>↑ Shared connections</button>
+            <p class="eyebrow">Selection</p>
             <h3 data-campaign-title>Select a node</h3>
             <p data-campaign-description>
               Choose a pivot to understand its reach, or an indicator to read its evidence.
@@ -1112,7 +1119,7 @@
     <script defer src="assets/activity-core.js?v=1"></script>
     <script defer src="assets/intel-brief.js?v=11"></script>
     <script defer src="assets/observable-browser.js?v=19"></script>
-    <script defer src="assets/dashboard.js?v=91"></script>
+    <script defer src="assets/dashboard.js?v=92"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>
 </html>

@@ -44,17 +44,6 @@
   .tool-disclosure > summary small { line-height: 1.35; }
 }
 
-/* Explainable connection leads in the relationship map. */
-.campaign-findings { padding: .85rem 1rem; border-bottom: 1px solid var(--border-soft); background: var(--card-bg-soft); }
-.campaign-findings-heading h3 { margin: 0; font-size: .95rem; }
-.campaign-findings-heading p { color: var(--text-muted); font-size: .78rem; line-height: 1.45; margin: .25rem 0 .65rem; }
-.campaign-findings-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .5rem; }
-.campaign-finding { min-width: 0; display: grid; align-content: start; gap: .35rem; padding: .7rem; border: 1px solid var(--border-soft); border-radius: .7rem; background: var(--card-bg-strong); }
-.campaign-finding strong { font-size: .78rem; line-height: 1.4; overflow-wrap: anywhere; }
-.campaign-finding p { margin: 0; color: var(--text-muted); font-size: .75rem; line-height: 1.4; overflow-wrap: anywhere; }
-.campaign-finding button { justify-self: start; min-height: 2.3rem; padding: .3rem .55rem; border: 1px solid var(--border-control); border-radius: .5rem; color: var(--text-primary); background: var(--card-bg-soft); cursor: pointer; font: inherit; font-size: .75rem; }
-.campaign-finding button:is(:hover, :focus-visible) { border-color: var(--accent); outline-offset: 2px; }
-
 .vulnerability-action-trigger { padding: .25rem .5rem; border: 1px solid currentColor; border-radius: .35rem; background: transparent; color: #ffbd8a; font: inherit; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
 .vulnerability-action-trigger:hover { background: rgba(255, 189, 138, .12); }
 .vulnerability-action-trigger:focus-visible { outline: 2px solid #ffe099; outline-offset: 3px; }
@@ -180,7 +169,7 @@
   .top-nav #section-links a:is(:hover, :focus-visible, [aria-current]) { background: #285357; color: white; }
 }
 @media (max-width: 700px), (pointer: coarse) {
-  .page-wrapper :is(.group-link-button, .campaign-finding button, .vulnerability-action-trigger, .vulnerability-card-footer .button) { min-height: 44px; }
+  .page-wrapper :is(.group-link-button, .vulnerability-action-trigger, .vulnerability-card-footer .button) { min-height: 44px; }
   .groups-page .group-picker .button { flex: 1 1 0; }
   .groups-page .group-directory-chip { padding-inline: .75rem; }
   .page-wrapper details > summary { min-height: 44px; box-sizing: border-box; }
@@ -333,4 +322,46 @@
   .summary-tables .table-card-actions:has(button:not([hidden])) {
     display: flex; position: sticky; bottom: 0; z-index: 1; padding-block: .25rem; background: #1a2b3b;
   }
+}
+
+/* Read shared evidence before exploring the full network. */
+#campaign-graph .campaign-graph-body { align-items: start; min-height: 0; }
+#campaign-graph .campaign-stage, #campaign-graph .campaign-inspector { min-width: 0; overflow-wrap: anywhere; }
+#campaign-graph .campaign-stage { overflow: visible; }
+#campaign-graph [data-campaign-graph] { display: block; width: 100%; min-width: 0; height: auto; min-height: 0; background: radial-gradient(#50778a59 1px, transparent 1px) 0 0 / 18px 18px, #102234; }
+#campaign-graph [data-campaign-graph].is-zoomed { touch-action: none; }
+#campaign-graph [hidden] { display: none; }
+#campaign-graph .campaign-inspector { scroll-margin-top: calc(var(--nav-height, 5rem) + 1rem); }
+#campaign-graph .campaign-search-tools { padding: .75rem; }
+#campaign-graph .campaign-search-actions { gap: .35rem; }
+#campaign-graph .campaign-zoom-controls button { min-width: 44px; min-height: 44px; }
+.report-path { scroll-margin-top: calc(var(--nav-height, 5rem) + 1rem); grid-column: 1 / -1; min-width: 0; padding: 1rem; background: linear-gradient(120deg,#193749,#152639); border-bottom: 1px solid #47657b; }
+.report-path-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .7rem; }
+.report-path-bar strong { margin-right: auto; }
+.report-path-bar button { min-width: 44px; }
+.report-path-bar span, .report-path p { font-size: .8rem; color: #c1d9e1; }
+.report-path p { margin: .6rem 0 0; }
+.report-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.5rem; }
+.report-steps > div { position: relative; background: #112537; border: 1px solid #46677b; border-radius: .8rem; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: .3rem; padding: .65rem; }
+.report-steps > div:nth-child(2) { background: #163d43; border-color: #68c5ba; }
+.report-steps > div + div::before { content: ''; position: absolute; right: 100%; top: 50%; width: calc(1.5rem + 2px); height: 2px; background: #68c5ba; }
+.report-steps small { width: 100%; color: #b9d3dd; text-align: center; font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; }
+.report-steps button { max-width: 100%; overflow-wrap: anywhere; font: 600 .84rem/1.4 monospace; border: 0; background: transparent; color: #f0f8fe; cursor: pointer; min-height: 44px; border-radius: .5rem; }
+.report-steps > div:nth-child(2) button { font: 600 .77rem/1.3 system-ui; background: #21545b; color: #b8fff0; padding: .4rem; }
+.report-steps button:hover { text-decoration: underline; }
+#campaign-graph .campaign-edge.is-connected { stroke: #74f5da; stroke-width: 2.8; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .report-steps > div { animation: report-reveal .22s ease-out; }
+  @keyframes report-reveal { from { opacity: .5; transform: translateY(4px); } }
+}
+@media (max-width: 900px) {
+  #campaign-graph .campaign-graph-body { grid-template-columns: minmax(0,1fr); }
+  #campaign-graph .campaign-controls { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
+  #campaign-graph .campaign-controls > button { grid-column: auto; width: 100%; min-height: 44px; align-self: end; }
+  #campaign-graph .campaign-controls select { min-width: 0; width: 100%; min-height: 44px; }
+  .report-steps { grid-template-columns: minmax(0,1fr); gap: .85rem; }
+  .report-steps > div { padding: .4rem; gap: .2rem; }
+  .report-steps > div + div::before { top: auto; bottom: 100%; right: 50%; height: calc(.85rem + 2px); width: 2px; }
+  .report-path { padding: .7rem; }
+  .report-path-bar strong { width: 100%; }
 }
