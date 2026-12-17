@@ -9,18 +9,24 @@ def workflow(name):
     return yaml.load((WORKFLOWS / name).read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
 
 
-def test_queued_history_reads_current_main():
-    steps = workflow("history.yml")["jobs"]["build-history"]["steps"]
-    checkout = next(step for step in steps if step.get("uses", "").startswith("actions/checkout@"))
-    assert checkout["with"]["ref"] == "main"
-    assert checkout["with"]["fetch-depth"] == "0"
+def test_publish_builds_only_approved_aggregates():
+    job = workflow("publish-site.yml")["jobs"]["publish"]
+    assert "refs/heads/main" in job["if"]
+    steps = job["steps"]
+    upload = next(step for step in steps if step.get("id") == "pages_archive")
+    assert upload["with"]["path"] == "_site"
+    assert upload["with"]["retention-days"] == "1"
+    assert any("python scripts/public_briefing.py" in step.get("run", "") for step in steps)
+    for forbidden in ("download-artifact", "secrets.", "actions/cache", "git push", "public/"):
+        assert forbidden not in str(job)
 
 
-def test_manual_signature_verification_selects_successful_main_run():
-    steps = workflow("sign-feeds.yml")["jobs"]["sign"]["steps"]
-    select = next(step for step in steps if step.get("id") == "publication")
-    assert "branch=main&status=success" in select["run"]
-    assert "[[ \"$run_id\" =~ ^[0-9]+$ ]]" in select["run"]
+def test_no_legacy_feed_uploads():
+    for path in WORKFLOWS.glob("*.yml"):
+        text = path.read_text(encoding="utf-8")
+        assert "actions/upload-artifact@" not in text
+        assert "swiftioc.commit_outputs" not in text
+        assert "_private/ransomware-cache" not in text
 
 
 def test_ci_includes_future_javascript_tests_and_workflow_changes():

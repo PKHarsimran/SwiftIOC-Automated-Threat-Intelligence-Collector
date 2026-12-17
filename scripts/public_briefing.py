@@ -1,0 +1,85 @@
+"""Strict public release boundary. Never read the local collector's output."""
+import json
+import re
+import shutil
+from datetime import date, timedelta
+from pathlib import Path
+from string import Template
+
+import requests
+
+SOURCE = "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json"
+BASE = "https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/"
+ROOT = Path(__file__).resolve().parents[1] / "briefing"
+
+
+def authorize(policy):
+    rule = policy.get("cisa_kev", {})
+    if (any(rule.get(k) is not True for k in ("collect", "calculate", "publish_totals"))
+            or rule.get("redistribute_records") is not False
+            or rule.get("license") != "https://github.com/cisagov/kev-data/blob/main/LICENSE"):
+        raise PermissionError("Missing CISA KEV publication approval")
+
+
+def calculate(data):
+    # Nothing from a source string other than a validated date may reach HTML.
+    end = date.fromisoformat(data["dateReleased"][:10])
+    records = data["vulnerabilities"]
+    if not records or len(records) != data["count"]:
+        raise ValueError("Incomplete catalog")
+    seen = set()
+    weeks = [0] * 8
+    recent = previous = known = recent_known = 0
+    for row in records:
+        key = row["cveID"]
+        age = (end - date.fromisoformat(row["dateAdded"])).days
+        if key in seen or not re.fullmatch(r"CVE-[0-9]{4}-[0-9]{4,19}", key) or age < 0:
+            raise ValueError("Invalid catalog record")
+        seen.add(key)
+        linked = row["knownRansomwareCampaignUse"] == "Known"
+        known += linked
+        if age < 30:
+            recent += 1
+            recent_known += linked
+        elif age < 60:
+            previous += 1
+        if age < 56:
+            weeks[7 - age // 7] += 1
+    bars = []
+    for i, count in enumerate(weeks):
+        start = end - timedelta(days=55 - i * 7)
+        label = start.strftime("%b %d")
+        height = round(100 * count / max(1, max(weeks)))
+        bars.append(f'<div><b>{count}</b><span style="--height:{height}%"></span><small>{label}</small></div>')
+    return dict(asof=end.isoformat(), total=f"{len(records):,}", recent=recent, previous=previous,
+                known=known, recent_known=recent_known, percent=round(100 * known / len(records), 1),
+                chart="".join(bars))
+
+
+def build(out, stats):
+    out.mkdir(exist_ok=False)
+    slugs = {"index.html": "", "groups.html": "groups.html", "policy.html": "policy.html"}
+    for page, slug in slugs.items():
+        template = Template((ROOT / page).read_text(encoding="utf-8-sig"))
+        (out / page).write_text(template.substitute(base=BASE, slug=slug, **stats), encoding="utf-8")
+    for asset in ("style.css", "lookup.js"):
+        shutil.copyfile(ROOT / asset, out / asset)
+    for old, target in (("ransomware-cves.html", "groups.html"), ("known-exploited-vulnerabilities.html", "./")):
+        (out / old).write_text(f'<!doctype html><html lang="en"><title>SwiftIOC</title>'
+                               f'<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url={target}">'
+                               f'<a href="{target}">View the latest summary</a></html>', encoding="utf-8")
+    urls = "".join(f"<url><loc>{BASE}{slug}</loc></url>" for slug in slugs.values())
+    (out / "sitemap.xml").write_text(f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
+                                     encoding="utf-8")
+
+
+def main():
+    authorize(json.loads((ROOT / "policy.json").read_text(encoding="utf-8-sig")))
+    response = requests.get(SOURCE, timeout=(5, 25), allow_redirects=False)
+    if response.status_code != 200 or len(response.content) > 12_000_000:
+        raise ValueError("Unable to verify catalog")
+    build(Path("_site"), calculate(response.json()))
+
+
+if __name__ == "__main__":
+    main()

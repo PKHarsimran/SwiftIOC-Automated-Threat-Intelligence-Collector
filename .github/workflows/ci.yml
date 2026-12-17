@@ -6,6 +6,7 @@ on:
     paths: &ci-paths
       - "swiftioc/**"
       - "scripts/**"
+      - "briefing/**"
       - "tests/**"
       - "public/index.html"
       - "public/groups.html"
@@ -47,6 +48,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           node --test public/assets/*.test.js
+          node --check briefing/lookup.js
           node --check public/assets/activity-core.js
           node --check public/assets/snapshot-loader.js
           node --check public/assets/intel-brief.js
@@ -91,12 +93,6 @@ jobs:
 
       - name: Dry run (end-to-end smoke test)
         shell: bash
-        # Exercises the full collect -> score -> write -> diagnostics pipeline
-        # against sources.ci.yml: a tiny, fast, reliable 2-feed config (not the
-        # full production feed set, which rate-limits CI-runner IPs and made
-        # this step slow and flaky). Those feeds use graceful_fail, so a
-        # transient outage degrades to an empty run instead of a red check.
-        # timeout-minutes stays as a hard backstop against any network hang.
         timeout-minutes: 4
         run: |
           set -Eeuo pipefail
@@ -117,15 +113,3 @@ jobs:
         run: |
           python -m swiftioc.snapshot --root public
           python -m swiftioc.snapshot --root public --verify
-
-      - name: Upload diagnostics
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: ci-artifacts
-          retention-days: 7
-          if-no-files-found: warn
-          path: |
-            public/diagnostics/**
-            public/iocs/**
-            !public/diagnostics/raw/**

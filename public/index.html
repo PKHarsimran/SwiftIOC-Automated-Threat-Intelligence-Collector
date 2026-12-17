@@ -18,22 +18,6 @@
       title="SwiftIOC — Newest High-Confidence IOCs"
       href="feed.xml"
     />
-    <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
-    <!-- Google tag (gtag.js) for usage analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-T7L8XCEG0S"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag('js', new Date());
-
-      // Shared IOC/search state lives in the fragment so it is not sent to the
-      // server. Strip that fragment from analytics as well.
-      gtag('config', 'G-T7L8XCEG0S', {
-        page_location: `${window.location.origin}${window.location.pathname}${window.location.search}`,
-      });
-    </script>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/styles.css?v=69" />
     <link rel="stylesheet" href="assets/today.css?v=54" />

@@ -1,0 +1,37 @@
+{
+  "cisa_kev": {
+    "collect": true,
+    "calculate": true,
+    "publish_totals": true,
+    "redistribute_records": false,
+    "license": "https://github.com/cisagov/kev-data/blob/main/LICENSE"
+  },
+  "disabled": [
+    "RIPEstat",
+    "OpenPhish",
+    "ThreatFox",
+    "MalwareBazaar",
+    "URLhaus",
+    "Ransomware.live",
+    "AbuseIPDB",
+    "Spamhaus",
+    "DShield",
+    "NVD",
+    "MITRE ATT&CK",
+    "CVE",
+    "Vulnrichment",
+    "CERT-EU",
+    "GitHub advisories",
+    "EPSS",
+    "MISP warning lists",
+    "GreenSnow",
+    "Emerging Threats",
+    "blocklist.de",
+    "CINS Army",
+    "Binary Defense",
+    "IPsum",
+    "Tor",
+    "Feodo Tracker",
+    "SSLBL"
+  ]
+}

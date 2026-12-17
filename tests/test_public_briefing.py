@@ -1,0 +1,39 @@
+import json
+
+import pytest
+
+from scripts.public_briefing import ROOT, authorize, build, calculate
+
+
+def test_publication_denied_without_permission():
+    policy = json.loads((ROOT / "policy.json").read_text(encoding="utf-8-sig"))
+    authorize(policy)
+    with pytest.raises(PermissionError):
+        authorize({"other": policy["cisa_kev"]})
+    for key in policy["cisa_kev"]:
+        altered = policy["cisa_kev"].copy()
+        del altered[key]
+        with pytest.raises(PermissionError):
+            authorize({"cisa_kev": altered})
+
+
+def test_totals_only(tmp_path):
+    records = [{"cveID": f"CVE-2026-{1000+i}", "dateAdded": day, "vendorProject": "DO_NOT_EXPORT",
+                "knownRansomwareCampaignUse": "Known" if i == 0 else "Unknown"}
+               for i, day in enumerate(["2026-03-01", "2026-01-31", "2026-01-30", "2025-12-31"])]
+    data = {"dateReleased": "2026-03-01T01:00:00Z", "vulnerabilities": records, "count": 4}
+    stats = calculate(data)
+    assert (stats["recent"], stats["previous"], stats["recent_known"], stats["percent"]) == (2, 1, 1, 25)
+    out = tmp_path / "site"
+    build(out, stats)
+    assert {p.name for p in out.iterdir()} == {
+        "index.html", "groups.html", "policy.html", "sitemap.xml", "lookup.js", "style.css",
+        "ransomware-cves.html", "known-exploited-vulnerabilities.html"}
+    for path in out.iterdir():
+        text = path.read_text(encoding="utf-8")
+        assert not any(v in text for v in ("CVE-2026-1000", "DO_NOT_EXPORT", "googletagmanager", "group_evidence.json"))
+    with pytest.raises(FileExistsError):
+        build(out, stats)
+    records[1] = records[0]
+    with pytest.raises(ValueError):
+        calculate(data)

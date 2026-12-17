@@ -1,0 +1,25 @@
+# Publication controls
+
+## Active permissions
+
+The [source register](briefing/policy.json) and [isolated renderer](scripts/public_briefing.py) allow one upstream. [CISA KEV](https://github.com/cisagov/kev-data/blob/main/LICENSE) is CC0 1.0. No rights are assumed for linked vendor material. Only numeric counts and validated dates leave the build. The site does not use account secrets. Lookup runs in a visitor's browser on request and fetches a fixed URL.
+
+Everything else is excluded from hosted collection, processing and publication. Adding a name to the register cannot enable a new provider. Both policy and code must be reviewed. Do not use aggregation to bypass restrictions. Record written permissions, applicable terms, expiration, attribution, data fields, retention and deletion rules before any expansion. Review terms at each change and quarterly.
+
+## Exclusions and notices for maintainers
+
+- [RIPEstat](https://www.ripe.net/about-us/legal/ripestat-service-terms-and-conditions/), [OpenPhish](https://www.openphish.com/terms.html), [AbuseIPDB](https://www.abuseipdb.com/legal) and [abuse.ch](https://abuse.ch/terms-of-use/) integrations are excluded. Even the Feodo and SSLBL CC0 exceptions are outside this release.
+- Ransomware.live PRO is excluded pending confirmation of the exact scope of permission. The site links to the original service. No credentials are needed for the public project.
+- [Spamhaus](https://www.spamhaus.org/faqs/do-not-route-or-peer-drop/) requires credit and preservation of original date and copyright text. [SANS Technology Institute, Internet Storm Center](https://isc.sans.edu/feeds_doc.html) requires attribution and prohibits resale.
+- [MITRE ATT&CK](https://github.com/mitre-attack/attack-stix-data/blob/master/LICENSE.txt) requires the appropriate license and copyright notice. [GitHub advisories](https://github.com/github/advisory-database) and [CERT-EU](https://www.cert.europa.eu/legal-notice) require review of CC BY attribution, notices, modifications and exceptions. Credit [FIRST EPSS](https://www.first.org/epss/faq) if authorized in future.
+- For all remaining sources in the register, do not assume a permission to aggregate or redistribute. No third-party feed is licensed by this repository's MIT license.
+
+## Operating checklist
+
+- Only publish-site.yml can deploy the briefing. Use a standard public runner, daily schedule, six-minute timeout, one-day Pages artifact retention, no data caches and no generated Git commits. Never redeploy pre-transition workflows, snapshots or release files. Failed builds leave the last successful briefing online. Check its catalog date.
+- Set owner-level GitHub budgets with hard stops where supported and review actual usage. Check provider subscriptions separately. Revoke unused provider keys at their issuers. Deleting GitHub secrets alone cannot cancel subscriptions. Keep permission evidence in private storage.
+- On a correction request, acknowledge receipt, identify affected fields and output paths, pause publication if necessary, rebuild only from approved inputs, check old URLs, and respond with the outcome. For old commits, forks, indexing and provider accounts, coordinate with affected owners. Never rewrite repository history without a recovery plan and owner approval.
+
+## Permission request template
+
+SwiftIOC is a free open-source project. May we retrieve your data automatically, calculate statistics in memory, discard records after processing and publish only aggregate counts on a public website? Please specify permitted fields, minimum aggregation thresholds, frequency, retention, required attribution, downstream use, charges and withdrawal instructions. We will not treat silence as approval.
