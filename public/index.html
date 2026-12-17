@@ -47,7 +47,7 @@
     <link rel="stylesheet" href="assets/accessible-theme.css?v=16" />
     <link rel="stylesheet" href="assets/mobile-experience.css?v=1" />
     <link rel="stylesheet" href="assets/dashboard-polish.css?v=4" />
-    <link rel="stylesheet" href="assets/visual-refinement.css?v=6" />
+    <link rel="stylesheet" href="assets/visual-refinement.css?v=7" />
     <link rel="stylesheet" href="assets/intelligence-desk.css?v=2" />
     <link rel="stylesheet" href="assets/cve-drawer.css?v=2" />
     <link rel="stylesheet" href="assets/evidence-paths.css?v=1" />
@@ -93,7 +93,8 @@
           <span class="brand-mark">SwiftIOC</span>
           <span class="brand-tagline">Threat Intelligence</span>
         </a>
-        <div class="nav-links">
+        <button type="button" class="section-toggle" aria-controls="section-links" aria-expanded="false" hidden>Menu</button>
+        <div class="nav-links" id="section-links">
           <a href="#ioc-lookup">Lookup</a>
           <a href="#today">Latest</a>
           <a href="#vulnerabilities">Vulnerabilities</a>
@@ -120,7 +121,7 @@
             type="search"
             data-lookup-input
             class="lookup-input"
-            placeholder="Paste an IP, domain, URL, hash, or CVE…"
+            placeholder="IP, domain, URL, hash or CVE"
             autocomplete="off"
             autocapitalize="none"
             spellcheck="false"
@@ -167,7 +168,7 @@
         <p class="discovery-scope" data-vulnerability-view-help>Flaws on the US CISA list, newest additions first. A past report does not mean an attack is happening now.</p>
         <div class="vulnerability-toolbar">
           <label>Find a vulnerability
-            <input type="search" data-vulnerability-search placeholder="CVE, vendor, product, or description" autocomplete="off" />
+            <input type="search" data-vulnerability-search placeholder="CVE or product" autocomplete="off" />
           </label>
           <button type="button" class="button ghost" data-vulnerability-refresh aria-label="Refresh collection">Refresh</button>
         </div>
@@ -1122,7 +1123,7 @@
     <script defer src="assets/activity-core.js?v=1"></script>
     <script defer src="assets/intel-brief.js?v=11"></script>
     <script defer src="assets/observable-browser.js?v=19"></script>
-    <script defer src="assets/dashboard.js?v=89"></script>
+    <script defer src="assets/dashboard.js?v=90"></script>
     <script defer src="assets/archive-search.js?v=3"></script>
   </body>
 </html>

@@ -32,7 +32,9 @@
 }
 
 /* A consistent, compact reading rhythm for the main desk. */
-#ioc-lookup, #today, #vulnerabilities, #group-intel, #discovery { scroll-margin-top: 1.5rem; }
+#main-content :is(#ioc-lookup, #today, #vulnerabilities, #group-intel, #discovery, #live-preview, #exports) {
+  scroll-margin-top: calc(var(--nav-height, 4.5rem) + 1rem);
+}
 #today .latest-report-list { gap: .45rem; }
 #today .latest-report-row { padding: .7rem .85rem; }
 #today .today-intro, #group-intel .discovery-scope { max-width: 68ch; line-height: 1.5; }
@@ -87,3 +89,105 @@
 .vulnerability-drawer-body details.vulnerability-guidance-more { margin-top: .45rem; background: #15313c; }
 .vulnerability-drawer-body .vulnerability-guidance-more > summary { min-height: 2.4rem; font-size: .78rem; }
 .vulnerability-drawer-body .vulnerability-guidance-availability { padding: .55rem .65rem; border-left: 2px solid #dfc18d; border-radius: .25rem; background: #273f42; font-size: .78rem; }
+
+/* Shared controls keep the same hit area when their labels wrap. */
+.page-wrapper :is(.button, .button-link, .discovery-lenses button, .discovery-lenses select, .group-directory-chip) {
+  box-sizing: border-box;
+  min-height: 44px;
+  border-radius: .65rem;
+}
+.vulnerability-desk .vulnerability-toolbar :is(input, .button),
+#ioc-lookup .lookup-form :is(input, button) {
+  box-sizing: border-box;
+  min-height: 3rem;
+  padding-block: .55rem;
+  border-radius: .7rem;
+}
+.vulnerability-desk .vulnerability-toolbar { gap: .55rem; }
+.vulnerability-desk .vulnerability-views { margin-top: 1rem; gap: .5rem; }
+.vulnerability-desk .vulnerability-views > * { min-width: 0; }
+.vulnerability-desk .vulnerability-views button { padding: .55rem .7rem; line-height: 1.35; }
+.groups-page .group-picker + p { margin-top: .5rem; }
+@media (max-width: 900px) {
+  #main-content #today .today-heading { align-items: flex-start; gap: .25rem; }
+}
+@media (max-width: 62rem) {
+  .top-nav:has(.section-toggle:not([hidden])) {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    overflow: visible;
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: .45rem;
+    gap: .5rem;
+  }
+  .section-toggle:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    min-height: 44px;
+    padding: .5rem .85rem;
+    border: 1px solid #538185;
+    border-radius: .75rem;
+    background: #203d4b;
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 650;
+    color: #bef6ea;
+    cursor: pointer;
+  }
+  .section-toggle::before {
+    content: "";
+    width: 1rem;
+    height: 2px;
+    background: currentColor;
+    box-shadow: 0 -5px, 0 5px;
+  }
+  .section-toggle[aria-expanded="true"] { background: #9de4d6; color: #112b34; }
+  .section-toggle:not([hidden])[aria-expanded="false"] + .nav-links { display: none; }
+  .top-nav .section-toggle[aria-expanded="true"] + .nav-links {
+    position: absolute;
+    inset: calc(100% + .35rem) 0 auto auto;
+    width: min(100%, 23rem);
+    box-sizing: border-box;
+    max-height: calc(100dvh - var(--nav-height, 4rem) - 1rem);
+    overflow: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    padding: .5rem;
+    gap: .35rem;
+    border-radius: .9rem;
+    border: 1px solid #517580;
+    background: #162535;
+    box-shadow: 0 14px 36px #06101c80;
+  }
+  .top-nav #section-links a {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    min-height: 44px;
+    padding: .5rem .65rem;
+    border-radius: .55rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+    background: #21384b;
+  }
+  .top-nav #section-links a:is(:hover, :focus-visible, [aria-current]) { background: #285357; color: white; }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .page-wrapper :is(.group-link-button, .campaign-finding button, .vulnerability-action-trigger, .vulnerability-card-footer .button) { min-height: 44px; }
+  .groups-page .group-picker .button { flex: 1 1 0; }
+  .groups-page .group-directory-chip { padding-inline: .75rem; }
+  .page-wrapper details > summary { min-height: 44px; box-sizing: border-box; }
+}
+@media (max-width: 420px) {
+  .top-nav .brand-tagline { display: none; }
+  .groups-page .top-nav .nav-links a { padding-inline: .5rem; }
+  .vulnerability-desk .vulnerability-views > * { padding-inline: .4rem; }
+  #ioc-lookup .lookup-input::placeholder { font-size: .86rem; }
+}

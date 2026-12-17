@@ -5211,6 +5211,38 @@
   // Fragment lookup uses IDs, not CSS selectors: malformed/shared IOC fragments
   // cannot throw or accidentally select another element.
   const initialiseSectionNavigation = () => {
+    const nav = document.querySelector('.top-nav');
+    const toggle = nav?.querySelector('.section-toggle');
+    if (toggle) {
+      const compact = window.matchMedia('(max-width: 62rem)');
+      const closeMenu = () => toggle.setAttribute('aria-expanded', 'false');
+      const syncMenu = () => {
+        closeMenu();
+        toggle.hidden = !compact.matches;
+      };
+      syncMenu();
+      compact.addEventListener('change', syncMenu);
+      toggle.addEventListener('click', () => {
+        toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+      });
+      nav.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+          closeMenu();
+          toggle.focus();
+        }
+      });
+      document.addEventListener('click', (event) => {
+        if (!nav.contains(event.target) || event.target.closest('a')) closeMenu();
+      });
+      nav.addEventListener('focusout', (event) => {
+        if (event.relatedTarget && !nav.contains(event.relatedTarget)) closeMenu();
+      });
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(() => {
+          document.documentElement.style.setProperty('--nav-height', nav.offsetHeight + 'px');
+        }).observe(nav);
+      }
+    }
     const sectionLinks = qsa('.top-nav .nav-links a[href^="#"], .story-guide a[href^="#"]')
       .map((link) => ({ link, target: document.getElementById(link.hash.slice(1)) }))
       .filter(({ target }) => target);
