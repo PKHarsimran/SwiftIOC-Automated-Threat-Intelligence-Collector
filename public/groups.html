@@ -8,7 +8,7 @@
     <meta name="description" content="Explore ransomware group associations with IOCs, CVEs and ATT&CK techniques. Trace shared reporting with the SwiftIOC evidence map." />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/styles.css?v=69" />
-    <link rel="stylesheet" href="assets/groups.css?v=73" />
+    <link rel="stylesheet" href="assets/groups.css?v=74" />
     <link rel="stylesheet" href="assets/accessible-theme.css?v=16" />
     <link rel="stylesheet" href="assets/mobile-experience.css?v=1" />
     <link rel="stylesheet" href="assets/visual-refinement.css?v=8" />
@@ -89,11 +89,21 @@
             <div class="group-map-heading"><h2 id="evidence-map-title">Reported connections</h2><button type="button" class="button ghost" data-map-export>Export map</button></div>
             <div class="group-map-controls"><label>Show on map<select data-map-kind><option value="cves">CVEs</option><option value="iocs">IOCs</option><option value="ttps">ATT&amp;CK techniques</option></select></label><label>Find an item<input type="search" data-map-search placeholder="Search this group" autocomplete="off" /></label><label>Selected item<select data-map-evidence></select></label></div>
             <div class="group-map-results" data-map-results hidden></div>
+            <div class="map-reader" data-map-reader hidden>
+              <div class="map-reader-bar">
+                <button class="button ghost" type="button" data-map-prev aria-label="Previous mapped item">←</button>
+                <strong data-map-position></strong>
+                <button class="button ghost" type="button" data-map-next aria-label="Next mapped item">→</button>
+                <button class="button ghost" type="button" data-map-switch aria-expanded="true" aria-controls="connection-network">Hide network</button>
+              </div>
+              <div class="map-path" data-map-path aria-live="polite"></div>
+              <p class="group-small">A shared item does not prove that groups worked together.</p>
+            </div>
             <div class="group-map-summary" data-map-summary aria-label="Map snapshot summary"></div>
             <p class="group-small" data-map-status role="status"></p>
             <div class="group-map-toolbar" data-map-toolbar><span>Drag to move the map or individual items.</span><div role="group" aria-label="Map controls"><label class="group-map-toggle" data-map-all-links-wrap hidden><input type="checkbox" data-map-all-links /> All links</label><label>Layout<select data-map-layout><option value="lanes">Evidence lanes</option><option value="orbit">Constellation</option></select></label><button type="button" class="button ghost" data-map-zoom-out aria-label="Zoom out">−</button><button type="button" class="button ghost" data-map-fit>Fit</button><button type="button" class="button ghost" data-map-zoom-in aria-label="Zoom in">+</button></div></div>
             <div class="group-map-workspace" data-map-workspace>
-              <div class="group-map-visual">
+              <div class="group-map-visual" id="connection-network">
                 <div class="group-map-canvas" data-map-canvas role="group" aria-label="Interactive reported group and evidence network" hidden></div>
                 <div class="group-map-scroll"><svg data-map viewBox="0 0 1000 600" role="group" aria-label="Reported group and evidence relationships"></svg></div>
                 <div class="group-map-legend" data-map-legend aria-label="Map legend"><span><i class="group-legend-group"></i>Group</span><span data-map-legend-matched><i class="group-legend-matched"></i>Exact SwiftIOC match</span><span><i class="group-legend-candidate"></i><span data-map-legend-candidate>Research candidate</span></span></div>
@@ -112,6 +122,6 @@
     <script defer src="assets/group-intel-core.js?v=65"></script>
     <script defer src="assets/group-intel.js?v=51"></script>
     <script defer src="assets/vendor/cytoscape-3.34.3/cytoscape.min.js"></script>
-    <script defer src="assets/groups.js?v=76"></script>
+    <script defer src="assets/groups.js?v=77"></script>
   </body>
 </html>

@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
       groups: [{ name: 'Example', ttps: ['T1486'] }, { name: 'Other', ttps: [] }],
       cves: [{ cve_id: 'CVE-2025-1234', groups: ['Other'] }],
       iocs: Array.from({ length: 25 }, (_, i) => ({
-        type: 'ipv4', indicator: '192.0.2.' + (i + 1), groups: ['Example'], in_swiftioc: false,
+        type: 'ipv4', indicator: '192.0.2.' + (i + 1), groups: i === 0 ? ['Example', 'Other'] : ['Example'], in_swiftioc: false,
       })),
     };
     await page.route('**/snapshot.json*', route => route.fulfill({ status: 404, body: 'Legacy fixture' }));
@@ -31,6 +31,22 @@ const assert = require('node:assert/strict');
     await view('graph').click();
     assert.equal(await page.locator('[data-map-kind]').inputValue(), 'iocs');
     assert.ok(await page.locator('[data-map-workspace]').isVisible());
+    const network = page.locator('[data-map-switch]');
+    const choice = page.locator('[data-map-evidence]');
+    const first = await choice.inputValue();
+    assert.equal(await network.getAttribute('aria-expanded'), 'false');
+    await page.locator('[data-map-next]').click();
+    assert.notEqual(await choice.inputValue(), first);
+    await page.locator('[data-map-prev]').click();
+    await page.locator('.map-peer').first().click();
+    assert.equal(await choice.inputValue(), first);
+    assert.equal(await page.locator('[data-active-group] h2').innerText(), 'Other');
+    await network.click();
+    await page.locator('[data-map-canvas] canvas').first().waitFor();
+    await page.locator('[data-map-layout]').selectOption('orbit');
+    for (const action of ['zoom-in', 'zoom-out', 'fit']) await page.locator('[data-map-' + action + ']').click();
+    await network.click();
+    assert.equal(await choice.inputValue(), first);
     await page.locator('[data-clear-group]').click();
     assert.equal(await page.locator('[data-directory-search]').inputValue(), '');
     assert.equal(await page.locator('.group-directory-row').count(), 2);
@@ -50,6 +66,7 @@ const assert = require('node:assert/strict');
     await page.route('**/cytoscape.min.js*', route => route.abort());
     await page.reload();
     await page.locator('[data-map-kind]').selectOption('iocs');
+    await network.click();
     await page.locator('.map-node').first().waitFor();
     assert.ok(await page.locator('[data-map-toolbar]').isHidden());
     for (const width of [320, 390, 768, 1280]) {

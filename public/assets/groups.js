@@ -64,7 +64,7 @@
     render();
     if (switchContext) $('[data-group-help]').textContent = '';
     const target = $('[data-active-group]');
-    if (switchContext && target.getBoundingClientRect().top < $('.top-nav').offsetHeight) {
+    if (switchContext && !(change.group && state.view === 'graph' && !change.view) && target.getBoundingClientRect().top < $('.top-nav').offsetHeight) {
       if (!document.activeElement.matches('[data-view]')) target.focus({ preventScroll: true });
       target.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
@@ -434,10 +434,68 @@
     const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
     Object.entries(attrs).forEach(([key, value]) => n.setAttribute(key, value)); if (text) n.textContent = text; return n;
   };
+  let networkOpen = !window.matchMedia('(max-width: 700px)').matches;
+  function followGroup(name) {
+    if (name !== state.group) {
+      // Keep the same item in view, even if it falls outside the next group's first twelve.
+      const evidence = currentMap.selected.groups.includes(name) ? selectedKey : '';
+      navigate({ group: name, evidence, q: '', coverage: 'all', type: '' });
+      $('[data-map-reader]').scrollIntoView({ block: 'nearest' });
+    }
+  }
+  function renderPath(graph) {
+    $('[data-map-reader]').hidden = !graph.selected;
+    if (!graph.selected) return;
+    const item = graph.selected;
+    const index = graph.evidence.indexOf(item);
+    $('[data-map-position]').textContent = `${index + 1} of ${graph.evidence.length} mapped`;
+    $('[data-map-prev]').disabled = index === 0;
+    $('[data-map-next]').disabled = index === graph.evidence.length - 1;
+    const path = $('[data-map-path]');
+    path.replaceChildren();
+    const step = (label, value) => {
+      const box = el('div', '', 'map-step');
+      box.appendChild(el('small', label));
+      if (value) box.appendChild(el('strong', value));
+      path.appendChild(box);
+      return box;
+    };
+    step('Group', graph.group);
+    const middle = step({ cves: 'Reported flaw', iocs: 'Reported address or file', ttps: 'Reported technique' }[item.kind], item.value);
+    if (item.name || item.cveContext?.title) middle.appendChild(el('span', item.name || item.cveContext.title));
+    const others = item.groups.filter(name => name !== graph.group);
+    const end = step('Also reported for', others.length ? '' : 'No other group in this snapshot');
+    const links = el('div', '', 'map-peers');
+    end.appendChild(links);
+    const add = (host, name) => host.appendChild(button(name, () => followGroup(name), 'map-peer'));
+    others.slice(0, 4).forEach(name => add(links, name));
+    if (others.length > 4) {
+      const extra = el('details');
+      extra.appendChild(el('summary', `${others.length - 4} more groups`));
+      const rest = el('div', '', 'map-peers');
+      others.slice(4).forEach(name => add(rest, name));
+      extra.appendChild(rest);
+      end.appendChild(extra);
+    }
+  }
+  for (const [selector, offset] of [['[data-map-prev]', -1], ['[data-map-next]', 1]]) {
+    $(selector).addEventListener('click', () => {
+      const next = currentMap.evidence[currentMap.evidence.indexOf(currentMap.selected) + offset];
+      if (next) selectEvidence(next.key);
+    });
+  }
+  $('[data-map-switch]').addEventListener('click', () => {
+    networkOpen = !networkOpen;
+    renderGraph();
+    if (networkOpen && window.matchMedia('(max-width: 700px)').matches) {
+      const toolbar = $('[data-map-toolbar]');
+      (toolbar.hidden ? $('#connection-network') : toolbar).scrollIntoView({ block: 'start' });
+    }
+  });
   function selectEvidence(key, focus = false) {
-    selectedKey = key; state.evidence = key; renderGraph();
+    mapHover = ''; selectedKey = key; state.evidence = key; renderGraph();
     history.replaceState(null, '', `#${new URLSearchParams(Object.entries(state).filter(([, value]) => value))}`);
-    if (mapCy && window.matchMedia('(max-width: 700px)').matches) mapCy.center(mapCy.getElementById(selectedKey));
+
     if (focus && !mapCy) $('[data-map]').querySelector(`.map-node.is-selected[data-kind="${state.mapKind}"]`)?.focus();
   }
   function mapPositions(graph, layout) {
@@ -446,13 +504,13 @@
     graph.evidence.forEach((record, index) => {
       if (layout === 'orbit') {
         const angle = -Math.PI / 2 + index * 2 * Math.PI / Math.max(graph.evidence.length, 1);
-        positions.set(record.key, { x: Math.cos(angle) * 260, y: Math.sin(angle) * 260 });
+        positions.set(record.key, { x: Math.cos(angle) * 375, y: Math.sin(angle) * 290 });
       } else positions.set(record.key, { x: 0, y: (index - (graph.evidence.length - 1) / 2) * 58 });
     });
     graph.visibleGroups.forEach((name, index) => {
       if (layout === 'orbit') {
         const angle = -Math.PI / 2 + (index + 0.5) * 2 * Math.PI / Math.max(graph.visibleGroups.length, 1);
-        positions.set(`group:${name}`, { x: Math.cos(angle) * 510, y: Math.sin(angle) * 510 });
+        positions.set(`group:${name}`, { x: Math.cos(angle) * 580, y: Math.sin(angle) * 440 });
       } else positions.set(`group:${name}`, { x: 330, y: (index - (graph.visibleGroups.length - 1) / 2) * 62 });
     });
     return positions;
@@ -467,7 +525,7 @@
       const focusEdges = mapCy.edges().filter((edge) => edge.source().data('focus') === 1);
       mapCy.edges().difference(focusEdges.union(active.connectedEdges())).addClass('is-concealed');
     }
-    if (mapHover) mapCy.elements().difference(neighborhood).addClass('is-muted');
+    if (mapHover || !mapAllLinks) mapCy.elements().difference(neighborhood).addClass('is-muted');
     neighborhood.addClass('is-linked');
     active.addClass('is-current');
   }
@@ -510,16 +568,16 @@
             'background-color': '#26352f', 'border-color': '#9cb19a' } },
           { selector: 'node[kind = "group"]', style: { 'width': 154, 'height': 52, 'background-color': '#3c3030', 'border-color': '#d8ad86' } },
           { selector: 'node[focus = 1]', style: { 'background-color': '#75513b', 'border-color': '#ffce9c', 'border-width': 3 } },
-          { selector: 'node[kind = "evidence"]', style: { 'label': 'data(shortLabel)', 'background-color': '#27362f', 'border-color': '#a9b6a3' } },
+          { selector: 'node[kind = "evidence"]', style: { 'label': 'data(shortLabel)', 'background-color': '#203955', 'border-color': '#93b7dd' } },
           { selector: 'node[matched = 1]', style: { 'background-color': '#134c4a', 'border-color': '#5ce1cd' } },
           { selector: 'node[evidenceKind = "ttps"]', style: { 'background-color': '#3a3046', 'border-color': '#c1a4da' } },
-          { selector: 'edge', style: { 'curve-style': 'bezier', 'line-color': '#8ca59a', 'width': 1.8, 'opacity': .32 } },
+          { selector: 'edge', style: { 'curve-style': 'bezier', 'line-color': '#96b6d4', 'width': 1.8, 'opacity': .32 } },
           { selector: 'edge.is-concealed', style: { 'opacity': 0 } },
-          { selector: 'edge.is-linked', style: { 'line-color': '#91ecdb', 'width': 3, 'opacity': .88 } },
+          { selector: 'edge.is-linked', style: { 'line-color': '#73f3de', 'width': 4, 'opacity': 1 } },
           { selector: 'node.is-linked', style: { 'opacity': 1 } },
           { selector: 'node.is-current', style: { 'border-color': '#fff0bf', 'border-width': 4, 'shadow-blur': 18,
             'shadow-color': '#eac07e', 'shadow-opacity': .55 } },
-          { selector: '.is-muted', style: { 'opacity': .12 } },
+          { selector: '.is-muted', style: { 'opacity': .48 } },
         ] });
       mapSceneKey = sceneKey;
       renderedMapLayout = state.layout;
@@ -528,12 +586,9 @@
       mapCy.on('tap', 'node', (event) => {
         const node = event.target.data();
         if (node.kind === 'evidence') selectEvidence(node.key);
-        else if (node.name !== state.group) selectGroup(node.name);
+        else if (node.name !== state.group) followGroup(node.name);
       });
-      if (window.matchMedia?.('(max-width: 700px)').matches && mapCy.zoom() < .72) {
-        mapCy.zoom(.8);
-        mapCy.center(mapCy.getElementById(selectedKey));
-      }
+
       spotlightMap();
       return true;
     } catch (error) {
@@ -559,7 +614,7 @@
     graph.related.forEach((name, index) => edge(590, selectedY, 750, height / 2 + (index - (graph.related.length - 1) / 2) * 44, true));
     node(20, height / 2 - 17, state.group, true, () => navigate({ view: 'overview' }), 'group');
     graph.evidence.forEach((r, index) => node(360, 60 + index * 44, r.value, r.key === selectedKey, () => selectEvidence(r.key, true), r.kind));
-    graph.related.forEach((name, index) => node(750, height / 2 + (index - (graph.related.length - 1) / 2) * 44 - 17, name, false, () => selectGroup(name), 'group'));
+    graph.related.forEach((name, index) => node(750, height / 2 + (index - (graph.related.length - 1) / 2) * 44 - 17, name, false, () => followGroup(name), 'group'));
   }
   function renderMapRelationships(graph) {
     const host = $('[data-map-relationships]'); host.replaceChildren();
@@ -629,7 +684,7 @@
     const list = el('ul', '', 'group-map-group-list');
     mapped.slice(0, 6).forEach((name) => {
       const row = el('li');
-      const action = button(name, () => selectGroup(name), 'group-map-group-button');
+      const action = name === graph.group ? el('strong', name) : button(name, () => followGroup(name), 'group-map-group-button');
       const count = graph.evidence.filter((item) => item.groups.includes(name)).length;
       row.append(action, el('span', `${count} mapped record${count === 1 ? '' : 's'}`, 'group-small'));
       list.appendChild(row);
@@ -658,22 +713,29 @@
     const choice = $('[data-map-evidence]'); choice.replaceChildren();
     graph.evidence.forEach((r) => { const option = el('option', recordLabel(r)); option.value = r.key; choice.appendChild(option); }); choice.value = selectedKey; choice.disabled = !graph.selected;
     const denseMap = graph.links.length > 40;
-    $('[data-map-all-links-wrap]').hidden = !denseMap;
+    $('[data-map-all-links-wrap]').hidden = graph.evidence.length < 2;
     $('[data-map-all-links]').checked = mapAllLinks;
+    renderPath(graph);
     renderMapSummary(graph);
+    const toggle = $('[data-map-switch]');
+    toggle.textContent = networkOpen ? 'Hide network' : 'Show network';
+    toggle.setAttribute('aria-expanded', String(networkOpen));
+    $('#connection-network').hidden = !networkOpen;
+    $('[data-map-workspace]').classList.toggle('reader-only', !networkOpen);
     $('[data-map-legend]').classList.toggle('is-technique', state.mapKind === 'ttps');
     $('[data-map-legend-matched]').hidden = state.mapKind === 'ttps';
     $('[data-map-legend-candidate]').textContent = state.mapKind === 'ttps' ? 'Group-level technique' : 'Outside top feed';
-    $('[data-map-status]').hidden = graph.total === 0;
-    $('[data-map-status]').textContent = `${state.mapKind === 'ttps' ? '' : `${graph.links.length} direct reported links in this map. `}${denseMap && !mapAllLinks ? 'Dense map: focus and selected links are shown; hover a node or turn on All links to reveal the rest. ' : ''}A shared link does not prove collaboration.`;
-    $('[data-map-toolbar]').hidden = !graph.total;
+    $('[data-map-status]').hidden = !graph.total || !networkOpen || (state.mapKind === 'ttps' && (!denseMap || mapAllLinks));
+    $('[data-map-status]').textContent = `${state.mapKind === 'ttps' ? '' : `${graph.links.length} direct reported links in this map. `}${denseMap && !mapAllLinks ? 'Dense map: focus and selected links are shown; hover a node or turn on All links to reveal the rest. ' : ''}`.trim();
+    $('[data-map-toolbar]').hidden = !graph.total || !networkOpen;
     $('[data-map-workspace]').hidden = !graph.total;
     $('[data-map-relationships-wrap]').hidden = !graph.total;
-    if (graph.total) {
+    if (graph.total && networkOpen) {
       const interactive = renderCanvasMap(graph);
       if (!interactive) {
         renderFallbackMap(graph);
-        $('[data-map-status]').textContent = 'Select an item to see its related groups. A shared link does not prove collaboration.';
+        $('[data-map-status]').hidden = false;
+        $('[data-map-status]').textContent = 'Select an item to see its related groups.';
       }
       $('[data-map-toolbar]').hidden = !interactive;
     }
