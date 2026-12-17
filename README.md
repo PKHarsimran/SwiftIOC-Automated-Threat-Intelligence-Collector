@@ -8,6 +8,10 @@
 
 Check the Zen Morro Scanner List, PhishDestroy primary domains, emth361h honeypot hashes and ten historical Infoblox and ESET files. Visitors aged 16 or older can opt into Phishunt and TweetFeed separately. Follow exact URL hosts or indicators mentioned together in a public post. SwiftIOC checks historical file digests and rolling feed dates, then searches locally. Reload for newer data. A host match does not mean a particular URL was reported. See [source permissions](PUBLICATION.md).
 
+### Relationship graph
+
+Load the reports, then choose **Explore an example** or enter an indicator. Select a host or a related item to move through the graph. **Back** restores the previous filter and page. A source node jumps to its local evidence card. The separate original report link opens an external site. The graph uses the reports already in this tab and saves no search history to storage.
+
 ## Public site
 
 SwiftIOC counts vulnerabilities in the [CISA Known Exploited Vulnerabilities catalog](https://github.com/cisagov/kev-data), calculates rolling comparisons and shows ransomware campaign overlap. The daily build fetches one CC0 catalog. A visitor can choose to download the catalog directly from GitHub for an in-browser CVE check. No search terms are sent by the tool.

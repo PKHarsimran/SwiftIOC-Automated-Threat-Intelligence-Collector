@@ -25,3 +25,40 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 .connections p{font-size:.85rem}.connections small{font-weight:500}
 @media(prefers-reduced-motion:no-preference){.connections[open] button{animation:enter .25s ease-out both}@keyframes enter{from{opacity:.2;transform:translateY(4px)}}}
 #connections{font-size:.9rem;margin-bottom:1rem;border-left:3px solid #83e1cd;padding-left:.7rem}#connections p{margin:.35rem 0}
+#network{margin:1rem 0;border-radius:1rem;background:#0d1c2d;border:1px solid #39566b;padding:clamp(.65rem,2vw,1rem);scroll-margin:1rem}
+#network button{min-height:44px;font-size:.84rem;padding:.55rem .75rem;color:#cde4ef;background:#1d354a;border:1px solid #36566c}
+#network button:disabled{opacity:.5;cursor:default}
+#network button:hover:enabled,#network button:focus-visible,#result article:focus{outline:2px solid #92e2d1;outline-offset:2px}
+.map-top,.map-top>div,#pager:not([hidden]),#mapFilters:not([hidden]){display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.map-top,#pager{justify-content:space-between}
+#mapTitle{font-size:1.12rem}
+#mapHint,#pageLabel{color:#afc5d9;font-size:.85rem}
+#network #mapExample,#network button[aria-pressed=true]:enabled{color:#102633;background:#92e6d2}
+#canvas:not([hidden]){position:relative;display:grid;grid-template-columns:minmax(0,37%) minmax(0,49%);justify-content:space-between;align-items:center;padding:1rem .65rem;margin-top:.75rem;border-radius:.85rem;background:radial-gradient(circle,#284154 1px,transparent 1.3px) 0 0/17px 17px,#0a1624;container-type:inline-size}
+#canvas svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-width:2}
+#canvas .source,[data-type=source]{--line:#b6a2ff}
+#canvas .post,[data-type=post]{--line:#ffc488}
+#canvas .host,[data-type=host]{--line:#82cdff}
+#canvas path{stroke:var(--line)}
+#canvas path.post{stroke-dasharray:5 4}
+#canvas .origin,#canvas .branch{position:relative;display:grid;gap:.28rem;min-width:0;text-align:left;padding:.85rem;border-radius:.85rem}
+#canvas .origin{background:#12373f;border:1px solid #89e3c9;box-shadow:0 0 28px #77dbc51c}
+#canvas .origin span{font-size:.8rem;color:#b7dfdf}
+#canvas code{overflow-wrap:anywhere;color:#edf9ff;font-size:.85rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#canvas .branches{display:grid;gap:.65rem;min-width:0}
+#canvas .branch{background:#192f44;border-left:3px solid var(--line);padding-right:1.5rem}
+#canvas .branch small{color:var(--line);font-size:.74rem}
+#canvas .branch::after{content:"›";position:absolute;right:.55rem;top:calc(50% - .8em);font-size:1.25rem;color:var(--line)}
+#network{container-type:inline-size}
+#pager{margin-top:.65rem}
+@container(max-width:559px){
+#network #canvas{grid-template-columns:minmax(0,1fr);gap:.7rem;padding:.7rem .4rem .7rem 2rem}
+#network #mapFilters{display:grid;grid-template-columns:1fr 1fr}
+#network #mapFilters[hidden]{display:none}
+#network button{padding:.5rem;font-size:.78rem}
+}
+@media(prefers-reduced-motion:no-preference){
+#canvas .branch{animation:enter .28s ease-out both}
+#canvas path.post{animation:flow 2s linear 2}
+@keyframes flow{to{stroke-dashoffset:-45}}
+}

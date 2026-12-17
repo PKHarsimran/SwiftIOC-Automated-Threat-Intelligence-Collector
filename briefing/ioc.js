@@ -115,7 +115,28 @@ function bulkKeys(source, text, meta, now = Date.now()) {
   return {keys, date:date.slice(0,10)};
 }
 
-if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys};
+// Only report membership and literal URL hosts create indicator edges.
+function graphEdges(id, hits, hosts, listedHost = false) {
+  const edges = new Map();
+  const connect = (type, row, label) => {
+    const key = type + ':' + row.key;
+    if (row.key === id.key || edges.has(key)) return;
+    edges.set(key,{type,row,label});
+  };
+  if (id.host && (hits.length || listedHost)) connect('host',id.host,'Host in this URL');
+  for (const url of hosts.get(id.key)?.values() || []) connect('host',url,'URL on this host');
+  for (const hit of hits) {
+    for (const other of hit.members?.values() || []) connect('post',other,'Same public post');
+  }
+  const sources = new Map();
+  hits.forEach((hit,index) => {
+    if (!sources.has(hit.publisher)) sources.set(hit.publisher,{type:'source',label:'Listed by',index,name:hit.publisher});
+  });
+  return [...sources.values(),...edges.values()];
+}
+
+
+if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -129,6 +150,113 @@ else {
     }
     return matches;
   }
+  const map = byId('network'), canvas = byId('canvas'), pager = byId('pager');
+  let filter = 'all', offset = 0, edges = [], center, examples = [], cursor = 0;
+  const trail = [];
+  const limit = 4;
+  function display(row) {
+    return row.key.replace(/^http/,'hxxp').replaceAll('.','[.]');
+  }
+  function visit(value,remember = true) {
+    if (remember && input.value && input.value !== value) {
+      trail.push({value:input.value,filter,offset});
+      if (trail.length > 30) trail.shift();
+    }
+    input.value = value;
+    render();
+    byId('mapTitle').focus({preventScroll:true});
+    map.scrollIntoView({block:'start'});
+  }
+  byId('mapBack').onclick = () => {
+    const previous = trail.pop();
+    if (!previous) return;
+    visit(previous.value,false);
+    filter = previous.filter;
+    offset = previous.offset;
+    drawMap();
+  };
+  byId('mapExample').onclick = () => {
+    if (examples.length) visit(examples[cursor++ % examples.length]);
+  };
+  function wires() {
+    const svg = canvas.querySelector('svg');
+    if (!svg || !canvas.clientWidth) return;
+    svg.replaceChildren();
+    const origin = canvas.querySelector('.origin');
+    const stacked = canvas.clientWidth < 560;
+    const x = stacked ? origin.offsetLeft : origin.offsetLeft+origin.offsetWidth;
+    const y = origin.offsetTop+origin.offsetHeight/2;
+    for (const node of canvas.querySelectorAll('.branch')) {
+      const endX = node.offsetLeft, endY = node.offsetTop+node.offsetHeight/2;
+      const mid = (x+endX)/2;
+      const path = document.createElementNS(svg.namespaceURI,'path');
+      path.setAttribute('d',stacked ?
+        'M '+x+' '+y+' H 26 Q 14 '+y+' 14 '+(y+12)+' V '+(endY-12)+' Q 14 '+endY+' 26 '+endY+' H '+endX :
+        'M '+x+' '+y+' C '+mid+' '+y+' '+mid+' '+endY+' '+endX+' '+endY);
+      path.setAttribute('class',node.dataset.type);
+      svg.appendChild(path);
+    }
+  }
+  new ResizeObserver(wires).observe(canvas);
+  function drawMap() {
+    const shown = edges.filter(e=>filter==='all'||e.type===filter);
+    const back = byId('mapBack');
+    back.disabled = !trail.length;
+    byId('mapExample').hidden = !examples.length;
+    byId('mapExample').textContent = center ? 'Another example' : 'Explore an example';
+    for (const btn of map.querySelectorAll('[data-mode]')) {
+      const mode = btn.dataset.mode;
+      btn.disabled = !edges.some(e=>mode==='all'||e.type===mode);
+      btn.setAttribute('aria-pressed',String(filter===mode));
+    }
+    byId('mapFilters').hidden = !edges.length;
+    canvas.replaceChildren();
+    canvas.hidden = !shown.length;
+    pager.hidden = shown.length <= limit;
+    byId('mapHint').textContent = !center ? 'Search above or explore a connection from the loaded reports.' :
+      !shown.length ? 'No connections in the loaded reports.' :
+      'Choose a branch to follow it. A shared post does not prove file delivery or common ownership.';
+    if (!shown.length) return;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('aria-hidden','true');
+    canvas.append(svg);
+    const origin = item(canvas,'div','');
+    origin.className = 'origin';
+    item(origin,'small',center.kind+' · Selected');
+    item(origin,'code',display(center));
+    item(origin,'span',edges.length+' connection'+(edges.length===1?'':'s'));
+    const column = item(canvas,'div','');
+    column.className = 'branches';
+    for (const edge of shown.slice(offset,offset+limit)) {
+      const node = item(column,'button','');
+      node.className = 'branch';
+      node.dataset.type = edge.type;
+      const title = edge.row ? display(edge.row) : edge.name;
+      item(node,'small',edge.label + (edge.row ? ' · '+edge.row.kind : ''));
+      item(node,'code',title);
+      node.title = title;
+      node.onclick = () => {
+        if (edge.row) return visit(edge.row.key);
+        const card = result.querySelectorAll('article')[edge.index];
+        card.tabIndex = -1;
+        card.focus();
+        card.scrollIntoView({block:'center'});
+      };
+    }
+    byId('pageLabel').textContent = (offset+1)+'–'+Math.min(offset+limit,shown.length)+' of '+shown.length;
+    byId('earlier').disabled = !offset;
+    byId('later').disabled = offset+limit >= shown.length;
+    wires();
+  }
+  for (const btn of map.querySelectorAll('[data-mode]')) btn.onclick = () => {
+    filter = btn.dataset.mode;
+    offset = 0;
+    drawMap();
+  };
+  byId('earlier').onclick = () => { offset -= limit; drawMap(); };
+  byId('later').onclick = () => { offset += limit; drawMap(); };
+
+
   function connections(parent, rows, label) {
     if (!rows.length) return;
     const panel = item(parent,'details','');
@@ -143,9 +271,7 @@ else {
         item(button,'small',row.kind+' · '+other.size+' source'+(other.size===1?'':'s'));
         item(button,'span',safe);
         button.onclick = () => {
-          input.value = row.key;
-          render();
-          input.focus();
+          visit(row.key);
         };
       }
       if (rows.length) {
@@ -163,16 +289,24 @@ else {
   };
   function render() {
     result.replaceChildren();
-    if (!input.value.trim()) return;
+    center = null;
+    edges = [];
+    filter = 'all';
+    offset = 0;
+    if (!input.value.trim()) return drawMap();
     const id = identify(input.value);
     if (!id) {
+      drawMap();
       item(result,'p','Enter one IPv4 address, domain, HTTP or HTTPS URL, or 64-character SHA-256 hash.');
       return;
     }
     const direct = lookup(id);
+    center = id;
     const related = id.host ? lookup(id.host) : [];
+    edges = graphEdges(id,direct,hosts,related.length > 0);
+    drawMap();
     item(result,'small',id.kind + ' · ' + (failed.length ? 'Partial coverage' : 'Selected reports'));
-    item(result,'h2',direct.length ? 'Exact match' : related.length ? 'Host match only' : 'No match in the loaded reports');
+    item(result,'h2',direct.length ? 'Exact match' : related.length ? 'Host match only' : hosts.has(id.key) ? 'Host of reported URLs only' : 'No match in the loaded reports');
     if (direct.length) {
       const publishers = new Set(direct.map(hit=>hit.publisher));
       item(result,'p',[...publishers].join(' · ') + (publishers.size > 1 ? ' · Sources may share data.' : ''));
@@ -306,9 +440,10 @@ else {
     if (!unique) return;
     const urlHashes = new Set(), ipHashes = new Set();
     const posts = new Set();
-    let listedHosts = 0;
+    const matchedHosts = [];
     for (const urls of hosts.values()) {
-      if (lookup(urls.values().next().value.host).length) listedHosts++;
+      const host = urls.values().next().value.host;
+      if (lookup(host).length) matchedHosts.push(host.key);
     }
     for (const hits of records.values()) for (const hit of hits) {
       if (!hit.members || posts.has(hit.members)) continue;
@@ -321,7 +456,7 @@ else {
       }
     }
     const summary = byId('connections');
-    item(summary,'b',listedHosts.toLocaleString()+' URL hosts also listed as domains or IPs');
+    item(summary,'b',matchedHosts.length.toLocaleString()+' URL hosts also listed as domains or IPs');
     if (posts.size) item(summary,'p','Distinct hashes in posts with URLs: '+urlHashes.size+
       ' · With IPs: '+ipHashes.size+'. Counts can overlap. A shared post does not prove file delivery.');
     byId('search').hidden = false;
@@ -332,8 +467,14 @@ else {
       const meter = item(box,'span','');
       meter.style.width = (100*count/unique)+'%';
     }
-    input.addEventListener('input',render);
-    byId('clear').onclick = () => { input.value = ''; render(); input.focus(); };
+    const candidates = [...urlHashes,...ipHashes,...matchedHosts];
+    if (!candidates.length) {
+      for (const urls of hosts.values()) candidates.push(urls.values().next().value.key);
+    }
+    examples = [...new Set(candidates)].filter(key=>key.length<=4096).slice(0,1000);
+    drawMap();
+    input.addEventListener('input',()=>{ trail.length = 0; render(); });
+    byId('clear').onclick = () => { trail.length = 0; input.value = ''; render(); input.focus(); };
     input.focus({preventScroll:true});
   };
 }

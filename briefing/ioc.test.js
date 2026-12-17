@@ -60,3 +60,18 @@ test('require complete snapshots, valid keys and recent metadata', () => {
   assert(bulkKeys('domains','["Example.org"]',domains,clock).keys.has('example.org'));
   assert.throws(()=>bulkKeys('domains','["https://example.org"]',domains,clock));
 });
+const {graphEdges} = require('./ioc.js');
+test('graph labels literal hosts separately from shared posts and deduplicates repeated evidence', () => {
+  const host = identify('example.org'), url = identify('https://example.org/a');
+  const file = identify('c'.repeat(64));
+  const hosts = new Map([[host.key,new Map([[url.key,url]])]]);
+  const members = new Map([[file.key,file],[url.key,url]]);
+  const hit = {publisher:'Test',members};
+  const edges = graphEdges(url,[hit,hit],hosts);
+  assert.deepEqual(edges.map(e=>e.type),['source','host','post']);
+  assert.equal(edges[1].row.key,host.key);
+  assert.equal(edges[2].row.key,file.key);
+  assert.deepEqual(graphEdges(host,[],hosts).map(e=>e.row.key),[url.key]);
+  assert.equal(graphEdges(identify('https://example.org/unknown'),[],hosts).length,0);
+  assert.equal(graphEdges(identify('https://example.org/unknown'),[],hosts,true)[0].type,'host');
+});
