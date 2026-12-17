@@ -447,3 +447,47 @@
 }
 @keyframes feed-span { from { transform:scaleX(0) } }
 @keyframes report-in { from { opacity:0; transform:translateY(5px) } }
+
+/* Severity is an ordinal rating. Evidence of use stays separate. */
+.flaw-summary,.flaw-level,.flaw-ticks { display:flex; align-items:center; gap:.45rem }
+.flaw-summary { flex-wrap:wrap; justify-content:space-between; margin-bottom:.65rem; font-size:.77rem }
+.flaw-summary .vulnerability-evidence { font:inherit; color:var(--text-muted); margin:0 }
+.flaw-level { color:var(--text-muted); font-size:.8rem; font-weight:650 }
+.flaw-level span:last-child::first-letter { text-transform:uppercase }
+.flaw-level[data-level="4"] { color:#ffac9d }
+.flaw-level[data-level="3"] { color:#ffd18d }
+.flaw-level[data-level="2"] { color:#acd2fa }
+.flaw-level[data-level="1"] { color:#95e7d8 }
+.flaw-ticks { gap:3px; align-items:end; height:16px }
+.flaw-ticks i { width:5px; height:5px; border-radius:2px; background:#506478; transform-origin:bottom }
+.flaw-ticks i:nth-child(2) { height:8px; animation-delay:55ms }
+.flaw-ticks i:nth-child(3) { height:12px; animation-delay:110ms }
+.flaw-ticks i:nth-child(4) { height:16px; animation-delay:165ms }
+.flaw-ticks .lit { background:currentColor }
+.vulnerability-drawer-body .vulnerability-timeline { list-style:none; padding-left:.5rem }
+.vulnerability-drawer-body .vulnerability-timeline > li { position:relative; border-left:1px solid #527683; padding:0 0 .9rem 1rem }
+.vulnerability-timeline > li::before { content:""; position:absolute; left:-5px; top:.35rem; width:9px; height:9px; border-radius:50%; background:#95e7d8; box-shadow:0 0 0 4px #87ead61a }
+.vulnerability-timeline > li time { display:block; color:var(--accent-soft); font-variant-numeric:tabular-nums }
+.groups-page .evidence-share { display:block; width:100%; height:6px; border-radius:5px; background:#415566; margin:.4rem 0; overflow:hidden }
+.evidence-share > i { display:block; height:100%; border-radius:inherit; transform-origin:left; background:linear-gradient(90deg,#58bfc0,#a4efcf) }
+.group-metric:nth-child(2) .evidence-share > i { background:linear-gradient(90deg,#578bd1,#98dbff) }
+.group-metric:nth-child(3) .evidence-share > i { background:linear-gradient(90deg,#8f85db,#d0baff) }
+.group-directory-kev .evidence-share > i { background:#ffc780 }
+.groups-page .attack-tactic-lane > .evidence-share { margin:.1rem 0 .55rem; height:4px }
+@media (prefers-reduced-motion:no-preference) {
+  .flaw-ticks i.lit { animation-name:severity-rise; animation-duration:.35s; animation-fill-mode:both }
+  .evidence-share > i { animation:feed-span .6s ease-out both }
+  .vulnerability-timeline > li { animation:report-in .3s ease-out both }
+  .group-metric .evidence-share { transition:background .2s }
+  .group-metric:hover .evidence-share { background:#577280 }
+}
+@keyframes severity-rise { from { transform:scaleY(.2); opacity:.3 } }
+.groups-page .group-metric small { grid-column:2; line-height:1.35 }
+.groups-page .group-metric strong { grid-row:1 / span 3; align-self:center }
+@media (min-width:371px) and (max-width:700px) {
+  .groups-page .group-metric > span:first-of-type { display:grid; align-items:center; min-height:2.5em; line-height:1.25 }
+}
+@media (max-width:420px) {
+  .vulnerability-card > .vulnerability-dates { grid-template-columns:1fr }
+  .vulnerability-card > .vulnerability-dates p { grid-template-columns:1fr auto; align-items:center }
+}

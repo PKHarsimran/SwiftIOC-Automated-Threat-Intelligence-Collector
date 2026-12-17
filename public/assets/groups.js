@@ -259,7 +259,11 @@
         const match = button(`Matched ${recordLabel(group.match)}`, () => navigate({ group: group.name, view: group.match.kind, q: group.match.value, coverage: 'all', type: '' }), 'group-directory-match');
         row.appendChild(match);
       }
-      if (kevContextAvailable && group.kev) row.appendChild(el('p', `${group.kev} reported CVE${group.kev === 1 ? '' : 's'} also in CISA KEV`, 'group-directory-kev'));
+      if (kevContextAvailable && group.kev) {
+        const overlap = el('p', group.kev + ' of ' + group.cves + ' flaws on CISA’s known exploited list', 'group-directory-kev');
+        overlap.appendChild(evidenceBar(group.kev, group.cves));
+        row.appendChild(overlap);
+      }
       if (group.iocEndpointAvailable === false) row.appendChild(el('p', 'No IOC collection available in this provider snapshot.', 'group-small'));
       else if (!group.total) row.appendChild(el('p', 'No associations published for this group in this snapshot.', 'group-small'));
       list.appendChild(row);
@@ -276,6 +280,14 @@
     $('[data-directory-rows] h3 button')?.focus({ preventScroll: true });
     $('[data-directory-rows]').scrollIntoView({ block: 'start', behavior: 'instant' });
   }
+  function evidenceBar(count, total) {
+    const track = el('span', '', 'evidence-share');
+    track.setAttribute('aria-hidden', 'true');
+    const fill = el('i');
+    fill.style.width = (100 * count / total) + '%';
+    track.appendChild(fill);
+    return track;
+  }
   function renderOverview() {
     const records = state.group ? model.byGroup.get(state.group) : model.records;
     const metrics = $('[data-overview-metrics]'); metrics.replaceChildren();
@@ -283,7 +295,14 @@
       const matches = records.filter((r) => r.kind === kind);
       const card = button('', () => navigate({ view: kind, q: '', coverage: 'all', type: '' }), 'group-metric');
       const titles = { cves: 'Security flaws', iocs: 'Addresses & files', ttps: 'Techniques' };
-      card.append(el('strong', matches.length.toLocaleString()), el('span', titles[kind]), el('small', kind === 'ttps' ? 'Reported methods' : `${matches.filter((r) => r.matched).length} also in SwiftIOC`)); metrics.appendChild(card);
+      const covered = matches.filter(r => kind === 'ttps' ? r.tactics.length : r.matched).length;
+      const available = kind !== 'iocs' || !state.group || model.groups.get(state.group)?.ioc_endpoint_available !== false;
+      card.append(el('strong', available || matches.length ? matches.length.toLocaleString() : '—'), el('span', titles[kind]));
+      if (matches.length) {
+        card.append(evidenceBar(covered, matches.length),
+          el('small', covered.toLocaleString() + (kind === 'ttps' ? ' mapped to attack stages' : ' also in SwiftIOC')));
+      } else card.appendChild(el('small', available ? 'None reported' : 'Data unavailable'));
+      metrics.appendChild(card);
     }
     const shortlist = $('[data-overview-groups]'); shortlist.replaceChildren();
     $('[data-overview-title]').textContent = state.group ? 'Reported techniques' : 'Find a group';
@@ -297,7 +316,7 @@
       else {
         const intro = el('div', '', 'attack-map-intro');
         intro.append(el('strong', `${ttps.length} reported techniques`, 'attack-map-count'),
-          el('p', 'Reported methods, grouped by the stage of an attack using MITRE ATT&CK.', 'group-small'));
+          el('p', 'Bars show the share of reported techniques in each MITRE ATT&CK stage. A technique can appear in several stages.', 'group-small'));
         shortlist.appendChild(intro);
         const tacticOrder = ['reconnaissance', 'resource-development', 'initial-access', 'execution', 'persistence', 'privilege-escalation', 'defense-evasion', 'credential-access', 'discovery', 'lateral-movement', 'collection', 'command-and-control', 'exfiltration', 'impact'];
         const buckets = new Map();
@@ -317,7 +336,7 @@
           const heading = el('div', '', 'attack-tactic-heading');
           const title = tactic.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
           heading.append(el('h3', title), el('span', String(items.length), 'attack-tactic-total'));
-          lane.appendChild(heading);
+          lane.append(heading, evidenceBar(items.length, ttps.length));
           const list = el('div', '', 'attack-technique-list');
           const addTechnique = (record, target) => {
             const item = link('', `https://attack.mitre.org/techniques/${record.value.replace('.', '/')}/`, true);

@@ -3316,6 +3316,22 @@
       if (!events.length) addText(timeline, 'li', 'No dated evidence in the current publication.');
     };
     let updateOpenDrawerGroup, updateOpenDrawerSignals;
+    const severityMark = (host, severity) => {
+      const level = ['low', 'medium', 'high', 'critical'].indexOf(String(severity).toLowerCase()) + 1;
+      const mark = addText(host, 'span', '', 'flaw-level');
+      if (level) {
+        mark.dataset.level = String(level);
+        const ticks = addText(mark, 'span', '', 'flaw-ticks');
+        ticks.setAttribute('aria-hidden', 'true');
+        for (let n = 1; n <= 4; n++) addText(ticks, 'i', '', n <= level ? 'lit' : '');
+      }
+      addText(mark, 'span', severity ? severity + ' severity' : 'Severity unavailable');
+    };
+    const usage = item => ({
+      known_exploited: 'Used in attacks · CISA',
+      reported_exploitation: 'Use in attacks reported',
+      not_established: 'Use in attacks unconfirmed',
+    })[item.exploitation_status] || labels[item.exploitation_status];
     const buildDrawer = (item) => {
       const facts = dashboardCore.vulnerabilityFacts(item);
       drawerTitle.textContent = item.cve_id;
@@ -3334,15 +3350,16 @@
       const kev = item.reports?.cisa_kev;
       const product = [kev?.vendor, kev?.product].filter(Boolean).join(' / ');
       for (const [label, value] of [
-        ['Exploitation evidence', labels[item.exploitation_status]],
+        ['Evidence of use', usage(item)],
         ['NVD severity', item.reports?.nvd?.severity || 'Not supplied'],
         ['Vendor / product', product],
-        ['Added to KEV', kev?.date_added],
+        ['Added to CISA’s list', kev?.date_added],
       ]) {
         if (!value) continue;
         const fact = document.createElement('div');
         addText(fact, 'dt', label);
-        addText(fact, 'dd', value);
+        if (label === 'NVD severity') severityMark(addText(fact, 'dd', ''), item.reports?.nvd?.severity);
+        else addText(fact, 'dd', value);
         grid.appendChild(fact);
       }
       overview.appendChild(grid);
@@ -3566,7 +3583,9 @@
         card.dataset.exploitation = item.exploitation_status;
         card.tabIndex = 0;
         if (index === keyboardIndex) card.classList.add('is-keyboard-active');
-        addText(card, 'p', labels[item.exploitation_status], 'vulnerability-evidence');
+        const summaryRow = addText(card, 'div', '', 'flaw-summary');
+        addText(summaryRow, 'span', usage(item), 'vulnerability-evidence');
+        severityMark(summaryRow, item.reports?.nvd?.severity);
         addText(card, 'h3', item.cve_id);
         if (item.title && item.title !== item.cve_id) addText(card, 'p', item.title, 'vulnerability-title');
         const kev = item.reports?.cisa_kev;
@@ -3631,7 +3650,7 @@
           addText(card, 'p', `Historical KEV evidence · catalog check ${facts.checked == null ? 'unknown' : day(facts.checked)}. Refresh to verify current coverage.`, 'vulnerability-caution');
         }
         if (kev?.required_action && !showGroupDetails) addText(card, 'p', `CISA action: ${kev.required_action}`, 'vulnerability-action');
-        addText(card, 'p', `Severity: ${nvd?.severity || 'Not supplied'} · ${kev?.product || 'Product not supplied'}${nvd?.status ? ` · NVD: ${nvd.status}` : ''}`, 'vulnerability-meta');
+        addText(card, 'p', `${kev?.product || 'Product not supplied'}${nvd?.status ? ` · NVD: ${nvd.status}` : ''}`, 'vulnerability-meta');
         // Keep long provider descriptions available without making cards unbounded.
         const summary = document.createElement('details');
         addText(summary, 'summary', 'Read description');
