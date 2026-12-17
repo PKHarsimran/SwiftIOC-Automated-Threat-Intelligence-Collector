@@ -1,23 +1,23 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-16T20:43:00Z_
+_Generated 2026-12-17T04:25:25Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-16T20:43:00Z |
+| Generated | 2026-12-17T04:25:25Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 4509 |
+| Duplicates removed | 5430 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
-| Multi-group overlaps | 938 |
-| Score (min / avg / max) | 55 / 79.1 / 96 |
+| Multi-group overlaps | 946 |
+| Score (min / avg / max) | 55 / 79.2 / 96 |
 | High-score indicators (≥80) | 9092 |
-| 2+ reporting groups | 938 |
+| 2+ reporting groups | 946 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-16T20:42:30Z |
+| Newest first_seen | 2026-12-17T04:24:59Z |
 
 ## Top indicators by score
 
@@ -39,45 +39,45 @@ _Generated 2026-12-16T20:43:00Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| urlhaus_recent_urls | 12110 |
-| malwarebazaar_recent | 4271 |
-| nist_nvd_recent | 4069 |
-| blocklist_de_ssh | 4066 |
-| threatfox_export_json | 3906 |
-| ipsum_level5 | 3640 |
-| greensnow_blocklist | 2393 |
-| cisa_kev | 1849 |
-| et_compromised | 1787 |
+| urlhaus_recent_urls | 12049 |
+| blocklist_de_ssh | 4318 |
+| ipsum_level5 | 4041 |
+| nist_nvd_recent | 3900 |
+| threatfox_export_json | 3783 |
+| malwarebazaar_recent | 3332 |
+| greensnow_blocklist | 2750 |
+| cisa_kev | 1850 |
+| et_compromised | 1785 |
 
 ## Indicator types
 
 | Type | Indicators |
 | --- | ---: |
-| url | 2689 |
-| cve | 2372 |
-| sha256 | 1885 |
-| ipv4_cidr | 1516 |
-| ipv4 | 1056 |
+| url | 3006 |
+| cve | 2520 |
+| ipv4_cidr | 1783 |
+| ipv4 | 1229 |
+| sha256 | 977 |
 | domain | 123 |
 | md5 | 122 |
 | sha1 | 122 |
 | ja3 | 97 |
-| ipv6 | 18 |
+| ipv6 | 21 |
 
 ## Top tags
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 4266 |
-| malware_download | 2388 |
-| cve | 2372 |
-| exploited-in-the-wild | 1849 |
-| DEVPOPPER | 1750 |
-| js | 1714 |
-| github | 1710 |
-| drop | 1484 |
-| spamhaus | 1484 |
-| Remus | 1472 |
+| malware | 3737 |
+| malware_download | 2785 |
+| cve | 2520 |
+| DEVPOPPER | 2152 |
+| github | 2103 |
+| js | 2082 |
+| exploited-in-the-wild | 1850 |
+| drop | 1751 |
+| spamhaus | 1751 |
+| TxDataHiding | 1519 |
 
 ## Multi-group reporting overlaps
 

@@ -1,6 +1,21 @@
 {
-  "generated_at": "2026-12-16T20:43:26.948072+00:00",
+  "generated_at": "2026-12-17T04:25:43.443587+00:00",
   "items": {
+    "CVE-2026-133968": {
+      "github": {
+        "url": "https://github.com/advisories/GHSA-qc22-rmgc-vg94",
+        "updated_at": "2026-12-16T22:15:54Z",
+        "packages": [
+          {
+            "ecosystem": "pip",
+            "name": "monailabel",
+            "affected": "< 0.8.6",
+            "fixed": "0.8.6"
+          }
+        ],
+        "checked_at": "2026-12-17T04:25:43.443587+00:00"
+      }
+    },
     "CVE-2026-140097": {
       "github": {
         "url": "https://github.com/advisories/GHSA-p4f5-76q4-ffq7",
@@ -43,7 +58,7 @@
             "fixed": "1.5.1"
           }
         ],
-        "checked_at": "2026-12-16T20:43:26.948072+00:00"
+        "checked_at": "2026-12-17T04:25:43.443587+00:00"
       }
     },
     "CVE-2026-137201": {
@@ -70,7 +85,7 @@
             "fixed": "7.8.6"
           }
         ],
-        "checked_at": "2026-12-16T20:43:26.948072+00:00"
+        "checked_at": "2026-12-17T04:25:43.443587+00:00"
       }
     },
     "CVE-2026-142748": {
@@ -78,7 +93,7 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-024/",
           "title": "2026-024: Critical Vulnerabilities in Microsoft IIS, .NET Framework and HTTP.sys\n                            \n                            Thursday, December 10, 2026 10:05:24 PM CET\n                            On 8 December 2026, Microsoft released security updates addressing two critical vulnerabil",
-          "checked_at": "2026-12-16T20:43:26.948072+00:00"
+          "checked_at": "2026-12-17T04:25:43.443587+00:00"
         }
       ]
     },
@@ -87,7 +102,7 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-024/",
           "title": "2026-024: Critical Vulnerabilities in Microsoft IIS, .NET Framework and HTTP.sys\n                            \n                            Thursday, December 10, 2026 10:05:24 PM CET\n                            On 8 December 2026, Microsoft released security updates addressing two critical vulnerabil",
-          "checked_at": "2026-12-16T20:43:26.948072+00:00"
+          "checked_at": "2026-12-17T04:25:43.443587+00:00"
         }
       ]
     },
@@ -96,25 +111,7 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-023/",
           "title": "2026-023: Critical Zero-Day Vulnerability in Microsoft Exchange Server\n                            \n                            Monday, December 07, 2026 03:16:17 PM CET\n                            On 6 December 2026, Microsoft published a security advisory for a vulnerability affecting Exchange Ser",
-          "checked_at": "2026-12-16T20:43:26.948072+00:00"
-        }
-      ]
-    },
-    "CVE-2026-58644": {
-      "cert_eu": [
-        {
-          "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
-          "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-16T20:43:26.948072+00:00"
-        }
-      ]
-    },
-    "CVE-2026-32201": {
-      "cert_eu": [
-        {
-          "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
-          "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-16T20:43:26.948072+00:00"
+          "checked_at": "2026-12-17T04:25:43.443587+00:00"
         }
       ]
     },
@@ -123,16 +120,25 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
           "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-16T20:43:26.948072+00:00"
+          "checked_at": "2026-12-17T04:25:43.443587+00:00"
         }
       ]
     },
-    "CVE-2026-56164": {
+    "CVE-2026-32201": {
       "cert_eu": [
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
           "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-16T20:43:26.948072+00:00"
+          "checked_at": "2026-12-17T04:25:43.443587+00:00"
+        }
+      ]
+    },
+    "CVE-2026-58644": {
+      "cert_eu": [
+        {
+          "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
+          "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
+          "checked_at": "2026-12-17T04:25:43.443587+00:00"
         }
       ]
     },
@@ -141,7 +147,16 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
           "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
-          "checked_at": "2026-12-16T20:43:26.948072+00:00"
+          "checked_at": "2026-12-17T04:25:43.443587+00:00"
+        }
+      ]
+    },
+    "CVE-2026-56164": {
+      "cert_eu": [
+        {
+          "url": "https://cert.europa.eu/publications/security-advisories/2026-009/",
+          "title": "2026-009: Critical Vulnerabilities in Microsoft SharePoint\n                            \n                            Thursday, July 23, 2026 09:13:03 AM CEST\n                            [UPDATED] On 14 July 2026, Microsoft released security updates addressing critical remote code execution (RCE) vuln",
+          "checked_at": "2026-12-17T04:25:43.443587+00:00"
         }
       ]
     },
@@ -150,7 +165,7 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-005/",
           "title": "2026-005: High Vulnerability in the Linux Kernel (\"Copy Fail\")\n                            \n                            Thursday, April 30, 2026 11:25:30 AM CEST\n                            On 29 April 2026, a high local privilege escalation vulnerability in the Linux kernel, tracked as CVE-2026-314",
-          "checked_at": "2026-12-16T20:43:26.948072+00:00"
+          "checked_at": "2026-12-17T04:25:43.443587+00:00"
         }
       ]
     },
@@ -159,109 +174,71 @@
         {
           "url": "https://cert.europa.eu/publications/security-advisories/2026-002/",
           "title": "2026-002: Multiple Vulnerabilities in Cisco Products\n                            \n                            Thursday, February 26, 2026 07:38:52 PM CET\n                            On 25 February 2026, Cisco released security advisories addressing multiple high and critical severity vulnerabilities",
-          "checked_at": "2026-12-16T20:43:26.948072+00:00"
+          "checked_at": "2026-12-17T04:25:43.443587+00:00"
         }
       ]
     },
-    "CVE-2006-1547": {
+    "CVE-2025-55182": {
       "github": {
-        "url": "https://github.com/advisories/GHSA-7qwv-cwgj-c8rj",
-        "updated_at": "2025-10-22T19:31:01Z",
+        "url": "https://github.com/advisories/GHSA-fv66-9v8q-g76r",
+        "updated_at": "2025-12-09T16:53:25Z",
         "packages": [
           {
-            "ecosystem": "maven",
-            "name": "struts:struts",
-            "affected": "< 1.2.9",
-            "fixed": "1.2.9"
+            "ecosystem": "npm",
+            "name": "react-server-dom-webpack",
+            "affected": ">= 19.1.0, < 19.1.2",
+            "fixed": "19.1.2"
+          },
+          {
+            "ecosystem": "npm",
+            "name": "react-server-dom-webpack",
+            "affected": "= 19.2.0",
+            "fixed": "19.2.1"
+          },
+          {
+            "ecosystem": "npm",
+            "name": "react-server-dom-turbopack",
+            "affected": ">= 19.1.0, < 19.1.2",
+            "fixed": "19.1.2"
+          },
+          {
+            "ecosystem": "npm",
+            "name": "react-server-dom-turbopack",
+            "affected": "= 19.2.0",
+            "fixed": "19.2.1"
+          },
+          {
+            "ecosystem": "npm",
+            "name": "react-server-dom-parcel",
+            "affected": ">= 19.1.0, < 19.1.2",
+            "fixed": "19.1.2"
+          },
+          {
+            "ecosystem": "npm",
+            "name": "react-server-dom-parcel",
+            "affected": "= 19.2.0",
+            "fixed": "19.2.1"
+          },
+          {
+            "ecosystem": "npm",
+            "name": "react-server-dom-turbopack",
+            "affected": "= 19.0.0",
+            "fixed": "19.0.1"
+          },
+          {
+            "ecosystem": "npm",
+            "name": "react-server-dom-parcel",
+            "affected": "= 19.0.0",
+            "fixed": "19.0.1"
+          },
+          {
+            "ecosystem": "npm",
+            "name": "react-server-dom-webpack",
+            "affected": "= 19.0.0",
+            "fixed": "19.0.1"
           }
         ],
-        "checked_at": "2026-12-07T12:44:45.254961+00:00",
-        "matching_advisories": 1
-      }
-    },
-    "CVE-2023-0669": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-6pm2-j2v8-h3cj",
-        "updated_at": "2025-07-30T11:45:25Z",
-        "packages": [
-          {
-            "ecosystem": "rubygems",
-            "name": "metasploit-framework",
-            "affected": "<= 6.0.33",
-            "fixed": null
-          }
-        ],
-        "checked_at": "2026-12-08T22:59:13.212041+00:00",
-        "matching_advisories": 1
-      }
-    },
-    "CVE-2021-44228": {
-      "github": {
-        "url": "https://github.com/advisories/GHSA-jfh8-c2jp-5v3q",
-        "updated_at": "2025-10-22T19:13:26Z",
-        "packages": [
-          {
-            "ecosystem": "maven",
-            "name": "org.apache.logging.log4j:log4j-core",
-            "affected": ">= 2.13.0, < 2.15.0",
-            "fixed": "2.15.0"
-          },
-          {
-            "ecosystem": "maven",
-            "name": "org.apache.logging.log4j:log4j-core",
-            "affected": ">= 2.4, < 2.12.2",
-            "fixed": "2.12.2"
-          },
-          {
-            "ecosystem": "maven",
-            "name": "com.guicedee.services:log4j-core",
-            "affected": "<= 1.2.1.2-jre17",
-            "fixed": null
-          },
-          {
-            "ecosystem": "maven",
-            "name": "org.xbib.elasticsearch:log4j",
-            "affected": "= 6.3.2.1",
-            "fixed": null
-          },
-          {
-            "ecosystem": "maven",
-            "name": "uk.co.nichesolutions.logging.log4j:log4j-core",
-            "affected": "= 2.6.3-CUSTOM",
-            "fixed": null
-          },
-          {
-            "ecosystem": "maven",
-            "name": "org.apache.logging.log4j:log4j-core",
-            "affected": ">= 2.0-beta9, < 2.3.1",
-            "fixed": "2.3.1"
-          },
-          {
-            "ecosystem": "maven",
-            "name": "org.ops4j.pax.logging:pax-logging-log4j2",
-            "affected": ">= 1.8.0, < 1.9.2",
-            "fixed": "1.9.2"
-          },
-          {
-            "ecosystem": "maven",
-            "name": "org.ops4j.pax.logging:pax-logging-log4j2",
-            "affected": ">= 1.10.0, < 1.10.8",
-            "fixed": "1.10.8"
-          },
-          {
-            "ecosystem": "maven",
-            "name": "org.ops4j.pax.logging:pax-logging-log4j2",
-            "affected": ">= 1.11.0, < 1.11.10",
-            "fixed": "1.11.10"
-          },
-          {
-            "ecosystem": "maven",
-            "name": "org.ops4j.pax.logging:pax-logging-log4j2",
-            "affected": ">= 2.0.0, < 2.0.11",
-            "fixed": "2.0.11"
-          }
-        ],
-        "checked_at": "2026-12-08T22:59:13.212041+00:00",
+        "checked_at": "2026-12-16T09:19:02.487436+00:00",
         "matching_advisories": 1
       }
     },
@@ -335,67 +312,19 @@
         "matching_advisories": 1
       }
     },
-    "CVE-2025-55182": {
+    "CVE-2023-0669": {
       "github": {
-        "url": "https://github.com/advisories/GHSA-fv66-9v8q-g76r",
-        "updated_at": "2025-12-09T16:53:25Z",
+        "url": "https://github.com/advisories/GHSA-6pm2-j2v8-h3cj",
+        "updated_at": "2025-07-30T11:45:25Z",
         "packages": [
           {
-            "ecosystem": "npm",
-            "name": "react-server-dom-webpack",
-            "affected": ">= 19.1.0, < 19.1.2",
-            "fixed": "19.1.2"
-          },
-          {
-            "ecosystem": "npm",
-            "name": "react-server-dom-webpack",
-            "affected": "= 19.2.0",
-            "fixed": "19.2.1"
-          },
-          {
-            "ecosystem": "npm",
-            "name": "react-server-dom-turbopack",
-            "affected": ">= 19.1.0, < 19.1.2",
-            "fixed": "19.1.2"
-          },
-          {
-            "ecosystem": "npm",
-            "name": "react-server-dom-turbopack",
-            "affected": "= 19.2.0",
-            "fixed": "19.2.1"
-          },
-          {
-            "ecosystem": "npm",
-            "name": "react-server-dom-parcel",
-            "affected": ">= 19.1.0, < 19.1.2",
-            "fixed": "19.1.2"
-          },
-          {
-            "ecosystem": "npm",
-            "name": "react-server-dom-parcel",
-            "affected": "= 19.2.0",
-            "fixed": "19.2.1"
-          },
-          {
-            "ecosystem": "npm",
-            "name": "react-server-dom-turbopack",
-            "affected": "= 19.0.0",
-            "fixed": "19.0.1"
-          },
-          {
-            "ecosystem": "npm",
-            "name": "react-server-dom-parcel",
-            "affected": "= 19.0.0",
-            "fixed": "19.0.1"
-          },
-          {
-            "ecosystem": "npm",
-            "name": "react-server-dom-webpack",
-            "affected": "= 19.0.0",
-            "fixed": "19.0.1"
+            "ecosystem": "rubygems",
+            "name": "metasploit-framework",
+            "affected": "<= 6.0.33",
+            "fixed": null
           }
         ],
-        "checked_at": "2026-12-16T09:19:02.487436+00:00",
+        "checked_at": "2026-12-08T22:59:13.212041+00:00",
         "matching_advisories": 1
       }
     },
@@ -476,6 +405,92 @@
           }
         ],
         "checked_at": "2026-12-09T09:14:40.863560+00:00",
+        "matching_advisories": 1
+      }
+    },
+    "CVE-2021-44228": {
+      "github": {
+        "url": "https://github.com/advisories/GHSA-jfh8-c2jp-5v3q",
+        "updated_at": "2025-10-22T19:13:26Z",
+        "packages": [
+          {
+            "ecosystem": "maven",
+            "name": "org.apache.logging.log4j:log4j-core",
+            "affected": ">= 2.13.0, < 2.15.0",
+            "fixed": "2.15.0"
+          },
+          {
+            "ecosystem": "maven",
+            "name": "org.apache.logging.log4j:log4j-core",
+            "affected": ">= 2.4, < 2.12.2",
+            "fixed": "2.12.2"
+          },
+          {
+            "ecosystem": "maven",
+            "name": "com.guicedee.services:log4j-core",
+            "affected": "<= 1.2.1.2-jre17",
+            "fixed": null
+          },
+          {
+            "ecosystem": "maven",
+            "name": "org.xbib.elasticsearch:log4j",
+            "affected": "= 6.3.2.1",
+            "fixed": null
+          },
+          {
+            "ecosystem": "maven",
+            "name": "uk.co.nichesolutions.logging.log4j:log4j-core",
+            "affected": "= 2.6.3-CUSTOM",
+            "fixed": null
+          },
+          {
+            "ecosystem": "maven",
+            "name": "org.apache.logging.log4j:log4j-core",
+            "affected": ">= 2.0-beta9, < 2.3.1",
+            "fixed": "2.3.1"
+          },
+          {
+            "ecosystem": "maven",
+            "name": "org.ops4j.pax.logging:pax-logging-log4j2",
+            "affected": ">= 1.8.0, < 1.9.2",
+            "fixed": "1.9.2"
+          },
+          {
+            "ecosystem": "maven",
+            "name": "org.ops4j.pax.logging:pax-logging-log4j2",
+            "affected": ">= 1.10.0, < 1.10.8",
+            "fixed": "1.10.8"
+          },
+          {
+            "ecosystem": "maven",
+            "name": "org.ops4j.pax.logging:pax-logging-log4j2",
+            "affected": ">= 1.11.0, < 1.11.10",
+            "fixed": "1.11.10"
+          },
+          {
+            "ecosystem": "maven",
+            "name": "org.ops4j.pax.logging:pax-logging-log4j2",
+            "affected": ">= 2.0.0, < 2.0.11",
+            "fixed": "2.0.11"
+          }
+        ],
+        "checked_at": "2026-12-08T22:59:13.212041+00:00",
+        "matching_advisories": 1
+      }
+    },
+    "CVE-2006-1547": {
+      "github": {
+        "url": "https://github.com/advisories/GHSA-7qwv-cwgj-c8rj",
+        "updated_at": "2025-10-22T19:31:01Z",
+        "packages": [
+          {
+            "ecosystem": "maven",
+            "name": "struts:struts",
+            "affected": "< 1.2.9",
+            "fixed": "1.2.9"
+          }
+        ],
+        "checked_at": "2026-12-07T12:44:45.254961+00:00",
         "matching_advisories": 1
       }
     }
