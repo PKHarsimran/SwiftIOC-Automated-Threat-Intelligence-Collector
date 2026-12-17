@@ -6,7 +6,7 @@
 
 ## [Search indicators on your device](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/ioc.html)
 
-Check the Zen Morro Scanner List, PhishDestroy primary domains, emth361h honeypot hashes and twelve historical Infoblox and ESET files. Visitors aged 16 or older can opt into Phishunt and TweetFeed separately. Explore the Embargo and RansomHub reports by file hash. A file appearing in research does not identify its operator. Follow exact URL hosts or indicators mentioned together in a public post. SwiftIOC checks historical file digests and rolling feed dates, then searches locally. Reload for newer data. A host match does not mean a particular URL was reported. See [source permissions](PUBLICATION.md).
+Check the Zen Morro Scanner List, PhishDestroy primary domains, emth361h honeypot hashes and twelve historical Infoblox and ESET files. Visitors aged 16 or older can opt into Phishunt and TweetFeed separately. Select **Ransomware & malware research** before loading to check recent Cisco Talos and Huntress files alongside six earlier Talos studies. Choose **Shared across publishers** to see exact matches when available. Explore the Embargo and RansomHub reports by file hash. A file appearing in research does not identify its operator. Follow exact URL hosts or indicators mentioned together in a public post. SwiftIOC checks historical file digests and rolling feed dates, then searches locally. Reload for newer data. A host match does not mean a particular URL was reported. See [source permissions](PUBLICATION.md).
 
 ### Relationship graph
 

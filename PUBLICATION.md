@@ -33,3 +33,7 @@ Everything else is excluded from hosted collection, processing and publication. 
 ## Permission request template
 
 SwiftIOC is a free open-source project. May we retrieve your data automatically, calculate statistics in memory, discard records after processing and publish only aggregate counts on a public website? Please specify permitted fields, minimum aggregation thresholds, frequency, retention, required attribution, downstream use, charges and withdrawal instructions. We will not treat silence as approval.
+
+### Optional research in the browser
+
+[Cisco Talos](https://github.com/Cisco-Talos/IOCs) (CC0) and [Huntress](https://github.com/huntresslabs/threat-intel) ([MIT notice](briefing/huntress-license.txt)) are opt-in. Check one repository tree per publisher, require the reviewed license blob, then read at most six named historical Talos studies and four recent files per publisher. Skip changed licenses pending review. Only supported exact indicators are grouped by report. No hosted copies, automatic refresh, follow-up search requests or group attribution.

@@ -93,3 +93,36 @@ test('community tags stay on the exact row and never name a group from a generic
   assert.deepEqual(names(rows[0]),['Ransomware (group unspecified)','AsyncRAT']);
   assert.deepEqual(names(rows[1]),[]);
 });
+
+const {studyFiles,studyRows} = require('./ioc.js');
+test('research selection checks license, paths, month, size and request limit', () => {
+  const file = path=>({type:'blob',path,size:200,mode:'100644'});
+  const license = {...file('LICENSE'),sha:'0e259d42c996742e9e3cba14c677129b2c1b6311'};
+  const paths = ['2024/10/Akira-ransomware-continues-to-evolve.json','2023/01/old.json',
+    '2026/08/../other.json','2026/12/future.json',...['a','b','c','d','e'].map(x=>'2026/09/'+x+'.json')];
+  const tree = {sha:'a'.repeat(40),tree:[license,...paths.map(file),{...file('2026/09/large.json'),size:500001}]};
+  const select = ()=>studyFiles('talos',tree,Date.UTC(2026,8,10));
+  assert.deepEqual(select(),[paths[0],...paths.slice(-4).reverse()]);
+  license.sha = '0'.repeat(40);
+  assert.throws(select);
+});
+test('Talos requires report references, exact patterns and public markings', () => {
+  const report = {type:'report',name:'Sample',object_refs:['one','two']};
+  const marker = {type:'marking-definition',id:'m',definition_type:'tlp',definition:{tlp:'white'}};
+  const hit = {type:'indicator',id:'one',pattern:"[domain-name:value = 'example.org']",object_marking_refs:['m']};
+  const parse = ()=>studyRows('talos',JSON.stringify({objects:[report,marker,hit,
+    {...hit,id:'two',pattern:hit.pattern+' OR '+hit.pattern},
+    {...hit,id:'three',pattern:"[domain-name:value = 'example.net']"}]}));
+  assert.deepEqual(parse().rows,[identify('example.org')]);
+  marker.definition.tlp='amber';
+  assert.throws(parse);
+  marker.definition.tlp='clear';
+  hit.object_marking_refs=['unknown'];
+  assert.throws(parse);
+});
+test('Huntress accepts only supported entries and omits contextual domains and secrets', () => {
+  const csv = 'type,data,info\ndescription,example.org,Research\ndomain,example[.]org,\n'+
+    'domain,example.net,Nonexistent sandbox domain\npassword,example.com,\nip,example.edu,';
+  assert.deepEqual(studyRows('huntress',csv).rows,[identify('example.org')]);
+  assert.throws(()=>studyRows('huntress',csv+'\ncomment,TLP:RED,'));
+});

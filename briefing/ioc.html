@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IOC lookup · Check IPs, domains, URLs and SHA-256 hashes | SwiftIOC</title><meta name="description" content="Check a domain, IPv4 address, URL or SHA-256 file hash against selected Infoblox and ESET security reports in your browser."><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=5"></head>
+<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=6"></head>
 <body><header><a class="logo" href="./">SwiftIOC</a><nav><a href="./">Overview</a><a href="ioc.html">IOC lookup</a><a href="groups.html">Ransomware</a><a href="policy.html">About &amp; privacy</a></nav></header>
 <main><p class="stamp">Indicators of compromise &nbsp; / &nbsp; Private lookup</p>
 <h1>Check a reported indicator</h1>
@@ -14,6 +14,10 @@
 <p id="domains">Primary list of suspected phishing domains that resolved when the publisher checked.</p></div>
 <div><b>File fingerprints</b> · <a href="https://github.com/emth361h/honeypot-iocs">emth361h</a> · <a href="honeypot-license.txt">MIT</a>
 <p id="hashes">SHA-256 hashes observed by a honeypot. These files may be unclassified.</p></div>
+<div><b>Ransomware &amp; malware research</b> · <a href="https://github.com/Cisco-Talos/IOCs">Cisco Talos</a> (<a href="https://github.com/Cisco-Talos/IOCs/blob/main/LICENSE">CC0</a>) and <a href="https://github.com/huntresslabs/threat-intel">Huntress</a> (<a href="huntress-license.txt">MIT</a>)
+<p>Explore up to six earlier ransomware studies and four recent files per publisher. Recent files come from folders starting within the last 120 days.</p>
+<label><input id="studies" type="checkbox" autocomplete="off"> Include research from GitHub (up to 16 extra requests).</label>
+<p id="studyStatus"></p></div>
 <div><b>Reports in common</b> · <a href="https://github.com/0xDanielLopez/TweetFeed">TweetFeed</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>
 <p id="tweetfeed">Optional. Find IPs, URLs, domains and file hashes mentioned in the same public post in the last week.</p>
 <label><input id="community" type="checkbox" autocomplete="off"> Include TweetFeed. I’m at least 16 and agree to the <a href="https://tweetfeed.live/tos/" target="_blank" rel="noopener noreferrer">TweetFeed terms</a>.</label></div>
@@ -43,7 +47,7 @@
 <div id="result" aria-live="polite"></div></div></section>
 <section><h2>What’s included</h2>
 <p>Seven campaign reports from <a href="https://github.com/infobloxopen/threat-intelligence/tree/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv">Infoblox Threat Intel</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and five research hash lists from <a href="https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f">ESET Research</a> (<a href="eset-license.txt">BSD license and copyright</a>).</p>
-<p>SwiftIOC standardizes spelling, groups identical entries and separates host matches from full URL matches. Report dates can be historical. Rolling feeds require a snapshot or update within 48 hours when loaded. Snapshot dates do not indicate when individual items were seen. Shared posts do not establish a download, infection or common operator. Reopen this page for a new check. The historical selection below stays fixed.</p>
+<p>SwiftIOC standardizes spelling, groups identical entries and separates host matches from full URL matches. Report dates can be historical. Daily and weekly feeds require a snapshot or update within 48 hours when loaded. Snapshot dates do not indicate when individual items were seen. Shared posts do not establish a download, infection or common operator. Reopen this page for a new check. The historical selection below stays fixed.</p>
 <details><summary>View the twelve historical source files</summary><ul>$report_links</ul></details></section>
-<script src="reports.js?v=5" defer></script><script src="ioc.js?v=5" defer></script></main>
+<script src="reports.js?v=6" defer></script><script src="ioc.js?v=6" defer></script></main>
 <footer><a href="policy.html#contact">Corrections &amp; removal</a> · <a href="https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector">Open-source code</a></footer></body></html>

@@ -67,6 +67,8 @@ def browser_reports(policy):
         "hashes": "emth361h/honeypot-iocs/master/feeds/hashes.txt",
         "hashStats": "emth361h/honeypot-iocs/master/metadata.json",
         "tweetfeed": "0xDanielLopez/TweetFeed/master/week.csv",
+        "talos": "Cisco-Talos/IOCs",
+        "huntress": "huntresslabs/threat-intel",
         "scanner": "zenmorro/Scanner-List/main/blocklist.txt",
         "phishunt": "0xDanielLopez/phishunt-feed/main/feed.json",
     }:
@@ -99,7 +101,7 @@ def build(out, stats):
         template = Template((ROOT / page).read_text(encoding="utf-8-sig"))
         (out / page).write_text(template.substitute(base=BASE, slug=slug, **stats), encoding="utf-8")
     for asset in ("style.css", "lookup.js", "ioc.js", "eset-license.txt", "scanner-license.txt",
-                  "domains-license.txt", "honeypot-license.txt"):
+                  "domains-license.txt", "honeypot-license.txt", "huntress-license.txt"):
         shutil.copyfile(ROOT / asset, out / asset)
     for old, target in (("ransomware-cves.html", "groups.html"), ("known-exploited-vulnerabilities.html", "./")):
         (out / old).write_text(f'<!doctype html><html lang="en"><title>SwiftIOC</title>'

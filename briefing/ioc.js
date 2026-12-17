@@ -71,6 +71,78 @@ function parseRolling(source, text, now = Date.now()) {
   return {rows:[...rows.values()],stamp:new Date(latest).toISOString().slice(0,16).replace('T',' ') + ' UTC'};
 }
 
+const archives = new Map([
+  ['2024/10/Akira-ransomware-continues-to-evolve.json','Akira'],
+  ['2024/11/emerging-interlock-ransomware.json','Interlock'],
+  ['2025/07/new-chaos-ransomware.json','Chaos'],
+  ['2025/10/uncovering-qilin-attack-methods-exposed-through-multiple-cases.json','Qilin'],
+  ['2025/11/Kraken-ransomware-group.json','Kraken'],
+  ['2025/12/byovd-loader-deadlock-ransomware.json','DeadLock']
+]);
+const licenses = {
+  talos:'0e259d42c996742e9e3cba14c677129b2c1b6311',
+  huntress:'c2fada66f86f2cfbba0eed55ed69e0ad8145271d'
+};
+
+function studyFiles(source, tree, now = Date.now()) {
+  if (tree.truncated || !/^[a-f0-9]{40}$/.test(tree.sha) ||
+      !tree.tree.some(f=>f.path==='LICENSE' && f.type==='blob' && f.sha===licenses[source])) throw Error();
+  const pattern = source==='talos' ? /^(20\d\d)\/(0[1-9]|1[012])\/[\w-]+\.json$/ :
+    /^(20\d\d)\/\1-(0[1-9]|1[012])\/\1\2\d\d_[\w-]+\.csv$/;
+  const recent = [], fixed = [];
+  for (const file of tree.tree) {
+    const match = file.path.match(pattern);
+    if (!match || file.type!=='blob' || file.mode!=='100644' || !(file.size>0 && file.size<=500000)) continue;
+    const date = Date.UTC(+match[1],+match[2]-1);
+    if (source==='talos' && archives.has(file.path)) fixed.push(file.path);
+    else if (date<=now && now-date<=120*86400000) recent.push(file.path);
+  }
+  // Talos folders have month precision. Within a month use a stable filename order.
+  return [...new Set([...fixed,...recent.sort().reverse().slice(0,4)])];
+}
+
+function studyRows(source,text) {
+  const rows = new Map();
+  function add(kind,value) {
+    const id = identify(value);
+    if (id && id.kind===kind && value.length<=4096) rows.set(id.key,id);
+  }
+  let title;
+  if (source==='talos') {
+    const {objects} = JSON.parse(text);
+    const reports = objects.filter(o=>o.type==='report');
+    const markings = objects.filter(o=>o.type==='marking-definition');
+    const publicIds = new Set(markings.filter(o=>o.id && o.definition_type==='tlp' &&
+      ['white','clear'].includes(o.definition?.tlp)).map(o=>o.id));
+    const withheld = markings.length!==publicIds.size || objects.some(o=>o.revoked ||
+      o.object_marking_refs?.some(ref=>!publicIds.has(ref)) || o.granular_markings?.length ||
+      o.labels?.some(l=>/tlp/i.test(l) && !/^\s*tlp:\s*(white|clear)\s*$/i.test(l)));
+    if (reports.length!==1 || withheld) throw Error();
+    const refs = new Set(reports[0].object_refs);
+    title = reports[0].name;
+    for (const o of objects) {
+      if (o.type!=='indicator' || !refs.has(o.id)) continue;
+      const field = /^\[(file:hashes\.SHA256|domain-name:value|url:value|ipv4-addr:value) = '([^']+)'\]$/.exec(o.pattern);
+      if (field) add({'file:hashes.SHA256':'SHA-256','domain-name:value':'Domain',
+        'url:value':'URL','ipv4-addr:value':'IPv4'}[field[1]],field[2]);
+      const ip = /^\[network-traffic:dst_ref\.type = 'ipv4-addr' AND network-traffic:dst_ref\.value = '([\d.]+)'\]$/.exec(o.pattern);
+      if (ip) add('IPv4',ip[1]);
+    }
+  } else {
+    const lines = text.trim().split(/\r?\n/);
+    if (lines.shift()!=='type,data,info' || !lines[0]?.startsWith('description,') ||
+        /\btlp\s*:\s*(?!white\b|clear\b)\w/i.test(text)) throw Error();
+    title = lines.shift().split(',').slice(2).join(',');
+    for (const line of lines) {
+      const match = /^(domain|ip|sha256|url),([^",]+),([^",]*)$/.exec(line);
+      if (!match || /nonexistent|benign|legitimate|sandbox/i.test(match[3])) continue;
+      add({domain:'Domain',ip:'IPv4',sha256:'SHA-256',url:'URL'}[match[1]],match[2]);
+    }
+  }
+  if (!rows.size || typeof title!=='string' || !title.trim() || title.length>300) throw Error();
+  return {title,rows:[...rows.values()]};
+}
+
 // Only curated report names and exact tags create paths. Never inherit labels from a host or peer.
 const research = new Map([
   ['Embargo · Ransomware toolkit','embargo-ransomware-rocknrust'],
@@ -84,6 +156,7 @@ const tags = new Map([
 ]);
 
 function topicsFor(hit) {
+  if (hit.study) return [hit.study];
   if (hit.publisher === 'ESET' && research.has(hit.title)) {
     const article = research.get(hit.title);
     return [{name:hit.title,kind:article ? 'Ransomware research' : 'Malware research',
@@ -166,7 +239,7 @@ function graphEdges(id, hits, hosts, listedHost = false) {
 }
 
 
-if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges};
+if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -333,11 +406,11 @@ else {
     filter = 'all';
     offset = 0;
     if (topic) {
-      const {kind,rows,link} = topics.get(topic);
+      const {kind,rows,link,study} = topics.get(topic);
       center = {kind,key:topic};
-      edges = [...rows.values()].map(row=>({type:'topic',row,label:research.has(topic) ? 'In this report' : 'Tagged entry'}));
+      edges = [...rows.values()].map(row=>({type:'topic',row,label:study ? 'Listed in study' : kind==='Exact matches' ? 'Multiple publishers' : research.has(topic) ? 'In this report' : 'Tagged entry'}));
       if (link) {
-        const source = item(result,'a',kind==='Ransomware research' ? 'Read the ESET study ↗' : 'View the publisher’s list ↗');
+        const source = item(result,'a',study ? 'See the original research file ↗' : kind==='Ransomware research' ? 'Read the ESET study ↗' : 'View the publisher’s list ↗');
         source.href = link;
         source.target = '_blank';
         source.rel = 'noopener noreferrer';
@@ -450,6 +523,53 @@ else {
       records.get(row.key).push({...row,...source});
     }
   }
+  const studies = byId('studies');
+  studies.checked = false;
+  const studyStatus = byId('studyStatus');
+  async function readStudyFile(url) {
+    const response = await fetch(url,{credentials:'omit',redirect:'error',cache:'no-store',
+      referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+    if (!response.ok || +response.headers.get('content-length')>500000) throw Error();
+    const text = await response.text();
+    if (text.length>500000) throw Error();
+    return text;
+  }
+  async function loadStudies() {
+    const messages = [];
+    const deadline = Date.now()+45000;
+    for (const source of ['talos','huntress']) {
+      const publisher = source==='talos' ? 'Cisco Talos' : 'Huntress';
+      const repo = window.rolling[source];
+      try {
+        if (Date.now()>deadline) throw Error();
+        const tree = JSON.parse(await readStudyFile('https://api.github.com/repos/'+repo+'/git/trees/HEAD?recursive=1'));
+        const paths = studyFiles(source,tree);
+        let loaded = 0;
+        for (const path of paths) {
+          byId('progress').textContent = 'Checking '+publisher+' research…';
+          try {
+            if (Date.now()>deadline) throw Error();
+            const revision = repo+'/'+tree.sha+'/'+path;
+            const text = await readStudyFile('https://raw.githubusercontent.com/'+revision);
+            const {title,rows} = studyRows(source,text);
+            const link = 'https://github.com/'+repo+'/blob/'+tree.sha+'/'+path;
+            const month = source==='talos' ? path.slice(0,7).replace('/','-') : path.slice(5,12);
+            const name = archives.has(path) ? archives.get(path)+' · '+publisher :
+              publisher+' · '+path.split('/').pop().split('.')[0].replace(/^\d{8}_/,'').replace(/[-_]/g,' ')+' · '+month;
+            const kind = archives.has(path) ? 'Ransomware research' : 'Recent studies';
+            addRows(rows,{publisher,title,link,study:{name,kind,link},label:'Listed in this report · '+month});
+            loaded++;
+          } catch { failed.push(path); }
+        }
+        if (!paths.length) throw Error();
+        messages.push(publisher+' · '+loaded+' of '+paths.length+' studies');
+      } catch {
+        failed.push(publisher);
+        messages.push(publisher+' unavailable');
+      }
+    }
+    return messages.join(' / ');
+  }
   const consent = byId('consent');
   const community = byId('community');
   community.checked = false;
@@ -465,6 +585,7 @@ else {
     if (consent.checked) queue.splice(1,0,'phishunt');
     else byId('phishunt').textContent = 'Not included. Reload to change your selection.';
     consent.disabled = true;
+    studies.disabled = true;
     const total = queue.length;
     let done = 0;
     status.textContent = 'Loading the selected reports…';
@@ -479,8 +600,13 @@ else {
       }
     }
     await Promise.all([worker(),worker()]);
+    const baseLoaded = total - failed.length;
+    if (studies.checked) {
+      status.textContent = 'Checking optional research…';
+      studyStatus.textContent = await loadStudies();
+    }
     loadButton.hidden = true;
-    status.textContent = (total - failed.length) + ' of ' + total + ' sources or reports loaded' +
+    status.textContent = baseLoaded + ' of ' + total + ' base sources or reports loaded' +
       (failed.length ? ' · Unavailable or invalid: ' + failed.join(', ') : '');
     let unique = records.size;
     for (const {keys,kind} of lists) {
@@ -500,10 +626,10 @@ else {
     for (const hits of records.values()) for (const hit of hits) {
       for (const topic of topicsFor(hit)) {
         if (!topics.has(topic.name)) {
-          const note = research.has(topic.name)
+          const note = hit.study ? 'These items appear in one report. Inclusion alone does not identify who used them or prove a connection between them.' : research.has(topic.name)
             ? 'ESET listed these files in the study. Tools can be shared across groups. Choose a file to check its sources.'
             : 'These entries share a reported label. Choose one to check the source. Labels are not verified attributions.';
-          topics.set(topic.name,{...topic,note,rows:new Map()});
+          topics.set(topic.name,{...topic,study:!!hit.study,note,rows:new Map()});
         }
         topics.get(topic.name).rows.set(hit.key,hit);
       }
@@ -516,7 +642,21 @@ else {
         if (kinds.has('IPv4')) ipHashes.add(member.key);
       }
     }
-    for (const kind of ['Ransomware research','Malware research','Infoblox label','Community tag']) {
+    if (studies.checked) {
+      const rows = new Map();
+      for (const hits of records.values()) {
+        const row = hits.find(hit=>hit.study);
+        if (row && new Set(lookup(row).map(hit=>hit.publisher)).size>1) rows.set(row.key,row);
+      }
+      if (rows.size) {
+        const name = 'Shared across publishers';
+        const shared = item(item(byId('connections'),'p',''),'button','Explore '+rows.size+' research entries shared across publishers →');
+        shared.onclick = () => visit('',true,name);
+        topics.set(name,{name,kind:'Exact matches',rows,
+          note:'The same entry appears in a study and another publisher’s data. Select it to see both sources. Publishers may share data.'});
+      }
+    }
+    for (const kind of ['Exact matches','Ransomware research','Recent studies','Malware research','Infoblox label','Community tag']) {
       const group = document.createElement('optgroup');
       group.label = kind;
       for (const {name,rows,kind:category} of topics.values()) {

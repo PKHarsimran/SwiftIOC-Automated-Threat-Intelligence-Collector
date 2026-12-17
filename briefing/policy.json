@@ -100,6 +100,8 @@
       ]
     ],
     "rolling": {
+      "talos": "Cisco-Talos/IOCs",
+      "huntress": "huntresslabs/threat-intel",
       "scanner": "zenmorro/Scanner-List/main/blocklist.txt",
       "phishunt": "0xDanielLopez/phishunt-feed/main/feed.json",
       "domains": "phishdestroy/destroylist/main/dns/active_domains.json",

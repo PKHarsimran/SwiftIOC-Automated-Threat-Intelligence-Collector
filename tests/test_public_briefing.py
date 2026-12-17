@@ -28,7 +28,7 @@ def test_totals_only(tmp_path):
     build(out, stats)
     assert {p.name for p in out.iterdir()} == {
         "ioc.html", "ioc.js", "reports.js", "eset-license.txt", "scanner-license.txt",
-        "domains-license.txt", "honeypot-license.txt",
+        "domains-license.txt", "honeypot-license.txt", "huntress-license.txt",
         "index.html", "groups.html", "policy.html", "sitemap.xml", "lookup.js", "style.css",
         "ransomware-cves.html", "known-exploited-vulnerabilities.html"}
     for path in out.iterdir():
