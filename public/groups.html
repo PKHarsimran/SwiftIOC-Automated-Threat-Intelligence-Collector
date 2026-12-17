@@ -4,8 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#191c19" />
-    <title>Group intelligence — SwiftIOC</title>
-    <meta name="description" content="Explore ransomware group associations with IOCs, CVEs and ATT&CK techniques. Trace shared reporting with the SwiftIOC evidence map." />
+    <title>Ransomware Groups, IOCs &amp; MITRE ATT&amp;CK Techniques | SwiftIOC</title>
+    <meta name="description" content="Explore ransomware groups and their reported file hashes, IP addresses, vulnerabilities and attack techniques. Trace connections back to the original reports." />
+    <link rel="canonical" href="https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/groups.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Ransomware Groups, IOCs &amp; MITRE ATT&amp;CK Techniques | SwiftIOC" />
+    <meta property="og:description" content="Explore ransomware groups and their reported file hashes, IP addresses, vulnerabilities and attack techniques. Trace connections back to the original reports." />
+    <meta property="og:url" content="https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/groups.html" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/styles.css?v=69" />
     <link rel="stylesheet" href="assets/groups.css?v=74" />
@@ -22,7 +27,7 @@
       </nav>
       <main id="group-content">
         <header class="group-page-heading">
-          <div><h1>Ransomware reports</h1>
+          <div><h1>Ransomware group reports</h1>
             <p class="group-page-status" data-page-status role="status">Loading group reports…</p>
           </div>
           <details class="group-publication"><summary>Data &amp; updates</summary>
@@ -115,7 +120,7 @@
           </div><div class="group-story-step group-story-last"><span class="group-story-dot" aria-hidden="true"></span><details class="group-evidence-notes"><summary>How to read these reports</summary><p>These are associations reported by ransomware.live. They do not establish current use, local exposure, a shared campaign, or collaboration between groups. Group techniques describe the group’s reported behavior; they are not automatically attributed to each IOC.</p><p>“In SwiftIOC” means an exact record match in the retained feed. Research candidates do not automatically enter scores or blocklists. An empty result does not prove a group has no such activity.</p><p>Source data refreshes daily; SwiftIOC matches are checked each collection. Source: <a href="https://ransomware.live/" target="_blank" rel="noopener noreferrer">ransomware.live</a>. <a href="group_evidence.json">Download derived evidence JSON</a>.</p></details></div>
         </div>
       </main>
-      <footer class="site-footer"><span>SwiftIOC / Open-source threat intelligence</span><a href="index.html">Back to the intelligence desk</a></footer>
+      <footer class="site-footer"><span>SwiftIOC / Open-source threat intelligence</span><a href="ransomware-cves.html">Vulnerabilities by ransomware group</a><a href="./">Threat intelligence lookup</a></footer>
     </div>
     <script defer src="assets/snapshot-loader.js?v=4"></script>
     <script defer src="assets/dashboard-core.js?v=69"></script>

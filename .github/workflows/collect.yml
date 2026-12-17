@@ -288,6 +288,7 @@ jobs:
           manifest="$(python -c "import json; print(json.load(open('public/snapshot.json'))['manifest'])")"
           cosign sign-blob --yes --bundle "public/$manifest.sigstore.json" "public/$manifest"
           python -m swiftioc.snapshot --root public --verify
+          python scripts/build_search_pages.py public
 
       - name: Cache complete publication generations
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

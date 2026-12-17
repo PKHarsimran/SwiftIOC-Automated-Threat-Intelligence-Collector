@@ -63,6 +63,7 @@ jobs:
           cp public/index.html public/groups.html published/
           cp -a public/assets/. published/assets/
           python -m swiftioc.snapshot --root published --verify
+          python scripts/build_search_pages.py published
           echo "Reused signed collection run ${{ steps.collection.outputs.run_id }}; no feed providers were queried." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/configure-pages@v6
       - name: Upload Pages artifact

@@ -4,7 +4,7 @@
 
 SwiftIOC is an open-source Python collector and static web dashboard. It gathers indicators of compromise (IOCs) and vulnerability reports from configured sources, normalizes them, publishes downloadable feeds, and presents the evidence in a read-only intelligence site. You can [use the live dashboard](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/) without installing anything or creating an account.
 
-[**Open the live site →**](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/) · [Explore ransomware groups](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/groups.html) · [Documentation](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki) · [Report an issue](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/issues)
+[**Open the live site →**](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/) · [Explore ransomware groups](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/groups.html) · [Known exploited vulnerabilities](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/known-exploited-vulnerabilities.html) · [Ransomware CVEs](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/ransomware-cves.html) · [Documentation](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/wiki) · [Report an issue](https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector/issues)
 
 An **indicator of compromise (IOC)** is a value such as an IP address or file hash that can help investigate a threat. A **CVE** identifies a software vulnerability. A report about either does not establish that your own systems are affected.
 
