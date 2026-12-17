@@ -1,15 +1,15 @@
 # SwiftIOC IOC Summary
 
-_Generated 2026-12-17T14:50:04Z_
+_Generated 2026-12-17T15:18:43Z_
 
 ## Highlights
 
 | Metric | Value |
 | --- | ---: |
-| Generated | 2026-12-17T14:50:04Z |
+| Generated | 2026-12-17T15:18:43Z |
 | Window (hours) | 48 |
 | Total indicators | 10000 |
-| Duplicates removed | 4984 |
+| Duplicates removed | 4988 |
 | Sources reporting | 17 |
 | Indicator types | 10 |
 | Multi-group overlaps | 949 |
@@ -17,7 +17,7 @@ _Generated 2026-12-17T14:50:04Z_
 | High-score indicators (≥80) | 9092 |
 | 2+ reporting groups | 949 |
 | Earliest first_seen | 2008-09-18T20:00:00Z |
-| Newest first_seen | 2026-12-17T14:49:29Z |
+| Newest first_seen | 2026-12-17T15:18:22Z |
 
 ## Top indicators by score
 
@@ -39,13 +39,13 @@ _Generated 2026-12-17T14:50:04Z_
 | Source | Indicators |
 | --- | ---: |
 | ci_army_list | 15000 |
-| urlhaus_recent_urls | 12681 |
-| threatfox_export_json | 6255 |
-| blocklist_de_ssh | 4472 |
+| urlhaus_recent_urls | 12583 |
+| threatfox_export_json | 6292 |
+| blocklist_de_ssh | 4479 |
 | malwarebazaar_recent | 4404 |
 | ipsum_level5 | 4041 |
-| nist_nvd_recent | 3659 |
-| greensnow_blocklist | 2647 |
+| nist_nvd_recent | 3541 |
+| greensnow_blocklist | 2654 |
 | cisa_kev | 1850 |
 | et_compromised | 1785 |
 
@@ -53,12 +53,12 @@ _Generated 2026-12-17T14:50:04Z_
 
 | Type | Indicators |
 | --- | ---: |
-| url | 4716 |
+| url | 3274 |
 | cve | 1973 |
-| sha256 | 1269 |
-| ipv4 | 1098 |
-| domain | 414 |
-| ipv4_cidr | 170 |
+| ipv4_cidr | 1675 |
+| sha256 | 1197 |
+| ipv4 | 1079 |
+| domain | 442 |
 | md5 | 122 |
 | sha1 | 122 |
 | ja3 | 97 |
@@ -68,15 +68,15 @@ _Generated 2026-12-17T14:50:04Z_
 
 | Tag | Indicators |
 | --- | ---: |
-| malware | 3748 |
-| threatfox | 3154 |
-| malware_download | 2511 |
-| DEVPOPPER | 2188 |
-| js | 2009 |
+| threatfox | 3220 |
+| malware | 2164 |
 | cve | 1973 |
 | exploited-in-the-wild | 1850 |
-| github | 1595 |
-| TxDataHiding | 1110 |
+| drop | 1643 |
+| spamhaus | 1643 |
+| malware_download | 1021 |
+| github | 906 |
+| DEVPOPPER | 904 |
 | blocklist | 794 |
 
 ## Multi-group reporting overlaps
