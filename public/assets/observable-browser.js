@@ -305,16 +305,43 @@
           text(body, 'p', `Compared ${timestampForAdvisory(context.previous_at)} with ${timestampForAdvisory(context.generated_at)}. Collection dates are not attack dates.`);
         }
         const receipts = Object.entries(history.items[key] || {}).sort((a, b) => a[1][0].localeCompare(b[1][0]));
-        text(body, 'h4', 'Feed collection history');
-        text(body, 'p', 'Dates show when SwiftIOC collected each feed, not necessarily when the provider first observed activity. Publishers may share data.');
-        const hasCurrentSources = history.current_sources && Object.hasOwn(history.current_sources, key);
         const currentSources = new Set(history.current_sources?.[key] || []);
+        const recent = receipts.filter(([source]) => currentSources.has(source)).length;
+        text(body, 'h4', receipts.length && history.current_sources
+          ? recent + ' of ' + receipts.length + ' feeds included this item in the latest collection'
+          : 'When each feed listed this item');
+        const dates = receipts.flatMap(([, pair]) => pair.map(value => Date.parse(value))).filter(Number.isFinite);
+        const start = Math.min(...dates);
+        const span = Math.max(...dates) - start;
+        const shortDate = new Intl.DateTimeFormat('en', { month:'short', day:'numeric',
+          year:new Date(start).getFullYear() !== new Date(start + span).getFullYear() ? 'numeric' : undefined });
+        if (receipts.length) {
+          text(body, 'p', 'Lines connect the first and last collections. Gaps are possible. These dates don’t show when an attack happened.');
+        }
+        const chart = text(body, 'div', '');
+        chart.className = 'feed-chart';
+        receipts.sort(([a], [b]) => Number(currentSources.has(b)) - Number(currentSources.has(a)));
         for (const [source, [first, latest]] of receipts) {
           const publisher = window.SwiftIOCCore?.sourceProviders({source})[0]?.label || source;
-          const state = history.source_coverage?.[source]?.state;
-          const status = !hasCurrentSources && !history.current_sources ? 'Current collection status unavailable' : currentSources.has(source) ? 'Collected this run' :
-            state === 'collected' ? 'Not in the latest collected records' : 'Current status unknown (source coverage incomplete or unavailable)';
-          text(body, 'p', publisher + ' · ' + status + ' · first collected ' + timestampForAdvisory(first) + ' · last collected ' + timestampForAdvisory(latest));
+          const current = currentSources.has(source);
+          const known = history.current_sources && history.source_coverage?.[source]?.state === 'collected';
+          const line = text(chart, 'div', '');
+          line.className = 'feed-line' + (current ? ' is-current' : '');
+          text(line, 'strong', publisher).title = source;
+          text(line, 'span', current ? 'Collected this run' : known ? 'Earlier only' : 'Current status unknown');
+          const track = text(line, 'div', '');
+          const from = Date.parse(first), to = Date.parse(latest);
+          if (Number.isFinite(from) && Number.isFinite(to) && to >= from) {
+            track.className = 'feed-track';
+            track.style.setProperty('--from', (span ? (from - start) / span * 100 : 0) + '%');
+            track.style.setProperty('--to', (span ? (to - start) / span * 100 : 0) + '%');
+          }
+          const exact = text(line, 'details', '');
+          const range = Number.isFinite(from) && Number.isFinite(to)
+            ? shortDate.formatRange ? shortDate.formatRange(from, to) : [shortDate.format(from), shortDate.format(to)].join(' – ') : 'Dates unavailable';
+          text(exact, 'summary', range);
+          text(exact, 'small', source + ' · First collected ' + timestampForAdvisory(first) +
+            ' · Last collected ' + timestampForAdvisory(latest));
         }
         if (!receipts.length) text(body, 'p', 'No dated feed receipts are available for this record.');
         try {

@@ -4893,45 +4893,69 @@
         resultBox.innerHTML = '';
         resultBox.dataset.iocType = row.type;
         resultBox.dataset.iocValue = row.indicator;
-        const scoreClass = confidenceClassFor(row.score ?? row.confidence);
         const head = document.createElement('div');
         head.className = 'lookup-hit-header';
         const badge = document.createElement('span');
         badge.className = 'lookup-hit-badge';
-        badge.textContent = 'Found in the retained feed';
-        const score = document.createElement('span');
-        score.className = `lookup-hit-score ${scoreClass || ''}`;
-        score.textContent =
-          `${typeof row.score === 'number' ? row.score : row.confidence || 'Unscored'} · ${scoreBandLabel(row)}`;
-        head.append(badge, score);
-        resultBox.appendChild(head);
-
+        const kind = {ipv4:'IPv4 address', ipv6:'IPv6 address', domain:'Domain', url:'Web address',
+          md5:'MD5 file hash', sha1:'SHA-1 file hash', sha256:'SHA-256 file hash', cidr:'Network range'};
+        badge.textContent = (kind[row.type] || row.type || 'Indicator') + ' · Found in SwiftIOC';
+        const identity = document.createElement('div');
         const indicator = document.createElement('code');
         indicator.className = 'lookup-indicator';
         indicator.textContent = row.indicator;
-        resultBox.appendChild(indicator);
+        identity.append(badge, indicator);
+        const rating = document.createElement('div');
+        rating.className = 'lookup-rating';
+        const score = document.createElement('strong');
+        if (Number.isFinite(row.score)) {
+          score.style.setProperty('--rating', Math.max(0, Math.min(100, row.score)) + '%');
+          score.textContent = String(row.score);
+          score.setAttribute('aria-label', row.score + ' out of 100');
+        } else score.textContent = '—';
+        const caption = document.createElement('span');
+        caption.textContent = 'Review score';
+        const band = document.createElement('b');
+        band.textContent = Number.isFinite(row.score) ? scoreBandLabel(row) : row.confidence || 'Unscored';
+        caption.appendChild(band);
+        rating.append(score, caption);
+        head.append(identity, rating);
+        resultBox.appendChild(head);
+
+        const feeds = document.createElement('div');
+        feeds.className = 'lookup-feeds';
+        const sources = [...new Set(row.sourceList?.length ? row.sourceList : (row.source || '').split(',').map(s => s.trim()).filter(Boolean))];
+        const count = document.createElement('strong');
+        count.textContent = sources.length + (sources.length === 1 ? ' feed' : ' feeds');
+        feeds.appendChild(count);
+        for (const source of sources) {
+          const chip = document.createElement('span');
+          chip.textContent = dashboardCore?.sourceProviders?.({source})[0]?.label || source.replaceAll('_', ' ');
+          chip.title = source;
+          feeds.appendChild(chip);
+        }
+        if (sources.length) resultBox.appendChild(feeds);
 
         const details = document.createElement('dl');
         details.className = 'lookup-detail-grid';
-        appendDetail(details, 'Type', row.type || 'unknown');
-        appendDetail(details,
-          'Sources',
-          row.sourceList?.length ? row.sourceList.join(', ') : row.source
-        );
-        appendDetail(details, 'First collected or reported', row.firstSeenDisplay);
-        appendDetail(details, 'Last collected or reported', row.lastSeenDisplay);
+        appendDetail(details, 'First report or collection', row.firstSeenDisplay);
+        appendDetail(details, 'Latest report or collection', row.lastSeenDisplay);
         if (typeof row.sightings === 'number' && row.sightings > 0) {
-          appendDetail(details,
-            'Sightings',
-            `${formatNumber(row.sightings)} collection run${row.sightings === 1 ? '' : 's'}`
-          );
+          appendDetail(details, 'Seen in', formatNumber(row.sightings) + (row.sightings === 1 ? ' collection' : ' collections'));
         }
         resultBox.appendChild(details);
-
-        // Optional "time machine" enrichment: how long this indicator has been
-        // in the published feed's git history. Appended async so it never
-        // blocks the main result; silently absent if the index isn't built.
-        enrichWithHistory(row, details, (label, value) => appendDetail(details, label, value));
+        const archive = document.createElement('details');
+        const title = document.createElement('summary');
+        title.textContent = 'SwiftIOC archive history';
+        const past = document.createElement('dl');
+        past.className = 'lookup-detail-grid';
+        archive.append(title, past);
+        archive.hidden = true;
+        resultBox.appendChild(archive);
+        enrichWithHistory(row, past, (label, value) => {
+          appendDetail(past, label, value);
+          archive.hidden = false;
+        });
 
         const rationale = document.createElement('p');
         rationale.className = 'score-explanation';

@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 function element(tag = 'div') {
   return {
-    tag, children: [], dataset: {}, listeners: {}, className: '', textContent: '', open: false,
+    tag, children: [], style: { setProperty(k,v) { this[k] = v; } }, dataset: {}, listeners: {}, className: '', textContent: '', open: false,
     appendChild(child) { this.children.push(child); return child; },
     replaceChildren(...children) { this.children = children; this.textContent = ''; },
     addEventListener(name, listener) { this.listeners[name] = listener; },
@@ -81,7 +81,11 @@ test('indicator evidence distinguishes current sources, older reports and shared
   panel.open = true;
   await panel.listeners.toggle();
   const body = panel.children.find(node => node.tag === 'div');
-  const rendered = body.children.map(node => node.textContent).join(' | ');
+  const flatten = node => [node.textContent, ...node.children.map(flatten)].join(' | ');
+  const rendered = flatten(body);
+  const chart = body.children.find(node => node.className === 'feed-chart');
+  assert.equal(chart.children[0].children[2].style['--to'], '100%');
+  assert.equal(chart.children[1].children[2].style['--from'], '0%');
   assert.match(rendered, /Collected this run/);
   assert.match(rendered, /Current status unknown/);
   assert.match(rendered, /Shared infrastructure context/);

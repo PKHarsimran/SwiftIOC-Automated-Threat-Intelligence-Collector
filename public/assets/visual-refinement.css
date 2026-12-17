@@ -391,3 +391,59 @@
 #campaign-graph .report-branch button::before { content: ''; position: absolute; right: 100%; top: 50%; width: .9rem; height: 2px; background: #528b92; }
 #campaign-graph .report-branch button:is(:hover,:focus-visible) { background: #225359; border-color: #80dacc; }
 #campaign-graph [data-link-path] a { min-height: 44px; box-sizing: border-box; }
+
+/* Lookup report and collection intervals */
+.lookup-result[data-state="found"] {
+  background: radial-gradient(ellipse at top right,#20434d66,transparent 54%),#101f30;
+  border: 1px solid #416478;
+  padding: clamp(.8rem,2vw,1.4rem);
+  container-type:inline-size;
+}
+.lookup-hit-header > div:first-child { min-width:0 }
+.lookup-result .lookup-hit-badge { color:#92e6d6 }
+.lookup-result .lookup-indicator { font-size:clamp(1rem,3cqi,1.45rem); margin:.3rem 0; line-height:1.35 }
+.lookup-rating { display:flex; align-items:center; gap:.7rem; flex:none; color:#bfd3df; font-size:.82rem }
+.lookup-rating b { display:block; color:white; font-size:1rem }
+.lookup-rating strong {
+  display:grid; place-items:center; width:3.7rem; aspect-ratio:1; border-radius:50%; font-size:1.2rem; color:white;
+  background:radial-gradient(closest-side,#132436 82%,transparent 85%),conic-gradient(#87ead6 var(--rating,0%),#385263 0);
+}
+.lookup-feeds { display:flex; gap:.35rem; flex-wrap:wrap; align-items:center; margin:.9rem 0; font-size:.82rem }
+.lookup-feeds strong { margin-right:.3rem }
+.lookup-feeds span { border:1px solid #415d70; border-radius:2rem; background:#203749; padding:.15rem .55rem; overflow-wrap:anywhere }
+.lookup-result[data-state="found"] .lookup-detail-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap:.45rem }
+.lookup-result[data-state="found"] .lookup-detail-grid div { background:#1c3246; padding:.65rem .8rem }
+.lookup-result[data-state="found"] .lookup-detail-grid dt { color:#b5cbd9; text-transform:none; font-size:.8rem }
+.lookup-result[data-state="found"] .lookup-detail-grid dd { font-size:.92rem; font-weight:600 }
+.lookup-result .lookup-actions button { background:#20394a; border-color:#496a79 }
+.lookup-result .lookup-actions button:first-child { background:#95e7d8; color:#102230 }
+.lookup-result .lookup-actions button:hover { filter:brightness(1.15) }
+.feed-chart { margin:.85rem 0; container-type:inline-size }
+.feed-line { display:grid; align-items:center; grid-template-columns:1fr 1.1fr 1.6fr 1fr; gap:.65rem; padding:.7rem .25rem; border-top:1px solid #354c60; font-size:.83rem; overflow-wrap:anywhere; color:#bdd0df }
+.feed-line strong { color:#f1f7ff }
+.feed-line.is-current { color:#8eebd6 }
+.feed-track { position:relative; margin-inline:5px; height:4px; border-radius:1rem; background:#334a5c }
+.feed-track::before { content:""; position:absolute; inset:0 calc(100% - var(--to) - 3px) 0 calc(var(--from) - 3px); background:currentColor; border-radius:1rem; transform-origin:left }
+.feed-track::after { content:""; position:absolute; left:var(--to); top:50%; transform:translate(-50%,-50%); width:9px; height:9px; border-radius:50%; background:currentColor }
+.feed-line details { margin:0; color:#d3e3f3 }
+.feed-line summary { cursor:pointer; padding:.35rem 0 }
+.feed-line small { display:block; line-height:1.55; font-size:.8rem }
+@container (max-width:42rem) {
+  .feed-line { grid-template-columns:1fr 1fr; gap:.25rem .6rem }
+  .feed-line > span,.feed-line details { text-align:right }
+  .feed-line small { text-align:left }
+}
+@container (max-width:26rem) {
+  .lookup-hit-header { flex-direction:column; align-items:flex-start }
+  .lookup-rating strong { width:2.8rem; font-size:1rem }
+  .lookup-rating b { display:inline; margin-left:.5rem }
+  .lookup-result .lookup-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .feed-track::before { animation:feed-span .55s ease-out both }
+  .lookup-rating,.lookup-feeds,.feed-line { animation:report-in .32s ease-out both }
+  .lookup-result .lookup-actions button { transition:filter .2s,transform .2s }
+  .lookup-result .lookup-actions button:active { transform:scale(.96) }
+}
+@keyframes feed-span { from { transform:scaleX(0) } }
+@keyframes report-in { from { opacity:0; transform:translateY(5px) } }
