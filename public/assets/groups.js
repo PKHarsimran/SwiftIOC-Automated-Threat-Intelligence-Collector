@@ -44,19 +44,35 @@
       coverage: ['matched', 'new'].includes(p.get('coverage')) ? p.get('coverage') : 'all', type: p.get('type') || '',
       mapKind: ['iocs', 'ttps'].includes(p.get('mapKind')) ? p.get('mapKind') : 'cves',
       layout: p.get('layout') === 'orbit' ? 'orbit' : 'lanes', evidence: p.get('evidence') || '' };
+    if (state.type && !Array.from($('[data-record-type]').options).some(option => option.value === state.type)) state.type = '';
+    $('[data-group-help]').textContent = '';
+    $('[data-map-search]').value = '';
     const requestedPage = Number(p.get('page'));
     page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage - 1 : 0;
     selectedKey = state.evidence;
     render();
+    $('[data-group-choice]').value = state.group;
   }
   function navigate(change, replace = false) {
+    const switchContext = (change.view && change.view !== state.view) ||
+      (Object.hasOwn(change, 'group') && change.group !== state.group);
     state = { ...state, ...change, evidence: change.evidence || '' }; page = 0; selectedKey = state.evidence;
+    if (switchContext) {
+      $('[data-map-search]').value = '';
+      changeLimit = 30;
+    }
     render();
+    if (switchContext) $('[data-group-help]').textContent = '';
+    const target = $('[data-active-group]');
+    if (switchContext && target.getBoundingClientRect().top < $('.top-nav').offsetHeight) {
+      if (!document.activeElement.matches('[data-view]')) target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
     const p = new URLSearchParams(Object.entries(state).filter(([, value]) => value));
     history[replace ? 'replaceState' : 'pushState'](null, '', `#${p}`);
   }
   function selectGroup(name) {
-    $('[data-group-help]').textContent = 'Choose a suggested name to see its reports.';
+    $('[data-group-help]').textContent = '';
     navigate({ group: name, q: '', coverage: 'all', type: '' });
   }
   function groupLinks(names) {
@@ -169,7 +185,7 @@
     }
     note.textContent = cveContextState === 'loading' ? 'Loading CVE descriptions; group evidence is already available.'
       : cveContextState === 'unavailable' ? 'CVE descriptions are unavailable. Reported group associations remain available.'
-      : 'Exploitation evidence comes from CISA KEV; severity comes from NVD. Ransomware.live reports group links separately.';
+      : 'CISA lists exploited flaws. NVD rates severity. Group links come from ransomware.live.';
   }
   const plainText = (value) => String(value || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/\(Citation:[^)]+\)/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -233,7 +249,8 @@
       const title = el('h3'); title.appendChild(button(group.name, () => selectGroup(group.name))); row.appendChild(title);
       const counts = el('div', '', 'group-directory-counts');
       for (const kind of ['cves', 'iocs', 'ttps']) {
-        const count = button(`${group[kind]} ${{ cves: 'flaws', iocs: 'addresses & files', ttps: 'techniques' }[kind]}`, () => navigate({ group: group.name, view: kind, q: '', coverage: 'all', type: '' }), 'group-directory-chip');
+        const count = button('', () => navigate({ group: group.name, view: kind, q: '', coverage: 'all', type: '' }), 'group-directory-chip');
+        count.append(el('strong', group[kind].toLocaleString()), el('span', { cves: 'Flaws', iocs: 'Addresses & files', ttps: 'Techniques' }[kind]));
         count.disabled = group[kind] === 0;
         count.setAttribute('aria-label', `${group.name}: ${group[kind]} ${labels[kind]}`); counts.appendChild(count);
       }
@@ -357,9 +374,15 @@
     $('[data-record-search]').placeholder = kind === 'ttps' ? 'Technique name, ID or tactic…' : kind === 'cves' ? 'CVE, product, vendor or description…' : 'IP, domain, URL or hash…';
     const records = core.filter(model, { group: state.group, kind, query: state.q, coverage: state.coverage, type: kind === 'iocs' ? state.type : '' });
     const pages = Math.ceil(records.length / 20); page = Math.max(0, Math.min(page, pages - 1));
-    $('[data-record-status]').textContent = `${records.length.toLocaleString()} ${labels[kind]}${state.group ? ` linked to ${state.group}` : ' across all groups'} · ${records.length ? '20 records per page.' : 'No matches. Try another group or clear the filters.'}`;
-    if (kind === 'iocs' && !state.group && Number.isInteger(model.groupsWithoutIocCollection)) {
-      $('[data-record-status]').textContent += ` · ${model.groupsWithoutIocCollection} groups have no IOC endpoint in this snapshot; their coverage is unknown.`;
+    const recordNames = { iocs: 'addresses and files', cves: 'security flaws', ttps: 'techniques' };
+    $('[data-record-status]').textContent = records.length
+      ? `${page * 20 + 1}–${Math.min(records.length, page * 20 + 20)} of ${records.length.toLocaleString()} ${recordNames[kind]}`
+      : 'No matches. Try another group or clear the filters.';
+    if (kind === 'iocs' && state.group && model.groups.get(state.group)?.ioc_endpoint_available === false) {
+      $('[data-record-status]').textContent = 'The source has no address or file collection for this group.';
+    }
+    if (kind === 'iocs' && !state.group && model.groupsWithoutIocCollection > 0) {
+      $('[data-record-status]').textContent += ` · ${model.groupsWithoutIocCollection} groups lack address and file coverage.`;
     }
     const body = $('[data-record-rows]');
     const scope = JSON.stringify([kind, state.group, state.coverage, state.type, state.q, page]);
@@ -404,7 +427,7 @@
         actions.appendChild(toggle);
       }
     });
-    $('[data-page-label]').textContent = `Page ${pages ? page + 1 : 0} of ${pages}`;
+    $('[data-page-label]').textContent = pages ? `Page ${page + 1} of ${pages}` : 'No results';
     $('[data-prev]').disabled = page === 0; $('[data-next]').disabled = !pages || page + 1 >= pages;
   }
   const svgElement = (tag, attrs, text) => {
@@ -414,6 +437,7 @@
   function selectEvidence(key, focus = false) {
     selectedKey = key; state.evidence = key; renderGraph();
     history.replaceState(null, '', `#${new URLSearchParams(Object.entries(state).filter(([, value]) => value))}`);
+    if (mapCy && window.matchMedia('(max-width: 700px)').matches) mapCy.center(mapCy.getElementById(selectedKey));
     if (focus && !mapCy) $('[data-map]').querySelector(`.map-node.is-selected[data-kind="${state.mapKind}"]`)?.focus();
   }
   function mapPositions(graph, layout) {
@@ -477,7 +501,7 @@
       ...graph.links.map((edge, index) => ({ data: { id: `link:${index}`, source: `group:${edge.group}`, target: edge.evidence } }))];
     try {
       mapCy = window.cytoscape({ container: host, elements, layout: { name: 'preset', fit: true, padding: 46 },
-        minZoom: .3, maxZoom: 3, wheelSensitivity: .16, boxSelectionEnabled: false,
+        minZoom: .12, maxZoom: 3, wheelSensitivity: .16, boxSelectionEnabled: false,
         style: [
           { selector: 'node', style: { 'label': 'data(label)', 'font-family': 'system-ui, sans-serif', 'font-size': 14,
             'font-weight': 600, 'color': '#f4f7f0', 'text-valign': 'center', 'text-halign': 'center',
@@ -641,11 +665,18 @@
     $('[data-map-legend-matched]').hidden = state.mapKind === 'ttps';
     $('[data-map-legend-candidate]').textContent = state.mapKind === 'ttps' ? 'Group-level technique' : 'Outside top feed';
     $('[data-map-status]').hidden = graph.total === 0;
-    $('[data-map-status]').textContent = `${state.mapKind === 'ttps' ? '' : `${graph.links.length} direct reported links in this map. `}${graph.total > 12 ? 'Search above to bring other records into view. ' : ''}${denseMap && !mapAllLinks ? 'Dense map: focus and selected links are shown; hover a node or turn on All links to reveal the rest. ' : ''}Proximity does not imply collaboration.`;
+    $('[data-map-status]').textContent = `${state.mapKind === 'ttps' ? '' : `${graph.links.length} direct reported links in this map. `}${denseMap && !mapAllLinks ? 'Dense map: focus and selected links are shown; hover a node or turn on All links to reveal the rest. ' : ''}A shared link does not prove collaboration.`;
     $('[data-map-toolbar]').hidden = !graph.total;
     $('[data-map-workspace]').hidden = !graph.total;
     $('[data-map-relationships-wrap]').hidden = !graph.total;
-    if (graph.total) { if (!renderCanvasMap(graph)) renderFallbackMap(graph); }
+    if (graph.total) {
+      const interactive = renderCanvasMap(graph);
+      if (!interactive) {
+        renderFallbackMap(graph);
+        $('[data-map-status]').textContent = 'Select an item to see its related groups. A shared link does not prove collaboration.';
+      }
+      $('[data-map-toolbar]').hidden = !interactive;
+    }
     else if (mapCy) { mapCy.destroy(); mapCy = null; mapSceneKey = ''; }
     renderMapRelationships(graph);
     updateMapSearch();
@@ -653,6 +684,8 @@
     $('[data-map-export]').disabled = !graph.selected;
   }
   function render() {
+    if (state.view !== 'iocs') state.type = '';
+    if (state.view === 'ttps') state.coverage = 'all';
     if (state.view === 'graph' && !state.group && model) {
       const counts = new Map();
       for (const record of model.records) {
@@ -667,17 +700,17 @@
       }
     }
     const explanations = {
-      overview: 'Browse groups and open a group to see its reported connections.',
+      overview: 'Select a total to see the reports.',
       changes: 'See when SwiftIOC first observed a change in reported connections.',
       cves: 'Browse security flaws that the source associates with these groups.',
       iocs: 'Browse addresses, websites and files reported in connection with these groups.',
       ttps: 'Explore attack methods reported for these groups.',
-      graph: 'Select a connected item to see which groups reported it and inspect the source.'
+      graph: 'Choose an item to see which groups are linked to it.'
     };
     $('[data-view-explainer]').textContent = explanations[state.view];
-    $('[data-group-choice]').value = state.group;
+    if (document.activeElement !== $('[data-group-choice]')) $('[data-group-choice]').value = state.group;
     const active = $('[data-active-group]'); active.replaceChildren();
-    active.append(el('h2', state.group || 'All groups'), el('span', 'Reported connections · current use is not established', 'group-small'));
+    active.append(el('h2', state.group || 'All groups'), el('span', 'Reports do not confirm current activity.', 'group-small'));
     document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
     document.querySelectorAll('[data-panel]').forEach((panel) => { panel.hidden = panel.dataset.panel !== (['iocs', 'cves', 'ttps'].includes(state.view) ? 'records' : state.view); });
     if (state.view !== 'graph' && mapCy) { mapCy.destroy(); mapCy = null; mapSceneKey = ''; }
@@ -694,30 +727,47 @@
     const freshness = window.SwiftIOCCore.evidenceFreshness(model.generatedAt, 48);
     $('[data-page-status]').textContent = freshness === 'unavailable'
       ? 'Provider snapshot date is unavailable, invalid, or in the future. Treat freshness as unknown.'
-      : `Source snapshot ${new Date(model.generatedAt).toLocaleString()} · ${freshness === 'stale' ? 'Refresh delayed; showing retained evidence.' : 'Provider evidence is within the 48-hour freshness window.'}`;
+      : `ransomware.live · ${receiptDate.format(new Date(model.generatedAt))} UTC${freshness === 'stale' ? ' · Update delayed' : ''}`;
     model.groups.forEach((_, name) => { const option = el('option', name); option.value = name; $('#group-suggestions').appendChild(option); });
     [...new Set(model.records.filter((r) => r.kind === 'iocs').map((r) => r.type))].sort().forEach((type) => { const option = el('option', type); option.value = type; $('[data-record-type]').appendChild(option); });
     $('[data-explorer]').hidden = false; readLocation();
-    window.addEventListener('popstate', readLocation); window.addEventListener('hashchange', readLocation);
-    document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => navigate({ view: b.dataset.view, q: '', coverage: 'all', type: '' })));
+    window.addEventListener('hashchange', readLocation);
+    document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+      const view = b.dataset.view;
+      const change = { view, q: '', coverage: 'all', type: '' };
+      if (view === 'graph') {
+        const kinds = new Set((state.group ? model.byGroup.get(state.group) || [] : model.records).map(r => r.kind));
+        change.mapKind = [state.view, state.mapKind, 'cves', 'iocs', 'ttps'].find(kind => kinds.has(kind)) || state.mapKind;
+      }
+      navigate(change);
+    }));
     const applyGroup = () => {
       const value = $('[data-group-choice]').value.trim();
       const match = [...model.groups.keys()].find((name) => name.toLowerCase() === value.toLowerCase());
-      if (!value) navigate({ group: '', view: state.view === 'graph' ? 'overview' : state.view });
+      $('[data-group-help]').textContent = '';
+      if (!value) {
+        if (state.group) navigate({ group: '', view: state.view === 'graph' ? 'overview' : state.view, q: '', type: '', coverage: 'all' });
+      }
       else if (match) { if (state.group !== match) selectGroup(match); }
       else $('[data-group-help]').textContent = 'No exact group found. Choose a suggestion, or use All groups to search the directory.';
     };
     $('[data-group-form]').addEventListener('submit', (event) => { event.preventDefault(); applyGroup(); });
-    $('[data-group-choice]').addEventListener('change', applyGroup);
-    $('[data-clear-group]').addEventListener('click', () => { $('[data-group-help]').textContent = 'Browse the directory below, or select a suggestion to focus the evidence.'; navigate({ group: '', view: 'overview', q: '', coverage: 'all', type: '' }); });
+    $('[data-group-choice]').addEventListener('input', () => { $('[data-group-help]').textContent = ''; });
+    $('[data-group-choice]').addEventListener('change', (event) => {
+      if (event.target.value.trim() && model.groups.has(event.target.value.trim())) applyGroup();
+    });
+    $('[data-clear-group]').addEventListener('click', () => { $('[data-group-help]').textContent = ''; resetDirectory(); navigate({ group: '', view: 'overview', q: '', coverage: 'all', type: '' }); });
     $('[data-directory-search]').addEventListener('input', (event) => { directoryState.query = event.target.value.slice(0, 2048); directoryState.page = 0; renderDirectory(); });
     $('[data-directory-kind]').addEventListener('change', (event) => { directoryState.kind = event.target.value; directoryState.page = 0; renderDirectory(); });
     $('[data-directory-sort]').addEventListener('change', (event) => { directoryState.sort = event.target.value; directoryState.page = 0; renderDirectory(); });
     $('[data-directory-prev]').addEventListener('click', () => moveDirectoryPage(-1));
     $('[data-directory-next]').addEventListener('click', () => moveDirectoryPage(1));
-    $('[data-directory-reset]').addEventListener('click', () => {
+    function resetDirectory() {
       Object.assign(directoryState, { query: '', kind: '', sort: 'name', page: 0 });
-      $('[data-directory-search]').value = ''; $('[data-directory-kind]').value = ''; $('[data-directory-sort]').value = 'name'; renderDirectory();
+      $('[data-directory-search]').value = ''; $('[data-directory-kind]').value = ''; $('[data-directory-sort]').value = 'name';
+    }
+    $('[data-directory-reset]').addEventListener('click', () => {
+      resetDirectory(); renderDirectory();
       $('[data-directory-search]').focus();
     });
     $('[data-record-search]').addEventListener('input', (event) => navigate({ q: event.target.value }, true));
@@ -730,6 +780,9 @@
       if (page) params.set('page', String(page + 1));
       else params.delete('page');
       history.pushState(null, '', '#' + params);
+      const status = $('[data-record-status]');
+      status.focus({ preventScroll: true });
+      status.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
     $('[data-prev]').addEventListener('click', () => turnPage(-1));
     $('[data-next]').addEventListener('click', () => turnPage(1));
@@ -750,7 +803,7 @@
       $(selector).addEventListener('click', () => {
         if (!mapCy) return;
         const host = $('[data-map-canvas]');
-        mapCy.zoom({ level: Math.max(.3, Math.min(3, mapCy.zoom() * factor)),
+        mapCy.zoom({ level: Math.max(.12, Math.min(3, mapCy.zoom() * factor)),
           renderedPosition: { x: host.clientWidth / 2, y: host.clientHeight / 2 } });
       });
     }

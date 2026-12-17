@@ -362,3 +362,96 @@
 }
 .attack-map-more > summary { cursor: pointer; color: var(--accent-soft); font-size: .85rem; font-weight: 650; padding: .35rem 0; }
 .attack-map-more > .attack-tactic-map { margin-top: .55rem; }
+
+/* Report navigation and directory */
+.groups-page .group-page-heading { margin: 1rem 0; flex-flow: row wrap; gap: .25rem 1rem; }
+.groups-page .group-page-heading h1 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0; line-height: 1.2; }
+.groups-page .group-page-status { margin: .25rem 0 0; }
+.group-publication summary { cursor: pointer; color: var(--accent-soft); font-size: .85rem; padding-block: .7rem; min-height: 44px; box-sizing: border-box; }
+.group-publication[open] { flex-basis: 100%; }
+.group-publication .publication-status { margin: 0; padding: .6rem; background: var(--card-bg-soft); border-radius: .65rem; }
+.groups-page .group-story-step { margin-bottom: 1rem; }
+.groups-page .group-picker { gap: .5rem; }
+.groups-page .group-picker label { min-width: 0; font-weight: 650; color: var(--accent-soft); }
+.groups-page .group-picker .group-submit { background: #9de4d6; color: #112b34; border-color: #9de4d6; font-weight: 700; }
+.groups-page .group-picker .group-submit:hover { background: #bdf4e8; }
+#group-choice-help:empty { display: none; }
+#group-choice-help { color: #ffcf9d; }
+.group-story-step .group-active { gap: .15rem .85rem; margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.group-active, [data-record-status] { scroll-margin-top: 7rem; }
+.groups-page .group-views {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: .25rem;
+  background: #101f2e; border: 1px solid #39566b; border-radius: .9rem; margin-bottom: .65rem;
+  overflow: visible; gap: .2rem;
+}
+.groups-page .group-views button { padding: .4rem .25rem; white-space: normal; line-height: 1.3; overflow-wrap: anywhere; }
+.groups-page .group-views button[aria-pressed=false]:hover { background: #25465b; color: white; }
+.groups-page .group-view-explainer { background: none; border: 0; padding: 0; margin: 0 0 .5rem; line-height: 1.45; }
+.groups-page .group-context-note { padding: 0; border: 0; margin: 0 0 .6rem; font-size: .77rem; }
+.groups-page .group-metrics { gap: .45rem; }
+.groups-page .group-metric { min-width: 0; padding: .65rem; column-gap: .5rem; }
+.group-directory-list .group-directory-row { padding: .4rem 0; }
+.group-directory-list h3 { margin: 0; overflow-wrap: anywhere; }
+.group-directory-list h3 button { min-height: 44px; overflow-wrap: anywhere; }
+.group-directory-list .group-directory-counts { display: grid; grid-template-columns: .8fr 1.4fr 1fr; gap: .35rem; }
+.groups-page .group-directory-counts .group-directory-chip {
+  display: flex; flex-wrap: wrap; gap: .15rem .5rem; justify-content: center; align-items: center;
+  min-width: 0; padding: .35rem .2rem; font-size: .78rem; line-height: 1.25; overflow-wrap: anywhere;
+}
+.group-directory-chip strong { color: #a2e8dc; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.group-directory-controls { gap: .55rem; }
+.group-directory-row .group-directory-kev { margin: .3rem 0; font-size: .77rem; }
+#directory-help, [data-directory-status] { margin: .35rem 0; }
+.group-map-heading { flex-flow: row wrap; gap: .4rem; margin: .5rem 0; }
+.group-map-heading h2 { font-size: 1.1rem; margin: 0; }
+.group-map-summary { margin: .65rem 0; gap: .4rem; }
+.group-map-stat { padding: .6rem; }
+.group-map-toolbar .button { min-width: 44px; }
+.group-map-toolbar select { min-height: 44px; }
+.groups-page [data-map-status] { margin: .4rem 0; }
+.groups-page .group-short-row { align-items: center; overflow-wrap: anywhere; min-width: 0; }
+[data-change-list] .group-short-row p { margin: .2rem 0; }
+[data-change-list] .group-short-row > div { min-width: 0; flex: 1 1 12rem; }
+.groups-page .group-record-toolbar label { min-width: 0; }
+.groups-page .group-record-toolbar :is(input,select) { width: 100%; }
+@media (max-width: 880px) {
+  .groups-page .group-views { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .groups-page .group-page-heading { margin: .75rem 0; }
+  .groups-page .group-map-toolbar > div { grid-template-columns: minmax(0,1fr) repeat(3,44px); }
+  .groups-page .group-map-toolbar select { width: 100%; }
+  .groups-page .group-map-controls { gap: .5rem; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .group-map-controls label:last-child { grid-column: 1 / -1; }
+  .group-map-stat strong { font-size: 1.1rem; min-width: 0; }
+  .groups-page .group-map-stat { grid-template-columns: 4.5rem 1fr; gap: .1rem .45rem; }
+  .group-directory-chip strong { width: 100%; }
+  .groups-page .group-metrics { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .groups-page .group-metric { display: flex; flex-direction: column; text-align: center; justify-content: start; padding: .55rem .25rem; overflow-wrap: anywhere; }
+  .groups-page .group-metric span { font-size: .8rem; }
+  .groups-page .group-metric small { font-size: .71rem; }
+  .groups-page .group-pagination { flex-wrap: wrap; justify-content: center; margin: .75rem 0; }
+}
+@media (max-width: 370px) {
+  .groups-page .group-views { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .groups-page .group-metrics { grid-template-columns: 1fr; }
+  .groups-page .group-metric { display: grid; grid-template-columns: 3.5rem 1fr; text-align: left; }
+  .groups-page .group-map-controls { grid-template-columns: minmax(0,1fr); }
+  .group-directory-list .group-directory-counts { grid-template-columns: .7fr 1fr 1fr; }
+}
+
+.groups-page .group-directory-list .group-directory-chip { padding-inline: .25rem; }
+.group-directory-list .group-directory-row h3 { margin-bottom: 0; }
+.group-record-toolbar input::placeholder { font-size: .85rem; }
+.group-map-summary .group-map-empty { grid-column: 1 / -1; }
+.group-overview-grid .attack-tactic-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 540px) {
+  .group-overview-grid .attack-tactic-map { grid-template-columns: minmax(0, 1fr); }
+  .group-directory-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .groups-page .group-directory-controls select { padding-inline: .4rem; }
+  .groups-page .group-directory-controls label { min-width: 0; }
+}
+@media (max-width: 360px) {
+  .group-directory-controls { grid-template-columns: minmax(0, 1fr); }
+  .groups-page .group-table .group-record-row td:first-child code { font-size: .75rem; }
+}

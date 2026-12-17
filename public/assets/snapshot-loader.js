@@ -77,17 +77,23 @@
     const bar = document.createElement('p');
     bar.className = 'publication-status';
     bar.setAttribute('role', 'status');
-    const anchor = document.querySelector('main') || document.body;
+    const anchor = document.querySelector('[data-publication-slot]') || document.querySelector('main') || document.body;
+    const disclosure = anchor.closest?.('details');
     anchor.prepend(bar);
     try {
       const snapshot = await ready;
-      if (!snapshot) { bar.textContent = 'Local/legacy publication · version manifest unavailable'; return; }
+      if (!snapshot) {
+        if (disclosure) disclosure.open = true;
+        bar.textContent = 'Local/legacy publication · version manifest unavailable';
+        return;
+      }
       const date = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString() : 'unavailable';
       const current = (value, hours) => typeof value === 'string' && Number.isFinite(Date.parse(value))
         && Date.parse(value) >= 0 && Date.parse(value) <= Date.now() && Date.now() - Date.parse(value) <= hours * 3600000;
       const groupDate = snapshot.components.ransomware_groups;
       const feedCurrent = current(snapshot.generated_at, 24);
       const groupCurrent = current(groupDate, 48);
+      if (disclosure && (!feedCurrent || !groupCurrent)) disclosure.open = true;
       bar.classList.toggle('is-degraded', !feedCurrent || !groupCurrent);
       bar.textContent = `Feed: ${date(snapshot.generated_at)}${feedCurrent ? '' : ' · Delayed or invalid date'} · Ransomware evidence: ${date(groupDate)}${groupCurrent ? '' : ' · Delayed or invalid date'} · Publication ${snapshot.generation.slice(0, 8)}.`;
       const reload = document.createElement('button');
@@ -97,9 +103,13 @@
       const response = await window.fetch(new URL('diagnostics/ransomware-provider.json', base));
       if (response.ok) {
         const state = await response.json();
-        if (state.retry_at && Date.parse(state.retry_at) > Date.now()) bar.append(` Provider retry after ${date(state.retry_at)}.`);
+        if (state.retry_at && Date.parse(state.retry_at) > Date.now()) {
+          if (disclosure) disclosure.open = true;
+          bar.append(` Provider retry after ${date(state.retry_at)}.`);
+        }
       }
     } catch (error) {
+      if (disclosure) disclosure.open = true;
       bar.classList.add('is-degraded');
       bar.textContent = error.message || 'Publication unavailable. Reload to retry.';
     }
