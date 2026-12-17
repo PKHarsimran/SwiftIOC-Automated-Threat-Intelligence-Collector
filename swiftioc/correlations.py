@@ -119,7 +119,7 @@ def remember_label(item, name, stamp):
 def lookup_sample(session, value, key):
     kind, digest = value.split(":", 1)
     response = session.post("https://mb-api.abuse.ch/api/v1/", data={"query": "get_info", "hash": digest},
-                            headers={"Auth-Key": key}, timeout=10, allow_redirects=False)
+                            headers={"Auth-Key": key}, timeout=(10, 25), allow_redirects=False)
     response.raise_for_status()
     doc = response.json()
     if doc.get("query_status") == "hash_not_found":
