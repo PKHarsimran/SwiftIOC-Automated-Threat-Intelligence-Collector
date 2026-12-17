@@ -38,3 +38,25 @@ test('URL feed keeps only recent signals and never adds a domain verdict', () =>
   assert.throws(()=>parseRolling('phishunt',data,now+48*3600000));
   assert.equal(identify('https://example.org').key,identify('https://example.org/').key);
 });
+const {communityRows,bulkKeys} = require('./ioc.js');
+test('only the same numeric post connects indicators', () => {
+  const line=(kind,value,id)=>'2026-03-01 09:00:00,user,'+kind+','+value+',tag,https://x.com/user/status/'+id;
+  const rows=communityRows([line('domain','example.org',1),line('url','https://example.org/path',2),
+    line('sha256','a'.repeat(64),2),line('ip','192.0.2.1',3)].join('\n'),Date.parse('2026-03-01T10:00:00Z')).rows;
+  const hash=rows.find(r=>r.kind==='SHA-256');
+  assert.equal(hash.members.size,2);
+  assert(hash.members.has('https://example.org/path'));
+  assert(!hash.members.has('192.0.2.1'));
+  assert.throws(()=>communityRows(line('domain','example.org',2),Date.parse('2026-03-05T10:00:00Z')));
+});
+test('require complete snapshots, valid keys and recent metadata', () => {
+  const clock=Date.parse('2026-03-01T10:00:00Z');
+  const meta={sha256:1,updated:'2026-03-01T23:59:59Z'};
+  const hash='b'.repeat(64);
+  assert(bulkKeys('hashes',hash,meta,clock).keys.has(hash));
+  assert.throws(()=>bulkKeys('hashes',hash,{...meta,sha256:2},clock));
+  assert.throws(()=>bulkKeys('hashes',hash,meta,clock+4*86400000));
+  const domains={generatedAt:'2026-03-01T09:00:00Z',counts:{primary_dns:{value:1}}};
+  assert(bulkKeys('domains','["Example.org"]',domains,clock).keys.has('example.org'));
+  assert.throws(()=>bulkKeys('domains','["https://example.org"]',domains,clock));
+});

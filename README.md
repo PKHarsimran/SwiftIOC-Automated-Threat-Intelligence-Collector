@@ -6,7 +6,7 @@
 
 ## [Search indicators on your device](https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/ioc.html)
 
-Load the daily Zen Morro Scanner List alongside ten historical Infoblox and ESET files. Visitors aged 16 or older can opt into suspected phishing URLs under Phishunt’s terms. SwiftIOC checks historical file digests and rolling feed dates, then searches locally. Reload for newer data. A host match does not mean a particular URL was reported. See [source permissions](PUBLICATION.md).
+Check the Zen Morro Scanner List, PhishDestroy primary domains, emth361h honeypot hashes and ten historical Infoblox and ESET files. Visitors aged 16 or older can opt into Phishunt and TweetFeed separately. Follow exact URL hosts or indicators mentioned together in a public post. SwiftIOC checks historical file digests and rolling feed dates, then searches locally. Reload for newer data. A host match does not mean a particular URL was reported. See [source permissions](PUBLICATION.md).
 
 ## Public site
 

@@ -91,7 +91,12 @@
     ],
     "rolling": {
       "scanner": "zenmorro/Scanner-List/main/blocklist.txt",
-      "phishunt": "0xDanielLopez/phishunt-feed/main/feed.json"
+      "phishunt": "0xDanielLopez/phishunt-feed/main/feed.json",
+      "domains": "phishdestroy/destroylist/main/dns/active_domains.json",
+      "domainStats": "phishdestroy/destroylist/main/dns/metrics.json",
+      "hashes": "emth361h/honeypot-iocs/master/feeds/hashes.txt",
+      "hashStats": "emth361h/honeypot-iocs/master/metadata.json",
+      "tweetfeed": "0xDanielLopez/TweetFeed/master/week.csv"
     }
   }
 }

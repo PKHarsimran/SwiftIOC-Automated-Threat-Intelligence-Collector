@@ -71,12 +71,90 @@ function parseRolling(source, text, now = Date.now()) {
   return {rows:[...rows.values()],stamp:new Date(latest).toISOString().slice(0,16).replace('T',' ') + ' UTC'};
 }
 
-if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling};
+function communityRows(text, now = Date.now()) {
+  const posts = new Map();
+  let latest = 0;
+  for (const line of text.split(/\r?\n/)) {
+    const parts = line.split(',');
+    const [stamp,,type,value] = parts;
+    const post = parts.at(-1)?.match(/^https:\/\/(?:x|twitter)\.com\/\w+\/status\/(\d+)$/);
+    const time = Date.parse(stamp.replace(' ','T')+'Z');
+    if (parts.length !== 6 || !post || !Number.isFinite(time) ||
+        time > now + 300000 || time < now - 7*86400000 || value.length > 4096) continue;
+    const id = identify(value);
+    if (!id || id.kind !== ({domain:'Domain',ip:'IPv4',url:'URL',sha256:'SHA-256'})[type]) continue;
+    latest = Math.max(latest,time);
+    if (!posts.has(post[1])) posts.set(post[1],new Map());
+    const members = posts.get(post[1]);
+    members.set(id.key,{...id,date:stamp.slice(0,10),link:'https://x.com/i/status/'+post[1],
+      title:'Community report',publisher:'TweetFeed',label:'Mentioned in a public post',members});
+  }
+  if (!latest || latest < now-48*3600000) throw Error();
+  return {rows:[...posts.values()].flatMap(m=>[...m.values()]),latest};
+}
+
+function bulkKeys(source, text, meta, now = Date.now()) {
+  const domains = source === 'domains';
+  // The honeypot timestamp marks the end of its reporting day, not a live observation.
+  const date = domains ? meta.generatedAt : meta.updated;
+  const stamp = Date.parse(date);
+  const endOfDay = !domains && date === new Date(now).toISOString().slice(0,10)+'T23:59:59Z';
+  if (!Number.isFinite(stamp) || stamp < now-48*3600000 || (stamp > now+300000 && !endOfDay)) throw Error();
+  const values = domains ? JSON.parse(text) : text.trim().split(/\r?\n/);
+  if (!Array.isArray(values) || !values.length ||
+      values.length !== (domains ? meta.counts.primary_dns.value : meta.sha256)) throw Error();
+  const keys = new Set();
+  for (const value of values) {
+    if (typeof value !== 'string') continue;
+    if (domains) {
+      const id = identify(value);
+      if (id?.kind === 'Domain') keys.add(id.key);
+    } else if (/^[a-f0-9]{64}$/i.test(value)) keys.add(value.toLowerCase());
+  }
+  if (!keys.size) throw Error();
+  return {keys, date:date.slice(0,10)};
+}
+
+if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
   const records = new Map(), counts = new Map(), failed = [];
   const reports = window.reportFiles;
+  const lists = [], hosts = new Map();
+  function lookup(id) {
+    const matches = [...(records.get(id.key) || [])];
+    for (const list of lists) {
+      if (list.keys.has(id.key)) matches.push({...id,...list.hit});
+    }
+    return matches;
+  }
+  function connections(parent, rows, label) {
+    if (!rows.length) return;
+    const panel = item(parent,'details','');
+    panel.className = 'connections';
+    item(panel,'summary',label + ' · ' + rows.length);
+    item(panel,'p', 'Select a value to check it locally. Shared reporting alone does not prove a file came from a URL.');
+    const draw = () => {
+      for (const row of rows.splice(0,6)) {
+        const other = new Set(lookup(row).map(hit=>hit.publisher));
+        const safe = row.key.replace(/^http/,'hxxp').replaceAll('.','[.]');
+        const button = item(panel,'button','');
+        item(button,'small',row.kind+' · '+other.size+' source'+(other.size===1?'':'s'));
+        item(button,'span',safe);
+        button.onclick = () => {
+          input.value = row.key;
+          render();
+          input.focus();
+        };
+      }
+      if (rows.length) {
+        const more = item(panel,'button','Show more');
+        more.onclick = () => { more.remove(); draw(); };
+      }
+    };
+    draw();
+  }
   const item = (parent, tag, value) => {
     const node = document.createElement(tag);
     node.textContent = value;
@@ -91,17 +169,23 @@ else {
       item(result,'p','Enter one IPv4 address, domain, HTTP or HTTPS URL, or 64-character SHA-256 hash.');
       return;
     }
-    const direct = records.get(id.key) || [];
-    const related = id.host ? records.get(id.host.key) || [] : [];
+    const direct = lookup(id);
+    const related = id.host ? lookup(id.host) : [];
     item(result,'small',id.kind + ' · ' + (failed.length ? 'Partial coverage' : 'Selected reports'));
     item(result,'h2',direct.length ? 'Exact match' : related.length ? 'Host match only' : 'No match in the loaded reports');
+    if (direct.length) {
+      const publishers = new Set(direct.map(hit=>hit.publisher));
+      item(result,'p',[...publishers].join(' · ') + (publishers.size > 1 ? ' · Sources may share data.' : ''));
+    }
+    if (hosts.has(id.key)) connections(result,[...hosts.get(id.key).values()],'Reported URLs with this exact host');
     if (related.length) item(result,'p','A host listing alone does not identify this particular URL.');
     for (const hit of [...direct, ...related]) {
       const card = item(result,'article','');
       item(card,'small',(hit.kind === id.kind ? 'Exact' : 'Host only') + ' · ' + hit.publisher);
       item(card,'h3',hit.title);
-      item(card,'p',hit.label + (hit.stamp ? ' · Feed snapshot ' + hit.stamp : hit.date ? ' · Detected ' + hit.date : ' · Detection date unavailable'));
-      const link = item(card,'a','Source report ↗');
+      item(card,'p',hit.label + (hit.stamp ? ' · Feed snapshot ' + hit.stamp : hit.date ? ' · ' + hit.date : ''));
+      if (hit.members) connections(card,[...hit.members.values()].filter(r=>r.key!==hit.key),'In the same post');
+      const link = item(card,'a',hit.members ? 'Original post ↗' : 'Source report ↗');
       link.href = hit.link;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
@@ -126,13 +210,36 @@ else {
     const ip = source === 'scanner';
     const output = byId(source);
     try {
-      const response = await fetch('https://raw.githubusercontent.com/' + window.rolling[source], {
-        credentials:'omit', redirect:'error', referrerPolicy:'no-referrer', cache:'no-store',
-        signal:AbortSignal.timeout(20000)
-      });
-      if (!response.ok) throw Error();
-      const text = await response.text();
-      if (text.length > 6000000) throw Error();
+      async function read(name) {
+        const response = await fetch('https://raw.githubusercontent.com/' + window.rolling[name], {
+          credentials:'omit', redirect:'error', referrerPolicy:'no-referrer', cache:'no-store',
+          signal:AbortSignal.timeout(20000)
+        });
+        if (!response.ok) throw Error();
+        const text = await response.text();
+        if (text.length > 8000000) throw Error();
+        return text;
+      }
+      const text = await read(source);
+      if (source === 'domains' || source === 'hashes') {
+        const domains = source === 'domains';
+        const meta = JSON.parse(await read(domains ? 'domainStats' : 'hashStats'));
+        const {keys,date} = bulkKeys(source,text,meta);
+        const hit = domains ?
+          {publisher:'PhishDestroy', title:'Primary domain list', label:'Suspected phishing domain',
+            link:'https://github.com/phishdestroy/destroylist'} :
+          {publisher:'emth361h', title:'Honeypot file list', label:'File observed by a honeypot. Malware status unknown.',
+            link:'https://github.com/emth361h/honeypot-iocs'};
+        lists.push({keys,kind:domains?'Domain':'SHA-256',hit:{...hit,stamp:date}});
+        output.textContent = keys.size.toLocaleString() + (domains?' domains':' hashes') + ' · Snapshot ' + date;
+        return;
+      }
+      if (source === 'tweetfeed') {
+        const {rows,latest} = communityRows(text);
+        addRows(rows,{});
+        output.textContent = rows.length.toLocaleString() + ' mentions · Latest post ' + new Date(latest).toISOString().slice(0,10);
+        return;
+      }
       const {rows, stamp} = parseRolling(source,text);
       addRows(rows, {stamp, title:ip ? 'Scanner List' : 'Phishing watch',
         publisher:ip ? 'Zen Morro' : 'Phishunt',
@@ -150,16 +257,25 @@ else {
         records.set(row.key,[]);
         counts.set(row.kind,(counts.get(row.kind) || 0)+1);
       }
+      if (row.host) {
+        if (!hosts.has(row.host.key)) hosts.set(row.host.key,new Map());
+        hosts.get(row.host.key).set(row.key,row);
+      }
       records.get(row.key).push({...row,...source});
     }
   }
   const consent = byId('consent');
+  const community = byId('community');
+  community.checked = false;
   consent.checked = false;
   loadButton.hidden = false;
   loadButton.onclick = async () => {
     loadButton.disabled = true;
     const status = byId('progress');
-    const queue = ['scanner', ...reports];
+    const queue = ['scanner','domains','hashes', ...reports];
+    if (community.checked) queue.splice(1,0,'tweetfeed');
+    else byId('tweetfeed').textContent = 'Not included. Reload to change your selection.';
+    community.disabled = true;
     if (consent.checked) queue.splice(1,0,'phishunt');
     else byId('phishunt').textContent = 'Not included. Reload to change your selection.';
     consent.disabled = true;
@@ -178,16 +294,43 @@ else {
     }
     await Promise.all([worker(),worker()]);
     loadButton.hidden = true;
-    status.textContent = (total - failed.length) + ' of ' + total + ' files loaded' +
+    status.textContent = (total - failed.length) + ' of ' + total + ' sources or reports loaded' +
       (failed.length ? ' · Unavailable or invalid: ' + failed.join(', ') : '');
-    if (!records.size) return;
+    let unique = records.size;
+    for (const {keys,kind} of lists) {
+      let extra = keys.size;
+      for (const key of records.keys()) if (keys.has(key)) extra--;
+      unique += extra;
+      counts.set(kind,(counts.get(kind)||0)+extra);
+    }
+    if (!unique) return;
+    const urlHashes = new Set(), ipHashes = new Set();
+    const posts = new Set();
+    let listedHosts = 0;
+    for (const urls of hosts.values()) {
+      if (lookup(urls.values().next().value.host).length) listedHosts++;
+    }
+    for (const hits of records.values()) for (const hit of hits) {
+      if (!hit.members || posts.has(hit.members)) continue;
+      posts.add(hit.members);
+      const members = [...hit.members.values()];
+      const kinds = new Set(members.map(m=>m.kind));
+      for (const member of members) if (member.kind === 'SHA-256') {
+        if (kinds.has('URL')) urlHashes.add(member.key);
+        if (kinds.has('IPv4')) ipHashes.add(member.key);
+      }
+    }
+    const summary = byId('connections');
+    item(summary,'b',listedHosts.toLocaleString()+' URL hosts also listed as domains or IPs');
+    if (posts.size) item(summary,'p','Distinct hashes in posts with URLs: '+urlHashes.size+
+      ' · With IPs: '+ipHashes.size+'. Counts can overlap. A shared post does not prove file delivery.');
     byId('search').hidden = false;
     for (const [kind,count] of [...counts].sort((a,b)=>b[1]-a[1])) {
       const box = item(byId('coverage'),'div','');
       item(box,'small',kind);
       item(box,'b',count.toLocaleString());
       const meter = item(box,'span','');
-      meter.style.width = (100*count/records.size)+'%';
+      meter.style.width = (100*count/unique)+'%';
     }
     input.addEventListener('input',render);
     byId('clear').onclick = () => { input.value = ''; render(); input.focus(); };
