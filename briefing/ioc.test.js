@@ -297,3 +297,40 @@ test('combined graph keeps unrelated posts and same-name studies distinct across
   assert.equal(slice.nodes.get('ioc:192.0.2.5').records.size,2);
   assert.notDeepEqual([...networkSlice(model,0).shown],[...networkSlice(model,1).shown]);
 });
+
+const {matchingTopics,findNetwork,searchSlice} = require('./ioc.js');
+test('name search reaches unfeatured files, including large groups without sampling',()=>{
+  const name='Embargo · Ransomware toolkit';
+  const rows=new Map();
+  for(let i=0;i<75;i++) {
+    const id=identify(i.toString(16).padStart(64,'0'));
+    rows.set(id.key,{...id,publisher:'ESET',title:name,link:'report'});
+  }
+  const topics=new Map([[name,{name,rows}]]);
+  assert.deepEqual(matchingTopics('EMBARGO ransomware group',topics).map(t=>t.name),[name]);
+  const lookup=id=>rows.has(id.key)?[rows.get(id.key)]:[];
+  const result=findNetwork(name,topics,lookup,new Map(),{incident:new Map()});
+  const graph=searchSlice(result,new Set(result.layers.keys()));
+  assert(graph.grouped);
+  assert.equal(graph.all.length,76);
+  assert.equal(result.matched.size,75);
+  assert.equal(graph.nodes.size,3);
+  const last=[...rows.keys()].at(-1);
+  assert(graph.all.some(n=>n.id?.key===last));
+  const byFile=findNetwork(last,topics,lookup,new Map(),{incident:new Map()});
+  assert.equal(searchSlice(byFile,new Set(['research'])).all[0].title,name);
+  assert.equal(searchSlice(byFile,new Set()).all.length,0);
+});
+test('network search separates publisher, exact host and unknown URL',()=>{
+  const host=identify('example.org');
+  const lookup=id=>id.key===host.key?[{...host,publisher:'Example'}]:[];
+  const search=term=>findNetwork(term,new Map(),lookup,new Map(),{incident:new Map()});
+  const result=search('example[.]org');
+  assert.equal(result.root.id.key,host.key);
+  assert.equal(searchSlice(result,new Set(['publishers'])).all[0].title,'Example');
+  const url=search('hxxps://example[.]org/Case');
+  assert(url.hostOnly);
+  assert.equal(url.root.id.key,'https://example.org/Case');
+  assert(!url.layers.has('publishers'));
+  assert.equal(search('unknown.example.org'),null);
+});

@@ -357,3 +357,35 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 #paths.mesh button.chosen{outline-offset:1px}
 #paths.mesh button.dragging{z-index:3}
 @container(min-width:740px){#layers{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+#graphSearch{padding:.85rem;background:linear-gradient(115deg,#113548,#142639);scroll-margin:1rem}
+#graphSearch label{font-size:1rem;font-weight:700;color:#f4fbff}
+#graphSearch .entry{margin:.45rem 0}
+#network #graphGo{background:#94e8cf;color:#0d2330}
+#graphQuery,#within{font-size:1rem;min-width:0}
+#suggestions,#queryActions:not([hidden]){display:flex;gap:.45rem;flex-wrap:wrap}
+#network #suggestions button{border-radius:1.2rem;padding:.5rem .75rem;font-size:.8rem;color:#b0f1de;overflow-wrap:anywhere}
+#graphStatus:not(:empty){font-size:.88rem;color:#d1eaf4;margin:.6rem 0;overflow-wrap:anywhere}
+#meshNav.searching>:not(#toggleLayers){display:none}
+#neighbors{padding:.6rem .85rem;background:#102336}
+#neighbors summary{font-size:.95rem;font-weight:650;line-height:2rem}
+#within{width:100%;margin:.5rem 0}
+#neighborList{display:grid;gap:.3rem;max-height:40svh;overflow:auto;overscroll-behavior:contain}
+#network #neighborList button{display:flex;text-align:left;gap:.6rem;align-items:center;overflow-wrap:anywhere;min-width:0}
+#neighborList small{flex:0 0 5rem}
+#neighborList span{min-width:0}
+#network #paths.mesh .searchRoot{outline:2px solid #9ef6d5;background:#12434c}
+@container(max-width:500px){
+#graphSearch .entry{flex-direction:column}
+#network #suggestions button{font-size:.75rem;padding:.35rem .6rem}
+#network #neighborList button{display:grid;gap:.2rem}
+}
+
+#search:has(#network.combined)>label[for=indicator],#search:has(#network.combined)>.entry{display:none}
+#paths.mesh.searched path{opacity:.5;stroke-dasharray:none;animation:none}
+#paths.mesh.searched path.muted{opacity:.08}
+#paths.mesh.searched path.lit{opacity:1}
+#network #layers button:disabled{cursor:default}
+#graphQuery:focus-visible,#within:focus-visible{outline:3px solid #93ebd2;outline-offset:2px}
+#graphSearch .entry input{width:100%}
+#graphSearch .entry button{flex-shrink:0}

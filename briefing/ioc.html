@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IOC lookup · Check IPs, domains, URLs and SHA-256 hashes | SwiftIOC</title><meta name="description" content="Check a domain, IPv4 address, URL or SHA-256 file hash against selected Infoblox and ESET security reports in your browser."><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=13"></head>
+<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=14"></head>
 <body><header><a class="logo" href="./">SwiftIOC</a><nav><a href="./">Overview</a><a href="ioc.html">IOC lookup</a><a href="groups.html">Ransomware</a><a href="policy.html">About &amp; privacy</a></nav></header>
 <main><p class="stamp">Indicators of compromise &nbsp; / &nbsp; Private lookup</p>
 <h1>Explore reported connections</h1>
@@ -60,6 +60,16 @@
 <div id="atlas" hidden>
 <div class="atlas-head"><b id="atlasTitle">Connection network</b><span id="atlasCount" aria-live="polite"></span></div>
 <div id="layerBox" hidden>
+<div id="graphSearch">
+<label for="graphQuery">Search indicators, malware or groups</label>
+<div class="entry"><input id="graphQuery" type="search" enterkeyhint="search" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="IP, domain, URL, hash or name"><button id="graphGo">Search</button></div>
+<div id="suggestions" aria-label="Matching studies and labels"></div>
+<div id="graphStatus" role="status"></div>
+<div id="queryActions" hidden><button id="queryBack">← Previous search</button><button id="graphReset">Show overview</button></div>
+</div>
+<details id="neighbors" hidden><summary></summary>
+<input type="search" id="within" aria-label="Filter connected nodes" placeholder="Filter these connections" autocomplete="off" autocapitalize="none" spellcheck="false">
+<div id="neighborList"></div></details>
 <div id="layers" role="group" aria-label="Visible connection types"></div>
 <div id="meshNav"><button id="toggleLayers">Hide all</button><button id="prevSet" aria-label="Previous set">←</button><span id="setNumber"></span><button id="nextSet" aria-label="Next set">→</button></div>
 </div>
@@ -91,5 +101,5 @@
 <p>Seven campaign reports from <a href="https://github.com/infobloxopen/threat-intelligence/tree/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv">Infoblox Threat Intel</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and five research hash lists from <a href="https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f">ESET Research</a> (<a href="eset-license.txt">BSD license and copyright</a>).</p>
 <p>SwiftIOC standardizes spelling, groups identical entries and separates host matches from full URL matches. Report dates can be historical. Daily and weekly feeds require a snapshot or update within 48 hours when loaded. Snapshot dates do not indicate when individual items were seen. Shared posts do not establish a download, infection or common operator. Reopen this page for a new check. The historical selection below stays fixed.</p>
 <details><summary>View the twelve historical source files</summary><ul>$report_links</ul></details></section>
-<script src="reports.js?v=13" defer></script><script src="ioc.js?v=13" defer></script></main>
+<script src="reports.js?v=14" defer></script><script src="ioc.js?v=14" defer></script></main>
 <footer><a href="policy.html#contact">Corrections &amp; removal</a> · <a href="https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector">Open-source code</a></footer></body></html>

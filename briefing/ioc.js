@@ -295,11 +295,13 @@ const layerInfo = {
   mentioned:['Same post','#ffad92'], research:['Research labels','#afaaff']
 };
 
+const graphEntry = id=>({key:'ioc:'+id.key,id,title:id.key,kind:id.kind});
+const entity = (kind,key,title=key)=>({key:kind+':'+key,kind,title});
+const graphPublisher = name=>entity('Publisher',name);
+
 function buildNetwork(groups,picks,lookup) {
   const layers = new Map(), incident = new Map();
-  const entry = id=>({key:'ioc:'+id.key,id,title:id.key,kind:id.kind});
-  const entity = (kind,key,title=key)=>({key:kind+':'+key,kind,title});
-  const publisher = name=>entity('Publisher',name);
+  const entry = graphEntry, publisher = graphPublisher;
   function add(type,row,parts,summary) {
     if (!layers.has(type)) layers.set(type,[]);
     const record = {type,row,parts,summary};
@@ -356,6 +358,79 @@ function buildNetwork(groups,picks,lookup) {
     for (const p of list[0].parts) if (p.id) anchors.add(p.key);
   }
   return {layers,incident};
+}
+
+function matchingTopics(query,topics) {
+  const clean = value=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const term = clean(query.replace(/\b(?:ransomware|malware|group)\b/gi,'')) || clean(query);
+  if (!term) return [];
+  return [...topics.values()].filter(t=>!t.evidence && clean(t.name).includes(term))
+    .sort((a,b)=>clean(a.name).indexOf(term)-clean(b.name).indexOf(term) || a.name.length-b.name.length);
+}
+
+// Build on demand from the full lookup, including single-source and unfeatured entries.
+function findNetwork(query,topics,lookup,hosts,model) {
+  const id = identify(query);
+  const topic = topics.get(query);
+  const named = topic && !topic.evidence;
+  if (!named && !id) return null;
+  const rows = named ? topic.rows.values() : [id];
+  const records = new Set(), matched = new Set();
+  let root = null;
+  for (const row of rows) {
+    const core = graphEntry(row);
+    if (!named) root = core;
+    else matched.add(core.key);
+    const hits = lookup(row);
+    for (const record of model.incident.get(core.key) || []) {
+      if (record.type!=='research') records.add(record);
+    }
+    const sources = new Set(), labels = new Set();
+    const add = (type,other,summary) => records.add({type,row,parts:[core,other],summary});
+    for (const hit of hits) {
+      if (!sources.has(hit.publisher)) {
+        sources.add(hit.publisher);
+        add('publishers',graphPublisher(hit.publisher),hit.publisher);
+      }
+      for (const tag of topicsFor(hit)) {
+        const node = hit.study || hit.publisher==='ESET' ?
+          entity('Study',hit.link,tag.name) : entity('Label',tag.name);
+        if (named && tag.name===query) root=node;
+        if (labels.has(node.key)) continue;
+        labels.add(node.key);
+        add('research',node,tag.name);
+      }
+    }
+    for (const edge of graphEdges(row,hits,hosts,!!row.host && lookup(row.host).length)) {
+      if (edge.row) add(edge.type==='post'?'mentioned':'reused',graphEntry(edge.row),edge.label);
+    }
+  }
+  if (!root || !records.size) return null;
+  const layers = new Map();
+  for (const r of records) layers.set(r.type,true);
+  return {root,query,records,layers,matched,hostOnly:!named && !!id.host && !lookup(id).length};
+}
+
+function searchSlice(search,enabled) {
+  const active = [...search.records].filter(r=>enabled.has(r.type));
+  const graph = networkSlice({layers:new Map()},0,active);
+  const all = [...graph.nodes.values()].filter(n=>n.key!==search.root.key)
+    .sort((a,b)=>Number(search.matched.has(b.key))-Number(search.matched.has(a.key)) ||
+      b.records.size-a.records.size || a.title.localeCompare(b.title));
+  if (graph.nodes.size<=32) return {...graph,all};
+  // Collapse by node kind only for display. Keep the complete evidence for drill-down.
+  const groups = new Map();
+  for (const part of all) {
+    if (!groups.has(part.kind)) groups.set(part.kind,[]);
+    groups.get(part.kind).push(part);
+  }
+  const records = [];
+  for (const [kind,parts] of groups) {
+    const bucket = {...entity('Collection',kind,parts.length.toLocaleString()+' × '+kind),bucket:kind};
+    for (const type of new Set(parts.flatMap(n=>[...n.records].map(r=>r.type))))
+      records.push({type,row:search.root.id,parts:[search.root,bucket],summary:bucket.title});
+  }
+  return {...networkSlice({layers:new Map()},0,records),all,grouped:true};
 }
 
 function networkSlice(model,page,extra=[]) {
@@ -530,7 +605,7 @@ function graphEdges(id, hits, hosts, listedHost = false) {
 }
 
 
-if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -568,23 +643,29 @@ else {
   }
   byId('prevSet').onclick = () => changeSet(-1);
   byId('nextSet').onclick = () => changeSet(1);
-  function setupLayers() {
+  let search = null, beforeSearch = null;
+  const graphQuery = byId('graphQuery'), neighbors = byId('neighbors');
+  const searches = [];
+  const graphModel = () => search || model;
+  function setupLayers(saved) {
+    enabled.clear();
+    byId('layers').replaceChildren();
     for (const [type,[label,color]] of Object.entries(layerInfo)) {
-      if (!model.layers.has(type)) continue;
-      enabled.add(type);
+      if (!graphModel().layers.has(type)) continue;
+      if (!saved || saved.has(type)) enabled.add(type);
       const button = item(byId('layers'),'button',label);
       button.dataset.layer = type;
       button.style.setProperty('--tone',color);
       button.onclick = () => {
         if (enabled.has(type)) enabled.delete(type);
         else enabled.add(type);
-        refreshLayers(true);
+        if (search) drawMap(); else refreshLayers(true);
       };
     }
     byId('toggleLayers').onclick = () => {
-      if (enabled.size===model.layers.size) enabled.clear();
-      else for (const type of model.layers.keys()) enabled.add(type);
-      refreshLayers(true);
+      if (enabled.size===graphModel().layers.size) enabled.clear();
+      else for (const type of graphModel().layers.keys()) enabled.add(type);
+      if (search) drawMap(); else refreshLayers(true);
     };
   }
   picker.onchange = () => visit('',true,picker.value);
@@ -866,11 +947,119 @@ else {
     }
     for (const [key,slot] of slots) buttons.get(key).style.order=slot;
   }
+  function graphSuggestions() {
+    const parent = byId('suggestions');
+    parent.replaceChildren();
+    const text = graphQuery.value.trim();
+    if (identify(text)) return;
+    const choices = text ? matchingTopics(text,topics).slice(0,5) :
+      ['Ransomware research','Malware research','Infoblox label','Community tag']
+        .map(kind=>[...topics.values()].find(t=>t.kind===kind)).filter(Boolean).slice(0,3);
+    for (const topic of choices) {
+      const button = item(parent,'button',topic.name+' · '+topic.rows.size.toLocaleString());
+      button.onclick = () => runSearch(topic.name);
+    }
+  }
+  function applySearch(next) {
+    if (next && !search) beforeSearch = new Set(enabled);
+    search = next;
+    graphQuery.value = next ? next.query : '';
+    byId('graphStatus').textContent = '';
+    byId('suggestions').replaceChildren();
+    byId('queryActions').hidden = !next;
+    byId('queryBack').hidden = !searches.length;
+    byId('within').value = '';
+    neighbors.open = false;
+    selectedKey = '';
+    setupLayers(next ? null : beforeSearch);
+    if (!next) graphSuggestions();
+    graphQuery.blur();
+    drawMap();
+    byId('graphSearch').scrollIntoView({block:'start'});
+  }
+  function runSearch(value,remember=true) {
+    const query = value.trim();
+    const matches = identify(query) ? [] : matchingTopics(query,topics);
+    const next = findNetwork(query,topics,lookup,hosts,model) ||
+      (matches.length===1 && findNetwork(matches[0].name,topics,lookup,hosts,model));
+    if (!next) {
+      graphSuggestions();
+      byId('graphStatus').textContent = !query ? 'Enter an indicator or a name.' :
+        matches.length ? 'Choose a matching name above or type more letters.' :
+        'No match in the loaded reports. Try a full indicator or a shorter name. The graph below is unchanged.';
+      return;
+    }
+    if (remember && search && search.query!==next.query) {
+      searches.push(search.query);
+      if (searches.length>30) searches.shift();
+    }
+    applySearch(next);
+  }
+  graphQuery.oninput = () => {
+    byId('graphStatus').textContent = '';
+    graphSuggestions();
+  };
+  graphQuery.onkeydown = event => {
+    if (event.key==='Enter' && !event.isComposing) {
+      event.preventDefault();
+      runSearch(graphQuery.value);
+    }
+  };
+  byId('graphGo').onclick = () => runSearch(graphQuery.value);
+  byId('queryBack').onclick = () => runSearch(searches.pop(),false);
+  byId('graphReset').onclick = () => { searches.length=0; applySearch(null); };
+  function nodeTitle(part) {
+    return part.id ? display(part.id) : part.title;
+  }
+  function followPart(part) {
+    if (part.id || topics.has(part.title)) runSearch(part.id ? part.id.key : part.title);
+    else {
+      const hit = [...part.records][0];
+      visit(hit.row.key);
+    }
+  }
+  function showNeighbors(slice) {
+    const list = byId('neighborList'), within = byId('within');
+    neighbors.hidden = !slice.all.length;
+    const matched = slice.all.filter(n=>search.matched.has(n.key)).length;
+    const related = slice.all.length-matched;
+    const description = search.matched.size ?
+      matched.toLocaleString()+(matched===1?' indicator':' indicators')+' · '+related.toLocaleString()+(related===1?' related node':' related nodes') :
+      related.toLocaleString()+(related===1 ? ' connection' : ' connections');
+    byId('graphStatus').textContent = nodeTitle(search.root)+(search.hostOnly?' · Host only, URL not listed':'')+
+      ' · '+description+(slice.grouped ? ' · Grouped by type' : '');
+    neighbors.querySelector('summary').textContent = 'Browse all connections ('+slice.all.length.toLocaleString()+')';
+    const draw = () => {
+      list.replaceChildren();
+      const term = within.value.trim().toLowerCase().replaceAll('[.]','.').replace(/^hxxp/,'http');
+      const fragment = document.createDocumentFragment();
+      for (const part of slice.all) {
+        if (term && !(part.kind+' '+part.title).toLowerCase().includes(term)) continue;
+        const button = item(fragment,'button','');
+        item(button,'small',part.kind);
+        item(button,'span',nodeTitle(part));
+        button.onclick = () => followPart(part);
+      }
+      if (!fragment.childNodes.length) item(fragment,'p','No matching connections.');
+      list.append(fragment);
+      list.scrollTop=0;
+    };
+    within.oninput=draw;
+    neighbors.ontoggle=()=>{ if (neighbors.open) draw(); };
+    if (neighbors.open) draw();
+    else list.replaceChildren();
+  }
   function drawCombined(node,wire) {
     meshWidth = viewport.clientWidth;
-    const slice = networkSlice(model,page,extra);
+    const slice = search ? searchSlice(search,enabled) : networkSlice(model,page,extra);
+    byId('meshNav').classList.toggle('searching',!!search);
+    neighbors.hidden = !search;
+    if (search) showNeighbors(slice);
+    paths.classList.toggle('searched',!!search);
+    if (search) byId('networkHelp').textContent =
+      'Tap a node to explore its evidence. Shared reports or posts alone do not establish who used a file.';
     const buttons = new Map();
-    const total = Math.max(...[...model.layers.values()].map(list=>list.length));
+    const total = Math.max(1,...[...model.layers.values()].map(list=>list.length));
     byId('prevSet').disabled = page===0;
     byId('nextSet').disabled = page>=total-1;
     byId('setNumber').textContent = 'Set '+(page+1)+' / '+total.toLocaleString();
@@ -879,7 +1068,7 @@ else {
       selectedKey = key;
       const data = slice.nodes.get(key);
       const recordsHere = data ? [...data.records].filter(active) : [];
-      const nearby = data ? [...model.incident.get(key)].filter(r=>active(r) && !slice.shown.has(r)) : [];
+      const nearby = data && !search ? [...model.incident.get(key)].filter(r=>active(r) && !slice.shown.has(r)) : [];
       const current = new Set(recordsHere);
       for (const [id,button] of buttons) {
         button.classList.toggle('chosen',key===id);
@@ -896,17 +1085,32 @@ else {
       const info = byId('expanded');
       info.replaceChildren();
       item(info,'b',data.id ? display(data.id) : data.title);
-      for (const record of recordsHere) {
+      if (search && data.bucket) {
+        neighbors.open = true;
+        byId('within').value = data.bucket;
+        byId('within').oninput();
+        neighbors.scrollIntoView({block:'start'});
+        byId('selection').hidden = true;
+        return;
+      }
+      for (const record of recordsHere.slice(0,5)) {
         const badge = item(info,'span',layerInfo[record.type][0]+' · '+record.summary);
         badge.style.borderColor = layerInfo[record.type][1];
       }
+      if (recordsHere.length>5) item(info,'span',(recordsHere.length-5)+' more links in this view');
       const grow = byId('grow');
-      grow.hidden = !nearby.length || slice.nodes.size>=32;
-      grow.textContent = 'Expand ('+Math.min(2,nearby.length)+')';
-      grow.onclick = () => {
-        extra.push(...nearby.slice(0,2));
-        drawNetwork([],null,true);
-      };
+      if (search) {
+        grow.hidden = data.key===search.root.key || !(data.id || topics.has(data.title));
+        grow.textContent='Center here';
+        grow.onclick=()=>followPart(data);
+      } else {
+        grow.hidden = !nearby.length || slice.nodes.size>=32;
+        grow.textContent = 'Expand ('+Math.min(2,nearby.length)+')';
+        grow.onclick = () => {
+          extra.push(...nearby.slice(0,2));
+          drawNetwork([],null,true);
+        };
+      }
       byId('details').onclick = () => {
         if (data.id) return visit(data.id.key);
         if (data.kind==='Study' || data.kind==='Label') {
@@ -921,6 +1125,10 @@ else {
       const type = part.id ? 'indicator' : part.kind==='Publisher' ? 'publisher' :
         part.kind==='Study' || part.kind==='Label' ? 'label' : 'related';
       const button = node(paths,type,text,part.kind,key);
+      if (search?.root.key===key) {
+        button.classList.add('searchRoot');
+        button.querySelector('small').textContent='Selected · '+part.kind;
+      }
       button.title = title;
       button.setAttribute('aria-label',part.kind+' · '+title);
       button.onpointermove = button.onpointerleave = button.onfocus = button.onblur = null;
@@ -932,7 +1140,7 @@ else {
     refreshLayers = (toggled=false) => {
       for (const button of byId('layers').children)
         button.setAttribute('aria-pressed',String(enabled.has(button.dataset.layer)));
-      byId('toggleLayers').textContent = enabled.size===model.layers.size ? 'Hide all' : 'Show all';
+      byId('toggleLayers').textContent = enabled.size===graphModel().layers.size ? 'Hide all' : 'Show all';
       let count=0, visible=0;
       for (const [key,button] of buttons) {
         const show = [...slice.nodes.get(key).records].some(active);
@@ -964,6 +1172,11 @@ else {
       tracePaths();
     };
     refreshLayers();
+    const root = search && buttons.get(search.root.key);
+    if (root && zoom===1 && !panX && !panY && root.offsetTop+root.offsetHeight>viewport.clientHeight) {
+      panY = viewport.clientHeight/2-root.offsetTop-root.offsetHeight/2;
+      paint();
+    }
   }
   function drawNetwork(rows, expansion = null,keep=false) {
     if (!expansion && !keep) {
@@ -1184,7 +1397,7 @@ else {
     byId('emptyMesh').hidden = true;
     byId('layerBox').hidden = !mesh;
     byId('grow').hidden = true;
-    byId('combined').hidden = mesh || !model?.layers.size;
+    byId('combined').hidden = mesh || !model;
     map.classList.toggle('combined',mesh);
     byId('routeNav').hidden = true;
     byId('atlasTitle').textContent = mesh ? 'Combined network' : group?.name || 'Connection network';
@@ -1550,8 +1763,9 @@ else {
   }
   byId('jumpFinds').onclick = () => { byId('more').tabIndex=-1; byId('more').focus(); byId('more').scrollIntoView(); };
   byId('jump').onclick = () => {
-    input.focus({preventScroll:true});
-    input.scrollIntoView({block:'center'});
+    const target = combined() ? graphQuery : input;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
   };
   byId('restart').onclick = () => location.reload();
   const studies = byId('studies');
@@ -1724,8 +1938,8 @@ else {
     picks = featuredConnections(records,hosts,lookup);
     model = buildNetwork(correlations,picks,lookup);
     setupLayers();
-    if (correlations.length) render('@combined');
-    else render('',picks.length ? 0 : -1);
+    graphSuggestions();
+    render('@combined');
     input.addEventListener('input',()=>{ trail.length = 0; render(); });
     byId('clear').onclick = () => { trail.length = 0; input.value = ''; render(); input.focus(); };
     const start = picks.length || combined() ? byId('mapTitle') : byId('findTitle');
