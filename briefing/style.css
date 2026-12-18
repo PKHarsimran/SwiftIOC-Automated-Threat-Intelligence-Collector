@@ -259,3 +259,59 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 @container(max-width:530px){
 #network #routes .proofChain button:not(:first-child){flex-basis:100%}
 }
+
+/* Evidence paths share the network's zoom and drag controls. */
+.network-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.65rem;margin:.9rem 0}
+.network-filters #topicPicker:not([hidden]),#connectionPicker:not([hidden]){display:grid;gap:.3rem;margin:0;min-width:0}
+#connectionPicker{color:#8fead5;font-size:.88rem}
+#connectionType,#topics{width:100%;min-width:0;min-height:44px;text-overflow:ellipsis;font:inherit;padding:.55rem;border-radius:.65rem}
+#connectionType{border:1px solid #487f83;background:#11313d;color:#e3fffa}
+#connectionType:focus-visible{outline:2px solid #8fead5;outline-offset:3px}
+#routeNav:not([hidden]){display:flex;align-items:center;justify-content:space-between;padding:.4rem .65rem;border-block:1px solid #284459;background:#0e2235}
+#network #routeNav button{min-width:46px;font-size:1.1rem}
+#routePage{color:#cae4f3;font-size:.88rem;font-variant-numeric:tabular-nums}
+#paths.routesView{display:flex;flex-direction:column;gap:1rem;padding:1rem}
+#paths .routeRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8%;margin:0;background:none;border:none;border-radius:0;padding:0}
+#network #paths .routeRow button{min-height:86px;overflow-wrap:anywhere}
+#paths .routeRow button:first-child:before,#paths .routeRow button:last-child:before{display:none}
+#paths .routeRow button:not(:first-child):before,#paths .routeRow button:not(:last-child):after{content:'';display:block;position:absolute;top:50%;left:-5px;right:auto;width:8px;height:8px;border-radius:50%;background:var(--tint);box-shadow:0 0 10px var(--tint);transform:translateY(-50%)}
+#paths .routeRow button:not(:last-child):after{right:-5px;left:auto}
+#paths .routeRow button:last-child:after{display:none}
+#paths .routeRow button b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+@container(max-width:670px){
+#paths.routesView{padding:.8rem}
+#paths .routeRow{grid-template-columns:minmax(0,1fr);gap:1.85rem}
+#network #paths .routeRow button{padding:.65rem .9rem;min-height:68px}
+#paths .routeRow button b{font-size:.87rem}
+#paths .routeRow button:not(:first-child):before,#paths .routeRow button:not(:last-child):after{top:-4px;left:50%;transform:translateX(-50%)}
+#paths .routeRow button:not(:last-child):after{top:auto;bottom:-4px}
+.network-filters{grid-template-columns:1fr}
+#connectionType,#topics{font-size:16px}
+}
+
+.graphControls{display:flex;flex-wrap:wrap;align-items:center;background:#102136;justify-content:space-between}
+#routeNav:not([hidden]){border:none;gap:1rem;background:transparent}
+#shortcuts:not([hidden]){display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.75rem}
+#network #shortcuts button{border-radius:1.6rem;color:#9cebd8;background:#11343c;border-color:#35616d;font-size:.8rem}
+#network #shortcuts button:nth-child(even){background:#292640;border-color:#5c517b;color:#dbc8ff}
+#paths.routesView button{animation:none}
+#network.filtered .atlas-head{background:linear-gradient(105deg,#123c45,#192c46)}
+@container(max-width:670px){
+#network.filtered #topicPicker:not([hidden]){display:none}
+#network.filtered .network-filters{margin:.5rem 0}
+#network.filtered #routeNav:not([hidden]){flex:1 0 100%;padding:.25rem .6rem .5rem}
+#network.filtered .atlas-tools{margin:auto}
+#network.filtered .atlas-head b{display:none}
+#network.filtered .atlas-head{justify-content:center}
+#network #shortcuts:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#network #shortcuts button{border-radius:.75rem;padding:.35rem}
+}
+
+#paths .step-file{--tint:#81ead2}
+#paths .step-url{--tint:#ffc38e}
+#paths .step-host{--tint:#8accff}
+.routePosition{display:grid;justify-items:center;flex:1;min-width:0}
+#routeJump{width:100%;max-width:10rem;min-width:0;accent-color:#8df0d8;padding:0;margin:0;height:1.65rem;cursor:pointer}
+#routeNav:not([hidden]){min-width:min(100%,16rem)}
+#routePage{white-space:nowrap}
+@container(max-width:670px){#network.filtered #routeNav:not([hidden]){gap:.5rem}}

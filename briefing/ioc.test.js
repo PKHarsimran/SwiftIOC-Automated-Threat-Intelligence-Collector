@@ -229,3 +229,38 @@ test('multiple URLs on a host never imply the host is separately listed',()=>{
   assert.deepEqual(groups.map(g=>g.name),['Hosts with multiple URLs']);
   assert.deepEqual(groups[0].evidence.get('example.org').path,urls);
 });
+
+const {connectionPath} = require('./ioc.js');
+test('network paths keep study, publisher and post evidence distinct',()=>{
+  const file = identify('c'.repeat(64)), url = identify('https://example.org/file');
+  const names = ['A','B','C'];
+  for (const type of ['publishers','reports']) {
+    const steps = connectionPath(type,file,{names});
+    assert.equal(steps[0].title,'A');
+    assert.equal(steps[1].id,file);
+    assert.equal(steps[2].title,'B');
+    assert.match(steps[2].caption,/1 more/);
+    assert.equal(steps[0].caption,type==='reports'?'Study':'Publisher');
+  }
+  const chain = connectionPath('chains',file,{path:[url,url.host],summary:'Host listed by B'});
+  assert.deepEqual(chain.map(step=>step.id),[file,url,url.host]);
+  assert.match(chain[1].caption,/same post/);
+  assert.equal(chain[2].caption,'Host listed by B');
+  const mention = connectionPath('mentioned',file,{path:[url]});
+  assert.equal(mention[1].title,'Same public post');
+  assert.equal(mention[2].id,url);
+});
+test('host and date networks navigate to exact entries only',()=>{
+  const a = identify('https://example.org/a'), b = identify('https://example.org/b');
+  const host = a.host;
+  const reused = connectionPath('reused',host,{path:[a,b],summary:'2 distinct URLs'});
+  assert.deepEqual(reused.map(step=>step.id),[a,host,b]);
+  const listed = connectionPath('listed',host,{path:[a],source:'A'});
+  assert.deepEqual(listed.map(step=>step.id),[a,host,host]);
+  assert.equal(listed[2].title,'A');
+  const days = ['2026-02-01','2026-02-03','2026-02-04'];
+  const repeated = connectionPath('repeated',a,{days});
+  assert.equal(repeated[0].title,days[0]);
+  assert.equal(repeated[2].title,days[2]);
+  assert.match(repeated[1].caption,/3 days/);
+});
