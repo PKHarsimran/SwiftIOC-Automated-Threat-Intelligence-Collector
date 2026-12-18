@@ -188,3 +188,44 @@ test('tap expansion skips existing nodes and bounds large reports without copyin
   assert.equal(expandReport(entries.slice(0,11).map(id=>({id})),entries,lookup,3).length,1);
   assert.equal(expandReport(entries.map(id=>({id})),entries,lookup,3).length,0);
 });
+
+const {correlationIndex} = require('./ioc.js');
+test('cross-study matches use distinct files and publisher counts use distinct names',()=>{
+  const id = identify('example.org');
+  const hit = {...id,publisher:'ESET',title:'One',link:'study1'};
+  const hits = [hit,hit];
+  const groups = ()=>correlationIndex(new Map([[id.key,hits]]),new Map(),()=>hits).map(g=>g.name);
+  assert.deepEqual(groups(),[]);
+  hits.push({...hit,link:'study2',title:'Two'});
+  assert.deepEqual(groups(),['Shared across studies']);
+  hits.push({...hit,publisher:'Other'});
+  assert.deepEqual(groups(),['Shared across publishers','Shared across studies']);
+});
+test('a file needs the same post and a different exact host publisher for a three-step path',()=>{
+  const file = identify('f'.repeat(64)), url = identify('https://sub.example.org/x');
+  const members = new Map([[file.key,file]]);
+  const hits = [{...file,publisher:'TweetFeed',members,link:'post1',date:'2026-07-02'}];
+  const records = new Map([[file.key,hits]]);
+  let publisher='TweetFeed';
+  const lookup = r=>r.key===url.host.key ? [{publisher}] : hits;
+  const groups = ()=>correlationIndex(records,new Map(),lookup);
+  assert.equal(groups().length,0);
+  members.set(url.key,url);
+  assert.equal(groups().length,1);
+  publisher='Host feed';
+  const chain = groups().find(g=>g.name==='Files with a listed URL host');
+  assert.deepEqual(chain.evidence.get(file.key).path,[url,url.host]);
+  assert.equal(chain.evidence.get(file.key).post,'post1');
+  hits.push({...hits[0],link:'post2'});
+  assert(!groups().some(g=>g.name==='Mentioned on multiple days'));
+  hits.push({...hits[0],link:'post3',date:'2026-07-05'});
+  assert.deepEqual(groups().find(g=>g.name==='Mentioned on multiple days').evidence.get(file.key).days,
+    ['2026-07-02','2026-07-05']);
+});
+test('multiple URLs on a host never imply the host is separately listed',()=>{
+  const urls = ['a','b'].map(part=>identify('https://example.org/'+part));
+  const hosts = new Map([['example.org',new Map(urls.map(u=>[u.key,u]))]]);
+  const groups = correlationIndex(new Map(),hosts,()=>[]);
+  assert.deepEqual(groups.map(g=>g.name),['Hosts with multiple URLs']);
+  assert.deepEqual(groups[0].evidence.get('example.org').path,urls);
+});

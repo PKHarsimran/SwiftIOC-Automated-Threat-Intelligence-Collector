@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IOC lookup · Check IPs, domains, URLs and SHA-256 hashes | SwiftIOC</title><meta name="description" content="Check a domain, IPv4 address, URL or SHA-256 file hash against selected Infoblox and ESET security reports in your browser."><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=10"></head>
+<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=11"></head>
 <body><header><a class="logo" href="./">SwiftIOC</a><nav><a href="./">Overview</a><a href="ioc.html">IOC lookup</a><a href="groups.html">Ransomware</a><a href="policy.html">About &amp; privacy</a></nav></header>
 <main><p class="stamp">Indicators of compromise &nbsp; / &nbsp; Private lookup</p>
 <h1>Explore reported connections</h1>
@@ -37,14 +37,14 @@
 </div>
 </div></details>
 <div id="search" hidden>
-<div class="map-top"><h2 id="findTitle" tabindex="-1">Explore the reports</h2><div><button id="jump">Search indicators ↓</button><button id="restart">Change sources</button></div></div>
+<div class="map-top"><h2 id="findTitle" tabindex="-1">Explore the reports</h2><div><button id="jump">Search ↓</button><button id="jumpFinds">Find connections ↓</button><button id="restart">Change sources</button></div></div>
 <label for="indicator">IPv4 address, domain, URL or SHA-256</label>
 <div class="entry"><input id="indicator" type="text" maxlength="4096" placeholder="example[.]org" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button id="clear">Clear</button></div>
 <div id="network" role="region" aria-labelledby="mapTitle">
 <div class="map-top"><h2 id="mapTitle" tabindex="-1">Relationship graph</h2>
 <div><button id="viewMode" hidden>Network</button><button id="mapBack" disabled>← Back</button> <button id="mapExample" hidden>Explore an example</button></div></div>
-<div id="topicPicker" hidden><label for="topics">Browse studies &amp; labels</label>
-<select id="topics"><option value="">Explore by report or label…</option></select></div>
+<div id="topicPicker" hidden><label for="topics">Explore connections</label>
+<select id="topics"><option value="">Choose a connection, report or label…</option></select></div>
 <div id="spotlight" hidden>
 <div><small id="pickLabel"></small><div id="pickReason" aria-live="polite"></div></div>
 <button id="nextPick">Next highlight →</button>
@@ -65,10 +65,11 @@
 <p>Tap an indicator or report to expand. Drag nodes or the background. Pinch to zoom. Lines show where an entry was listed or tagged. A shared source doesn’t establish who used a file.</p>
 </div>
 <div id="canvas" hidden></div>
+<div id="routes" hidden></div>
 <div id="pager" hidden><button id="earlier">Previous</button><span id="pageLabel" aria-live="polite"></span><button id="later">Next</button></div>
 </div>
 <div id="result" aria-live="polite"></div>
-<h2>More connections</h2>
+<h2 id="more">Find connections</h2><p class="guide">Choose a pattern to see the matching entries. Counts can overlap.</p>
 <div id="connections"></div>
 <details id="totals"><summary>All loaded indicators</summary><div id="coverage" aria-label="Unique entries by type"></div></details>
 </div></section>
@@ -76,5 +77,5 @@
 <p>Seven campaign reports from <a href="https://github.com/infobloxopen/threat-intelligence/tree/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv">Infoblox Threat Intel</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and five research hash lists from <a href="https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f">ESET Research</a> (<a href="eset-license.txt">BSD license and copyright</a>).</p>
 <p>SwiftIOC standardizes spelling, groups identical entries and separates host matches from full URL matches. Report dates can be historical. Daily and weekly feeds require a snapshot or update within 48 hours when loaded. Snapshot dates do not indicate when individual items were seen. Shared posts do not establish a download, infection or common operator. Reopen this page for a new check. The historical selection below stays fixed.</p>
 <details><summary>View the twelve historical source files</summary><ul>$report_links</ul></details></section>
-<script src="reports.js?v=10" defer></script><script src="ioc.js?v=10" defer></script></main>
+<script src="reports.js?v=11" defer></script><script src="ioc.js?v=11" defer></script></main>
 <footer><a href="policy.html#contact">Corrections &amp; removal</a> · <a href="https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector">Open-source code</a></footer></body></html>

@@ -215,6 +215,76 @@ function bulkKeys(source, text, meta, now = Date.now()) {
   return {keys, date:date.slice(0,10)};
 }
 
+// One entry can belong to several views. A host or a co-mention never inherits a label.
+function isResearch(hit) {
+  return hit.link && (hit.study || hit.publisher==='Infoblox' || hit.publisher==='ESET');
+}
+
+function correlationIndex(records, hosts, lookup) {
+  const groups = [];
+  function group(name,route,note) {
+    const view = {name,route,note,kind:'Connections',rows:new Map(),evidence:new Map()};
+    groups.push(view);
+    return (row,summary,path=[],detail={}) => {
+      if (view.rows.has(row.key)) return;
+      view.rows.set(row.key,row);
+      view.evidence.set(row.key,{summary,path,...detail});
+    };
+  }
+  const publishers = group('Shared across publishers','Source · Entry · Source',
+    'Two or more publishers list the same entry. They may share data.');
+  const reports = group('Shared across studies','Study · Entry · Study',
+    'An exact match across different research files. Shared tools or infrastructure do not establish a common operator.');
+  const chains = group('Files with a listed URL host','File · URL · Host',
+    'The file and URL appear in one post. A different publisher lists the exact host. This does not prove the URL delivered the file.');
+  const repeated = group('Mentioned on multiple days','First mention · Latest mention',
+    'Distinct public posts mention this entry on different UTC dates within the loaded week. These are report dates, not attack dates.');
+  const reused = group('Hosts with multiple URLs','URL · Host · URL',
+    'Two or more different reported URLs use the exact same host. A shared host can serve unrelated sites.');
+  const listed = group('Hosts listed separately','URL · Host · Source',
+    'A URL contains an IP or domain that also appears as an entry. A host listing alone cannot confirm a specific URL.');
+  const mentioned = group('Files mentioned with URLs or IPs','File · Same post · URL or IP',
+    'These file hashes appear in a public post with a URL or IP. Co-mentions alone do not prove a download.');
+  const seenPosts = new Set();
+  for (const hits of records.values()) {
+    const row = hits[0];
+    const names = [...new Set(lookup(row).map(h=>h.publisher))].sort();
+    if (names.length>1) publishers(row,names.join(' + '));
+    const studies = new Map();
+    const posts = new Map();
+    for (const hit of hits) {
+      if (isResearch(hit))
+        studies.set(hit.link,hit.study?.name || hit.title);
+      if (!hit.members) continue;
+      posts.set(hit.link,hit.date);
+      if (seenPosts.has(hit.members)) continue;
+      seenPosts.add(hit.members);
+      const entries = [...hit.members.values()];
+      const urls = entries.filter(r=>r.kind==='URL');
+      const peer = entries.find(r=>r.kind==='IPv4') || urls[0];
+      if (!peer) continue;
+      const url = urls.find(u=>lookup(u.host).some(h=>h.publisher!==hit.publisher));
+      const source = url && lookup(url.host).find(h=>h.publisher!==hit.publisher);
+      for (const file of entries) if (file.kind==='SHA-256') {
+        mentioned(file,'Mentioned with '+(peer.kind==='URL'?'a URL':'an IP'),[peer]);
+        if (url) {
+          chains(file,'Host listed by '+source.publisher,[url,url.host],{post:hit.link});
+        }
+      }
+    }
+    if (studies.size>1) reports(row,[...studies.values()].sort().join(' + '));
+    const days = [...new Set(posts.values())].sort();
+    if (days.length>1) repeated(row,days.length+' days · '+days[0]+' to '+days.at(-1),[],{days});
+  }
+  for (const urls of hosts.values()) {
+    const first = urls.values().next().value;
+    const matches = lookup(first.host);
+    if (urls.size>1) reused(first.host,urls.size+' distinct URLs',[...urls.values()].slice(0,2));
+    if (matches.length) listed(first.host,'Also listed by '+matches[0].publisher,[first]);
+  }
+  return groups.filter(g=>g.rows.size);
+}
+
 // Only report membership and literal URL hosts create indicator edges.
 // Only individual report dates qualify for recency. A feed refresh can cover older entries.
 function highlights(records, hosts, shared, lookup) {
@@ -258,7 +328,8 @@ function featuredConnections(records, hosts, lookup) {
     const topic = ransom || malware || names[0];
     if (!topic && publishers<2 && !peer && !host) continue;
     const both = ransom && malware;
-    const priority = both ? 10 : (ransom || malware) && publishers>1 ? 9 :
+    const crossStudy = hits.length>1 && new Set(hits.filter(isResearch).map(h=>h.link)).size>1;
+    const priority = both ? 11 : crossStudy && topic ? 10 : (ransom || malware) && publishers>1 ? 9 :
       (ransom || malware) && (peer || host) ? 8 : ransom ? 7 : malware ? 6 : topic && publishers>1 ? 5 :
       topic ? 4 : publishers>1 ? 3 : host ? 2 : 1;
     const group = topic?.name || (publishers>1 ? 'Shared entry' : host ? 'Host match' : 'Shared post');
@@ -334,7 +405,7 @@ function graphEdges(id, hits, hosts, listedHost = false) {
 }
 
 
-if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -350,6 +421,7 @@ else {
   }
   const map = byId('network'), canvas = byId('canvas'), pager = byId('pager');
   let filter = 'all', offset = 0, edges = [], center, examples = [], cursor = 0;
+  let correlations = [];
   const topics = new Map(), picker = byId('topics');
   let activeTopic = '';
   picker.onchange = () => visit('',true,picker.value);
@@ -710,6 +782,7 @@ else {
     atlas.hidden = !wide;
     byId('mapHint').hidden = wide;
     result.hidden = wide;
+    byId('routes').hidden = wide || !byId('routes').childElementCount;
     if (wide) {
       canvas.hidden = pager.hidden = byId('mapFilters').hidden = true;
       drawNetwork(rows);
@@ -789,14 +862,55 @@ else {
     parent.append(node);
     return node;
   };
+  function showEvidence(id) {
+    const panel = byId('routes');
+    const linked = new Set();
+    for (const group of correlations) {
+      const proof = group.evidence.get(id.key);
+      if (!proof) continue;
+      if (group.name==='Files mentioned with URLs or IPs' && linked.has(proof.path[0].key)) continue;
+      panel.hidden = false;
+      const line = item(panel,'div','');
+      const label = item(line,'button',group.name);
+      label.onclick = () => visit('',true,group.name);
+      item(line,'span',proof.summary);
+      if (proof.post) {
+        line.className = 'proofChain';
+        const post = item(line,'a','File and URL mentioned together ↗');
+        post.href = proof.post;
+        post.target = '_blank';
+        post.rel = 'noopener noreferrer';
+      }
+      if (proof.days) {
+        const dates = item(line,'div','');
+        dates.className = 'mentions';
+        for (const day of proof.days) {
+          const t = item(dates,'time',new Date(day+'T00:00:00Z').toLocaleDateString('en-US',
+            {month:'short',day:'numeric',timeZone:'UTC'}));
+          t.dateTime = day;
+        }
+      }
+      for (const row of proof.path) {
+        if (linked.has(row.key)) continue;
+        linked.add(row.key);
+        const next = item(line,'button',row.kind+' · '+display(row));
+        next.title = display(row);
+        next.onclick = () => visit(row.key);
+      }
+      if (proof.post) item(line,'small','The post does not confirm that this URL delivered the file.');
+    }
+  }
   function render(topic = '',pick = -1) {
+    byId('routes').replaceChildren();
+    byId('routes').hidden = true;
     featured = pick;
     map.classList.toggle('featured',pick>=0);
-    const controls = [byId('mapHint'),byId('mapFilters'),byId('topicPicker')];
+    const controls = [byId('mapHint'),byId('mapFilters')];
     if (pick>=0) pager.after(...controls);
     else canvas.before(...controls);
     byId('spotlight').hidden = !picks.length;
-    byId('pickReason').textContent = picks[pick]?.reason || '';
+    const featuredProof = correlations.find(g=>g.name==='Shared across studies')?.evidence.get(picks[pick]?.key);
+    byId('pickReason').textContent = featuredProof ? 'Same entry in '+featuredProof.summary : picks[pick]?.reason || '';
     byId('nextPick').hidden = picks.length===1 && pick===0;
     byId('nextPick').textContent = pick<0 ? 'Show highlights →' : 'Next highlight →';
     activeTopic = picker.value = topic;
@@ -806,9 +920,9 @@ else {
     filter = 'all';
     offset = 0;
     if (topic) {
-      const {kind,rows,link,study} = topics.get(topic);
+      const {kind,rows,link,study,evidence} = topics.get(topic);
       center = {kind,key:topic};
-      edges = [...rows.values()].map(row=>({type:'topic',row,label:study ? 'Listed in study' : kind==='Exact matches' ? 'Multiple publishers' : research.has(topic) ? 'In this report' : 'Tagged entry'}));
+      edges = [...rows.values()].map(row=>({type:'topic',row,label:evidence ? evidence.get(row.key).summary : study ? 'Listed in study' : research.has(topic) ? 'In this report' : 'Tagged entry'}));
       if (link) {
         const source = item(result,'a',study ? 'See the original research file ↗' : kind==='Ransomware research' ? 'Read the ESET study ↗' : 'View the publisher’s list ↗');
         source.href = link;
@@ -827,6 +941,7 @@ else {
     }
     const direct = lookup(id);
     center = id;
+    showEvidence(id);
     const related = id.host ? lookup(id.host) : [];
     edges = graphEdges(id,direct,hosts,related.length > 0);
     if (pick>=0) {
@@ -929,28 +1044,18 @@ else {
       records.get(row.key).push({...row,...source});
     }
   }
-  function showHighlights(matchedHosts,urlHashes,ipHashes) {
+  function showHighlights() {
     const summary = byId('connections');
     const cards = item(summary,'div','');
     cards.className = 'signals';
-    function signal(count,title,action) {
-      if (!count) return;
+    for (const group of correlations) {
       const button = item(cards,'button','');
-      item(button,'strong',count.toLocaleString());
-      item(button,'span',title);
-      button.onclick = action;
+      item(button,'small',group.route);
+      item(button,'strong',group.rows.size.toLocaleString());
+      item(button,'span',group.name);
+      button.onclick = () => visit('',true,group.name);
     }
-    const name = 'Shared across publishers';
-    const shared = topics.get(name)?.rows;
-    const findings = highlights(records,hosts,shared,lookup);
-    if (shared) signal(shared.size,'Study entries in multiple sources',()=>visit('',true,name));
-    else {
-      const matches = findings.filter(f=>f.rank===1);
-      signal(matches.length,'Entries in multiple sources',()=>visit(matches[0].row.key));
-    }
-    signal(matchedHosts.length,'URL hosts also listed separately',()=>visit(matchedHosts[0]));
-    const hashes = new Set([...urlHashes,...ipHashes]);
-    signal(hashes.size,'File hashes in posts with URLs or IPs',()=>visit(hashes.values().next().value));
+    const findings = highlights(records,hosts,topics.get('Shared across studies')?.rows,lookup);
     if (!findings.length) {
       item(summary,'p','No shared entries found. Try a lookup or browse a study below.');
       return;
@@ -1011,6 +1116,7 @@ else {
     next();
     item(summary,'p','Dates show the newest dated report for each entry. Shared mentions alone don’t prove a download or infection.');
   }
+  byId('jumpFinds').onclick = () => { byId('more').tabIndex=-1; byId('more').focus(); byId('more').scrollIntoView(); };
   byId('jump').onclick = () => {
     input.focus({preventScroll:true});
     input.scrollIntoView({block:'center'});
@@ -1149,19 +1255,9 @@ else {
         if (kinds.has('IPv4')) ipHashes.add(member.key);
       }
     }
-    if (studies.checked) {
-      const rows = new Map();
-      for (const hits of records.values()) {
-        const row = hits.find(hit=>hit.study);
-        if (row && new Set(lookup(row).map(hit=>hit.publisher)).size>1) rows.set(row.key,row);
-      }
-      if (rows.size) {
-        const name = 'Shared across publishers';
-        topics.set(name,{name,kind:'Exact matches',rows,
-          note:'The same entry appears in a study and another publisher’s data. Select it to see both sources. Publishers may share data.'});
-      }
-    }
-    for (const kind of ['Exact matches','Ransomware research','Recent studies','Malware research','Infoblox label','Community tag']) {
+    correlations = correlationIndex(records,hosts,lookup);
+    for (const group of correlations) topics.set(group.name,group);
+    for (const kind of ['Connections','Ransomware research','Recent studies','Malware research','Infoblox label','Community tag']) {
       const group = document.createElement('optgroup');
       group.label = kind;
       for (const {name,rows,kind:category} of topics.values()) {
@@ -1170,7 +1266,7 @@ else {
       if (group.children.length) picker.append(group);
     }
     byId('topicPicker').hidden = !topics.size;
-    showHighlights(matchedHosts,urlHashes,ipHashes);
+    showHighlights();
     byId('search').hidden = false;
     for (const [kind,count] of [...counts].sort((a,b)=>b[1]-a[1])) {
       const box = item(byId('coverage'),'div','');
