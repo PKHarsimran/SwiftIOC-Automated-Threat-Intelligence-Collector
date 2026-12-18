@@ -126,3 +126,15 @@ test('Huntress accepts only supported entries and omits contextual domains and s
   assert.deepEqual(studyRows('huntress',csv).rows,[identify('example.org')]);
   assert.throws(()=>studyRows('huntress',csv+'\ncomment,TLP:RED,'));
 });
+
+const {highlights} = require('./ioc.js');
+test('highlights rank individual dates and skip single-source duplicates', () => {
+  const records = new Map();
+  for (const [key,date] of [['old.org','2025-01-02'],['new.org','2026-02-03'],['unknown.org',''],['single.org','2026-04-01']]) {
+    const row = identify(key);
+    records.set(key,[{...row,date,publisher:'A'},{...row,stamp:'2027-01-01',publisher:key==='single.org'?'A':'B'}]);
+  }
+  const result = highlights(records,new Map(),new Map(),row=>records.get(row.key));
+  assert.deepEqual(result.map(f=>f.row.key),['new.org','old.org','unknown.org']);
+  assert.equal(result[2].date,'');
+});

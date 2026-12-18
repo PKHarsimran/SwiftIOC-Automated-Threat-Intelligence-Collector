@@ -1,12 +1,23 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IOC lookup · Check IPs, domains, URLs and SHA-256 hashes | SwiftIOC</title><meta name="description" content="Check a domain, IPv4 address, URL or SHA-256 file hash against selected Infoblox and ESET security reports in your browser."><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=6"></head>
+<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=7"></head>
 <body><header><a class="logo" href="./">SwiftIOC</a><nav><a href="./">Overview</a><a href="ioc.html">IOC lookup</a><a href="groups.html">Ransomware</a><a href="policy.html">About &amp; privacy</a></nav></header>
 <main><p class="stamp">Indicators of compromise &nbsp; / &nbsp; Private lookup</p>
-<h1>Check a reported indicator</h1>
-<p>Check an IP address, domain, URL or file hash. See which sources agree and what they reported together.</p>
-<section><h2>Search on this device</h2>
-<p>Load updated IP, domain and hash lists plus twelve historical files from GitHub once for this tab. GitHub sees the download requests. Your searches stay in this tab and never visit the address you enter.</p>
+<h1>Explore reported connections</h1>
+<section class="explorer">
+<div id="setup">
+<h2>Choose what to include</h2>
+<p>Start with IPs, domains, file hashes and 12 research files. Add any of these optional sources.</p>
+<div class="choices">
+<label><input id="studies" type="checkbox" autocomplete="off"><span><b>Ransomware &amp; malware</b>Cisco Talos and Huntress · Up to 16 extra requests</span></label>
+<label><input id="community" type="checkbox" autocomplete="off"><span><b>Shared mentions · TweetFeed</b>I’m 16 or older and agree to the <a href="https://tweetfeed.live/tos/" target="_blank" rel="noopener noreferrer">TweetFeed terms ↗</a></span></label>
+<label><input id="consent" type="checkbox" autocomplete="off"><span><b>Phishing URLs · Phishunt</b>I’m 16 or older and agree to the <a href="https://phishunt.io/tos/" target="_blank" rel="noopener noreferrer">Phishunt terms ↗</a></span></label>
+</div>
+<div class="launch"><button id="fetch" hidden>Load reports →</button><span>GitHub sees file requests. Your searches stay in this tab.</span></div>
+<noscript>Enable JavaScript to match reports in this tab.</noscript>
+</div>
+<p id="progress" role="status"></p>
+<details id="sources"><summary>Source details &amp; licenses</summary>
 <div class="feeds">
 <div><b>Scanner IPs</b> · <a href="https://github.com/zenmorro/Scanner-List">Zen Morro</a> · <a href="scanner-license.txt">MIT</a>
 <p id="scanner">Daily list of IPv4 addresses seen by a honeypot. Addresses can be shared or reassigned.</p></div>
@@ -16,26 +27,25 @@
 <p id="hashes">SHA-256 hashes observed by a honeypot. These files may be unclassified.</p></div>
 <div><b>Ransomware &amp; malware research</b> · <a href="https://github.com/Cisco-Talos/IOCs">Cisco Talos</a> (<a href="https://github.com/Cisco-Talos/IOCs/blob/main/LICENSE">CC0</a>) and <a href="https://github.com/huntresslabs/threat-intel">Huntress</a> (<a href="huntress-license.txt">MIT</a>)
 <p>Explore up to six earlier ransomware studies and four recent files per publisher. Recent files come from folders starting within the last 120 days.</p>
-<label><input id="studies" type="checkbox" autocomplete="off"> Include research from GitHub (up to 16 extra requests).</label>
+
 <p id="studyStatus"></p></div>
 <div><b>Reports in common</b> · <a href="https://github.com/0xDanielLopez/TweetFeed">TweetFeed</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>
 <p id="tweetfeed">Optional. Find IPs, URLs, domains and file hashes mentioned in the same public post in the last week.</p>
-<label><input id="community" type="checkbox" autocomplete="off"> Include TweetFeed. I’m at least 16 and agree to the <a href="https://tweetfeed.live/tos/" target="_blank" rel="noopener noreferrer">TweetFeed terms</a>.</label></div>
+</div>
 <div><b>Suspected phishing URLs</b> · <a href="https://github.com/0xDanielLopez/phishunt-feed">Phishunt</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>
 <p id="phishunt">Optional rolling feed. Suspicion alone does not confirm phishing.</p>
-<label><input id="consent" type="checkbox" autocomplete="off"> Include Phishunt. I’m at least 16 and agree to the <a href="https://phishunt.io/tos/" target="_blank" rel="noopener noreferrer">Phishunt terms</a>.</label></div>
 </div>
-<button id="fetch" hidden>Load reports from GitHub</button><noscript>Enable JavaScript for local matching or use the original sources below.</noscript>
-<p id="progress" role="status"></p>
+</div></details>
 <div id="search" hidden>
-<div id="coverage" aria-label="Unique entries by type"></div>
+<div class="map-top"><h2 id="findTitle" tabindex="-1">Connection highlights</h2><div><button id="jump">Search indicators ↓</button><button id="restart">Change sources</button></div></div>
 <div id="connections"></div>
+<details id="totals"><summary>All loaded indicators</summary><div id="coverage" aria-label="Unique entries by type"></div></details>
 <label for="indicator">IPv4 address, domain, URL or SHA-256</label>
 <div class="entry"><input id="indicator" type="text" maxlength="4096" placeholder="example[.]org" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button id="clear">Clear</button></div>
 <div id="network" role="region" aria-labelledby="mapTitle">
 <div class="map-top"><h2 id="mapTitle" tabindex="-1">Relationship graph</h2>
 <div><button id="mapBack" disabled>← Back</button> <button id="mapExample" hidden>Explore an example</button></div></div>
-<div id="topicPicker" hidden><label for="topics">Malware &amp; ransomware groups</label>
+<div id="topicPicker" hidden><label for="topics">Browse studies &amp; labels</label>
 <select id="topics"><option value="">Explore by report or label…</option></select></div>
 <p id="mapHint"></p>
 <div id="mapFilters" role="group" aria-label="Connection type" hidden>
@@ -49,5 +59,5 @@
 <p>Seven campaign reports from <a href="https://github.com/infobloxopen/threat-intelligence/tree/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv">Infoblox Threat Intel</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and five research hash lists from <a href="https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f">ESET Research</a> (<a href="eset-license.txt">BSD license and copyright</a>).</p>
 <p>SwiftIOC standardizes spelling, groups identical entries and separates host matches from full URL matches. Report dates can be historical. Daily and weekly feeds require a snapshot or update within 48 hours when loaded. Snapshot dates do not indicate when individual items were seen. Shared posts do not establish a download, infection or common operator. Reopen this page for a new check. The historical selection below stays fixed.</p>
 <details><summary>View the twelve historical source files</summary><ul>$report_links</ul></details></section>
-<script src="reports.js?v=6" defer></script><script src="ioc.js?v=6" defer></script></main>
+<script src="reports.js?v=7" defer></script><script src="ioc.js?v=7" defer></script></main>
 <footer><a href="policy.html#contact">Corrections &amp; removal</a> · <a href="https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector">Open-source code</a></footer></body></html>

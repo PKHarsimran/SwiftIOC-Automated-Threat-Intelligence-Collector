@@ -72,3 +72,65 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 #canvas .branch[data-type=topic]:hover{border-color:var(--line)}
 @container(max-width:559px){#mapFilters button:first-child{grid-column:1/-1}}
 #canvas [data-kind="SHA-256"] code{display:block}
+
+.explorer{container-type:inline-size}
+.choices,.signals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.7rem;margin:1rem 0}
+.choices label,.signals button{display:flex;align-items:center;gap:.75rem;min-width:0;padding:1rem;border:1px solid #405b72;background:#102235;color:#bad0df;font-size:.88rem;border-radius:.85rem;cursor:pointer}
+.choices label{align-items:start}
+.choices b{display:block;font-size:1rem;margin-bottom:.35rem}
+.choices input{width:1.3rem;height:1.3rem;margin:0;flex:none;accent-color:#84ead1}
+.choices label:has(:checked){background:#12373f;border-color:#85e9cd}
+.choices label:hover,.choices label:focus-within{border-color:#acebff}
+.launch{display:flex;flex-wrap:wrap;align-items:center;gap:.85rem;font-size:.88rem}
+.launch button{min-height:48px}
+.launch button:disabled{opacity:.65;cursor:progress}
+#progress,#sources,#connections p,#totals{font-size:.85rem;color:#b9cddd;overflow-wrap:anywhere}
+#progress:empty{display:none}
+#sources{margin:1rem 0 0}
+#search{margin-top:1rem}
+#restart,.moreFinds{color:#98ebd6;background:#102436;font-size:.83rem;min-height:44px}
+#connections{padding:0;border:none}
+.signals button{--accent:#95efda;text-align:left;position:relative;background:linear-gradient(115deg,#153841,#102034);padding-right:2rem}
+.signals button:nth-child(2){--accent:#98d6ff;background:linear-gradient(115deg,#183956,#102034)}
+.signals button:nth-child(3){--accent:#cdb6ff;background:linear-gradient(115deg,#312d50,#102034)}
+.signals strong{color:var(--accent);font-size:1.8rem}
+.signals button:after,.findings button:after{content:'↗';position:absolute;right:.8rem;color:var(--accent,#8be4cd)}
+.signals button:after{content:'→'}
+.findLabel{font-size:1rem;margin:1rem 0 .55rem;color:#f4faff}
+.findings{border-radius:.85rem;background:#0e2031;border:1px solid #38546c;overflow:hidden}
+.findings button{position:relative;display:grid;grid-template-columns:5.2rem minmax(0,1fr) auto;align-items:center;text-align:left;width:100%;padding:.75rem 2.25rem .75rem .8rem;gap:.6rem;background:transparent;color:#bdd1de;font-size:.83rem;font-weight:400;border-radius:0}
+.findings button+button{border-top:1px solid #2e495f}
+.findings button:after{content:'›';font-size:1.4rem}
+.findings button:focus-visible{outline:2px solid #a9f2df;outline-offset:-3px}
+.findings small{background:#193c46;border-radius:.45rem;text-align:center;padding:.35rem}
+.findings code{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.92rem;color:white;margin-bottom:.2rem}
+.findings time{font-variant-numeric:tabular-nums}
+.moreFinds{margin:.55rem 0 .25rem}
+#totals{margin:1rem 0}
+#coverage{margin-top:.7rem}
+.explorer button:hover:enabled:is(.signals button,.findings button,#restart,.moreFinds){background:#21465c}
+@container(max-width:580px){
+.findings button{grid-template-columns:auto 1fr;gap:.4rem}
+.findings button span:first-of-type{grid-area:2/1/3/-1}
+.findings time{justify-self:end}
+.findings small{padding:.1rem .4rem}
+.signals button{padding:.55rem 2rem .55rem .8rem}
+.signals strong{font-size:1.4rem}
+.launch button{width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+.signals button,.findings button{animation:enter .3s ease-out both}
+.signals button:nth-child(2){animation-delay:.06s}
+.signals button:nth-child(3){animation-delay:.12s}
+.choices label{transition:background .2s,border-color .2s}
+}
+
+#progress{max-width:none;margin:.25rem 0}
+.breakdown{display:flex;gap:.4rem;flex-wrap:wrap}
+.breakdown button{display:flex;align-items:center;gap:.35rem;background:#0d2032;color:#e3f3ff;min-height:44px;padding:.5rem .75rem;font-size:.82rem;border:1px solid transparent}
+.breakdown button:not(:first-child)::before{content:'';width:.55rem;height:.55rem;border-radius:50%;background:var(--dot)}
+.breakdown button[aria-pressed=true]{border-color:#92ead6;background:#164448}
+.splitBar{display:flex;gap:2px;margin:.6rem 0 1rem;height:.4rem;overflow:hidden;border-radius:.4rem}
+.splitBar span{min-width:2px}
+@media(prefers-reduced-motion:no-preference){.splitBar{transform-origin:left;animation:widen .55s ease-out both}}
+#jump{font-size:.83rem;min-height:44px}
