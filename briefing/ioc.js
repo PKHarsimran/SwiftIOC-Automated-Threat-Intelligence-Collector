@@ -269,10 +269,30 @@ function featuredConnections(records, hosts, lookup) {
     if (peer) reason.push('Mentioned with other entries in a post');
     if (reason.length===1 && topic) reason.push('Exact entry in the publisher’s data');
     const date = hits.reduce((latest,h)=>h.date>latest ? h.date : latest,'');
-    const pick = {key,priority,publishers,date,reason:reason.join(' · ')};
+    const pick = {key,priority,publishers,date,hasTopic:!!topic,reason:reason.join(' · ')};
     if (!best.has(group) || compare(pick,best.get(group))<0) best.set(group,pick);
   }
   return [...best.values()].sort(compare);
+}
+
+// Keep a mix of research types in view. Every line comes from the selected key's own hits.
+function networkRows(picks, start, lookup) {
+  const rows = [];
+  for (let n=0; n<picks.length; n++) {
+    const index = (start+n)%picks.length;
+    const id = identify(picks[index].key);
+    const hits = lookup(id);
+    const labels = new Map();
+    for (const hit of hits) for (const topic of topicsFor(hit)) labels.set(topic.name,topic);
+    rows.push({index,id,labels:[...labels.values()],sources:[...new Set(hits.map(h=>h.publisher))].sort()});
+  }
+  const chosen = new Set(rows.slice(0,1));
+  for (const kinds of [['Ransomware research'],['Malware research','Infoblox label','Community tag']]) {
+    const match = rows.find(r=>r.labels.some(t=>kinds.includes(t.kind)));
+    if (match) chosen.add(match);
+  }
+  for (const row of rows) if (row.labels.length && chosen.size<4) chosen.add(row);
+  return [...chosen];
 }
 
 function graphEdges(id, hits, hosts, listedHost = false) {
@@ -298,7 +318,7 @@ function graphEdges(id, hits, hosts, listedHost = false) {
 }
 
 
-if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -317,8 +337,25 @@ else {
   const topics = new Map(), picker = byId('topics');
   let activeTopic = '';
   picker.onchange = () => visit('',true,picker.value);
-  let picks = [], featured = -1;
-  byId('nextPick').onclick = () => visit('',true,'',(featured+1)%picks.length);
+  let picks = [], featured = -1, overview = true;
+  const atlas = byId('atlas'), paths = byId('paths'), modeButton = byId('viewMode');
+  modeButton.onclick = () => {
+    if (featured<0 || !picks[featured].hasTopic) {
+      overview = true;
+      visit('',true,'',0);
+    } else {
+      overview = !overview;
+      drawMap();
+    }
+  };
+  function highlightCount() {
+    const named = picks.filter(p=>p.hasTopic).length;
+    return overview && named>=2 ? named : picks.length;
+  }
+  byId('nextPick').onclick = () => {
+    const count = highlightCount();
+    visit('',true,'',(featured+1)%count);
+  };
   const trail = [];
   const limit = 4;
   function display(row) {
@@ -327,7 +364,7 @@ else {
   function visit(value,remember = true,topic = '',pick = -1) {
     if (remember && (input.value || activeTopic || featured>=0) &&
         (input.value !== value || activeTopic !== topic || pick!==featured)) {
-      trail.push({value:input.value,topic:activeTopic,featured,filter,offset});
+      trail.push({value:input.value,topic:activeTopic,featured,overview,filter,offset});
       if (trail.length > 30) trail.shift();
     }
     input.value = value;
@@ -338,6 +375,7 @@ else {
   byId('mapBack').onclick = () => {
     const previous = trail.pop();
     if (!previous) return;
+    overview = previous.overview;
     visit(previous.value,false,previous.topic,previous.featured);
     filter = previous.filter;
     offset = previous.offset;
@@ -346,6 +384,99 @@ else {
   byId('mapExample').onclick = () => {
     if (examples.length) visit(examples[cursor++ % examples.length]);
   };
+  let links = [];
+  function tracePaths() {
+    if (!paths.clientWidth || atlas.hidden) return;
+    const box = paths.getBoundingClientRect();
+    for (const {from,to,line} of links) {
+      const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+      if (!a.width || !b.width) {
+        line.removeAttribute('d');
+        continue;
+      }
+      const x = a.right-box.left, y = a.top+a.height/2-box.top;
+      const end = b.left-box.left, bottom = b.top+b.height/2-box.top;
+      const mid = (x+end)/2;
+      line.setAttribute('d','M '+x+' '+y+' C '+mid+' '+y+' '+mid+' '+bottom+' '+end+' '+bottom);
+    }
+  }
+  new ResizeObserver(tracePaths).observe(paths);
+  function drawNetwork(rows) {
+    paths.replaceChildren();
+    links = [];
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('aria-hidden','true');
+    paths.append(svg);
+    function lane(heading) {
+      const column = item(paths,'div','');
+      item(column,'small',heading);
+      return item(column,'div','');
+    }
+    const left = lane('Publishers'), middle = lane('Indicators'), right = lane('Reports & labels');
+    const sources = new Map(), labels = new Map();
+    const nodes = new Map();
+    function emphasize(node) {
+      const routes = nodes.get(node);
+      const overlaps = set=>!routes || [...set].some(i=>routes.has(i));
+      for (const [other,set] of nodes) other.classList.toggle('muted',!overlaps(set));
+      for (const {line,index} of links) {
+        line.classList.toggle('muted',!!routes && !routes.has(index));
+        line.classList.toggle('lit',!!routes && routes.has(index));
+      }
+    }
+    function node(lane,type,title,caption) {
+      const button = item(lane,'button','');
+      button.className = type;
+      nodes.set(button,new Set());
+      item(button,'small',caption);
+      item(button,'b',title);
+      button.onpointermove = event => {
+        if (event.pointerType==='mouse' && (event.movementX || event.movementY)) emphasize(button);
+      };
+      button.onpointerleave = () => emphasize(document.activeElement);
+      button.onfocus = () => { if (button.matches(':focus-visible')) emphasize(button); };
+      button.onblur = () => emphasize(null);
+      return button;
+    }
+    function wire(from,to,index) {
+      nodes.get(from).add(index);
+      nodes.get(to).add(index);
+      const line = document.createElementNS(svg.namespaceURI,'path');
+      line.setAttribute('class',to.className);
+      svg.append(line);
+      links.push({from,to,index,line});
+    }
+    for (const {index,id,sources:publishers,labels:tags} of rows) {
+      const full = display(id);
+      const short = full.length>24 ? full.slice(0,8)+'…'+full.slice(-7) : full;
+      const button = node(middle,'indicator',short,id.kind);
+      button.title = full;
+      button.setAttribute('aria-label',id.kind+' '+full+' · '+publishers.join(', '));
+      item(button,'span',publishers.join(' · '));
+      button.onclick = () => visit(id.key);
+      for (const publisher of publishers) {
+        if (!sources.has(publisher)) {
+          const source = node(left,'publisher',publisher,'Listed by');
+          source.onclick = () => { source.focus(); emphasize(source); };
+          sources.set(publisher,source);
+        }
+        wire(sources.get(publisher),button,index);
+      }
+      for (const tag of tags) {
+        if (!labels.has(tag.name)) {
+          const ransom = tag.kind==='Ransomware research';
+          const title = ransom ? tag.name.split(' · ')[0] : tag.name;
+          const target = node(right,ransom?'ransom':'label',title,ransom?'Ransomware study':tag.kind);
+          target.title = tag.name;
+          target.onclick = () => visit('',true,tag.name);
+          labels.set(tag.name,target);
+        }
+        wire(button,labels.get(tag.name),index);
+      }
+    }
+    byId('atlasCount').textContent = rows.length+' indicators · '+labels.size+' reports or labels';
+    tracePaths();
+  }
   function wires() {
     const svg = canvas.querySelector('svg');
     if (!svg || !canvas.clientWidth) return;
@@ -386,6 +517,19 @@ else {
       activeTopic ? topics.get(activeTopic).note :
       edges.some(e=>e.type==='topic') ? 'Follow a report or label to see other entries. A link alone cannot identify who used a file.' :
       'Choose a branch to follow it. A shared post does not prove file delivery or common ownership.';
+    const rows = featured>=0 && overview ? networkRows(picks,featured,lookup) : [];
+    byId('pickLabel').textContent = featured<0 ? 'Highlights' : 'Featured connection '+(featured+1)+' of '+highlightCount();
+    const wide = rows.length>1 && rows[0].labels.length>0;
+    modeButton.hidden = picks.filter(p=>p.hasTopic).length<2;
+    modeButton.textContent = wide ? 'Focus view' : 'Network';
+    atlas.hidden = !wide;
+    byId('mapHint').hidden = wide;
+    result.hidden = wide;
+    if (wide) {
+      canvas.hidden = pager.hidden = byId('mapFilters').hidden = true;
+      drawNetwork(rows);
+      return;
+    }
     if (!shown.length) return;
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('aria-hidden','true');
@@ -467,7 +611,6 @@ else {
     if (pick>=0) pager.after(...controls);
     else canvas.before(...controls);
     byId('spotlight').hidden = !picks.length;
-    byId('pickLabel').textContent = pick<0 ? 'Highlights' : 'Featured connection '+(pick+1)+' of '+picks.length;
     byId('pickReason').textContent = picks[pick]?.reason || '';
     byId('nextPick').hidden = picks.length===1 && pick===0;
     byId('nextPick').textContent = pick<0 ? 'Show highlights →' : 'Next highlight →';

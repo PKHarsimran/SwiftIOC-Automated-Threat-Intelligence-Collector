@@ -162,3 +162,17 @@ test('a shared host or post cannot transfer a research label', () => {
   assert.doesNotMatch(picks[0].reason,/Volta/);
   assert.deepEqual(featuredConnections(new Map(),new Map(),()=>[]),[]);
 });
+
+const {networkRows} = require('./ioc.js');
+test('overview mixes reports without transferring names between keys or publishers',()=>{
+  const keys = ['a','b','c','d','e'].map(ch=>ch.repeat(64));
+  const picks = keys.map(key=>({key}));
+  const rows = networkRows(picks,0,id=>id.key===keys[4] ?
+    [{publisher:'TweetFeed',topics:['AsyncRAT']}] :
+    [{publisher:'ESET',title:'Embargo · Ransomware toolkit'},{publisher:'Other'}]);
+  assert.equal(rows.length,4);
+  assert.deepEqual(rows[0].sources,['ESET','Other']);
+  assert.equal(rows[0].labels.length,1);
+  assert.equal(rows[1].labels[0].name,'AsyncRAT');
+  assert.deepEqual(rows[1].sources,['TweetFeed']);
+});
