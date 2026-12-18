@@ -138,3 +138,27 @@ test('highlights rank individual dates and skip single-source duplicates', () =>
   assert.deepEqual(result.map(f=>f.row.key),['new.org','old.org','unknown.org']);
   assert.equal(result[2].date,'');
 });
+
+const {featuredConnections} = require('./ioc.js');
+test('featured picks prefer direct research plus malware and rotate across topics', () => {
+  const records = new Map();
+  const add = (key, ...hits)=>records.set(key,hits.map(hit=>({...identify(key),...hit})));
+  const group = {publisher:'ESET',title:'Embargo · Ransomware toolkit'};
+  const malware = {publisher:'TweetFeed',topics:['AsyncRAT']};
+  add('a'.repeat(64),group);
+  add('b'.repeat(64),group,malware);
+  add('c'.repeat(64),malware);
+  add('example.org',{publisher:'A'},{publisher:'B'});
+  const picks = featuredConnections(records,new Map(),row=>records.get(row.key)||[]);
+  assert.deepEqual(picks.map(p=>p.key),['b'.repeat(64),'c'.repeat(64),'example.org']);
+  assert.match(picks[0].reason,/Embargo.*AsyncRAT.*2 publishers/);
+});
+test('a shared host or post cannot transfer a research label', () => {
+  const url = identify('https://example.org/path');
+  const other = {...identify('example.org'),publisher:'Infoblox',label:'voltastealer'};
+  const records = new Map([[url.key,[{...url,publisher:'A',members:new Map([[url.key,url],[other.key,other]])}]]]);
+  const picks = featuredConnections(records,new Map(),row=>records.get(row.key)||[other]);
+  assert.equal(picks.length,1);
+  assert.doesNotMatch(picks[0].reason,/Volta/);
+  assert.deepEqual(featuredConnections(new Map(),new Map(),()=>[]),[]);
+});

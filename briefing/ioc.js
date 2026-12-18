@@ -239,6 +239,42 @@ function highlights(records, hosts, shared, lookup) {
   return findings.sort((a,b)=>b.date.localeCompare(a.date)||a.rank-b.rank||a.row.key.localeCompare(b.row.key));
 }
 
+// One representative per report or label. Only exact hits can add names to a pick.
+function featuredConnections(records, hosts, lookup) {
+  const best = new Map();
+  const compare = (a,b) => b.priority-a.priority || b.publishers-a.publishers ||
+    b.date.localeCompare(a.date) || a.key.localeCompare(b.key);
+  for (const [key,hits] of records) {
+    if (key.length>4096) continue;
+    const row = hits[0];
+    const matches = lookup(row);
+    const publishers = new Set(matches.map(h=>h.publisher)).size;
+    const names = matches.flatMap(topicsFor);
+    const ransom = names.find(t=>t.kind==='Ransomware research');
+    const malware = names.find(t=>t.kind==='Malware research' || t.kind==='Infoblox label' ||
+      (t.kind==='Community tag' && t.name!=='Ransomware (group unspecified)'));
+    const peer = hits.some(h=>h.members?.size>1);
+    const host = hosts.has(key) || (row.host && lookup(row.host).length);
+    const topic = ransom || malware || names[0];
+    if (!topic && publishers<2 && !peer && !host) continue;
+    const both = ransom && malware;
+    const priority = both ? 10 : (ransom || malware) && publishers>1 ? 9 :
+      (ransom || malware) && (peer || host) ? 8 : ransom ? 7 : malware ? 6 : topic && publishers>1 ? 5 :
+      topic ? 4 : publishers>1 ? 3 : host ? 2 : 1;
+    const group = topic?.name || (publishers>1 ? 'Shared entry' : host ? 'Host match' : 'Shared post');
+    const reason = [];
+    if (topic) reason.push(both ? ransom.name+' + '+malware.name : topic.name);
+    if (publishers>1) reason.push(publishers+' publishers list this exact entry');
+    if (host) reason.push('URL and host both listed');
+    if (peer) reason.push('Mentioned with other entries in a post');
+    if (reason.length===1 && topic) reason.push('Exact entry in the publisher’s data');
+    const date = hits.reduce((latest,h)=>h.date>latest ? h.date : latest,'');
+    const pick = {key,priority,publishers,date,reason:reason.join(' · ')};
+    if (!best.has(group) || compare(pick,best.get(group))<0) best.set(group,pick);
+  }
+  return [...best.values()].sort(compare);
+}
+
 function graphEdges(id, hits, hosts, listedHost = false) {
   const edges = new Map();
   const connect = (type, row, label) => {
@@ -262,7 +298,7 @@ function graphEdges(id, hits, hosts, listedHost = false) {
 }
 
 
-if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -281,25 +317,28 @@ else {
   const topics = new Map(), picker = byId('topics');
   let activeTopic = '';
   picker.onchange = () => visit('',true,picker.value);
+  let picks = [], featured = -1;
+  byId('nextPick').onclick = () => visit('',true,'',(featured+1)%picks.length);
   const trail = [];
   const limit = 4;
   function display(row) {
     return row.key.replace(/^http/,'hxxp').replaceAll('.','[.]');
   }
-  function visit(value,remember = true,topic = '') {
-    if (remember && (input.value || activeTopic) && (input.value !== value || activeTopic !== topic)) {
-      trail.push({value:input.value,topic:activeTopic,filter,offset});
+  function visit(value,remember = true,topic = '',pick = -1) {
+    if (remember && (input.value || activeTopic || featured>=0) &&
+        (input.value !== value || activeTopic !== topic || pick!==featured)) {
+      trail.push({value:input.value,topic:activeTopic,featured,filter,offset});
       if (trail.length > 30) trail.shift();
     }
     input.value = value;
-    render(topic);
+    render(topic,pick);
     byId('mapTitle').focus({preventScroll:true});
     map.scrollIntoView({block:'start'});
   }
   byId('mapBack').onclick = () => {
     const previous = trail.pop();
     if (!previous) return;
-    visit(previous.value,false,previous.topic);
+    visit(previous.value,false,previous.topic,previous.featured);
     filter = previous.filter;
     offset = previous.offset;
     drawMap();
@@ -331,7 +370,7 @@ else {
     const shown = edges.filter(e=>filter==='all'||e.type===filter);
     const back = byId('mapBack');
     back.disabled = !trail.length;
-    byId('mapExample').hidden = !examples.length;
+    byId('mapExample').hidden = !examples.length || featured>=0;
     byId('mapExample').textContent = center ? 'Another example' : 'Explore an example';
     for (const btn of map.querySelectorAll('[data-mode]')) {
       const mode = btn.dataset.mode;
@@ -421,7 +460,17 @@ else {
     parent.append(node);
     return node;
   };
-  function render(topic = '') {
+  function render(topic = '',pick = -1) {
+    featured = pick;
+    map.classList.toggle('featured',pick>=0);
+    const controls = [byId('mapHint'),byId('mapFilters'),byId('topicPicker')];
+    if (pick>=0) pager.after(...controls);
+    else canvas.before(...controls);
+    byId('spotlight').hidden = !picks.length;
+    byId('pickLabel').textContent = pick<0 ? 'Highlights' : 'Featured connection '+(pick+1)+' of '+picks.length;
+    byId('pickReason').textContent = picks[pick]?.reason || '';
+    byId('nextPick').hidden = picks.length===1 && pick===0;
+    byId('nextPick').textContent = pick<0 ? 'Show highlights →' : 'Next highlight →';
     activeTopic = picker.value = topic;
     result.replaceChildren();
     center = null;
@@ -440,8 +489,9 @@ else {
       }
       return drawMap();
     }
-    if (!input.value.trim()) return drawMap();
-    const id = identify(input.value);
+    const selected = picks[pick]?.key || input.value.trim();
+    if (!selected) return drawMap();
+    const id = identify(selected);
     if (!id) {
       drawMap();
       item(result,'p','Enter one IPv4 address, domain, HTTP or HTTPS URL, or 64-character SHA-256 hash.');
@@ -451,6 +501,11 @@ else {
     center = id;
     const related = id.host ? lookup(id.host) : [];
     edges = graphEdges(id,direct,hosts,related.length > 0);
+    if (pick>=0) {
+      // Keep the research and label branches visible even on the first mobile page.
+      const order = e => e.label==='Ransomware research' ? 0 : e.type==='topic' ? 1 : 2;
+      edges.sort((a,b)=>order(a)-order(b));
+    }
     drawMap();
     item(result,'small',id.kind + ' · ' + (failed.length ? 'Partial coverage' : 'Selected reports'));
     item(result,'h2',direct.length ? 'Exact match' : related.length ? 'Host match only' : hosts.has(id.key) ? 'Host of reported URLs only' : 'No match in the loaded reports');
@@ -801,9 +856,12 @@ else {
       for (const urls of hosts.values()) candidates.push(urls.values().next().value.key);
     }
     examples = [...new Set(candidates)].filter(key=>key.length<=4096).slice(0,1000);
-    drawMap();
+    picks = featuredConnections(records,hosts,lookup);
+    render('',picks.length ? 0 : -1);
     input.addEventListener('input',()=>{ trail.length = 0; render(); });
     byId('clear').onclick = () => { trail.length = 0; input.value = ''; render(); input.focus(); };
-    byId('findTitle').focus();
+    const start = picks.length ? byId('mapTitle') : byId('findTitle');
+    start.focus({preventScroll:true});
+    (picks.length ? map : start).scrollIntoView({block:'start'});
   };
 }

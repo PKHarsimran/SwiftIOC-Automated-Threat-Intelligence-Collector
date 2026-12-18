@@ -134,3 +134,16 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 .splitBar span{min-width:2px}
 @media(prefers-reduced-motion:no-preference){.splitBar{transform-origin:left;animation:widen .55s ease-out both}}
 #jump{font-size:.83rem;min-height:44px}
+
+#findTitle{scroll-margin-top:1rem}
+#spotlight:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;padding:.8rem;margin-top:.8rem;background:linear-gradient(108deg,#153c43,#212943);border:1px solid #41667a;border-radius:.8rem}
+#spotlight>div{flex:1 1 15rem;min-width:0}
+#pickLabel{text-transform:uppercase;font-size:.72rem;font-weight:700}
+#pickReason{overflow-wrap:anywhere;font-size:.94rem;color:#f4faff}
+#network #nextPick{background:#98e9d6;color:#0d2633}
+#result{margin-bottom:1.3rem}
+
+#network.featured #mapBack:disabled{display:none}
+#network.featured #mapFilters button:disabled{display:none}
+#network.featured #mapFilters:not([hidden]){display:flex}
+#network.featured #topicPicker{margin-bottom:0}
