@@ -264,3 +264,36 @@ test('host and date networks navigate to exact entries only',()=>{
   assert.equal(repeated[2].title,days[2]);
   assert.match(repeated[1].caption,/3 days/);
 });
+
+const {buildNetwork,networkSlice} = require('./ioc.js');
+test('combined network shares exact nodes and preserves the layer behind each edge',()=>{
+  const url=identify('https://example.org/a'), host=url.host;
+  const hits=[{...host,publisher:'First'}, {...host,publisher:'Second'}];
+  const records=new Map([[host.key,hits]]);
+  const hosts=new Map([[host.key,new Map([[url.key,url]])]]);
+  const model=buildNetwork(correlationIndex(records,hosts,()=>hits),[],()=>hits);
+  const graph=networkSlice(model,0);
+  assert.equal(graph.nodes.size,4);
+  assert.equal(graph.nodes.get('ioc:example.org').records.size,2);
+  assert.equal(graph.lines.size,3);
+  const overlap=[...graph.lines.values()].find(edge=>edge.types.size===2);
+  assert.deepEqual([...overlap.types].sort(),['listed','publishers']);
+  assert.equal([...graph.lines.values()].filter(edge=>edge.types.has('listed')).length,2);
+});
+test('combined graph keeps unrelated posts and same-name studies distinct across expansions',()=>{
+  const file=identify('a'.repeat(64)), other=identify('b'.repeat(64)), peer=identify('192.0.2.5');
+  const records=new Map();
+  for(const id of [file,other]){
+    const members=new Map([[id.key,id],[peer.key,peer]]);
+    records.set(id.key,[{...id,publisher:'TweetFeed',link:id.key,members,date:'2026-01-01'},
+      {...id,publisher:'ESET',link:'study-'+id.key,title:'One'},
+      {...id,publisher:'ESET',link:'other-'+id.key,title:'Two'}]);
+  }
+  const lookup=id=>records.get(id.key)||[];
+  const model=buildNetwork(correlationIndex(records,new Map(),lookup),[],lookup);
+  const slice=networkSlice(model,0,[...model.layers.values()].flat());
+  assert.equal([...slice.nodes.values()].filter(n=>n.kind==='Post').length,2);
+  assert.equal([...slice.nodes.values()].filter(n=>n.kind==='Study').length,4);
+  assert.equal(slice.nodes.get('ioc:192.0.2.5').records.size,2);
+  assert.notDeepEqual([...networkSlice(model,0).shown],[...networkSlice(model,1).shown]);
+});

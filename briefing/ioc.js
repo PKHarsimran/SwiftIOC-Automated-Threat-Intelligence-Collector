@@ -266,13 +266,13 @@ function correlationIndex(records, hosts, lookup) {
       const url = urls.find(u=>lookup(u.host).some(h=>h.publisher!==hit.publisher));
       const source = url && lookup(url.host).find(h=>h.publisher!==hit.publisher);
       for (const file of entries) if (file.kind==='SHA-256') {
-        mentioned(file,'Mentioned with '+(peer.kind==='URL'?'a URL':'an IP'),[peer]);
+        mentioned(file,'Mentioned with '+(peer.kind==='URL'?'a URL':'an IP'),[peer],{postId:hit.link});
         if (url) {
           chains(file,'Host listed by '+source.publisher,[url,url.host],{post:hit.link});
         }
       }
     }
-    if (studies.size>1) reports(row,[...studies.values()].sort().join(' + '),[],{names:[...studies.values()].sort()});
+    if (studies.size>1) reports(row,[...studies.values()].sort().join(' + '),[],{names:[...studies.values()].sort(),studies:[...studies]});
     const days = [...new Set(posts.values())].sort();
     if (days.length>1) repeated(row,days.length+' days · '+days[0]+' to '+days.at(-1),[],{days});
   }
@@ -286,6 +286,103 @@ function correlationIndex(records, hosts, lookup) {
 }
 
 // Only report membership and literal URL hosts create indicator edges.
+// A study is identified by its source file, a post by its original link and an
+// indicator by its normalized key. Equal captions alone never connect records.
+const layerInfo = {
+  reports:['Studies','#d5aeff'], chains:['File + URL + host','#ffc68b'],
+  publishers:['Publishers','#88caff'], repeated:['Multiple days','#ffadcb'],
+  reused:['Shared hosts','#85e9c4'], listed:['Listed hosts','#c2e68b'],
+  mentioned:['Same post','#ffad92'], research:['Research labels','#afaaff']
+};
+
+function buildNetwork(groups,picks,lookup) {
+  const layers = new Map(), incident = new Map();
+  const entry = id=>({key:'ioc:'+id.key,id,title:id.key,kind:id.kind});
+  const entity = (kind,key,title=key)=>({key:kind+':'+key,kind,title});
+  const publisher = name=>entity('Publisher',name);
+  function add(type,row,parts,summary) {
+    if (!layers.has(type)) layers.set(type,[]);
+    const record = {type,row,parts,summary};
+    layers.get(type).push(record);
+    for (const part of parts) {
+      if (!incident.has(part.key)) incident.set(part.key,new Set());
+      incident.get(part.key).add(record);
+    }
+  }
+  for (const {type,rows,evidence} of groups) for (const row of rows.values()) {
+    const p = evidence.get(row.key);
+    const core = entry(row);
+    const peers = p.path.map(entry);
+    let parts;
+    switch (type) {
+      case 'reports': parts = p.studies.map(([link,title])=>entity('Study',link,title)); break;
+      case 'publishers': parts = p.names.map(publisher); break;
+      case 'repeated': parts = p.days.map(day=>entity('Post date',row.key+'|'+day,day)); break;
+      case 'chains': parts = [core,...peers]; break;
+      case 'reused': parts = [peers[0],core,peers[1]]; break;
+      case 'listed': parts = [peers[0],core,publisher(p.source)]; break;
+      case 'mentioned': parts = [core,entity('Post',p.postId,'TweetFeed'),peers[0]]; break;
+      default: continue;
+    }
+    if (['reports','publishers','repeated'].includes(type)) {
+      // Connect every endpoint to the matching entry, never to each other.
+      parts = parts.flatMap((part,i)=>i ? [core,part] : [part]);
+    }
+    add(type,row,parts,p.summary);
+  }
+  for (const pick of picks) {
+    const id = identify(pick.key);
+    for (const hit of lookup(id)) for (const tag of topicsFor(hit)) {
+      const label = hit.study || hit.publisher==='ESET' ?
+        entity('Study',hit.link,tag.name) : entity('Label',tag.name);
+      add('research',id,[publisher(hit.publisher),entry(id),label],tag.name);
+    }
+  }
+  // Prefer a connected starting set. Order each list only once so later
+  // pages still cover every match, including the less connected entries.
+  const diversity = new Map();
+  for (const [key,set] of incident) diversity.set(key,new Set([...set].map(r=>r.type)).size);
+  const anchors = new Set();
+  for (const type of Object.keys(layerInfo)) {
+    const list = layers.get(type);
+    if (!list) continue;
+    for (const record of list) {
+      const ids = new Set(record.parts.filter(p=>p.id).map(p=>p.key));
+      record.score = [...ids].reduce((n,k)=>n+diversity.get(k)+(anchors.has(k)?20:0),0);
+      if (type==='reports' && lookup(record.row).some(hit=>topicsFor(hit).some(t=>t.kind==='Ransomware research')))
+        record.score+=5;
+    }
+    list.sort((a,b)=>b.score-a.score || a.row.key.localeCompare(b.row.key));
+    for (const p of list[0].parts) if (p.id) anchors.add(p.key);
+  }
+  return {layers,incident};
+}
+
+function networkSlice(model,page,extra=[]) {
+  const nodes = new Map(), lines = new Map(), shown = new Set();
+  function include(record) {
+    if (shown.has(record)) return;
+    shown.add(record);
+    let prev;
+    for (const part of record.parts) {
+      if (!nodes.has(part.key)) nodes.set(part.key,{...part,records:new Set()});
+      nodes.get(part.key).records.add(record);
+      if (prev && prev!==part.key) {
+        const key = JSON.stringify([prev,part.key].sort());
+        if (!lines.has(key)) lines.set(key,{a:prev,b:part.key,types:new Set()});
+        lines.get(key).types.add(record.type);
+      }
+      prev = part.key;
+    }
+  }
+  for (const type of Object.keys(layerInfo)) {
+    const list = model.layers.get(type);
+    if (list) include(list[page%list.length]);
+  }
+  extra.forEach(include);
+  return {nodes,lines,shown};
+}
+
 function connectionPath(type,row,proof) {
   const entry = (id,caption=id.kind) => ({id,caption,type:'indicator',
     tint:id.kind==='URL' ? 'url' : id.kind==='SHA-256' ? 'file' : 'host'});
@@ -433,7 +530,7 @@ function graphEdges(id, hits, hosts, listedHost = false) {
 }
 
 
-if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -459,6 +556,37 @@ else {
   };
   const topics = new Map(), picker = byId('topics');
   let activeTopic = '';
+  const combined = () => activeTopic==='@combined';
+  let model, page=0, extra=[], selectedKey='', refreshLayers;
+  const enabled = new Set();
+  byId('combined').onclick = () => visit('',true,'@combined');
+  function changeSet(direction) {
+    page += direction;
+    extra = [];
+    selectedKey = '';
+    drawMap();
+  }
+  byId('prevSet').onclick = () => changeSet(-1);
+  byId('nextSet').onclick = () => changeSet(1);
+  function setupLayers() {
+    for (const [type,[label,color]] of Object.entries(layerInfo)) {
+      if (!model.layers.has(type)) continue;
+      enabled.add(type);
+      const button = item(byId('layers'),'button',label);
+      button.dataset.layer = type;
+      button.style.setProperty('--tone',color);
+      button.onclick = () => {
+        if (enabled.has(type)) enabled.delete(type);
+        else enabled.add(type);
+        refreshLayers(true);
+      };
+    }
+    byId('toggleLayers').onclick = () => {
+      if (enabled.size===model.layers.size) enabled.clear();
+      else for (const type of model.layers.keys()) enabled.add(type);
+      refreshLayers(true);
+    };
+  }
   picker.onchange = () => visit('',true,picker.value);
   let picks = [], featured = -1, overview = true;
   const atlas = byId('atlas'), paths = byId('paths'), modeButton = byId('viewMode');
@@ -529,9 +657,13 @@ else {
   function fit(minZoom=0.25) {
     const box = paths.getBoundingClientRect();
     let x=0,y=0,right=paths.offsetWidth,bottom=paths.offsetHeight;
+    if (combined()) {
+      if (!enabled.size) return;
+      x=right; y=bottom; right=bottom=0;
+    }
     for (const button of paths.querySelectorAll('button')) {
       const rect = button.getBoundingClientRect();
-      if (!rect.width) continue;
+      if (!rect.width || button.style.visibility==='hidden') continue;
       x = Math.min(x,(rect.left-box.left)/zoom-8);
       right = Math.max(right,(rect.right-box.left)/zoom+8);
       y = Math.min(y,(rect.top-box.top)/zoom-8);
@@ -545,7 +677,11 @@ else {
   byId('fit').onclick = () => fit();
   byId('zoomIn').onclick = () => zoomAt(zoom*1.25);
   byId('zoomOut').onclick = () => zoomAt(zoom/1.25);
-  byId('resetLayout').onclick = () => selectedGroup() ? drawMap() : drawNetwork(initialRows);
+  byId('resetLayout').onclick = () => {
+    if (combined()) { extra=[]; selectedKey=''; drawMap(); }
+    else if (selectedGroup()) drawMap();
+    else drawNetwork(initialRows);
+  };
   const narrowRoutes = () => viewport.clientWidth<=670;
   const routeSize = () => narrowRoutes() ? 1 : 3;
   let lastSize = 0;
@@ -642,10 +778,34 @@ else {
   function tracePaths() {
     if (!paths.clientWidth || atlas.hidden) return;
     const box = paths.getBoundingClientRect();
+    const mesh = combined();
     for (const {from,to,line} of links) {
       const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
       if (!a.width || !b.width) {
         line.removeAttribute('d');
+        continue;
+      }
+      if (mesh) {
+        const x=(a.left+a.width/2-box.left)/zoom, y=(a.top+a.height/2-box.top)/zoom;
+        const u=(b.left+b.width/2-box.left)/zoom, v=(b.top+b.height/2-box.top)/zoom;
+        const dx=u-x, dy=v-y;
+        // Route long links in the gap next to the starting card.
+        let path;
+        if (Math.abs(dy)>145) {
+          const side = Math.sign(dx) || (x>paths.clientWidth/2 ? -1 : 1);
+          const gutter = x+side*(a.width/(2*zoom)+10);
+          const end = u-side*(b.width/(2*zoom)+10);
+          const turn = v-Math.sign(dy)*(b.height/(2*zoom)+10);
+          path = Math.abs(dx)<a.width/zoom+50 ?
+            'M '+x+' '+y+' H '+gutter+' V '+v+' H '+u :
+            'M '+x+' '+y+' H '+gutter+' V '+turn+' H '+end+' V '+v+' H '+u;
+        } else if (Math.abs(dx)>a.width/zoom+55) {
+          const gutter = y+(Math.sign(dy)||(y<80?1:-1))*(a.height/(2*zoom)+10);
+          path = 'M '+x+' '+y+' V '+gutter+' H '+u+' V '+v;
+        } else {
+          path = 'M '+x+' '+y+' C '+(x+dx*.5)+' '+y+' '+(u-dx*.5)+' '+v+' '+u+' '+v;
+        }
+        line.setAttribute('d',path);
         continue;
       }
       if (selectedGroup() && narrowRoutes()) {
@@ -661,8 +821,13 @@ else {
       line.setAttribute('d','M '+x+' '+y+' C '+mid+' '+y+' '+mid+' '+bottom+' '+end+' '+bottom);
     }
   }
+  let meshWidth = 0;
   const layoutObserver = new ResizeObserver(()=>{
     if (atlas.hidden) return;
+    if (combined() && meshWidth!==viewport.clientWidth) {
+      drawNetwork([],null,true);
+      return;
+    }
     if (selectedGroup() && lastSize!==routeSize()) {
       offset -= offset%routeSize();
       drawMap();
@@ -673,8 +838,135 @@ else {
   });
   layoutObserver.observe(paths);
   layoutObserver.observe(viewport);
-  function drawNetwork(rows, expansion = null) {
-    if (!expansion) {
+  // Keep adjacent nodes close without moving them during layer changes.
+  function arrangeMesh(buttons,lines) {
+    const cols = viewport.clientWidth<=670 ? 2 : 4;
+    const slots = new Map([...buttons.keys()].map((k,i)=>[k,i]));
+    const keys = [...buttons.keys()];
+    const cost = () => {
+      let sum=0;
+      for (const {a,b} of lines.values()) {
+        const i=slots.get(a), j=slots.get(b);
+        const dx=Math.abs(i%cols-j%cols),dy=Math.abs(Math.floor(i/cols)-Math.floor(j/cols));
+        sum+=dx*dx+dy*dy+((dx===0 && dy>1)||(dy===0 && dx>1) ? 8 : 0);
+      }
+      return sum;
+    };
+    let best = cost();
+    for (let pass=0;pass<4;pass++) {
+      const before=best;
+      for (let i=0;i<keys.length;i++) for (let j=i+1;j<keys.length;j++) {
+        const a=keys[i], b=keys[j], first=slots.get(a), second=slots.get(b);
+        slots.set(a,second).set(b,first);
+        const score=cost();
+        if (score<best) best=score;
+        else slots.set(a,first).set(b,second);
+      }
+      if (best===before) break;
+    }
+    for (const [key,slot] of slots) buttons.get(key).style.order=slot;
+  }
+  function drawCombined(node,wire) {
+    meshWidth = viewport.clientWidth;
+    const slice = networkSlice(model,page,extra);
+    const buttons = new Map();
+    const total = Math.max(...[...model.layers.values()].map(list=>list.length));
+    byId('prevSet').disabled = page===0;
+    byId('nextSet').disabled = page>=total-1;
+    byId('setNumber').textContent = 'Set '+(page+1)+' / '+total.toLocaleString();
+    const active = record=>enabled.has(record.type);
+    function inspect(key) {
+      selectedKey = key;
+      const data = slice.nodes.get(key);
+      const recordsHere = data ? [...data.records].filter(active) : [];
+      const nearby = data ? [...model.incident.get(key)].filter(r=>active(r) && !slice.shown.has(r)) : [];
+      const current = new Set(recordsHere);
+      for (const [id,button] of buttons) {
+        button.classList.toggle('chosen',key===id);
+        button.classList.toggle('muted',current.size>0 && ![...slice.nodes.get(id).records].some(r=>current.has(r)));
+      }
+      for (const {line,index} of links) {
+        const lit = [...current].some(r=>index.types.has(r.type) &&
+          r.parts.some(p=>p.key===index.a) && r.parts.some(p=>p.key===index.b));
+        line.classList.toggle('muted',current.size>0 && !lit);
+        line.classList.toggle('lit',lit);
+      }
+      byId('selection').hidden = !current.size;
+      if (!current.size) { selectedKey=''; return; }
+      const info = byId('expanded');
+      info.replaceChildren();
+      item(info,'b',data.id ? display(data.id) : data.title);
+      for (const record of recordsHere) {
+        const badge = item(info,'span',layerInfo[record.type][0]+' · '+record.summary);
+        badge.style.borderColor = layerInfo[record.type][1];
+      }
+      const grow = byId('grow');
+      grow.hidden = !nearby.length || slice.nodes.size>=32;
+      grow.textContent = 'Expand ('+Math.min(2,nearby.length)+')';
+      grow.onclick = () => {
+        extra.push(...nearby.slice(0,2));
+        drawNetwork([],null,true);
+      };
+      byId('details').onclick = () => {
+        if (data.id) return visit(data.id.key);
+        if (data.kind==='Study' || data.kind==='Label') {
+          if (topics.has(data.title)) return visit('',true,data.title);
+        }
+        visit(recordsHere[0].row.key);
+      };
+    }
+    for (const [key,part] of slice.nodes) {
+      const title = part.id ? display(part.id) : part.title;
+      const text = part.id && title.length>20 ? title.replace(/^hxxps?:\/\//,'').slice(0,10)+'…'+title.slice(-6) : title;
+      const type = part.id ? 'indicator' : part.kind==='Publisher' ? 'publisher' :
+        part.kind==='Study' || part.kind==='Label' ? 'label' : 'related';
+      const button = node(paths,type,text,part.kind,key);
+      button.title = title;
+      button.setAttribute('aria-label',part.kind+' · '+title);
+      button.onpointermove = button.onpointerleave = button.onfocus = button.onblur = null;
+      button.onclick = () => inspect(selectedKey===key ? '' : key);
+      buttons.set(key,button);
+    }
+    arrangeMesh(buttons,slice.lines);
+    for (const edge of slice.lines.values()) wire(buttons.get(edge.a),buttons.get(edge.b),edge);
+    refreshLayers = (toggled=false) => {
+      for (const button of byId('layers').children)
+        button.setAttribute('aria-pressed',String(enabled.has(button.dataset.layer)));
+      byId('toggleLayers').textContent = enabled.size===model.layers.size ? 'Hide all' : 'Show all';
+      let count=0, visible=0;
+      for (const [key,button] of buttons) {
+        const show = [...slice.nodes.get(key).records].some(active);
+        button.style.visibility = show ? '' : 'hidden';
+        if (show) count++;
+      }
+      for (const {line,index} of links) {
+        const types = [...index.types].filter(t=>enabled.has(t));
+        line.style.visibility = types.length ? '' : 'hidden';
+        if (types.length) {
+          line.style.stroke = layerInfo[types[0]][1];
+          line.style.strokeWidth = types.length>1 ? '4' : '2.5';
+          visible++;
+        }
+      }
+      byId('atlasCount').textContent = count+' nodes · '+visible+' links';
+      paths.hidden = !count;
+      if (count && toggled) {
+        const bounds = viewport.getBoundingClientRect();
+        const rects = [...buttons.values()].filter(b=>b.style.visibility!=='hidden').map(b=>b.getBoundingClientRect());
+        if (!rects.some(r=>r.top>=bounds.top && r.bottom<=bounds.bottom && r.left>=bounds.left && r.right<=bounds.right)) {
+          panY += bounds.top+16-rects[0].top;
+          panX += (bounds.left+bounds.right-rects[0].left-rects[0].right)/2;
+          paint();
+        }
+      }
+      byId('emptyMesh').hidden = !!count;
+      inspect(selectedKey);
+      tracePaths();
+    };
+    refreshLayers();
+  }
+  function drawNetwork(rows, expansion = null,keep=false) {
+    if (!expansion && !keep) {
       initialRows = rows;
       positions.clear();
       zoom = 1;
@@ -729,6 +1021,10 @@ else {
       line.setAttribute('class',to.className);
       svg.append(line);
       links.push({from,to,index,line});
+    }
+    if (combined()) {
+      drawCombined(node,wire);
+      return;
     }
     const group = selectedGroup();
     if (group) {
@@ -861,7 +1157,7 @@ else {
     const shown = filter==='all' ? edges : edges.filter(e=>e.type===filter);
     const back = byId('mapBack');
     back.disabled = !trail.length;
-    byId('mapExample').hidden = !examples.length || featured>=0 || !!selectedGroup();
+    byId('mapExample').hidden = combined() || !examples.length || featured>=0 || !!selectedGroup();
     byId('mapExample').textContent = center ? 'Another example' : 'Explore an example';
     for (const btn of map.querySelectorAll('[data-mode]')) {
       const mode = btn.dataset.mode;
@@ -880,17 +1176,26 @@ else {
     const rows = featured>=0 && overview ? networkRows(picks,featured,lookup) : [];
     byId('pickLabel').textContent = featured<0 ? 'Highlights' : 'Featured connection '+(featured+1)+' of '+highlightCount();
     const group = selectedGroup();
-    const wide = !!group || (rows.length>1 && rows[0].labels.length>0);
+    const mesh = combined();
+    const wide = mesh || !!group || (rows.length>1 && rows[0].labels.length>0);
     paths.classList.toggle('routesView',!!group);
+    paths.classList.toggle('mesh',mesh);
+    paths.hidden = false;
+    byId('emptyMesh').hidden = true;
+    byId('layerBox').hidden = !mesh;
+    byId('grow').hidden = true;
+    byId('combined').hidden = mesh || !model?.layers.size;
+    map.classList.toggle('combined',mesh);
     byId('routeNav').hidden = true;
-    byId('atlasTitle').textContent = group?.name || 'Connection network';
+    byId('atlasTitle').textContent = mesh ? 'Combined network' : group?.name || 'Connection network';
     byId('networkHelp').textContent = group ? group.note+' Tap a node to see evidence.' : networkHelp;
+    if (mesh) byId('networkHelp').textContent = 'One example per type in each set. Tap a node to see matching evidence or expand nearby links. Shared reporting alone cannot identify an operator.';
     byId('network').classList.toggle('filtered',!!group);
-    byId('shortcuts').hidden = !wide || !!group || !correlations.length;
-    connectionType.options[0].textContent = group || wide ? 'Featured network' : 'Choose a connection…';
-    byId('spotlight').hidden = !!group || !picks.length;
+    byId('shortcuts').hidden = mesh || !wide || !!group || !correlations.length;
+    connectionType.options[0].textContent = mesh ? 'All types together' : group || wide ? 'Featured network' : 'Choose a connection…';
+    byId('spotlight').hidden = mesh || !!group || !picks.length;
     modeButton.hidden = picks.filter(p=>p.hasTopic).length<2;
-    modeButton.textContent = group ? 'Featured network' : wide ? 'Focus view' : 'Network';
+    modeButton.textContent = group || mesh ? 'Featured network' : wide ? 'Focus view' : 'Network';
     atlas.hidden = !wide;
     byId('mapHint').hidden = wide;
     result.hidden = wide;
@@ -1045,6 +1350,7 @@ else {
     edges = [];
     filter = 'all';
     offset = 0;
+    if (combined()) return drawMap();
     if (topic) {
       const {kind,rows,link,study,evidence} = topics.get(topic);
       center = {kind,key:topic};
@@ -1416,11 +1722,14 @@ else {
     }
     examples = [...new Set(candidates)].filter(key=>key.length<=4096).slice(0,1000);
     picks = featuredConnections(records,hosts,lookup);
-    render('',picks.length ? 0 : -1);
+    model = buildNetwork(correlations,picks,lookup);
+    setupLayers();
+    if (correlations.length) render('@combined');
+    else render('',picks.length ? 0 : -1);
     input.addEventListener('input',()=>{ trail.length = 0; render(); });
     byId('clear').onclick = () => { trail.length = 0; input.value = ''; render(); input.focus(); };
-    const start = picks.length ? byId('mapTitle') : byId('findTitle');
+    const start = picks.length || combined() ? byId('mapTitle') : byId('findTitle');
     start.focus({preventScroll:true});
-    (picks.length ? map : start).scrollIntoView({block:'start'});
+    (picks.length || combined() ? map : start).scrollIntoView({block:'start'});
   };
 }

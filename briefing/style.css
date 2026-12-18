@@ -315,3 +315,45 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 #routeNav:not([hidden]){min-width:min(100%,16rem)}
 #routePage{white-space:nowrap}
 @container(max-width:670px){#network.filtered #routeNav:not([hidden]){gap:.5rem}}
+
+#layers,#meshNav{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.6rem .8rem}
+#network #layers button{color:#a2b3c4;background:#102133;border:1px solid #36495c;border-radius:2rem;font-size:.8rem;padding:.45rem .7rem}
+#network #layers button:before{content:'';display:inline-block;width:.55rem;height:.55rem;background:transparent;border:1px solid var(--tone);border-radius:50%;margin-right:.45rem}
+#network #layers button[aria-pressed=true]{color:var(--tone);border-color:color-mix(in srgb,var(--tone) 50%,transparent);background:color-mix(in srgb,var(--tone) 9%,#0c1c2b)}
+#network #layers button[aria-pressed=true]:before{background:var(--tone);box-shadow:0 0 8px color-mix(in srgb,var(--tone) 45%,transparent)}
+#meshNav{padding-top:0;font-size:.82rem}
+#meshNav button{min-width:44px}
+#toggleLayers{margin-right:auto}
+#paths.mesh:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.5rem 2.15rem;padding:1.2rem .9rem;align-items:center}
+#paths.mesh button:before,#paths.mesh .indicator:after{display:none}
+#network #paths.mesh button{padding:.48rem .55rem;min-height:62px;animation:none;line-height:1.15}
+#paths.mesh button b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:.81rem}
+#paths.mesh path{stroke-dasharray:5 4}
+.combined #expanded span{display:block;border-left:3px solid;margin-top:.4rem;padding-left:.45rem}
+.combined #selection:not([hidden]){border-top:0;border-bottom:1px solid #38546c}
+@container(max-width:670px){
+#paths.mesh:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:1.75rem 1.8rem;padding:.7rem .55rem}
+#layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:.5rem}
+#network #layers button{font-size:.75rem;border-radius:.65rem;text-align:left;padding:.4rem;overflow-wrap:anywhere}
+#meshNav{padding:.35rem;gap:.25rem;justify-content:space-between}
+#network #meshNav button{padding:.35rem;font-size:.75rem}
+#meshNav #setNumber{font-size:.72rem}
+}
+
+#layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+#network #layers button{text-align:left}
+
+#paths.mesh button b{overflow-wrap:anywhere}
+#paths.mesh button small{font-size:.7rem}
+@container(max-width:670px){
+#layers{grid-template-columns:repeat(2,minmax(0,1fr))}
+#network #paths.mesh button{padding:.3rem;min-height:62px}
+#paths.mesh button b{font-size:.73rem}
+#network.combined .map-top button{font-size:.78rem}
+}
+
+#paths.mesh[hidden]{display:none}
+#paths.mesh path{stroke-linejoin:round}
+#paths.mesh button.chosen{outline-offset:1px}
+#paths.mesh button.dragging{z-index:3}
+@container(min-width:740px){#layers{grid-template-columns:repeat(4,minmax(0,1fr))}}
