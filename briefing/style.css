@@ -202,3 +202,22 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 .explorer #network{padding:.45rem}
 #paths{padding-inline:.4rem;grid-template-columns:43% 45%}
 }
+
+.atlas-tools,#selection:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;padding:.45rem .65rem;background:#102136}
+#network .atlas-tools button{min-width:44px;padding:.45rem}
+#network #zoomIn,#network #zoomOut{font-size:1.35rem;line-height:1}
+#scale{font-size:.83rem;min-width:3rem;text-align:center;font-variant-numeric:tabular-nums}
+#viewport{position:relative;overflow:clip;max-height:clamp(340px,62svh,680px);cursor:grab;touch-action:none;user-select:none}
+#viewport:focus-visible{outline:2px solid #88e6d3;outline-offset:-2px}
+#paths{transform-origin:0 0;overflow:visible}
+#paths svg{overflow:visible}
+#paths button{touch-action:none;cursor:grab}
+#paths button.dragging,#viewport:active{cursor:grabbing}
+#paths button.dragging,#paths button.chosen{z-index:2;outline:2px solid var(--tint);outline-offset:2px}
+#paths .related{--tint:#ffc488}
+#selection:not([hidden]){justify-content:space-between;border-top:1px solid #38546c}
+#expanded{flex:1 1 13rem;overflow-wrap:anywhere;font-size:.85rem;color:#e0f4ff}
+#network #details{background:#97ecd7;color:#102234}
+@container(max-width:380px){#network .atlas-tools button{min-width:40px;padding:.36rem}.atlas-tools{gap:.2rem;padding:.35rem}#scale{min-width:2.5rem}}
+#viewport.scrollable{touch-action:pan-y}
+#viewport.scrollable #paths button{touch-action:none}

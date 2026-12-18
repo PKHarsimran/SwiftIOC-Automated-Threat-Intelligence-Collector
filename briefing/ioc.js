@@ -275,16 +275,32 @@ function featuredConnections(records, hosts, lookup) {
   return [...best.values()].sort(compare);
 }
 
+function networkRow(id,index,lookup) {
+  const hits = lookup(id);
+  const labels = new Map(hits.flatMap(topicsFor).map(t=>[t.name,t]));
+  return {index,id,labels:[...labels.values()],sources:[...new Set(hits.map(h=>h.publisher))].sort()};
+}
+
+// A shared report adds siblings via the report node, never a direct IOC-to-IOC link.
+function expandReport(rows,entries,lookup,batchSize) {
+  const added = [];
+  const present = new Set(rows.map(r=>r.id.key));
+  for (const other of entries) {
+    if (added.length>=batchSize || rows.length+added.length>=12) break;
+    if (present.has(other.key)) continue;
+    present.add(other.key);
+    added.push(networkRow(other,'extra:'+other.key,lookup));
+  }
+  return added;
+}
+
 // Keep a mix of research types in view. Every line comes from the selected key's own hits.
 function networkRows(picks, start, lookup) {
   const rows = [];
   for (let n=0; n<picks.length; n++) {
     const index = (start+n)%picks.length;
     const id = identify(picks[index].key);
-    const hits = lookup(id);
-    const labels = new Map();
-    for (const hit of hits) for (const topic of topicsFor(hit)) labels.set(topic.name,topic);
-    rows.push({index,id,labels:[...labels.values()],sources:[...new Set(hits.map(h=>h.publisher))].sort()});
+    rows.push(networkRow(id,index,lookup));
   }
   const chosen = new Set(rows.slice(0,1));
   for (const kinds of [['Ransomware research'],['Malware research','Infoblox label','Community tag']]) {
@@ -318,7 +334,7 @@ function graphEdges(id, hits, hosts, listedHost = false) {
 }
 
 
-if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -384,7 +400,120 @@ else {
   byId('mapExample').onclick = () => {
     if (examples.length) visit(examples[cursor++ % examples.length]);
   };
-  let links = [];
+  const viewport = byId('viewport');
+  const pointers = new Map(), positions = new Map();
+  let links = [], initialRows = [], zoom = 1, panX = 0, panY = 0;
+  let gesture = null, suppressClick = false;
+  const clamp = (v,min,max) => Math.min(max,Math.max(min,v));
+  function paint() {
+    paths.style.transform = 'translate('+panX+'px,'+panY+'px) scale('+zoom+')';
+    viewport.classList.toggle('scrollable',zoom===1 && paths.offsetHeight<=viewport.clientHeight);
+    byId('scale').textContent = Math.round(zoom*100)+'%';
+    byId('zoomOut').disabled = zoom<=0.25;
+    byId('zoomIn').disabled = zoom>=3;
+  }
+  function zoomAt(value,x=viewport.clientWidth/2,y=viewport.clientHeight/2) {
+    const next = clamp(value,0.25,3);
+    panX = x-(x-panX)*next/zoom;
+    panY = y-(y-panY)*next/zoom;
+    zoom = next;
+    paint();
+  }
+  function fit(minZoom=0.25) {
+    const box = paths.getBoundingClientRect();
+    let x=0,y=0,right=paths.offsetWidth,bottom=paths.offsetHeight;
+    for (const button of paths.querySelectorAll('button')) {
+      const rect = button.getBoundingClientRect();
+      if (!rect.width) continue;
+      x = Math.min(x,(rect.left-box.left)/zoom-8);
+      right = Math.max(right,(rect.right-box.left)/zoom+8);
+      y = Math.min(y,(rect.top-box.top)/zoom-8);
+      bottom = Math.max(bottom,(rect.bottom-box.top)/zoom+8);
+    }
+    zoom = Math.max(minZoom,Math.min(1,viewport.clientWidth/(right-x),viewport.clientHeight/(bottom-y)));
+    panX = (viewport.clientWidth-(right+x)*zoom)/2;
+    panY = (viewport.clientHeight-(bottom+y)*zoom)/2;
+    paint();
+  }
+  byId('fit').onclick = () => fit();
+  byId('zoomIn').onclick = () => zoomAt(zoom*1.25);
+  byId('zoomOut').onclick = () => zoomAt(zoom/1.25);
+  byId('resetLayout').onclick = () => drawNetwork(initialRows);
+  viewport.addEventListener('wheel',e=>{
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const r = viewport.getBoundingClientRect();
+    zoomAt(zoom*Math.exp(-e.deltaY*.006),e.clientX-r.left,e.clientY-r.top);
+  },{passive:false});
+  function place(node,x,y) {
+    positions.set(node.dataset.key,{x,y});
+    node.style.transform = 'translate('+x+'px,'+y+'px)';
+  }
+  viewport.onkeydown = e=>{
+    const delta = {ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    const node = e.target.closest('button');
+    if (node) {
+      const p = positions.get(node.dataset.key);
+      place(node,p.x+delta[0],p.y+delta[1]);
+      tracePaths();
+    } else {
+      panX+=delta[0]; panY+=delta[1]; paint();
+    }
+  };
+  function pinch() {
+    const [a,b] = pointers.values();
+    const r = viewport.getBoundingClientRect();
+    return {x:(a.x+b.x)/2-r.left,y:(a.y+b.y)/2-r.top,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+  }
+  viewport.onpointerdown = e=>{
+    if (e.button!==0 || pointers.size>=2) return;
+    const node = e.target.closest('button');
+    (node || viewport).setPointerCapture(e.pointerId);
+    const point = {x:e.clientX,y:e.clientY};
+    pointers.set(e.pointerId,point);
+    if (pointers.size===2) {
+      gesture?.node?.classList.remove('dragging');
+      gesture = pinch();
+      suppressClick = true;
+    } else {
+      gesture = {...point,node,start:node ? positions.get(node.dataset.key) : {x:panX,y:panY}};
+      suppressClick = false;
+    }
+  };
+  viewport.onpointermove = e=>{
+    if (!gesture || !pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if (pointers.size===2) {
+      const next = pinch();
+      panX+=next.x-gesture.x;
+      panY+=next.y-gesture.y;
+      zoomAt(zoom*next.d/gesture.d,next.x,next.y);
+      gesture = next;
+      return;
+    }
+    const dx=e.clientX-gesture.x, dy=e.clientY-gesture.y;
+    if (!suppressClick && Math.hypot(dx,dy)<6) return;
+    suppressClick = true;
+    const {node,start} = gesture;
+    if (node) {
+      node.classList.add('dragging');
+      place(node,start.x+dx/zoom,start.y+dy/zoom);
+      tracePaths();
+    } else {
+      panX=start.x+dx; panY=start.y+dy; paint();
+    }
+  };
+  function release(e) {
+    if (!pointers.delete(e.pointerId)) return;
+    gesture?.node?.classList.remove('dragging');
+    gesture = null;
+  }
+  viewport.onpointerup = viewport.onpointercancel = viewport.onlostpointercapture = release;
+  viewport.addEventListener('click',e=>{
+    if (suppressClick && e.detail) e.stopPropagation();
+  },true);
   function tracePaths() {
     if (!paths.clientWidth || atlas.hidden) return;
     const box = paths.getBoundingClientRect();
@@ -394,14 +523,27 @@ else {
         line.removeAttribute('d');
         continue;
       }
-      const x = a.right-box.left, y = a.top+a.height/2-box.top;
-      const end = b.left-box.left, bottom = b.top+b.height/2-box.top;
+      const x = (a.right-box.left)/zoom, y = (a.top+a.height/2-box.top)/zoom;
+      const end = (b.left-box.left)/zoom, bottom = (b.top+b.height/2-box.top)/zoom;
       const mid = (x+end)/2;
       line.setAttribute('d','M '+x+' '+y+' C '+mid+' '+y+' '+mid+' '+bottom+' '+end+' '+bottom);
     }
   }
-  new ResizeObserver(tracePaths).observe(paths);
-  function drawNetwork(rows) {
+  const layoutObserver = new ResizeObserver(()=>{
+    if (!atlas.hidden) { paint(); tracePaths(); }
+  });
+  layoutObserver.observe(paths);
+  layoutObserver.observe(viewport);
+  function drawNetwork(rows, expansion = null) {
+    if (!expansion) {
+      initialRows = rows;
+      positions.clear();
+      zoom = 1;
+      panX = panY = 0;
+      paint();
+    }
+    byId('selection').hidden = !expansion;
+    if (!expansion) byId('details').onclick = null;
     paths.replaceChildren();
     links = [];
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -424,9 +566,12 @@ else {
         line.classList.toggle('lit',!!routes && routes.has(index));
       }
     }
-    function node(lane,type,title,caption) {
+    function node(lane,type,title,caption,key=title) {
       const button = item(lane,'button','');
       button.className = type;
+      button.dataset.key = type+':'+key;
+      const pos = positions.get(button.dataset.key) || {x:0,y:0};
+      place(button,pos.x,pos.y);
       nodes.set(button,new Set());
       item(button,'small',caption);
       item(button,'b',title);
@@ -446,14 +591,42 @@ else {
       svg.append(line);
       links.push({from,to,index,line});
     }
+    function expand(button,id,topic) {
+      const title = topic || display(id);
+      const tag = topic || lookup(id).flatMap(topicsFor)[0]?.name;
+      const direct = id ? graphEdges(id,lookup(id),hosts).filter(e=>e.row) : [];
+      const batchSize = viewport.clientWidth<420 ? 2 : 3;
+      const added = tag && !direct.length ?
+        expandReport(rows,topics.get(tag).rows.values(),lookup,batchSize) : [];
+      const next = [...rows];
+      const anchor = rows.findIndex(r=>id ? r.id.key===id.key : r.labels.some(t=>t.name===topic));
+      next.splice(anchor+1,0,...added);
+      const count = direct.length ? Math.min(direct.length,batchSize) : added.length;
+      const message = direct.length ? 'Showing '+count+' of '+direct.length+' host or post links' :
+        added.length ? '+'+count+' other entries in '+tag :
+        rows.length>=12 ? 'Network limit reached. Reset or view all evidence.' : 'All available connections shown';
+      byId('expanded').textContent = title+' · '+message;
+      byId('details').onclick = () => topic ? visit('',true,topic) : visit(id.key);
+      drawNetwork(next,{key:button.dataset.key,id,related:direct.slice(0,batchSize)});
+    }
     for (const {index,id,sources:publishers,labels:tags} of rows) {
       const full = display(id);
-      const short = full.length>24 ? full.slice(0,8)+'…'+full.slice(-7) : full;
-      const button = node(middle,'indicator',short,id.kind);
+      const compact = viewport.clientWidth<420;
+      const short = full.length>24 ? full.slice(0,compact?5:8)+'…'+full.slice(compact?-4:-7) : full;
+      const button = node(middle,'indicator',short,id.kind,id.key);
       button.title = full;
       button.setAttribute('aria-label',id.kind+' '+full+' · '+publishers.join(', '));
       item(button,'span',publishers.join(' · '));
-      button.onclick = () => visit(id.key);
+      button.onclick = () => expand(button,id);
+      if (expansion?.id?.key===id.key) {
+        for (const edge of expansion.related) {
+          const title = display(edge.row);
+          const peer = node(right,'related',title.length>24 ? title.slice(0,9)+'…'+title.slice(-7) : title,edge.label,edge.type+edge.row.key);
+          peer.title = title;
+          peer.onclick = () => visit(edge.row.key);
+          wire(button,peer,index);
+        }
+      }
       for (const publisher of publishers) {
         if (!sources.has(publisher)) {
           const source = node(left,'publisher',publisher,'Listed by');
@@ -466,15 +639,27 @@ else {
         if (!labels.has(tag.name)) {
           const ransom = tag.kind==='Ransomware research';
           const title = ransom ? tag.name.split(' · ')[0] : tag.name;
-          const target = node(right,ransom?'ransom':'label',title,ransom?'Ransomware study':tag.kind);
+          const target = node(right,ransom?'ransom':'label',title,ransom?'Ransomware study':tag.kind,tag.name);
           target.title = tag.name;
-          target.onclick = () => visit('',true,tag.name);
+          target.onclick = () => expand(target,null,tag.name);
           labels.set(tag.name,target);
         }
         wire(button,labels.get(tag.name),index);
       }
     }
     byId('atlasCount').textContent = rows.length+' indicators · '+labels.size+' reports or labels';
+    if (expansion) {
+      const chosen = [...nodes.keys()].find(n=>n.dataset.key===expansion.key);
+      chosen.classList.add('chosen');
+      chosen.focus({preventScroll:true});
+      // Keep labels readable on phones. Fit remains available for a full overview.
+      fit(0.92);
+      const rect = chosen.getBoundingClientRect(), frame = viewport.getBoundingClientRect();
+      if (rect.top<frame.top || rect.bottom>frame.bottom) {
+        panY += frame.top+(frame.height-rect.height)/2-rect.top;
+        paint();
+      }
+    }
     tracePaths();
   }
   function wires() {

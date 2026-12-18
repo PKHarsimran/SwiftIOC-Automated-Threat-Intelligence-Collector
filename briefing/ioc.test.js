@@ -176,3 +176,15 @@ test('overview mixes reports without transferring names between keys or publishe
   assert.equal(rows[1].labels[0].name,'AsyncRAT');
   assert.deepEqual(rows[1].sources,['TweetFeed']);
 });
+
+const {expandReport} = require('./ioc.js');
+test('tap expansion skips existing nodes and bounds large reports without copying source claims',()=>{
+  const entries = Array.from({length:20},(_,n)=>identify('item'+n+'.example.org'));
+  const lookup = id=>[{publisher:id.key}];
+  const rows = [{id:entries[0]}];
+  const added = expandReport(rows,[entries[0],entries[1],...entries],lookup,2);
+  assert.deepEqual(added.map(r=>r.id),entries.slice(1,3));
+  assert.deepEqual(added[0].sources,[entries[1].key]);
+  assert.equal(expandReport(entries.slice(0,11).map(id=>({id})),entries,lookup,3).length,1);
+  assert.equal(expandReport(entries.map(id=>({id})),entries,lookup,3).length,0);
+});
