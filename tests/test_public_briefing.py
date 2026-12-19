@@ -23,8 +23,10 @@ def test_totals_only(tmp_path):
                for i, day in enumerate(["2026-03-01", "2026-01-31", "2026-01-30", "2025-12-31"])]
     data = {"dateReleased": "2026-03-01T01:00:00Z", "vulnerabilities": records, "count": 4}
     stats = calculate(data)
-    assert stats["chart"].count("data-week=") == 8
-    assert "Feb 23 · 1 added · 1 linked to ransomware" in stats["chart"]
+    chart = stats["chart"]
+    assert isinstance(chart, str)
+    assert chart.count("data-week=") == 8
+    assert "Feb 23 · 1 added · 1 linked to ransomware" in chart
     assert (stats["recent"], stats["previous"], stats["recent_known"], stats["percent"]) == (2, 1, 1, 25)
     out = tmp_path / "site"
     build(out, stats)
