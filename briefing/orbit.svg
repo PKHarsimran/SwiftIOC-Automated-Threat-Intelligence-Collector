@@ -5,8 +5,8 @@
 <radialGradient id="c"><stop stop-color="#83ffef"/><stop offset="1" stop-color="#69ffc9" stop-opacity="0"/></radialGradient>
 <path id="ring" d="M-225 0a225 60 0 1 0 450 0a225 60 0 1 0-450 0"/>
 </defs>
-<style>@media(prefers-reduced-motion:no-preference){.beacon{animation:glow 3s ease-in-out infinite alternate}.beacon:nth-child(2n){animation-delay:-1.6s}@keyframes glow{to{opacity:.44}}}</style>
-<g transform="translate(261 155)">
+<style>#data:target .beacon,#data:target .sample{display:none}@media(prefers-reduced-motion:no-preference){.beacon{animation:glow 3s ease-in-out infinite alternate}.beacon:nth-child(2n){animation-delay:-1.6s}@keyframes glow{to{opacity:.44}}}</style>
+<g id="data" transform="translate(261 155)">
 <g stroke="url(#b)" opacity=".42"><use href="#ring" transform="rotate(-22)"/><use href="#ring" transform="rotate(27)"/><circle r="149" stroke-dasharray="1 6"/></g>
 <circle r="126" fill="url(#a)" stroke="url(#b)" stroke-width="1.4"/>
 <g transform="rotate(17)" stroke="url(#b)">
@@ -79,7 +79,7 @@
 </g><g stroke="url(#b)" stroke-width="1.35">
 <path d="M-198 0a198 60 0 0 0 396 0" transform="rotate(27) scale(1.136 1)"/>
 <path d="M-225 0a225 60 0 0 0 450 0" transform="rotate(-22)"/>
-<path d="M-111 -34Q-86 -102 -21 -62T92 -40M-111 -34Q-10 -73 31 26T-42 96M-21 -62Q-100 -36 -42 96M31 26Q45 -30 92 -40" stroke="#affff5" opacity=".83"/>
+<path class="sample" d="M-111 -34Q-86 -102 -21 -62T92 -40M-111 -34Q-10 -73 31 26T-42 96M-21 -62Q-100 -36 -42 96M31 26Q45 -30 92 -40" stroke="#affff5" opacity=".83"/>
 </g>
 <g class="beacon" transform="translate(-111 -34)"><circle r="16" fill="url(#c)" opacity=".6"/><circle r="7" stroke="#9efff0"/><circle r="3.3" fill="#ecfffd"/></g>
 <g class="beacon" transform="translate(-21 -62)"><circle r="16" fill="url(#c)" opacity=".6"/><circle r="7" stroke="#9efff0"/><circle r="3.3" fill="#ecfffd"/></g>

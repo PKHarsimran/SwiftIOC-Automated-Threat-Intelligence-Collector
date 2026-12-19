@@ -334,3 +334,14 @@ test('network search separates publisher, exact host and unknown URL',()=>{
   assert(!url.layers.has('publishers'));
   assert.equal(search('unknown.example.org'),null);
 });
+
+test('globe features loaded research and excludes empty or inferred groups', () => {
+  const {globeTopics} = require('./ioc.js');
+  const rows = new Map([['id',{}]]);
+  const one = {kind:'Ransomware research',rows}, two = {...one};
+  const malware = {kind:'Malware research',rows};
+  const topics = new Map([one,two,malware,{...one,evidence:true},{...malware,rows:new Map()}]
+    .map((topic,i)=>[i,topic]));
+  assert.deepEqual(globeTopics(topics),[one,malware,two]);
+  assert.deepEqual(globeTopics(new Map()),[]);
+});

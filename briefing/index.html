@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Threat intelligence · Known exploited vulnerabilities | SwiftIOC</title><meta name="description" content="Track exploited software flaws, weekly changes and ransomware signals from CISA. Check a CVE locally with the free open-source SwiftIOC tool."><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=15"></head>
+<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=16"></head>
 <body class="index"><header><a class="logo" href="./"><svg viewBox="0 0 36 40" aria-hidden="true"><path fill="currentColor" d="M18 1 35 8v11q-1 12-17 20Q2 31 1 19V8z"/><path fill="#101831" d="M18 5 31 10v9q-1 9-13 16Q6 28 5 19v-9z"/><path stroke="currentColor" fill="none" stroke-width="2" d="m10 21 8-8 8 8-8 7z"/><g fill="currentColor"><circle cx="18" cy="13" r="3.5"/><circle cx="10" cy="21" r="3"/><circle cx="26" cy="21" r="3"/></g></svg>SwiftIOC</a>
 <nav aria-label="Main"><a aria-current="page" href="./">Overview</a><a href="ioc.html">IOC explorer</a><a href="groups.html">Ransomware</a><a href="policy.html">About</a></nav></header>
 <main>
@@ -8,8 +8,9 @@
 <p class="stamp">Security briefing <time datetime="$asof">$release</time></p>
 <h1>Threat intelligence</h1>
 <p>See which software flaws attackers have used. Explore how suspicious addresses, files and ransomware reports connect.</p>
-<div class="actions"><a class="primary" href="ioc.html">Explore connections <span>→</span></a><a class="secondary" href="#lookup">Check a CVE</a></div>
-</div><img src="orbit.svg" alt="" width="500" height="310"></div>
+<div class="actions"><a class="primary" href="ioc.html" id="startExplorer">Explore connections <span>→</span></a><a class="secondary" href="#lookup">Check a CVE</a></div>
+</div><a id="startGlobe" href="ioc.html"><img src="orbit.svg" alt="" width="500" height="310"><span>Explore the globe ↗</span></a></div>
+<div id="homeReports" hidden><button id="closeReports">← Back to briefing</button>$explorer</div>
 <div class="stats">
 <article><small>Known exploited flaws</small><strong>$total</strong><span>In the CISA catalog</span>
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg></article>

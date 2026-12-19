@@ -605,7 +605,16 @@ function graphEdges(id, hits, hosts, listedHost = false) {
 }
 
 
-if (typeof document === 'undefined') module.exports = {identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+function globeTopics(topics) {
+  const kinds = ['Ransomware research','Malware research','Infoblox label','Recent studies','Community tag'];
+  const groups = kinds.map(kind=>[...topics.values()].filter(t=>t.kind===kind && t.rows.size && !t.evidence));
+  const ordered = [];
+  for (let i=0;groups.some(group=>group.length>i);i++)
+    for (const group of groups) if (group[i]) ordered.push(group[i]);
+  return ordered;
+}
+
+if (typeof document === 'undefined') module.exports = {globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -1769,6 +1778,118 @@ else {
     target.scrollIntoView({block:'center'});
   };
   byId('restart').onclick = () => location.reload();
+  const home = byId('homeReports');
+  if (home) {
+    byId('closeReports').onclick = () => {
+      home.hidden = true;
+      byId('startExplorer').focus({preventScroll:true});
+      document.querySelector('.hero').scrollIntoView({block:'start'});
+    };
+    for (const link of [byId('startExplorer'),byId('startGlobe')]) {
+      link.onclick = event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        home.hidden = false;
+        const target = !byId('reportGlobe').hidden ? byId('orbitName') :
+          !byId('search').hidden ? byId('findTitle') : loadButton;
+        target.focus({preventScroll:true});
+        home.scrollIntoView({block:'start'});
+      };
+    }
+  }
+  function showGlobe() {
+    const options = globeTopics(topics);
+    if (!options.length) return false;
+    const shared = new Set(), seen = new Set();
+    for (const topic of options) for (const key of topic.rows.keys()) {
+      if (seen.has(key)) shared.add(key);
+      else seen.add(key);
+    }
+    const panel = byId('reportGlobe'), sphere = byId('sphere'), menu = byId('orbitPick');
+    const nodes = byId('satellites'), paths = sphere.querySelectorAll('path');
+    let current = 0, rows, offset;
+    for (const [i,t] of options.entries()) menu.add(new Option(t.name,String(i)));
+    function openGraph(query) {
+      if (!combined()) render('@combined');
+      runSearch(query);
+      byId('mapTitle').focus({preventScroll:true});
+    }
+    function draw() {
+      const topic = options[current];
+      nodes.replaceChildren();
+      const page = rows.slice(offset,offset+4);
+      paths.forEach((path,i)=>path.style.display = i<page.length ? '' : 'none');
+      for (const [i,row] of page.entries()) {
+        const value = display(row);
+        const button = item(nodes,'button','');
+        const short = value.length>15 ? value.slice(0,6)+'…'+value.slice(-5) : value;
+        item(button,'small',row.kind);
+        item(button,'code',short);
+        button.setAttribute('aria-label',row.kind+' '+value);
+        button.onclick = () => {
+          for (const node of nodes.children) node.setAttribute('aria-pressed',String(node===button));
+          paths.forEach((path,j)=>path.classList.toggle('selected',j===i));
+          const hits = lookup(row);
+          const other = [...new Set(hits.flatMap(topicsFor).map(t=>t.name))].filter(name=>name!==topic.name);
+          byId('orbitEvidence').textContent = (offset+i+1)+' of '+rows.length.toLocaleString()+' · '+row.kind+
+            ' · '+[...new Set(hits.map(hit=>hit.publisher))].join(', ')+
+            (other.length ? ' · Also listed under '+other.slice(0,2).join(', ') : '');
+          byId('orbitValue').textContent = value;
+          byId('orbitOpen').onclick = () => openGraph(row.key);
+        };
+      }
+      nodes.firstChild.click();
+      byId('orbitMore').hidden = rows.length<=4;
+    }
+    function change(index) {
+      current = (index+options.length)%options.length;
+      const t = options[current];
+      menu.selectedIndex = current;
+      rows = [...t.rows.values()].sort((a,b)=>Number(shared.has(b.key))-Number(shared.has(a.key)));
+      offset = 0;
+      byId('orbitName').textContent = t.name;
+      byId('orbitKind').textContent = t.kind+' · '+rows.length.toLocaleString()+' indicators';
+      panel.dataset.tone = t.kind==='Ransomware research' ? 'warm' : 'violet';
+      byId('hub').textContent = t.name.split(' · ')[0];
+      byId('hub').setAttribute('aria-label','Explore all connections for '+t.name);
+      byId('hub').onclick = () => openGraph(t.name);
+      draw();
+    }
+    menu.onchange = () => change(menu.selectedIndex);
+    byId('orbitMore').onclick = () => {
+      offset = offset+4>=rows.length ? 0 : offset+4;
+      draw();
+    };
+    for (const [name,direction] of [['orbitPrev',-1],['orbitNext',1]]) {
+      byId(name).disabled = options.length===1;
+      byId(name).onclick = () => change(current+direction);
+    }
+    let start;
+    sphere.onpointerdown = e => {
+      if (e.isPrimary && e.button===0) start = e;
+    };
+    sphere.onpointercancel = () => start = null;
+    sphere.onpointerup = e => {
+      if (!start || start.pointerId!==e.pointerId) return;
+      const dx = e.clientX-start.clientX, dy = e.clientY-start.clientY;
+      start = null;
+      if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)) {
+        change(current+(dx<0 ? 1 : -1));
+        // A swipe starting on a node must not also activate it.
+        const suppress = event => event.stopPropagation();
+        sphere.addEventListener('click',suppress,{capture:true,once:true});
+        setTimeout(()=>sphere.removeEventListener('click',suppress,true),350);
+      }
+    };
+    change(0);
+    panel.hidden = false;
+    byId('backGlobe').hidden = false;
+    byId('backGlobe').onclick = () => {
+      byId('orbitName').focus({preventScroll:true});
+      panel.scrollIntoView({block:'start'});
+    };
+    return true;
+  }
   const studies = byId('studies');
   studies.checked = false;
   const studyStatus = byId('studyStatus');
@@ -1943,6 +2064,11 @@ else {
     render('@combined');
     input.addEventListener('input',()=>{ trail.length = 0; render(); });
     byId('clear').onclick = () => { trail.length = 0; input.value = ''; render(); input.focus(); };
+    if (showGlobe() && home) {
+      byId('orbitName').focus({preventScroll:true});
+      home.scrollIntoView({block:'start'});
+      return;
+    }
     const start = picks.length || combined() ? byId('mapTitle') : byId('findTitle');
     start.focus({preventScroll:true});
     (picks.length || combined() ? map : start).scrollIntoView({block:'start'});

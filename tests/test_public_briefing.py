@@ -35,6 +35,10 @@ def test_totals_only(tmp_path):
         "domains-license.txt", "honeypot-license.txt", "huntress-license.txt",
         "index.html", "orbit.svg", "groups.html", "policy.html", "sitemap.xml", "lookup.js", "style.css",
         "ransomware-cves.html", "known-exploited-vulnerabilities.html"}
+    for page in ("index.html", "ioc.html"):
+        html = (out / page).read_text(encoding="utf-8")
+        for element in ("reportGlobe", "fetch", "network", "backGlobe"):
+            assert html.count(f'id="{element}"') == 1
     for path in out.iterdir():
         text = path.read_text(encoding="utf-8")
         assert not any(v in text for v in ("CVE-2026-1000", "DO_NOT_EXPORT", "googletagmanager", "group_evidence.json"))

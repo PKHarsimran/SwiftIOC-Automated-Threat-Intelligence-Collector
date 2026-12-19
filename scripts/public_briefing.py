@@ -102,6 +102,7 @@ def build(out, stats):
         url = f"https://github.com/{org}/{repo}/blob/{revision}"
         links.append(f'<li><a href="{url}">{escape(title)}</a></li>')
     stats = dict(stats, report_links="".join(links))
+    stats["explorer"] = Template((ROOT / "explorer.html").read_text(encoding="utf-8")).substitute(stats)
     slugs = {"ioc.html": "ioc.html", "index.html": "", "groups.html": "groups.html", "policy.html": "policy.html"}
     for page, slug in slugs.items():
         template = Template((ROOT / page).read_text(encoding="utf-8-sig"))

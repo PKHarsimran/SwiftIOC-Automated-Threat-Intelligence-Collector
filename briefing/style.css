@@ -502,3 +502,59 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 .actions span{margin:0}
 .choices a{white-space:normal}
 }
+
+/* Interactive report globe */
+#startGlobe{position:relative;text-align:center;display:block;text-decoration:none}
+#startGlobe img{display:block}
+#startGlobe span{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:.45rem 1rem;background:#0a1a31;border:1px solid #398a88;border-radius:2rem;font-size:.86rem;font-weight:650}
+#startGlobe:hover span{background:#1d4750}
+#reportGlobe:not([hidden]){--tone:var(--violet);display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:1rem;background:radial-gradient(circle at 25% 45%,#15365a,#0c1529 55%);border-color:#38516b}
+#reportGlobe[data-tone=warm]{--tone:var(--warm)}
+#sphere{position:relative;aspect-ratio:500/310;background:url(orbit.svg#data) center/100% 100% no-repeat;touch-action:pan-y pinch-zoom;user-select:none;min-width:0}
+#sphere svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#bdd1f8;stroke-width:1.5;stroke-dasharray:5 4}
+#sphere .selected{stroke:var(--mint);stroke-width:3;filter:drop-shadow(0 0 4px #66ffed)}
+#sphere button{position:absolute;transform:translate(-50%,-50%);border:1px solid #6885ae;background:#0b1931;color:white;padding:.38rem;min-height:46px;border-radius:.8rem;max-width:40%;box-shadow:0 5px 16px #01091780}
+#sphere #hub{top:50%;left:50%;border-color:var(--tone);color:var(--tone);font-size:.92rem;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding-inline:1rem}
+#satellites button{left:21%;top:18.7%;width:32%}
+#satellites button:nth-child(even){left:79%}
+#satellites button:nth-child(n+3){top:81.3%}
+#sphere button:hover,#sphere [aria-pressed=true]{border-color:var(--mint);background:#123645;box-shadow:0 0 20px #64ffe933}
+#sphere small,#sphere code{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.8rem}
+#sphere small{color:var(--mint);font-size:.7rem}
+.atlasInfo{min-width:0;overflow-wrap:anywhere}
+.orbitNav,.orbitActions{display:flex;gap:.5rem}
+.orbitNav select{flex:1;min-width:0;background:#14233a;color:white;border:1px solid #405574;border-radius:.6rem;padding:.5rem;font:inherit;font-size:.88rem}
+.orbitNav button,#orbitMore{background:#1c314b;color:#dffaff}
+.orbitNav button{width:44px;padding:0}
+.orbitNav button:disabled{opacity:.45}
+#orbitKind{color:var(--tone);margin:.85rem 0 .25rem;font-size:.84rem;font-weight:650}
+.orbitDetail{margin:.75rem 0;background:#071122;border-radius:.65rem;padding:.75rem;border-left:3px solid var(--mint)}
+#orbitValue{display:block;color:white;font-size:.85rem;max-height:6rem;overflow:auto;margin-top:.25rem}
+.orbitActions{flex-wrap:wrap;margin-bottom:.6rem}
+#reportGlobe button{min-height:44px}
+.orbitActions button{font-size:.82rem;padding:.6rem;flex:auto}
+@media(prefers-reduced-motion:no-preference){
+#sphere path.selected{animation:flowLine 1.5s linear 2}
+@keyframes flowLine{to{stroke-dashoffset:-54}}
+#satellites button{animation:lightNode .32s ease-out}
+@keyframes lightNode{from{opacity:.35}}
+}
+@media(max-width:860px){
+#reportGlobe:not([hidden]){grid-template-columns:minmax(0,1fr);gap:.6rem;background:radial-gradient(circle at 50% 18%,#15365a,#0c1529 50%)}
+#sphere{width:min(100%,31rem);justify-self:center}
+}
+@media(max-width:700px){
+#startGlobe{max-width:21rem;margin:.75rem auto 0}
+#startGlobe img{position:static;opacity:1;width:100%}
+.hero{padding-bottom:.75rem}
+#reportGlobe:not([hidden]){padding:.75rem}
+#satellites button{width:40%}
+#sphere code{font-size:.7rem}
+#sphere{min-height:13rem}
+#sphere #hub{max-width:62%}
+}
+
+.index:has(#homeReports:not([hidden]) #reportGlobe:not([hidden])) .hero{display:none}
+#closeReports{margin-top:.75rem;color:var(--mint);background:#14233a}
+#homeReports{scroll-margin-top:.5rem}
+#orbitValue{font-size:.8rem}
