@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#80f0d3;--line:#293854;--muted:#a9bad4;--violet:#b3a6ff;--warm:#ffb38c}
-body{background:radial-gradient(ellipse at 77% 8%,#26376955,transparent 49%),#080e1d;color:#c1cfe4;font:1rem/1.55 system-ui,sans-serif;margin:auto;padding:0 4%;max-width:1280px;min-height:100vh}
+body{background:radial-gradient(ellipse at 77% 8%,#26376955,transparent 49%),#080e1d;color:#c1cfe4;font:1rem/1.55 system-ui,sans-serif;margin:auto;padding:0 clamp(.8rem,3.5vw,4rem);max-width:124rem;min-height:100vh}
 header,nav,.logo,.actions,.legend,.ratio{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 header{justify-content:space-between;border-bottom:1px solid var(--line);padding:.85rem 0}
 a,summary{color:var(--mint);text-underline-offset:.25em}
@@ -21,7 +21,6 @@ h2{margin:0;font-size:1.28rem;letter-spacing:-.025em}
 p{max-width:72ch}
 strong{font-size:2.2rem;display:block;margin:.4rem 0;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .hero{display:grid;grid-template-columns:1.28fr 1fr;align-items:center;padding:1rem 0;min-height:19rem}
-.hero img{width:100%;height:auto}
 .hero h1{font-size:clamp(2rem,5vw,3.9rem);line-height:1.08}
 .hero p:not(.stamp){font-size:clamp(1rem,1.45vw,1.1rem);max-width:52ch}
 .hero .stamp{margin:0 0 1rem}
@@ -87,7 +86,6 @@ header{gap:.5rem;padding-bottom:.5rem}
 nav{width:100%;justify-content:space-between;gap:0}
 nav a{font-size:clamp(.72rem,3.35vw,.88rem);padding:.75rem .3rem}
 .hero{display:block;padding:1.6rem 0;min-height:0;position:relative;isolation:isolate}
-.hero img{position:absolute;right:0;top:0;width:70%;opacity:.17;z-index:-1}
 .actions a{font-size:.85rem;padding:.75rem .65rem}
 .stats{grid-template-columns:1fr;gap:.5rem}
 .stats article{display:grid;grid-template-columns:1fr auto;align-items:center;padding:.75rem .85rem .75rem 3.65rem;font-size:.8rem}
@@ -563,3 +561,138 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 #closeReports{margin-top:.75rem;color:var(--mint);background:#14233a}
 #homeReports{scroll-margin-top:.5rem}
 #orbitValue{font-size:.8rem}
+
+/* Size graphics to the available height while text remains free to wrap. */
+@media(min-width:701px){
+  .hero{padding-block:clamp(.75rem,2svh,2rem);min-height:0}
+  .hero h1{font-size:clamp(2rem,min(5vw,7svh),4.75rem)}
+  .previewWorld{width:100%;max-width:52rem;justify-self:center}
+  #previewSphere{aspect-ratio:auto;height:clamp(14rem,min(26vw,37svh),31rem)}
+  .chart{--plot:clamp(7rem,16svh,16rem);background-size:100% var(--plot)}
+  .chart button{grid-template-rows:1.8rem var(--plot) 1.8rem}
+  .chart span{width:min(55%,4rem)}
+  .trend{display:flex;flex-direction:column;justify-content:space-between}
+  #weekNote{max-width:none}
+  .stats,.dashboard{gap:clamp(.75rem,1vw,1.4rem)}
+  .group-link{background-size:contain}
+  #setup{background-size:min(28%,18rem) auto}
+}
+@media(min-width:75rem){
+  .briefingGrid{display:grid;grid-template-columns:minmax(15rem,1fr) minmax(0,3.55fr);gap:clamp(.75rem,1vw,1.4rem)}
+  .briefingGrid .dashboard{margin:0;grid-template-columns:minmax(0,1.48fr) minmax(21rem,1fr)}
+  .stats{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
+  .stats article{display:flex;flex-direction:column;justify-content:center;padding:clamp(.7rem,1.5svh,1.3rem) 1rem}
+  .stats strong{margin:.2rem 0;font-size:clamp(1.7rem,3.6svh,2.65rem)}
+  .stats small{padding-right:2.6rem}
+  .stats svg{right:.7rem;width:36px;padding:8px}
+  .hero{grid-template-columns:1.1fr 1fr}
+  .hero p:not(.stamp){font-size:clamp(1.08rem,1.2vw,1.32rem)}
+  .groups .dashboard{grid-template-columns:1.2fr 1fr}
+  .ring{width:clamp(9rem,12vw,14rem)}
+  .ring strong{font-size:clamp(1.7rem,2.1vw,2.4rem)}
+  .group-link{background-position:90% center}
+  .group-link>div{padding:1.2rem}
+}
+@media(min-width:901px) and (max-height:840px){
+  header{padding-block:.5rem}
+  .hero h1{font-size:clamp(2.1rem,4.1vw,3.4rem)}
+  .hero .stamp,.hero p:not(.stamp){margin:0 0 .6rem}
+  .hero .actions{margin-top:.8rem}
+  #previewSphere{height:clamp(12rem,31svh,16rem)}
+  .dashboard section{padding:1rem}
+  .stats article{padding-block:.55rem}
+  .stats strong{margin:.18rem 0}
+  .legend,#lookup p,#lookup small{margin-block:.5rem}
+  footer{margin:1rem 0;padding:.65rem 0}
+}
+@media(min-width:861px){
+  #reportGlobe:not([hidden]){grid-template-columns:minmax(0,1.25fr) minmax(22rem,1fr);gap:clamp(1rem,2vw,2.5rem)}
+  #sphere{height:clamp(20rem,min(41vw,55svh),46rem)}
+  .atlasInfo{align-self:center}
+  #satellites button{padding:clamp(.45rem,1.1svh,.95rem)}
+  #satellites code{font-size:clamp(.81rem,1vw,1rem)}
+  #orbitName{font-size:clamp(1.3rem,1.8vw,1.9rem)}
+  #orbitValue{font-size:.9rem}
+  .worldTools{flex-wrap:wrap}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #sphere{height:clamp(12rem,62svh,20rem)}
+  #previewSphere{height:clamp(10rem,51svh,16rem)}
+  #viewport{max-height:74svh}
+  .hero{padding-block:.65rem}
+  .stamp{margin-top:.7rem}
+}
+/* Only split the combined view when the graph still has room for four columns. */
+@container(min-width:1110px){
+  .combined #atlas:not([hidden]){
+    display:grid;
+    grid-template-columns:clamp(22rem,29cqw,29rem) minmax(0,1fr);
+    grid-template-rows:auto auto auto 1fr auto;
+  }
+  .combined .atlas-head{grid-column:1/-1}
+  .combined #paths.mesh:not([hidden]){min-height:100%;align-content:space-evenly}
+  .combined #layerBox{grid-column:1;grid-row:2/6;background:#102136;border-right:1px solid #304c65;min-width:0}
+  .combined #layers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .combined #meshNav{gap:.35rem}
+  .combined #meshNav button{padding:.55rem}
+  .combined .graphControls{grid-column:2;grid-row:2}
+  .combined #selection{grid-column:2;grid-row:3}
+  .combined #viewport{grid-column:2;grid-row:4;min-width:0;min-height:0;max-height:clamp(24rem,61svh,55rem)}
+  .combined #networkHelp{grid-column:2;grid-row:5}
+  .combined #neighborList{max-height:26svh}
+  .combined #networkHelp{max-width:none}
+}
+
+/* Leave the overview readable and give simultaneous views a wider workspace. */
+@media(min-width:128rem){
+  body:has(.reportLayout #reportGlobe:not([hidden])):not(:has(#homeReports[hidden])){max-width:172rem}
+  .reportLayout:has(#reportGlobe:not([hidden])){
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,2.15fr);
+    gap:1.25rem;
+    align-items:start;
+  }
+  .reportLayout #reportGlobe:not([hidden]){grid-template-columns:minmax(0,1fr);gap:1rem}
+  #sphere{height:clamp(20rem,min(25vw,39svh),42rem)}
+  .briefingGrid,.index .hero{max-width:116rem;margin-inline:auto}
+}
+@media(min-width:128rem) and (min-height:76rem){
+  #reportGlobe{position:sticky;top:1rem}
+}
+@media(min-width:901px) and (max-width:1199px) and (max-height:840px){
+  .stats article{padding:.6rem 1rem;display:grid;grid-template-columns:1fr auto;align-items:center}
+  .stats article svg{display:none}
+  .stats small{padding:0}
+  .stats strong{grid-area:1/2/3/3;font-size:1.6rem}
+  .hero{padding-block:.6rem}
+  .dashboard{grid-template-columns:1.35fr 1fr}
+  .hero p:not(.stamp){font-size:1rem}
+  #previewSphere{height:clamp(12rem,27svh,14rem)}
+}
+@media(max-height:540px) and (min-width:620px) and (max-width:860px){
+  .hero{display:grid;grid-template-columns:1.45fr 1fr;gap:.75rem}
+  .hero .actions{gap:.35rem;margin-top:.65rem}
+  .actions a{padding:.7rem .55rem;font-size:.83rem}
+  .hero .stamp,.hero p:not(.stamp){margin-bottom:.45rem}
+  #reportGlobe:not([hidden]){grid-template-columns:1fr 1fr;align-items:start}
+  #satellites code{font-size:.73rem}
+  .orbitNav select{font-size:.8rem}
+}
+
+@media(min-width:750px) and (max-width:900px){
+  .briefingGrid .dashboard{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+  .briefingGrid .dashboard section{padding:1rem}
+  .chart small{max-width:3.2ch;justify-self:center}
+  .chart button{grid-template-rows:2.6rem var(--plot) 2.6rem}
+  .hero h1{font-size:clamp(2rem,4.7vw,2.65rem)}
+  .hero .actions a{padding-inline:.75rem}
+  .stats article{padding:.85rem}
+  .stats small{padding-right:2rem}
+  .stats article svg{width:32px;padding:7px}
+}
+@media(max-width:700px) and (max-height:780px){
+  .hero{padding-block:.8rem}
+  .hero p:not(.stamp),.hero .actions{margin-block:.7rem}
+  #previewSphere{height:clamp(9rem,23svh,12rem)}
+  .stats article{padding-block:.55rem}
+}

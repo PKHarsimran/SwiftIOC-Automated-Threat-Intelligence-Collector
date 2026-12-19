@@ -1,3 +1,4 @@
+<div class="reportLayout">
 <section id="reportGlobe" hidden aria-label="Report connections">
 <div class="world">
 <canvas id="sphere" tabindex="0" aria-label="3D report network. Arrow keys rotate, plus and minus zoom, Home resets. Select reports and indicators below."></canvas><button class="motionControl" aria-controls="sphere" hidden>Pause</button>
@@ -84,7 +85,7 @@
 <div id="layerBox" hidden>
 <div id="graphSearch">
 <label for="graphQuery">Search indicators, malware or groups</label>
-<div class="entry"><input id="graphQuery" type="search" enterkeyhint="search" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="IP, domain, URL, hash or name"><button id="graphGo">Search</button></div>
+<div class="entry"><input id="graphQuery" type="search" enterkeyhint="search" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Indicator or name"><button id="graphGo">Search</button></div>
 <div id="suggestions" aria-label="Matching studies and labels"></div>
 <div id="graphStatus" role="status"></div>
 <div id="queryActions" hidden><button id="queryBack">← Previous search</button><button id="graphReset">Show overview</button></div>
@@ -119,6 +120,7 @@
 <div id="connections"></div>
 <details id="totals"><summary>All loaded indicators</summary><div id="coverage" aria-label="Unique entries by type"></div></details>
 </div></section>
+</div>
 <section><h2>What’s included</h2>
 <p>Seven campaign reports from <a href="https://github.com/infobloxopen/threat-intelligence/tree/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv">Infoblox Threat Intel</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and five research hash lists from <a href="https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f">ESET Research</a> (<a href="eset-license.txt">BSD license and copyright</a>).</p>
 <p>SwiftIOC standardizes spelling, groups identical entries and separates host matches from full URL matches. Report dates can be historical. Daily and weekly feeds require a snapshot or update within 48 hours when loaded. Snapshot dates do not indicate when individual items were seen. Shared posts do not establish a download, infection or common operator. Reopen this page for a new check. The historical selection below stays fixed.</p>
