@@ -1806,7 +1806,24 @@ else {
       else seen.add(key);
     }
     const panel = byId('reportGlobe'), sphere = byId('sphere'), menu = byId('orbitPick');
-    const nodes = byId('satellites'), paths = sphere.querySelectorAll('path');
+    const nodes = byId('satellites');
+    const ordered = new Map();
+    function reportRows(topic) {
+      if (!ordered.has(topic)) ordered.set(topic,[...topic.rows.values()].sort((a,b)=>Number(shared.has(b.key))-Number(shared.has(a.key))));
+      return ordered.get(topic);
+    }
+    const short = row => {
+      const value = display(row);
+      return value.length>15 ? value.slice(0,6)+'…'+value.slice(-5) : value;
+    };
+    if (typeof createWorld!=='function') return false;
+    const world = createWorld(sphere,node=>{
+      if (node.hub) change(node.index);
+      else if (node.group.index===current) {
+        nodes.children[reportRows(options[current]).indexOf(node.row)-offset]?.click();
+      } else change(node.group.index,node.row);
+    },{minus:byId('worldMinus'),plus:byId('worldPlus'),reset:byId('worldReset'),scale:byId('worldScale')});
+    if (!world) return false;
     let current = 0, rows, offset;
     for (const [i,t] of options.entries()) menu.add(new Option(t.name,String(i)));
     function openGraph(query) {
@@ -1814,21 +1831,34 @@ else {
       runSearch(query);
       byId('mapTitle').focus({preventScroll:true});
     }
-    function draw() {
+    function draw(selected=0,recenter=false) {
       const topic = options[current];
       nodes.replaceChildren();
       const page = rows.slice(offset,offset+4);
-      paths.forEach((path,i)=>path.style.display = i<page.length ? '' : 'none');
+      const groups = Array.from({length:Math.min(options.length,6)},(_,i)=>{
+        const index=(current+i)%options.length;
+        const report=options[index];
+        const name=report.name.split(' · ')[0];
+        return {index,short,label:name.length>16 ? name.slice(0,15)+'…' : name,
+          color:report.kind==='Ransomware research' ? '#ffb38c' : '#c4afff',
+          rows:i ? reportRows(report).slice(0,4) : page};
+      });
+      const links = groups.reduce((sum,g)=>sum+g.rows.length,0);
+      const counts = new Map();
+      for (const g of groups) for (const r of g.rows) counts.set(r.key,(counts.get(r.key)||0)+1);
+      const overlap = [...counts.values()].filter(n=>n>1).length;
+      byId('worldSummary').textContent = groups.length+' of '+options.length+' reports on globe · '+
+        links+' links'+(overlap ? ' · '+overlap+' shared indicators' : '');
       for (const [i,row] of page.entries()) {
         const value = display(row);
         const button = item(nodes,'button','');
-        const short = value.length>15 ? value.slice(0,6)+'…'+value.slice(-5) : value;
         item(button,'small',row.kind);
-        item(button,'code',short);
+        item(button,'code',short(row));
         button.setAttribute('aria-label',row.kind+' '+value);
         button.onclick = () => {
           for (const node of nodes.children) node.setAttribute('aria-pressed',String(node===button));
-          paths.forEach((path,j)=>path.classList.toggle('selected',j===i));
+          world(groups,row.key,recenter);
+          recenter=false;
           const hits = lookup(row);
           const other = [...new Set(hits.flatMap(topicsFor).map(t=>t.name))].filter(name=>name!==topic.name);
           byId('orbitEvidence').textContent = (offset+i+1)+' of '+rows.length.toLocaleString()+' · '+row.kind+
@@ -1838,22 +1868,22 @@ else {
           byId('orbitOpen').onclick = () => openGraph(row.key);
         };
       }
-      nodes.firstChild.click();
+      nodes.children[selected].click();
       byId('orbitMore').hidden = rows.length<=4;
     }
-    function change(index) {
+    function change(index,row) {
       current = (index+options.length)%options.length;
       const t = options[current];
       menu.selectedIndex = current;
-      rows = [...t.rows.values()].sort((a,b)=>Number(shared.has(b.key))-Number(shared.has(a.key)));
+      rows = reportRows(t);
       offset = 0;
       byId('orbitName').textContent = t.name;
       byId('orbitKind').textContent = t.kind+' · '+rows.length.toLocaleString()+' indicators';
       panel.dataset.tone = t.kind==='Ransomware research' ? 'warm' : 'violet';
-      byId('hub').textContent = t.name.split(' · ')[0];
+      byId('hub').textContent = 'Full report graph';
       byId('hub').setAttribute('aria-label','Explore all connections for '+t.name);
       byId('hub').onclick = () => openGraph(t.name);
-      draw();
+      draw(row ? rows.indexOf(row) : 0,true);
     }
     menu.onchange = () => change(menu.selectedIndex);
     byId('orbitMore').onclick = () => {
@@ -1864,23 +1894,6 @@ else {
       byId(name).disabled = options.length===1;
       byId(name).onclick = () => change(current+direction);
     }
-    let start;
-    sphere.onpointerdown = e => {
-      if (e.isPrimary && e.button===0) start = e;
-    };
-    sphere.onpointercancel = () => start = null;
-    sphere.onpointerup = e => {
-      if (!start || start.pointerId!==e.pointerId) return;
-      const dx = e.clientX-start.clientX, dy = e.clientY-start.clientY;
-      start = null;
-      if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)) {
-        change(current+(dx<0 ? 1 : -1));
-        // A swipe starting on a node must not also activate it.
-        const suppress = event => event.stopPropagation();
-        sphere.addEventListener('click',suppress,{capture:true,once:true});
-        setTimeout(()=>sphere.removeEventListener('click',suppress,true),350);
-      }
-    };
     change(0);
     panel.hidden = false;
     byId('backGlobe').hidden = false;

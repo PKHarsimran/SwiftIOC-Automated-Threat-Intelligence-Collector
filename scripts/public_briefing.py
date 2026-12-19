@@ -107,7 +107,7 @@ def build(out, stats):
     for page, slug in slugs.items():
         template = Template((ROOT / page).read_text(encoding="utf-8-sig"))
         (out / page).write_text(template.substitute(base=BASE, slug=slug, **stats), encoding="utf-8")
-    for asset in ("style.css", "orbit.svg", "lookup.js", "ioc.js", "eset-license.txt", "scanner-license.txt",
+    for asset in ("style.css", "orbit.svg", "globe.js", "lookup.js", "ioc.js", "eset-license.txt", "scanner-license.txt",
                   "domains-license.txt", "honeypot-license.txt", "huntress-license.txt"):
         shutil.copyfile(ROOT / asset, out / asset)
     for old, target in (("ransomware-cves.html", "groups.html"), ("known-exploited-vulnerabilities.html", "./")):

@@ -33,7 +33,7 @@ def test_totals_only(tmp_path):
     assert {p.name for p in out.iterdir()} == {
         "ioc.html", "ioc.js", "reports.js", "eset-license.txt", "scanner-license.txt",
         "domains-license.txt", "honeypot-license.txt", "huntress-license.txt",
-        "index.html", "orbit.svg", "groups.html", "policy.html", "sitemap.xml", "lookup.js", "style.css",
+        "index.html", "orbit.svg", "globe.js", "groups.html", "policy.html", "sitemap.xml", "lookup.js", "style.css",
         "ransomware-cves.html", "known-exploited-vulnerabilities.html"}
     for page in ("index.html", "ioc.html"):
         html = (out / page).read_text(encoding="utf-8")

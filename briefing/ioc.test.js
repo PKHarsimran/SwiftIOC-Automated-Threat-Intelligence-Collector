@@ -345,3 +345,18 @@ test('globe features loaded research and excludes empty or inferred groups', () 
   assert.deepEqual(globeTopics(topics),[one,malware,two]);
   assert.deepEqual(globeTopics(new Map()),[]);
 });
+
+test('3D network shares exact indicators and only draws reported links', () => {
+  const {orbitScene} = require('./globe.js');
+  const group = keys=>({rows:keys.map(key=>({key})),short:r=>r.key});
+  const scene = orbitScene([group(['one','shared']),group(['two','shared'])]);
+  assert.equal(scene.nodes.length,3);
+  assert.equal(scene.arcs.length,4);
+  assert.equal(scene.arcs[1].target,scene.arcs[3].target);
+  for (const {hub,target,path} of scene.arcs) {
+    assert(hub.rows.some(row=>row.key===target.row.key));
+    for (const point of path) assert(Math.hypot(...point)>=.99999);
+    assert(Math.hypot(...path[16])>1);
+  }
+  assert.equal(orbitScene(Array(12).fill(group(['one']))).hubs.length,6);
+});
