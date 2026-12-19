@@ -193,21 +193,28 @@ function createWorld(canvas,onPick,tools) {
     glow.addColorStop(1,'#317dc000');
     dot(cx,cy,r*1.18,glow);
     const ocean=ctx.createRadialGradient(cx-r*.42,cy-r*.48,0,cx,cy,r);
-    ocean.addColorStop(0,'#166176');
-    ocean.addColorStop(.76,'#14234a');
-    ocean.addColorStop(.97,'#263964');
+    ocean.addColorStop(0,tools?'#166176':'#147c8d');
+    ocean.addColorStop(.76,tools?'#14234a':'#172957');
+    ocean.addColorStop(.97,tools?'#263964':'#494f97');
     ocean.addColorStop(1,'#71c6eb');
     dot(cx,cy,r,ocean);
     ctx.beginPath();
+    if (!tools) {
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.rotate(-.32);
+      ctx.translate(-cx,-cy);
+    }
     for (const path of grid) trace(path,true);
     ctx.strokeStyle='#93e2ff40';
     ctx.lineWidth=.8;
     ctx.stroke();
-    ctx.fillStyle='#95edff66';
+    ctx.fillStyle=tools?'#95edff66':'#a3faffaa';
     for (const v of dots) {
       const p=project(v);
       if (p.z>0) ctx.fillRect(p.x,p.y,1.4,1.4);
     }
+    if (!tools) ctx.restore();
     // Sample the actual 3D path so the glow disappears behind the globe.
     function pulse(path,phase,color,size) {
       const count=path.length-1;
@@ -225,7 +232,8 @@ function createWorld(canvas,onPick,tools) {
       ctx.globalAlpha=1;
     }
     if (!tools) {
-      for (const ring of rings) line(ring,'#91e5f7aa',1.2);
+      line(rings[0],'#9bfff1ce',1.35);
+      line(rings[1],'#b3acffcd',1.35);
       for (const [i,j] of [[0,9],[1,52],[1,11],[0,68]]) {
         if (elapsed) {
           pulse(rings[i],(j/160+elapsed/11500)%1,'#81ffed',3.2);

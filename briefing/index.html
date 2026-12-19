@@ -1,36 +1,36 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Threat intelligence · Known exploited vulnerabilities | SwiftIOC</title><meta name="description" content="Track exploited software flaws, weekly changes and ransomware signals from CISA. Check a CVE locally with the free open-source SwiftIOC tool."><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=20"></head>
+<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=21"></head>
 <body class="index"><header><a class="logo" href="./"><svg viewBox="0 0 36 40" aria-hidden="true"><path fill="currentColor" d="M18 1 35 8v11q-1 12-17 20Q2 31 1 19V8z"/><path fill="#101831" d="M18 5 31 10v9q-1 9-13 16Q6 28 5 19v-9z"/><path stroke="currentColor" fill="none" stroke-width="2" d="m10 21 8-8 8 8-8 7z"/><g fill="currentColor"><circle cx="18" cy="13" r="3.5"/><circle cx="10" cy="21" r="3"/><circle cx="26" cy="21" r="3"/></g></svg>SwiftIOC</a>
-<nav aria-label="Main"><a aria-current="page" href="./">Overview</a><a href="ioc.html">IOC explorer</a><a href="groups.html">Ransomware</a><a href="policy.html">About</a></nav></header>
+<nav aria-label="Main"><a aria-current="page" href="./"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overview</a><a href="ioc.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M10 8l-4 7m8-7 4 7M8 18h8"/></svg>IOC explorer</a><a href="groups.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>Ransomware</a><a href="policy.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 11v5m0-9v.5"/></svg>About</a></nav></header>
 <main>
 <div class="hero"><div>
-<p class="stamp">Security briefing <time datetime="$asof">$release</time></p>
-<h1>Threat intelligence</h1>
-<p>See which software flaws attackers have used. Explore how suspicious addresses, files and ransomware reports connect.</p>
-<div class="actions"><a class="primary" href="ioc.html" id="startExplorer">Explore connections <span>→</span></a><a class="secondary" href="#lookup">Check a CVE</a></div>
-</div><div class="previewWorld"><canvas id="previewSphere" tabindex="0" aria-label="Globe preview. Drag or use arrow keys to rotate, plus and minus to zoom, Home to reset."></canvas><button class="motionControl" aria-controls="previewSphere" hidden>Pause</button><a id="startGlobe" href="ioc.html">Explore the globe ↗</a></div></div>
+<p class="stamp">CISA briefing <time datetime="$asof">$release</time></p>
+<h1>Threat <span>intelligence</span></h1>
+<p>Check software flaws attackers have used. Trace links between suspicious addresses, files and ransomware reports.</p>
+<div class="actions"><a class="primary" href="ioc.html" id="startExplorer">Explore reports <span>→</span></a><a class="secondary" href="#lookup">Check a CVE</a></div>
+</div><div class="previewWorld"><canvas id="previewSphere" tabindex="0" aria-label="Globe preview. Drag or use arrow keys to rotate, plus and minus to zoom, Home to reset."></canvas><button class="motionControl" aria-controls="previewSphere" hidden>Pause</button><a id="startGlobe" href="ioc.html">Open 3D network →</a></div></div>
 <div id="homeReports" hidden><button id="closeReports">← Back to briefing</button>$explorer</div>
 <div class="briefingGrid">
 <div class="stats">
 <article><small>Known exploited flaws</small><strong>$total</strong><span>In the CISA catalog</span>
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg></article>
-<article><small>Added in 30 days</small><strong>$recent</strong><span>$previous in the prior 30 days</span>
+<article><small>Added in 30 days</small><strong>$recent <em class="delta">$change</em></strong><span>vs. $previous in the prior 30 days</span>
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 15l5-6 3 3 6-8M16 4h5v5"/></svg></article>
 <article><small>Linked to ransomware</small><strong>$known</strong><a href="groups.html">$percent% of listed flaws →</a>
 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg></article></div>
 <div class="dashboard">
-<section class="trend"><h2>Weekly additions</h2>
+<section class="trend"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V9"/></svg>Weekly additions</h2>
 <div class="legend"><span>All additions</span><span>Linked to ransomware</span></div>
 <div class="chart">$chart</div>
 <p id="weekNote" role="status">Choose a week to see its ransomware count.</p>
-<small>Each date starts a week of catalog additions. Attack dates may differ.</small></section>
-<section id="lookup"><h2>Check a CVE</h2>
-<p>Enter a software flaw’s ID to check the US Cybersecurity and Infrastructure Security Agency (CISA) catalog.</p>
-<div id="query" hidden><label for="cve">CVE identifier</label><input type="search" id="cve" placeholder="CVE-YYYY-NNNN" maxlength="28" autocomplete="off" spellcheck="false"></div>
+<small>Select a week for totals. Dates show when CISA added the entries.</small></section>
+<section id="lookup"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M15 15l6 6"/></svg>Check a CVE</h2>
+<p>Check whether CISA lists a software flaw as exploited in real attacks.</p>
+<div id="query" hidden><label for="cve">Vulnerability ID</label><input type="search" id="cve" placeholder="CVE-YYYY-NNNN" maxlength="28" autocomplete="off" spellcheck="false"></div>
 <button id="load" hidden>Check catalog →</button>
-<p id="answer" role="status"></p><small>First check loads the catalog from GitHub. Your search stays in this tab.</small>
+<p id="answer" role="status"></p><small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>Your search stays in this tab. The first check downloads the catalog from GitHub.</small>
 <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">Open CISA’s catalog ↗</a></section>
 </div></div>
-<script defer src="lookup.js?v=15"></script></main>
+<script defer src="lookup.js?v=16"></script></main>
 <footer><a href="https://github.com/cisagov/kev-data">CISA KEV</a> · <a href="https://github.com/cisagov/kev-data/blob/main/LICENSE">CC0 1.0</a> · Calculations by SwiftIOC · <a href="policy.html#contact">Corrections &amp; removal</a> · <a href="https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector">Open-source code</a></footer></body></html>

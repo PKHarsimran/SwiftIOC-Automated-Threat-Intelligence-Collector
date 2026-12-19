@@ -54,11 +54,13 @@ def calculate(data):
         label = start.strftime("%b %d")
         height = round(100 * count / max(1, max(weeks)), 2)
         share = round(100 * linked_weeks[i] / max(1, count), 2)
-        tip = f"{label} · {count} added · {linked_weeks[i]} linked to ransomware"
+        finish = (start + timedelta(days=6)).strftime("%b %d")
+        tip = f"{label} – {finish} · {count} added · {linked_weeks[i]} linked to ransomware"
         bars.append(f'<button type="button" aria-label="{tip}" data-week="{tip}"><b>{count}</b>'
                     f'<span style="--height:{height}%"><i style="height:{share}%"></i></span>'
                     f'<small>{label}</small></button>')
     return dict(asof=end.isoformat(), total=f"{len(records):,}", recent=recent, previous=previous,
+                change=f"{recent - previous:+,}" if recent != previous else "No change",
                 known=known, recent_known=recent_known, percent=round(100 * known / len(records), 1),
                 release=end.strftime("%b %d, %Y"), chart="".join(bars))
 

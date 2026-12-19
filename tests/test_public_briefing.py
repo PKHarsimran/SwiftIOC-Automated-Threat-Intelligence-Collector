@@ -26,7 +26,8 @@ def test_totals_only(tmp_path):
     chart = stats["chart"]
     assert isinstance(chart, str)
     assert chart.count("data-week=") == 8
-    assert "Feb 23 · 1 added · 1 linked to ransomware" in chart
+    assert stats["change"] == "+1"
+    assert "Feb 23 – Mar 01 · 1 added · 1 linked to ransomware" in chart
     assert (stats["recent"], stats["previous"], stats["recent_known"], stats["percent"]) == (2, 1, 1, 25)
     out = tmp_path / "site"
     build(out, stats)
