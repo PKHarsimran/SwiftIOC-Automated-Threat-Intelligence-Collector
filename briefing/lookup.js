@@ -2,8 +2,26 @@
 const load = document.getElementById('load');
 const answer = document.getElementById('answer');
 const input = document.getElementById('cve');
+const valid = key => /^CVE-\d{4}-\d{4,19}$/.test(key);
+const weeks = document.querySelectorAll('[data-week]');
+for (const bar of weeks) {
+  bar.onclick = () => {
+    for (const other of weeks) other.setAttribute('aria-pressed',String(other===bar));
+    document.getElementById('weekNote').textContent = bar.dataset.week;
+  };
+}
+if (weeks.length) weeks[weeks.length-1].click();
+document.getElementById('query').hidden = false;
+input.onkeydown = e => {
+  if (e.key==='Enter' && !load.hidden) load.click();
+};
 load.hidden = false;
 load.onclick = async () => {
+  if (!valid(input.value.trim().toUpperCase())) {
+    answer.textContent = 'Enter a complete CVE identifier.';
+    input.focus();
+    return;
+  }
   load.disabled = true;
   answer.textContent = 'Loading the catalog…';
   try {
@@ -18,13 +36,12 @@ load.onclick = async () => {
       const key = input.value.trim().toUpperCase();
       const row = records.get(key);
       answer.textContent = !key ? 'Catalog loaded · ' + date :
-        !/^CVE-\d{4}-\d{4,19}$/.test(key) ? 'Enter a complete CVE identifier.' :
+        !valid(key) ? 'Enter a complete CVE identifier.' :
         !row ? 'Not listed in this release (' + date + '). This does not establish safety.' :
         'Listed by CISA on ' + row.dateAdded + ' · ' + row.product + ' · ' +
         (row.knownRansomwareCampaignUse === 'Known' ? 'Known ransomware use' : 'Ransomware use unknown');
     };
     load.hidden = true;
-    document.getElementById('query').hidden = false;
     input.focus();
     input.oninput();
   } catch {

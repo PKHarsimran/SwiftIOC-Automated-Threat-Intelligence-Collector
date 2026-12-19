@@ -30,6 +30,7 @@ def calculate(data):
         raise ValueError("Incomplete catalog")
     seen = set()
     weeks = [0] * 8
+    linked_weeks = [0] * 8
     recent = previous = known = recent_known = 0
     for row in records:
         key = row["cveID"]
@@ -46,15 +47,20 @@ def calculate(data):
             previous += 1
         if age < 56:
             weeks[7 - age // 7] += 1
+            linked_weeks[7 - age // 7] += linked
     bars = []
     for i, count in enumerate(weeks):
         start = end - timedelta(days=55 - i * 7)
         label = start.strftime("%b %d")
-        height = round(100 * count / max(1, max(weeks)))
-        bars.append(f'<div><b>{count}</b><span style="--height:{height}%"></span><small>{label}</small></div>')
+        height = round(100 * count / max(1, max(weeks)), 2)
+        share = round(100 * linked_weeks[i] / max(1, count), 2)
+        tip = f"{label} · {count} added · {linked_weeks[i]} linked to ransomware"
+        bars.append(f'<button type="button" aria-label="{tip}" data-week="{tip}"><b>{count}</b>'
+                    f'<span style="--height:{height}%"><i style="height:{share}%"></i></span>'
+                    f'<small>{label}</small></button>')
     return dict(asof=end.isoformat(), total=f"{len(records):,}", recent=recent, previous=previous,
                 known=known, recent_known=recent_known, percent=round(100 * known / len(records), 1),
-                chart="".join(bars))
+                release=end.strftime("%b %d, %Y"), chart="".join(bars))
 
 
 def browser_reports(policy):
@@ -100,7 +106,7 @@ def build(out, stats):
     for page, slug in slugs.items():
         template = Template((ROOT / page).read_text(encoding="utf-8-sig"))
         (out / page).write_text(template.substitute(base=BASE, slug=slug, **stats), encoding="utf-8")
-    for asset in ("style.css", "lookup.js", "ioc.js", "eset-license.txt", "scanner-license.txt",
+    for asset in ("style.css", "orbit.svg", "lookup.js", "ioc.js", "eset-license.txt", "scanner-license.txt",
                   "domains-license.txt", "honeypot-license.txt", "huntress-license.txt"):
         shutil.copyfile(ROOT / asset, out / asset)
     for old, target in (("ransomware-cves.html", "groups.html"), ("known-exploited-vulnerabilities.html", "./")):

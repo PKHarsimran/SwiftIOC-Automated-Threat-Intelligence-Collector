@@ -23,13 +23,15 @@ def test_totals_only(tmp_path):
                for i, day in enumerate(["2026-03-01", "2026-01-31", "2026-01-30", "2025-12-31"])]
     data = {"dateReleased": "2026-03-01T01:00:00Z", "vulnerabilities": records, "count": 4}
     stats = calculate(data)
+    assert stats["chart"].count("data-week=") == 8
+    assert "Feb 23 · 1 added · 1 linked to ransomware" in stats["chart"]
     assert (stats["recent"], stats["previous"], stats["recent_known"], stats["percent"]) == (2, 1, 1, 25)
     out = tmp_path / "site"
     build(out, stats)
     assert {p.name for p in out.iterdir()} == {
         "ioc.html", "ioc.js", "reports.js", "eset-license.txt", "scanner-license.txt",
         "domains-license.txt", "honeypot-license.txt", "huntress-license.txt",
-        "index.html", "groups.html", "policy.html", "sitemap.xml", "lookup.js", "style.css",
+        "index.html", "orbit.svg", "groups.html", "policy.html", "sitemap.xml", "lookup.js", "style.css",
         "ransomware-cves.html", "known-exploited-vulnerabilities.html"}
     for path in out.iterdir():
         text = path.read_text(encoding="utf-8")

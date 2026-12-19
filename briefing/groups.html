@@ -1,12 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ransomware and known exploited vulnerabilities | SwiftIOC</title><meta name="description" content="See what share of known exploited vulnerabilities CISA links to ransomware campaigns and how to interpret the data."><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css"></head>
-<body><header><a class="logo" href="./">SwiftIOC</a><nav><a href="./">Overview</a><a href="ioc.html">IOC lookup</a><a href="groups.html">Ransomware</a><a href="policy.html">About &amp; privacy</a></nav></header>
-<main><p class="stamp">Ransomware &nbsp; / &nbsp; Catalog release $asof</p><h1>Which flaws have a ransomware link?</h1>
-<section><strong>$percent%</strong><h2>$known of $total listed vulnerabilities</h2>
-<div class="track"><div style="width:$percent%"></div></div>
-<p>CISA marks these flaws as having known use in ransomware campaigns. For the remaining entries, ransomware use is unknown.</p></section>
-<section><h2>Among the latest additions</h2><p>CISA links <b>$recent_known of the $recent</b> flaws added in the 30 days ending $asof to ransomware. These dates describe when flaws entered the catalog. They don’t tell us when an attack occurred or which group was responsible.</p>
-<a href="./#lookup">Check an individual CVE →</a></section>
-<section><h2>Looking for a specific group?</h2><p>Select optional research for Akira, Qilin and other reports, or load the default selection in IOC lookup, then choose Embargo or RansomHub in the graph to see which files ESET listed. These reports are separate from the CISA counts above.</p><p><a href="ioc.html">Explore group reports →</a></p><a href="https://www.ransomware.live/">Visit ransomware.live ↗</a></section></main>
+<link rel="canonical" href="${base}${slug}"><link rel="stylesheet" href="style.css?v=15"></head>
+<body class="groups"><header><a class="logo" href="./"><svg viewBox="0 0 36 40" aria-hidden="true"><path fill="currentColor" d="M18 1 35 8v11q-1 12-17 20Q2 31 1 19V8z"/><path fill="#101831" d="M18 5 31 10v9q-1 9-13 16Q6 28 5 19v-9z"/><path stroke="currentColor" fill="none" stroke-width="2" d="m10 21 8-8 8 8-8 7z"/><g fill="currentColor"><circle cx="18" cy="13" r="3.5"/><circle cx="10" cy="21" r="3"/><circle cx="26" cy="21" r="3"/></g></svg>SwiftIOC</a>
+<nav aria-label="Main"><a href="./">Overview</a><a href="ioc.html">IOC explorer</a><a aria-current="page" href="groups.html">Ransomware</a><a href="policy.html">About</a></nav></header>
+<main><p class="stamp">CISA catalog <time datetime="$asof">$release</time></p>
+<h1>Ransomware links</h1>
+<p>How many known exploited flaws has CISA linked to ransomware campaigns?</p>
+<div class="dashboard">
+<section class="ratio"><div class="ring" style="--share:$percent%"><strong>$percent%</strong></div>
+<div><h2>$known of $total flaws</h2><p>CISA reports ransomware use for these flaws. For the rest, use is unknown.</p><a href="./#lookup">Check a CVE →</a></div></section>
+<section><small>Added in 30 days</small><strong>$recent_known of $recent</strong><p>New catalog entries with known ransomware use. These counts don’t identify a group or the date of an attack.</p></section></div>
+<section class="group-link"><div><h2>Explore group research</h2><p>Look up Embargo or RansomHub in the network. Include optional research for Qilin, Akira and other reports. Group reports are separate from the CISA counts.</p>
+<div class="actions"><a class="primary" href="ioc.html">Open the explorer →</a><a href="https://www.ransomware.live/">Visit ransomware.live ↗</a></div></div></section></main>
 <footer><a href="https://github.com/cisagov/kev-data">CISA KEV</a> · <a href="https://github.com/cisagov/kev-data/blob/main/LICENSE">CC0 1.0</a> · Calculations by SwiftIOC · <a href="policy.html#contact">Corrections &amp; removal</a> · <a href="https://github.com/PKHarsimran/SwiftIOC-Automated-Threat-Intelligence-Collector">Open-source code</a></footer></body></html>

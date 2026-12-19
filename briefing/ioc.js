@@ -1140,6 +1140,7 @@ else {
     refreshLayers = (toggled=false) => {
       for (const button of byId('layers').children)
         button.setAttribute('aria-pressed',String(enabled.has(button.dataset.layer)));
+      byId('layerCount').textContent = enabled.size + ' of ' + graphModel().layers.size + ' on';
       byId('toggleLayers').textContent = enabled.size===graphModel().layers.size ? 'Hide all' : 'Show all';
       let count=0, visible=0;
       for (const [key,button] of buttons) {
