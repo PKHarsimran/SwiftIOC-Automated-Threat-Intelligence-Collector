@@ -2,6 +2,12 @@
 <div class="world">
 <canvas id="sphere" tabindex="0" aria-label="3D report network. Arrow keys rotate, plus and minus zoom, Home resets. Select reports and indicators below."></canvas><button class="motionControl" aria-controls="sphere" hidden>Pause</button>
 <div id="worldSummary"></div>
+<div class="orbitDetail" id="orbitCard" hidden>
+<button id="orbitClear" aria-label="Clear highlight">×</button>
+<div role="status" aria-atomic="true"><small id="orbitType"></small>
+<code id="orbitValue"></code><div id="orbitEvidence"></div></div>
+<button id="orbitOpen">See all connections →</button>
+</div>
 <div class="worldTools">
 <button id="worldMinus" aria-label="Zoom out">−</button><output id="worldScale">100%</output>
 <button id="worldPlus" aria-label="Zoom in">+</button><button id="worldReset">Reset view</button>
@@ -15,9 +21,9 @@
 <p id="orbitKind"></p><h2 id="orbitName" tabindex="-1"></h2>
 </div>
 <div id="satellites" role="group" aria-label="Indicators in this report"></div>
-<div aria-live="polite" class="orbitDetail"><small id="orbitEvidence"></small><code id="orbitValue"></code></div>
-<div class="orbitActions"><button id="orbitOpen">See connections →</button><button id="orbitMore">Next indicators</button><button id="hub">Full report graph</button></div>
-<small>Drag to rotate. Pinch or scroll to zoom. Tap a report or a dot for details. Lines show entries in a report, not locations or proof of who used them.</small>
+
+<div class="orbitActions"><button id="orbitMore">Next indicators</button><button id="hub">Full report graph</button></div>
+<small>Drag to rotate. Pinch or scroll to zoom. Tap a report or dot to highlight its links. Tap empty space to clear. Lines show entries in a report, not locations or proof of who used them.</small>
 </div></section>
 <section class="explorer">
 <div id="setup">
@@ -117,4 +123,4 @@
 <p>Seven campaign reports from <a href="https://github.com/infobloxopen/threat-intelligence/tree/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv">Infoblox Threat Intel</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and five research hash lists from <a href="https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f">ESET Research</a> (<a href="eset-license.txt">BSD license and copyright</a>).</p>
 <p>SwiftIOC standardizes spelling, groups identical entries and separates host matches from full URL matches. Report dates can be historical. Daily and weekly feeds require a snapshot or update within 48 hours when loaded. Snapshot dates do not indicate when individual items were seen. Shared posts do not establish a download, infection or common operator. Reopen this page for a new check. The historical selection below stays fixed.</p>
 <details><summary>View the twelve historical source files</summary><ul>$report_links</ul></details></section>
-<script src="reports.js?v=14" defer></script><script src="globe.js?v=2" defer></script><script src="ioc.js?v=17" defer></script>
+<script src="reports.js?v=14" defer></script><script src="globe.js?v=3" defer></script><script src="ioc.js?v=18" defer></script>

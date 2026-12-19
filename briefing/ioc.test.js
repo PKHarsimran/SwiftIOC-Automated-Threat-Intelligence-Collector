@@ -378,3 +378,18 @@ test('globe uses elapsed time, limits idle frames and skips hidden time', () => 
     assert.equal(clock.advance(90000),0);
   }
 });
+
+test('globe focus includes exact cross-report links without following unrelated neighbors', () => {
+  const {orbitScene,orbitFocus}=require('./globe.js');
+  const report=(index,key,extra=[])=>({index,rows:[{key}],short:r=>r.key,members:new Set([key,...extra])});
+  const scene=orbitScene([report(0,'shared'),report(1,'two',['shared']),report(2,'other')]);
+  const file=orbitFocus(scene,scene.nodes[0]);
+  assert.equal(file.links.size,2);
+  assert.deepEqual([...file.points],[scene.nodes[0],scene.hubs[0],scene.hubs[1]]);
+  const group=orbitFocus(scene,{...scene.hubs[1],total:8});
+  assert.equal(group.more,6);
+  assert.equal(group.links.size,2);
+  assert(group.points.has(scene.nodes[0]) && group.points.has(scene.nodes[1]));
+  assert(!group.points.has(scene.hubs[0]));
+  assert.equal(orbitFocus(scene,null),null);
+});

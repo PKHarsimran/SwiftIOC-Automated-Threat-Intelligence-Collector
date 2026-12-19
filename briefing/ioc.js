@@ -1817,12 +1817,8 @@ else {
       return value.length>15 ? value.slice(0,6)+'…'+value.slice(-5) : value;
     };
     if (typeof createWorld!=='function') return false;
-    const world = createWorld(sphere,node=>{
-      if (node.hub) change(node.index);
-      else if (node.group.index===current) {
-        nodes.children[reportRows(options[current]).indexOf(node.row)-offset]?.click();
-      } else change(node.group.index,node.row);
-    },{minus:byId('worldMinus'),plus:byId('worldPlus'),reset:byId('worldReset'),scale:byId('worldScale')});
+    const world = createWorld(sphere,node=>select(node),{minus:byId('worldMinus'),plus:byId('worldPlus'),
+      reset:byId('worldReset'),scale:byId('worldScale')});
     if (!world) return false;
     let current = 0, rows, offset;
     for (const [i,t] of options.entries()) menu.add(new Option(t.name,String(i)));
@@ -1831,70 +1827,99 @@ else {
       runSearch(query);
       byId('mapTitle').focus({preventScroll:true});
     }
-    function draw(selected=0,recenter=false) {
-      const topic = options[current];
+    let groups, selection=null;
+    const card=byId('orbitCard'), summary=byId('worldSummary');
+    function select(node,recenter=false) {
+      selection=node;
+      if (!node) world(groups,null,recenter);
+      card.hidden=!node;
+      summary.hidden=!!node;
+      if (node) {
+        const group=node.hub ? node : node.group;
+        if (current!==group.index) showReport(group);
+        const topic=options[group.index];
+        const hits=node.hub ? [] : lookup(node.row);
+        const sources=[...new Set(hits.map(hit=>hit.publisher))].join(', ');
+        const reports=node.hub ? [] : options.filter(t=>t.rows.has(node.row.key));
+        const total=node.hub ? topic.rows.size : reports.length;
+        const count=world(groups,{...node,total},recenter);
+        const unit=node.hub ? 'indicator' : 'report';
+        const label=node.hub ? topic.kind : node.row.kind+' · '+sources;
+        byId('orbitType').textContent=label;
+        byId('orbitValue').textContent=node.hub ? topic.name : display(node.row);
+        const context=node.hub ? [...new Set(group.rows.map(r=>r.publisher))].filter(Boolean).join(', ') :
+          reports.slice(0,2).map(t=>t.name).join(' · ')+(total>2?' +'+(total-2):'');
+        byId('orbitEvidence').textContent=count+' of '+total.toLocaleString()+' '+unit+
+          (total===1?'':'s')+' highlighted'+(context?' · '+context:'');
+        byId('orbitOpen').onclick=()=>openGraph(node.hub ? topic.name : node.row.key);
+        byId('orbitOpen').textContent=total>count ? 'View all '+total.toLocaleString()+' '+unit+'s →' : 'See connections →';
+      }
+      for (const [i,button] of [...nodes.children].entries()) {
+        button.setAttribute('aria-pressed',String(node?.row?.key===rows[offset+i].key));
+        button.classList.toggle('linked',!!node?.hub);
+      }
+    }
+    function clearCard() {
+      select(null);
+      sphere.focus({preventScroll:true});
+    }
+    byId('orbitClear').onclick=clearCard;
+    panel.addEventListener('keydown',e=>{
+      if (e.key==='Escape' && selection) clearCard();
+    });
+    function showReport(group) {
+      current=group.index;
+      const topic=options[current];
+      menu.selectedIndex=current;
+      rows=reportRows(topic);
+      offset=group.offset;
+      byId('orbitName').textContent=topic.name;
+      byId('orbitKind').textContent=topic.kind+' · '+rows.length.toLocaleString()+' indicators';
+      panel.dataset.tone=topic.kind==='Ransomware research' ? 'warm' : 'violet';
+      byId('hub').setAttribute('aria-label','Explore all connections for '+topic.name);
+      byId('hub').onclick=()=>openGraph(topic.name);
+      byId('orbitMore').hidden=rows.length<=4;
       nodes.replaceChildren();
-      const page = rows.slice(offset,offset+4);
-      const groups = Array.from({length:Math.min(options.length,6)},(_,i)=>{
+      for (const row of group.rows) {
+        const button=item(nodes,'button','');
+        item(button,'small',row.kind);
+        item(button,'code',short(row));
+        button.setAttribute('aria-label',row.kind+' '+display(row));
+        button.onclick=()=>select(selection?.row?.key===row.key ? null : {row,group});
+      }
+    }
+    function change(index,start=0,highlight=true) {
+      current=(index+options.length)%options.length;
+      groups=Array.from({length:Math.min(options.length,6)},(_,i)=>{
         const index=(current+i)%options.length;
         const report=options[index];
         const name=report.name.split(' · ')[0];
-        return {index,short,label:name.length>16 ? name.slice(0,15)+'…' : name,
+        const offset=i ? 0 : start;
+        return {index,short,offset,members:report.rows,label:name.length>16 ? name.slice(0,15)+'…' : name,
           color:report.kind==='Ransomware research' ? '#ffb38c' : '#c4afff',
-          rows:i ? reportRows(report).slice(0,4) : page};
+          rows:reportRows(report).slice(offset,offset+4)};
       });
-      const links = groups.reduce((sum,g)=>sum+g.rows.length,0);
-      const counts = new Map();
-      for (const g of groups) for (const r of g.rows) counts.set(r.key,(counts.get(r.key)||0)+1);
-      const overlap = [...counts.values()].filter(n=>n>1).length;
-      byId('worldSummary').textContent = groups.length+' of '+options.length+' reports on globe · '+
-        links+' links'+(overlap ? ' · '+overlap+' shared indicators' : '');
-      for (const [i,row] of page.entries()) {
-        const value = display(row);
-        const button = item(nodes,'button','');
-        item(button,'small',row.kind);
-        item(button,'code',short(row));
-        button.setAttribute('aria-label',row.kind+' '+value);
-        button.onclick = () => {
-          for (const node of nodes.children) node.setAttribute('aria-pressed',String(node===button));
-          world(groups,row.key,recenter);
-          recenter=false;
-          const hits = lookup(row);
-          const other = [...new Set(hits.flatMap(topicsFor).map(t=>t.name))].filter(name=>name!==topic.name);
-          byId('orbitEvidence').textContent = (offset+i+1)+' of '+rows.length.toLocaleString()+' · '+row.kind+
-            ' · '+[...new Set(hits.map(hit=>hit.publisher))].join(', ')+
-            (other.length ? ' · Also listed under '+other.slice(0,2).join(', ') : '');
-          byId('orbitValue').textContent = value;
-          byId('orbitOpen').onclick = () => openGraph(row.key);
-        };
+      const keys=new Set(groups.flatMap(g=>g.rows.map(r=>r.key)));
+      let links=0, overlap=0;
+      for (const key of keys) {
+        const count=groups.filter(g=>g.members.has(key)).length;
+        links+=count;
+        if (count>1) overlap++;
       }
-      nodes.children[selected].click();
-      byId('orbitMore').hidden = rows.length<=4;
-    }
-    function change(index,row) {
-      current = (index+options.length)%options.length;
-      const t = options[current];
-      menu.selectedIndex = current;
-      rows = reportRows(t);
-      offset = 0;
-      byId('orbitName').textContent = t.name;
-      byId('orbitKind').textContent = t.kind+' · '+rows.length.toLocaleString()+' indicators';
-      panel.dataset.tone = t.kind==='Ransomware research' ? 'warm' : 'violet';
-      byId('hub').textContent = 'Full report graph';
-      byId('hub').setAttribute('aria-label','Explore all connections for '+t.name);
-      byId('hub').onclick = () => openGraph(t.name);
-      draw(row ? rows.indexOf(row) : 0,true);
+      summary.textContent=groups.length+' of '+options.length+' reports on globe · '+
+        links+' links'+(overlap ? ' · '+overlap+' shared indicators' : '');
+      showReport(groups[0]);
+      select(highlight ? {...groups[0],hub:true} : null,true);
     }
     menu.onchange = () => change(menu.selectedIndex);
     byId('orbitMore').onclick = () => {
-      offset = offset+4>=rows.length ? 0 : offset+4;
-      draw();
+      change(current,offset+4>=rows.length ? 0 : offset+4);
     };
     for (const [name,direction] of [['orbitPrev',-1],['orbitNext',1]]) {
       byId(name).disabled = options.length===1;
       byId(name).onclick = () => change(current+direction);
     }
-    change(0);
+    change(0,0,false);
     panel.hidden = false;
     byId('backGlobe').hidden = false;
     byId('backGlobe').onclick = () => {

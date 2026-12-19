@@ -19,8 +19,16 @@ function orbitScene(groups) {
         const p = spherical(lon+.42*Math.cos(angle),lat+.36*Math.sin(angle));
         nodes.set(row.key,{point:p,row,group});
       }
-      const target = nodes.get(row.key);
-      target.short = group.short(row);
+      nodes.get(row.key).short = group.short(row);
+    });
+  });
+  // Include exact matches even when another report supplied the displayed point.
+  for (const hub of hubs) {
+    const point=hub.point;
+    const keys=new Set(hub.rows.map(row=>row.key));
+    for (const key of nodes.keys()) if (hub.members?.has(key)) keys.add(key);
+    for (const key of keys) {
+      const target=nodes.get(key);
       // Interpolate above the sphere, including near-opposite endpoints.
       const end = target.point;
       const path = Array.from({length:33},(_,k)=>{
@@ -30,9 +38,25 @@ function orbitScene(groups) {
         return v.map(x=>x*scale);
       });
       arcs.push({hub,target,path});
-    });
-  });
+    }
+  }
   return {hubs,nodes:[...nodes.values()],arcs};
+}
+
+function orbitFocus(scene,selection) {
+  if (!selection) return null;
+  const root=selection.hub ? scene.hubs.find(h=>h.index===selection.index) :
+    scene.nodes.find(n=>n.row.key===selection.row.key);
+  if (!root) return null;
+  const links=new Set(), points=new Set([root]);
+  for (const edge of scene.arcs) {
+    if (edge.hub!==root && edge.target!==root) continue;
+    links.add(edge);
+    points.add(edge.hub);
+    points.add(edge.target);
+  }
+  const more=Math.max(0,(selection.total ?? links.size)-links.size);
+  return {root,links,points,more};
 }
 
 // Keep both rotation and pulse speed independent of display refresh rate.
@@ -54,7 +78,7 @@ function motionClock() {
 function createWorld(canvas,onPick,tools) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  let yaw=0, tilt=0, zoom=1, frame=0, scene=orbitScene([]), active='', targets=[];
+  let yaw=0, tilt=0, zoom=1, frame=0, scene=orbitScene([]), active=null, targets=[], groupsShown=null;
   const grid = [], rings = [];
   for (let i=0;i<24;i++) grid.push(Array.from({length:49},(_,j)=>spherical(i*tau/24,(j-24)*Math.PI/48)));
   for (let i=-5;i<=5;i++) grid.push(Array.from({length:97},(_,j)=>spherical(j*tau/96,i*Math.PI/12)));
@@ -95,8 +119,8 @@ function createWorld(canvas,onPick,tools) {
     frame=0;
     schedule();
   }
-  new IntersectionObserver(([entry])=>{
-    inView=entry.isIntersecting;
+  new IntersectionObserver(entries=>{
+    inView=entries[entries.length-1].isIntersecting;
     visibility();
   }).observe(canvas);
   document.addEventListener('visibilitychange',visibility);
@@ -216,24 +240,38 @@ function createWorld(canvas,onPick,tools) {
       return;
     }
     for (const [i,edge] of scene.arcs.entries()) {
-      const selected=edge.target.row.key===active;
+      const selected=active?.links.has(edge);
+      if (active && !selected) {
+        line(edge.path,'#96afd045',1);
+        continue;
+      }
       line(edge.path,selected?'#83fce5':edge.hub.color+'bf',selected?2.6:1.5);
       if (elapsed) pulse(edge.path,(elapsed/2600+i*.381966)%1,selected?'#76ffe2':edge.hub.color,selected?3.4:2.5);
     }
     const labels=[];
     targets=[...scene.hubs,...scene.nodes].map(node=>({...project(node.point),node})).filter(p=>p.z>=0);
+    if (active) targets.sort((a,b)=>Number(active.points.has(b.node))-Number(active.points.has(a.node)));
     for (const p of targets) {
       const node=p.node;
-      const selected=node.row?.key===active;
+      const selected=node===active?.root;
+      const dim=active && !active.points.has(node);
+      ctx.globalAlpha=dim ? .32 : 1;
       const color=node.color||'#7bfadd';
       const size=node.hub?8:selected?7:4.5;
       dot(p.x,p.y,size+7,color+'32');
       dot(p.x,p.y,size+1,'#09152d');
       dot(p.x,p.y,size,color);
-      if (selected) dot(p.x,p.y,3,'#fff');
+      if (selected) {
+        dot(p.x,p.y,3,'#fff');
+        ctx.strokeStyle='#fff';
+        ctx.lineWidth=1.6;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,size+4,0,tau);
+        ctx.stroke();
+      }
 
       if (!node.hub && !selected) continue;
-      const text=node.hub?node.label:node.short;
+      const text=(node.hub?node.label:node.short)+(selected && active.more?'  +'+active.more.toLocaleString():'');
       ctx.font='bold '+(w<420?11:13)+'px system-ui';
       const width=Math.ceil(ctx.measureText(text).width)+16;
       const left=clamp(p.x-width/2,2,w-width-2);
@@ -257,6 +295,7 @@ function createWorld(canvas,onPick,tools) {
         break;
       }
     }
+    ctx.globalAlpha=1;
     targets.push(...labels);
   }
   function zoomTo(value) {
@@ -319,6 +358,8 @@ function createWorld(canvas,onPick,tools) {
   canvas.onpointerup=e=>{
     if (!pointers.delete(e.pointerId) || dragged || !onPick) return;
     const box=canvas.getBoundingClientRect(), x=e.clientX-box.left,y=e.clientY-box.top;
+    const scale=Math.min(2,window.devicePixelRatio||1);
+    if (dirty || canvas.width!==Math.round(canvas.clientWidth*scale) || canvas.height!==Math.round(canvas.clientHeight*scale)) paint();
     let nearest,dist=22;
     for (const t of targets) {
       if (t.width && x>=t.left && x<=t.left+t.width && y>=t.y && y<=t.y+25) {
@@ -327,18 +368,26 @@ function createWorld(canvas,onPick,tools) {
       const delta=Math.hypot(x-t.x,y-t.y);
       if (delta<dist) {nearest=t.node;dist=delta;}
     }
-    if (nearest) onPick(nearest);
+    onPick(nearest===active?.root ? null : nearest || null);
   };
-  new ResizeObserver(schedule).observe(canvas);
+  new ResizeObserver(()=>{
+    // Paused canvases also need a new backing buffer before the next hit test.
+    if (!running && canvas.clientWidth) paint();
+    else schedule();
+  }).observe(canvas);
   if (canvas.clientWidth) paint();
-  return (groups,key,recenter)=>{
-    scene=orbitScene(groups);
-    active=key;
+  return (groups,selection,recenter=false)=>{
+    if (groups!==groupsShown) {
+      groupsShown=groups;
+      scene=orbitScene(groups);
+    }
+    active=orbitFocus(scene,selection);
     if (recenter) reset();
     schedule();
+    return active?.links.size || 0;
   };
 }
-if (typeof document==='undefined') module.exports={orbitScene,motionClock};
+if (typeof document==='undefined') module.exports={orbitScene,orbitFocus,motionClock};
 else {
   const preview=document.getElementById('previewSphere');
   if (preview) createWorld(preview);
