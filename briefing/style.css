@@ -512,7 +512,10 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 #startGlobe:hover{background:#1d4750}
 #reportGlobe:not([hidden]){--tone:var(--violet);display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:1rem;background:radial-gradient(circle at 25% 45%,#15365a,#0c1529 55%);border-color:#38516b}
 #reportGlobe[data-tone=warm]{--tone:var(--warm)}
-.world{min-width:0}
+.world{min-width:0;position:relative}
+.motionControl{position:absolute;right:0;top:0;min-width:44px;min-height:44px;padding:.5rem;border-radius:50%;background:#0c1a32ed;color:#9af6de;border:1px solid #426477;font-size:1rem;line-height:1}
+.motionControl:hover{color:white;border-color:var(--mint);background:#163e49}
+
 #sphere{height:clamp(340px,36vw,455px);background:radial-gradient(#647fab38 1px,transparent 1px) center/19px 19px}
 #worldSummary{text-align:center;color:var(--muted);font-size:.82rem;margin:.45rem auto}
 .worldTools{display:flex;justify-content:center;align-items:center;gap:.4rem;margin-top:.45rem}

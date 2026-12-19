@@ -360,3 +360,21 @@ test('3D network shares exact indicators and only draws reported links', () => {
   }
   assert.equal(orbitScene(Array(12).fill(group(['one']))).hubs.length,6);
 });
+
+test('globe uses elapsed time, limits idle frames and skips hidden time', () => {
+  const {motionClock} = require('./globe.js');
+  for (const rate of [60,90,120]) {
+    const clock=motionClock();
+    let elapsed=0, frames=0;
+    for (let i=0;i<=rate;i++) {
+      const delta=clock.advance(i*1000/rate);
+      elapsed+=delta;
+      if (delta) frames++;
+    }
+    assert.equal(frames,30);
+    assert.equal(elapsed,1000);
+    assert.equal(clock.advance(5000),80);
+    clock.reset();
+    assert.equal(clock.advance(90000),0);
+  }
+});

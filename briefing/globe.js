@@ -35,6 +35,22 @@ function orbitScene(groups) {
   return {hubs,nodes:[...nodes.values()],arcs};
 }
 
+// Keep both rotation and pulse speed independent of display refresh rate.
+function motionClock() {
+  let last=null, next=0;
+  return {
+    reset() { last=null; next=0; },
+    advance(now) {
+      if (now<next-1) return 0;
+      const delta=last===null ? 0 : Math.min(80,now-last);
+      const interval=1000/30;
+      next=(last===null || now-next>=interval ? now : next)+interval;
+      last=now;
+      return delta;
+    }
+  };
+}
+
 function createWorld(canvas,onPick,tools) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
@@ -48,11 +64,64 @@ function createWorld(canvas,onPick,tools) {
   }));
   const dots = Array.from({length:1800},(_,i)=>spherical(i*2.399963,Math.asin((i+.5)/900-1)));
   const clamp = (n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  const control=canvas.parentElement.querySelector('.motionControl');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const clock=motionClock();
+  let running=!reduced.matches, inView=false, dirty=true, elapsed=0;
   function schedule() {
-    if (!frame) frame=requestAnimationFrame(paint);
+    dirty=true;
+    request();
+  }
+  function request() {
+    if (!frame && inView && !document.hidden && (dirty || running))
+      frame=requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    frame=0;
+    if (!inView || document.hidden) return;
+    // Cap idle animation at 30 fps. Direct manipulation uses the display rate.
+    const delta=running ? clock.advance(now) : 0;
+    if (dirty || delta) {
+      elapsed+=delta;
+      yaw=(yaw+tau*delta/90000)%tau;
+      dirty=false;
+      paint();
+    }
+    request();
+  }
+  function visibility() {
+    clock.reset();
+    if (frame) cancelAnimationFrame(frame);
+    frame=0;
+    schedule();
+  }
+  new IntersectionObserver(([entry])=>{
+    inView=entry.isIntersecting;
+    visibility();
+  }).observe(canvas);
+  document.addEventListener('visibilitychange',visibility);
+  function setMotion(value) {
+    running=value;
+    clock.reset();
+    control.textContent=running?'Ⅱ':'▶';
+    control.title=running?'Pause globe animation':'Play globe animation';
+    control.setAttribute('aria-label',control.title);
+    schedule();
+  }
+  control.hidden=false;
+  control.onclick=()=>setMotion(!running);
+  setMotion(running);
+  reduced.addEventListener('change',()=>{if (reduced.matches) setMotion(false);});
+  function pause() {
+    if (running) setMotion(false);
+  }
+  const region=canvas.closest('#reportGlobe') || canvas.parentElement;
+  for (const event of ['pointerdown','keydown','change','click']) {
+    region.addEventListener(event,e=>{
+      if (e.target!==control && e.isTrusted && e.key!=='Tab') pause();
+    },true);
   }
   function paint() {
-    frame=0;
     const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
     if (!w || !h) return;
     if (canvas.width!==Math.round(w*dpr) || canvas.height!==Math.round(h*dpr)) {
@@ -76,8 +145,7 @@ function createWorld(canvas,onPick,tools) {
       ctx.fillStyle=color;
       ctx.fill();
     }
-    function line(points,color,width,surface=false) {
-      ctx.beginPath();
+    function trace(points,surface=false) {
       let connected=false;
       for (const v of points) {
         const p=project(v);
@@ -86,6 +154,10 @@ function createWorld(canvas,onPick,tools) {
         else ctx.moveTo(p.x,p.y);
         connected=true;
       }
+    }
+    function line(points,color,width) {
+      ctx.beginPath();
+      trace(points);
       ctx.strokeStyle=color;
       ctx.lineWidth=width;
       ctx.stroke();
@@ -102,15 +174,39 @@ function createWorld(canvas,onPick,tools) {
     ocean.addColorStop(.97,'#263964');
     ocean.addColorStop(1,'#71c6eb');
     dot(cx,cy,r,ocean);
-    for (const path of grid) line(path,'#93e2ff40',.8,true);
+    ctx.beginPath();
+    for (const path of grid) trace(path,true);
+    ctx.strokeStyle='#93e2ff40';
+    ctx.lineWidth=.8;
+    ctx.stroke();
     ctx.fillStyle='#95edff66';
     for (const v of dots) {
       const p=project(v);
       if (p.z>0) ctx.fillRect(p.x,p.y,1.4,1.4);
     }
+    // Sample the actual 3D path so the glow disappears behind the globe.
+    function pulse(path,phase,color,size) {
+      const count=path.length-1;
+      for (let j=6;j>=0;j--) {
+        const t=phase-j*.014;
+        if (t<0 || t>=1) continue;
+        const index=Math.floor(t*count), mix=t*count-index;
+        const from=path[index],to=path[index+1];
+        const p=project([from[0]+(to[0]-from[0])*mix,from[1]+(to[1]-from[1])*mix,from[2]+(to[2]-from[2])*mix]);
+        if (!visible(p)) continue;
+        if (!j) dot(p.x,p.y,size*2.5,color+'42');
+        ctx.globalAlpha=1-j/7;
+        dot(p.x,p.y,size*(1-j/9),j ? color : '#ffffff');
+      }
+      ctx.globalAlpha=1;
+    }
     if (!tools) {
       for (const ring of rings) line(ring,'#91e5f7aa',1.2);
       for (const [i,j] of [[0,9],[1,52],[1,11],[0,68]]) {
+        if (elapsed) {
+          pulse(rings[i],(j/160+elapsed/11500)%1,'#81ffed',3.2);
+          continue;
+        }
         const p=project(rings[i][j]);
         if (visible(p)) {
           dot(p.x,p.y,11,'#84ffea30');
@@ -119,9 +215,10 @@ function createWorld(canvas,onPick,tools) {
       }
       return;
     }
-    for (const edge of scene.arcs) {
+    for (const [i,edge] of scene.arcs.entries()) {
       const selected=edge.target.row.key===active;
-      line(edge.path,selected?'#fff':edge.hub.color,selected?2.8:1.6);
+      line(edge.path,selected?'#83fce5':edge.hub.color+'bf',selected?2.6:1.5);
+      if (elapsed) pulse(edge.path,(elapsed/2600+i*.381966)%1,selected?'#76ffe2':edge.hub.color,selected?3.4:2.5);
     }
     const labels=[];
     targets=[...scene.hubs,...scene.nodes].map(node=>({...project(node.point),node})).filter(p=>p.z>=0);
@@ -187,6 +284,7 @@ function createWorld(canvas,onPick,tools) {
     if (e.ctrlKey || (!tools && document.activeElement!==canvas) ||
         (zoom===3 && e.deltaY<0) || (zoom===.7 && e.deltaY>0)) return;
     e.preventDefault();
+    pause();
     zoomTo(zoom*Math.exp(-clamp(e.deltaY,-160,160)*.002));
   },{passive:false});
   const pointers=new Map();
@@ -240,7 +338,7 @@ function createWorld(canvas,onPick,tools) {
     schedule();
   };
 }
-if (typeof document==='undefined') module.exports={orbitScene};
+if (typeof document==='undefined') module.exports={orbitScene,motionClock};
 else {
   const preview=document.getElementById('previewSphere');
   if (preview) createWorld(preview);
