@@ -1,0 +1,25 @@
+<dialog id="catalog" aria-labelledby="catalogTitle" data-release="$asof">
+<div class="catalogHead">
+<div><small>US CISA · Known exploited vulnerabilities</small><h2 id="catalogTitle">Explore software flaws</h2></div>
+<button autofocus id="catalogClose" aria-label="Close catalog">×</button>
+</div>
+<div class="catalogTools">
+<label for="catalogQuery">Product, vendor or CVE ID</label>
+<input type="search" id="catalogQuery" autocomplete="off" spellcheck="false" maxlength="160" placeholder="Search the loaded catalog">
+<div class="catalogFilters">
+<select id="catalogPeriod" aria-label="Date added to CISA’s list">
+<option value="all">All dates</option><option value="month">Last 30 days</option>
+</select>
+<label><input id="catalogLinked" type="checkbox"> Ransomware only</label>
+<button id="catalogClear">Clear filters</button>
+</div>
+</div>
+<div class="catalogBody">
+<p id="catalogStatus" role="status"></p><button id="catalogRetry" hidden>Try again</button>
+<div id="catalogRows"></div>
+<p id="catalogNote"></p>
+<a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">Original CISA catalog ↗</a>
+</div>
+<div id="catalogPages" hidden><button id="catalogPrev">← Previous</button><span id="catalogPage"></span><button id="catalogNext">Next →</button></div>
+</dialog>
+<script defer src="lookup.js?v=17"></script>

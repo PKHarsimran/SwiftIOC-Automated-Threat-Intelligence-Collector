@@ -26,6 +26,7 @@ def test_totals_only(tmp_path):
     chart = stats["chart"]
     assert isinstance(chart, str)
     assert chart.count("data-week=") == 8
+    assert 'data-from="2026-02-23" data-until="2026-03-01"' in chart
     assert stats["change"] == "+1"
     assert "Feb 23 – Mar 01 · 1 added · 1 linked to ransomware" in chart
     assert (stats["recent"], stats["previous"], stats["recent_known"], stats["percent"]) == (2, 1, 1, 25)
@@ -36,6 +37,10 @@ def test_totals_only(tmp_path):
         "domains-license.txt", "honeypot-license.txt", "huntress-license.txt",
         "index.html", "orbit.svg", "globe.js", "groups.html", "policy.html", "sitemap.xml", "lookup.js", "style.css",
         "ransomware-cves.html", "known-exploited-vulnerabilities.html"}
+    for page in ("index.html", "groups.html"):
+        html = (out / page).read_text(encoding="utf-8")
+        assert html.count('id="catalog"') == 1
+        assert 'data-release="2026-03-01"' in html
     for page in ("index.html", "ioc.html"):
         html = (out / page).read_text(encoding="utf-8")
         for element in ("reportGlobe", "fetch", "network", "backGlobe"):

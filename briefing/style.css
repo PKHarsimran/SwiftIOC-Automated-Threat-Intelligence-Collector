@@ -791,3 +791,66 @@ nav a:not([aria-current]):hover{background:#152339;color:white}
   nav a{font-size:.8rem;gap:.35rem;padding-inline:.45rem}
   .hero .actions a{padding-inline:.55rem}
 }
+
+/* Catalog results stay in a scrollable panel, with filters always within reach. */
+.weekBrowse,.catalogHead,.catalogFilters,#catalogPages:not([hidden]){
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap
+}
+[data-browse]{font-size:.88rem;color:var(--mint);background:transparent;padding:.4rem 0;min-height:44px}
+[data-browse]:hover,#catalogClear:hover{color:white;text-decoration:underline}
+.catalogPrivacy{font-size:.85rem;color:var(--muted)}
+body:has(#catalog[open]){overflow:hidden}
+#catalog{width:min(47rem,96vw);max-width:none;max-height:none;padding:0;border-radius:1.3rem;
+  color:#d2e1f5;background:#0c1629;border:1px solid #405575;box-shadow:0 25px 90px #0008}
+#catalog[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:min(52rem,92dvh)}
+#catalog::backdrop{background:#030914cc;backdrop-filter:blur(6px)}
+.catalogHead,.catalogTools,.catalogBody,#catalogPages{padding:.85rem 1.25rem;min-width:0}
+.catalogHead{background:linear-gradient(105deg,#163848,#192941);flex-wrap:nowrap}
+.catalogHead small{font-size:.75rem;color:var(--mint)}
+.catalogHead h2{margin-top:.3rem;font-size:1.45rem}
+#catalog button,#catalog select{font-size:.86rem;background:#1a2c47;color:white;min-height:44px;border:1px solid #354f6b;border-radius:.7rem;padding:.45rem .75rem}
+#catalog button:hover:not(:disabled),#catalog select:hover{border-color:var(--mint)}
+#catalog #catalogClose{font-size:1.45rem;width:44px;flex:none;line-height:1}
+.catalogTools{background:#122039;border-bottom:1px solid var(--line)}
+.catalogTools label{font-size:.88rem;font-weight:600}
+#catalogQuery{display:block;width:100%;margin:.35rem 0 .65rem;color:white;background:#081326;border:1px solid #425979;color-scheme:dark}
+#catalogQuery::placeholder{color:#a5b9d5}
+.catalogFilters label{cursor:pointer;display:flex;align-items:center;gap:.5rem;min-height:44px}
+#catalogLinked{width:1.15rem;height:1.15rem;margin:0;accent-color:var(--mint)}
+#catalog #catalogClear{color:var(--mint);background:transparent;border:0;padding-inline:.25rem}
+.catalogBody{overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;font-size:.91rem}
+#catalogStatus{margin:0 0 .75rem;font-size:.87rem;color:#b3c7e1}
+#catalogRows details{border:1px solid var(--line);border-radius:.9rem;margin:.5rem 0;background:#111f35;padding:0 .95rem}
+#catalogRows details[open]{border-color:#52887e;background:#112637;padding-bottom:.9rem}
+#catalogRows summary{display:flex;list-style:none;justify-content:space-between;align-items:center;gap:.75rem;padding:.85rem 0}
+#catalogRows summary::-webkit-details-marker{display:none}
+#catalogRows summary::after{content:'+';font-size:1.2rem}
+#catalogRows details[open] summary::after{content:'−'}
+#catalogRows summary:hover b{color:var(--mint)}
+#catalogRows small{display:block;margin-top:.28rem}
+#catalogRows em{display:inline-block;font-size:.74rem;font-style:normal;padding:.1rem .48rem;color:#ffc59f;background:#412c26;border-radius:.4rem;margin-top:.35rem}
+#catalogRows p{margin:0 0 .8rem}
+#catalogNote{color:var(--muted);font-size:.8rem}
+#catalogPages{border-top:1px solid var(--line);font-size:.85rem}
+#catalogPages button:disabled{opacity:.5;cursor:default}
+@media(max-width:540px){
+  #catalog{width:100vw;border-radius:0}
+  #catalog[open]{height:100dvh}
+  .catalogHead,.catalogTools,.catalogBody,#catalogPages{padding:.65rem .85rem}
+  .catalogHead h2{font-size:1.17rem}
+  .catalogFilters{gap:.1rem .6rem}
+  #catalog select{flex:1;min-width:0}
+  #catalog #catalogClear{padding-inline:.5rem}
+  .catalogFilters label{order:1;width:100%}
+  #catalogPages{padding-bottom:max(.6rem,env(safe-area-inset-bottom))}
+  .weekBrowse{gap:0}
+}
+@media(max-height:570px){
+  #catalog[open]{display:block;overflow:auto;height:100dvh}
+  .catalogHead{position:sticky;top:0;z-index:1;padding-block:.35rem}
+  .catalogHead small{display:none}
+  .catalogBody{overflow:visible}
+}
+@media(prefers-reduced-motion:no-preference){
+  #catalog[open]{animation:orbitShow .18s ease-out}
+}

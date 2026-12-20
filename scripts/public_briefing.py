@@ -56,7 +56,7 @@ def calculate(data):
         share = round(100 * linked_weeks[i] / max(1, count), 2)
         finish = (start + timedelta(days=6)).strftime("%b %d")
         tip = f"{label} – {finish} · {count} added · {linked_weeks[i]} linked to ransomware"
-        bars.append(f'<button type="button" aria-label="{tip}" data-week="{tip}"><b>{count}</b>'
+        bars.append(f'<button type="button" aria-label="{tip}" data-week="{tip}" data-from="{start}" data-until="{start + timedelta(days=6)}"><b>{count}</b>'
                     f'<span style="--height:{height}%"><i style="height:{share}%"></i></span>'
                     f'<small>{label}</small></button>')
     return dict(asof=end.isoformat(), total=f"{len(records):,}", recent=recent, previous=previous,
@@ -105,6 +105,7 @@ def build(out, stats):
         links.append(f'<li><a href="{url}">{escape(title)}</a></li>')
     stats = dict(stats, report_links="".join(links))
     stats["explorer"] = Template((ROOT / "explorer.html").read_text(encoding="utf-8")).substitute(stats)
+    stats["catalog"] = Template((ROOT / "catalog.html").read_text(encoding="utf-8")).substitute(stats)
     slugs = {"ioc.html": "ioc.html", "index.html": "", "groups.html": "groups.html", "policy.html": "policy.html"}
     for page, slug in slugs.items():
         template = Template((ROOT / page).read_text(encoding="utf-8-sig"))

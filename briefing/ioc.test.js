@@ -393,3 +393,19 @@ test('globe focus includes exact cross-report links without following unrelated 
   assert(!group.points.has(scene.hubs[0]));
   assert.equal(orbitFocus(scene,null),null);
 });
+
+test('catalog search combines date, vendor, product and known ransomware use', () => {
+  const {prepareCatalog,filterCatalog}=require('./lookup.js');
+  const vulnerabilities=['2025-12-31','2026-01-06','2026-01-07'].map((dateAdded,i)=>({
+    dateAdded, cveID:'CVE-2025-1234'+(i||''), vendorProject:'North', product:'Blue Sky',
+    knownRansomwareCampaignUse:i===1?'Unknown':'Known'
+  }));
+  const data={dateReleased:'2026-01-07',count:3,vulnerabilities};
+  const {items}=prepareCatalog(data);
+  assert.deepEqual(filterCatalog(items,'SKY north',false,'2025-12-31','2026-01-06'),[vulnerabilities[1],vulnerabilities[0]]);
+  assert.deepEqual(filterCatalog(items,'',true,'2025-12-31','2026-01-06'),[vulnerabilities[0]]);
+  assert.deepEqual(filterCatalog(items,'cve-2025-1234',false),[vulnerabilities[0]]);
+  assert.throws(()=>prepareCatalog({...data,count:4}));
+  assert.throws(()=>prepareCatalog({...data,dateReleased:'2026-01-06'}));
+  assert.throws(()=>prepareCatalog({...data,vulnerabilities:[...items.slice(1),items[1]]}));
+});
