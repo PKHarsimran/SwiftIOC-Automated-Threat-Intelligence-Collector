@@ -1,12 +1,16 @@
 <div class="reportLayout">
 <section id="reportGlobe" hidden aria-label="Report connections">
 <div class="world">
+<div class="orbitModes" role="group" aria-label="Globe view">
+<button id="orbitIocs">Indicators</button><button id="orbitCves">CVE links</button>
+</div>
 <canvas id="sphere" tabindex="0" aria-label="3D report network. Arrow keys rotate, plus and minus zoom, Home resets. Select reports and indicators below."></canvas><button class="motionControl" aria-controls="sphere" hidden>Pause</button>
 <div id="worldSummary"></div>
 <div class="orbitDetail" id="orbitCard" hidden>
 <button id="orbitClear" aria-label="Clear highlight">×</button>
 <div role="status" aria-atomic="true"><small id="orbitType"></small>
 <code id="orbitValue"></code><div id="orbitEvidence"></div></div>
+<button id="orbitCheck" hidden data-browse="evidence">Check CISA catalog via GitHub →</button>
 <button id="orbitOpen">See all connections →</button>
 </div>
 <div class="worldTools">
@@ -21,6 +25,7 @@
 <div aria-live="polite" aria-atomic="true">
 <p id="orbitKind"></p><h2 id="orbitName" tabindex="-1"></h2>
 </div>
+<p id="advisoryNote" hidden>Selected historical advisories. Tap a CVE for its sources. A shared flaw doesn’t link the groups to each other or to a specific file.</p>
 <div id="satellites" role="group" aria-label="Indicators in this report"></div>
 
 <div class="orbitActions"><button id="orbitMore">Next indicators</button><button id="hub">Full report graph</button></div>
@@ -30,7 +35,7 @@
 <div id="setup">
 <h2>Explore the network</h2>
 <p>Load three updated lists and 12 research files to explore IP addresses, domains, web links and file fingerprints.</p>
-<div class="launch"><button id="fetch" hidden>Load reports →</button><span>GitHub sees file requests. Your searches stay in this tab.</span></div>
+<div class="launch"><button id="fetch" hidden>Load reports →</button><button id="startAdvisories" hidden>View CVE links only →</button><span>GitHub sees file requests. Your searches stay in this tab.</span></div>
 <h3 class="optionalTitle">Optional sources <small>Choose before loading</small></h3>
 <div class="choices">
 <label><input id="studies" type="checkbox" autocomplete="off"><span><b>Ransomware &amp; malware</b>Cisco Talos and Huntress · Up to 16 extra requests</span></label>
@@ -125,4 +130,4 @@
 <p>Seven campaign reports from <a href="https://github.com/infobloxopen/threat-intelligence/tree/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv">Infoblox Threat Intel</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and five research hash lists from <a href="https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f">ESET Research</a> (<a href="eset-license.txt">BSD license and copyright</a>).</p>
 <p>SwiftIOC standardizes spelling, groups identical entries and separates host matches from full URL matches. Report dates can be historical. Daily and weekly feeds require a snapshot or update within 48 hours when loaded. Snapshot dates do not indicate when individual items were seen. Shared posts do not establish a download, infection or common operator. Reopen this page for a new check. The historical selection below stays fixed.</p>
 <details><summary>View the twelve historical source files</summary><ul>$report_links</ul></details></section>
-<script src="reports.js?v=14" defer></script><script src="globe.js?v=4" defer></script><script src="ioc.js?v=18" defer></script>
+<script src="reports.js?v=14" defer></script><script src="globe.js?v=5" defer></script><script src="ioc.js?v=19" defer></script>

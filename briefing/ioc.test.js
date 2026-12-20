@@ -409,3 +409,20 @@ test('catalog search combines date, vendor, product and known ransomware use', (
   assert.throws(()=>prepareCatalog({...data,dateReleased:'2026-01-06'}));
   assert.throws(()=>prepareCatalog({...data,vulnerabilities:[...items.slice(1),items[1]]}));
 });
+
+test('CVE mode links only reviewed advisory pairs and resolves the source per edge', () => {
+  const {advisoryTopics}=require('./ioc.js');
+  const {orbitScene,orbitFocus}=require('./globe.js');
+  const reports=advisoryTopics();
+  const scene=orbitScene(reports.map((t,index)=>({index,rows:[...t.rows.values()],short:r=>r.key})));
+  assert.equal(scene.nodes.length,8);
+  assert.equal(scene.arcs.length,9);
+  const match=scene.nodes.find(n=>n.row.key==='CVE-2017-0144');
+  const evidence=[...orbitFocus(scene,match).links].map(edge=>reports[edge.hub.index]);
+  assert.deepEqual(evidence.map(t=>t.name),['RansomHub','WannaCry']);
+  assert.equal(new Set(evidence.map(t=>t.rows.get(match.row.key).link)).size,2);
+  for (const t of reports) for (const [id,row] of t.rows) {
+    assert.match(id,/^CVE-\d{4}-\d{4,}$/);
+    assert.match(row.link,/^https:\/\/www\.(?:cisa|ic3)\.gov\/.+\.pdf#page=\d+$/);
+  }
+});

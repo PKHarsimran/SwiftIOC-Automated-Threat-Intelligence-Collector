@@ -74,6 +74,13 @@ else {
         add(item,'p',row.requiredAction);
       }
       if (row.knownRansomwareCampaignUse!=='Known') add(item,'small','Ransomware use unknown');
+      if (window.swiftAdvisories?.includes(row.cveID)) {
+        const link=add(item,'button','View cited links on globe →');
+        link.onclick=()=>{
+          dialog.close();
+          window.swiftAdvisories.open(row.cveID);
+        };
+      }
     }
     pages.hidden=matches.length<=size;
     get('catalogPage').textContent=(page+1)+' / '+Math.ceil(matches.length/size);
@@ -108,16 +115,16 @@ else {
     }
   }
   for (const button of document.querySelectorAll('[data-browse]')) {
-    button.hidden=false;
+    if (button.dataset.browse!=='evidence') button.hidden=false;
     button.onclick=()=>{
-      query.value=button.dataset.browse==='match' ? get('cve').value.trim() : '';
+      query.value=button.dataset.browse==='match' ? get('cve').value.trim() : button.dataset.id || '';
       linked.checked=document.body.classList.contains('groups');
       week=document.querySelector('[data-week][aria-pressed=true]')?.dataset;
       if (week) {
         if (period.options.length===2) period.add(new Option('','week'));
         period.options[2].textContent=week.week.split(' · ')[0];
       }
-      period.value=button.dataset.browse==='match'?'all':button.dataset.browse;
+      period.value=['match','evidence'].includes(button.dataset.browse)?'all':button.dataset.browse;
       dialog.showModal();
       browse();
     };

@@ -614,7 +614,39 @@ function globeTopics(topics) {
   return ordered;
 }
 
-if (typeof document === 'undefined') module.exports = {globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+// Manually reviewed advisory references. Neither a KEV flag nor a shared file
+// authorizes a named relationship. Keep each claim scoped to its own source.
+function advisoryTopics() {
+  const cisa='https://www.cisa.gov/sites/default/files/';
+  const entries=[
+    {name:'RansomHub',kind:'Ransomware affiliates',source:'FBI / CISA · AA24-242A',
+      evidence:'The advisory lists these flaws among exploits observed in RansomHub activity.',
+      url:'https://www.ic3.gov/CSA/2024/240829.pdf',
+      related:'RansomHub · EDRKillShifter',
+      refs:[['CVE-2017-0144',5],['CVE-2023-3519',4],['CVE-2023-27997',4],['CVE-2023-46604',4]]},
+    {name:'Truebot',kind:'Malware',source:'CISA · AA23-187A',
+      evidence:'The advisory documents exploitation of this flaw to deliver Truebot.',
+      url:cisa+'2023-07/aa23-187a-increased-truebot-activity-infects-us-and-canada-based-networks_2.pdf',
+      refs:[['CVE-2022-31199',2]]},
+    {name:'WannaCry',kind:'Ransomware family',source:'DHS · WannaCry fact sheet',
+      evidence:'DHS lists this flaw among those associated with WannaCry exploits.',
+      url:cisa+'FactSheets/NCCIC%20ICS_FactSheet_WannaCry_Ransomware_S508C.pdf',
+      refs:[['CVE-2017-0144',2]]},
+    {name:'Akira',kind:'Ransomware group',source:'FBI / CISA · AA24-109A',
+      evidence:'The advisory reports these Cisco flaws in Akira initial access activity.',
+      url:cisa+'2024-04/aa24-109a-stopransomware-akira-ransomware_2.pdf',
+      related:'Akira · Cisco Talos',
+      refs:[['CVE-2020-3259',2],['CVE-2023-20269',2]]},
+    {name:'LockBit 3.0',kind:'Ransomware affiliates',source:'CISA · AA23-325A',
+      evidence:'The advisory reports LockBit affiliates exploiting Citrix Bleed.',
+      url:cisa+'2023-11/aa23-325a_lockbit_3.0_ransomware_affiliates_exploit_cve-2023-4966_citrix_bleed_vulnerability_0.pdf',
+      refs:[['CVE-2023-4966',2]]}
+  ];
+  return entries.map(t=>({...t,rows:new Map(t.refs.map(([key,page])=>
+    [key,{key,kind:'CVE',publisher:t.source,link:t.url+'#page='+page}]))}));
+}
+
+if (typeof document === 'undefined') module.exports = {advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -1797,14 +1829,17 @@ else {
       };
     }
   }
+  let globe;
+  const advisoryList=advisoryTopics();
   function showGlobe() {
-    const options = globeTopics(topics);
-    if (!options.length) return false;
-    const shared = new Set(), seen = new Set();
-    for (const topic of options) for (const key of topic.rows.keys()) {
-      if (seen.has(key)) shared.add(key);
-      else seen.add(key);
+    const indicators=globeTopics(topics);
+    if (globe) {
+      globe.load(indicators);
+      return true;
     }
+    const advisories=advisoryList;
+    let options, cves=false, lastReport=0;
+    const shared=new Set();
     const panel = byId('reportGlobe'), sphere = byId('sphere'), menu = byId('orbitPick');
     const nodes = byId('satellites');
     const ordered = new Map();
@@ -1821,7 +1856,7 @@ else {
       reset:byId('worldReset'),scale:byId('worldScale')});
     if (!world) return false;
     let current = 0, rows, offset;
-    for (const [i,t] of options.entries()) menu.add(new Option(t.name,String(i)));
+
     function openGraph(query) {
       if (!combined()) render('@combined');
       runSearch(query);
@@ -1829,30 +1864,57 @@ else {
     }
     let groups, selection=null;
     const card=byId('orbitCard'), summary=byId('worldSummary');
+    function evidenceCard(node,topic) {
+      const key=node.row?.key;
+      const linked=node.hub ? [topic] : options.filter(t=>t.rows.has(key));
+      byId('orbitType').textContent=node.hub ? topic.kind : 'Reported links · '+linked.length;
+      byId('orbitValue').textContent=node.hub ? topic.name : key;
+      const evidence=byId('orbitEvidence');
+      evidence.replaceChildren();
+      for (const report of linked) {
+        const row=node.hub ? report.rows.values().next().value : report.rows.get(key);
+        const block=item(evidence,'div','');
+        item(block,'span',report.evidence);
+        const link=item(block,'a',report.name+' · '+report.source+' ↗');
+        link.href=node.hub ? report.url : row.link;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+      }
+      const check=byId('orbitCheck');
+      check.hidden=node.hub;
+      check.dataset.id=key || '';
+    }
     function select(node,recenter=false) {
       selection=node;
       if (!node) world(groups,null,recenter);
       card.hidden=!node;
       summary.hidden=!!node;
+      byId('orbitOpen').hidden=cves;
+      byId('orbitCheck').hidden=true;
       if (node) {
         const group=node.hub ? node : node.group;
         if (current!==group.index) showReport(group);
         const topic=options[group.index];
-        const hits=node.hub ? [] : lookup(node.row);
-        const sources=[...new Set(hits.map(hit=>hit.publisher))].join(', ');
-        const reports=node.hub ? [] : options.filter(t=>t.rows.has(node.row.key));
-        const total=node.hub ? topic.rows.size : reports.length;
-        const count=world(groups,{...node,total},recenter);
-        const unit=node.hub ? 'indicator' : 'report';
-        const label=node.hub ? topic.kind : node.row.kind+' · '+sources;
-        byId('orbitType').textContent=label;
-        byId('orbitValue').textContent=node.hub ? topic.name : display(node.row);
-        const context=node.hub ? [...new Set(group.rows.map(r=>r.publisher))].filter(Boolean).join(', ') :
-          reports.slice(0,2).map(t=>t.name).join(' · ')+(total>2?' +'+(total-2):'');
-        byId('orbitEvidence').textContent=count+' of '+total.toLocaleString()+' '+unit+
-          (total===1?'':'s')+' highlighted'+(context?' · '+context:'');
-        byId('orbitOpen').onclick=()=>openGraph(node.hub ? topic.name : node.row.key);
-        byId('orbitOpen').textContent=total>count ? 'View all '+total.toLocaleString()+' '+unit+'s →' : 'See connections →';
+        if (cves) {
+          world(groups,node,recenter);
+          evidenceCard(node,topic);
+        } else {
+          const hits=node.hub ? [] : lookup(node.row);
+          const sources=[...new Set(hits.map(hit=>hit.publisher))].join(', ');
+          const reports=node.hub ? [] : options.filter(t=>t.rows.has(node.row.key));
+          const total=node.hub ? topic.rows.size : reports.length;
+          const count=world(groups,{...node,total},recenter);
+          const unit=node.hub ? 'indicator' : 'report';
+          const label=node.hub ? topic.kind : node.row.kind+' · '+sources;
+          byId('orbitType').textContent=label;
+          byId('orbitValue').textContent=node.hub ? topic.name : display(node.row);
+          const context=node.hub ? [...new Set(group.rows.map(r=>r.publisher))].filter(Boolean).join(', ') :
+            reports.slice(0,2).map(t=>t.name).join(' · ')+(total>2?' +'+(total-2):'');
+          byId('orbitEvidence').textContent=count+' of '+total.toLocaleString()+' '+unit+
+            (total===1?'':'s')+' highlighted'+(context?' · '+context:'');
+          byId('orbitOpen').onclick=()=>openGraph(node.hub ? topic.name : node.row.key);
+          byId('orbitOpen').textContent=total>count ? 'View all '+total.toLocaleString()+' '+unit+'s →' : 'See connections →';
+        }
       }
       for (const [i,button] of [...nodes.children].entries()) {
         button.setAttribute('aria-pressed',String(node?.row?.key===rows[offset+i].key));
@@ -1874,15 +1936,19 @@ else {
       rows=reportRows(topic);
       offset=group.offset;
       byId('orbitName').textContent=topic.name;
-      byId('orbitKind').textContent=topic.kind+' · '+rows.length.toLocaleString()+' indicators';
-      panel.dataset.tone=topic.kind==='Ransomware research' ? 'warm' : 'violet';
-      byId('hub').setAttribute('aria-label','Explore all connections for '+topic.name);
-      byId('hub').onclick=()=>openGraph(topic.name);
+      const unit=cves?'CVE':'indicator';
+      byId('orbitKind').textContent=topic.kind+' · '+rows.length.toLocaleString()+' '+unit+(rows.length===1?'':'s');
+      panel.dataset.tone=topic.kind.startsWith('Ransomware') ? 'warm' : 'violet';
+      const hub=byId('hub');
+      hub.hidden=cves && !topics.has(topic.related);
+      hub.textContent=cves ? 'Separate IOC report →' : 'Full report graph';
+      hub.setAttribute('aria-label','Explore indicator connections for '+topic.name);
+      hub.onclick=()=>openGraph(cves ? topic.related : topic.name);
       byId('orbitMore').hidden=rows.length<=4;
       nodes.replaceChildren();
       for (const row of group.rows) {
         const button=item(nodes,'button','');
-        item(button,'small',row.kind);
+        if (!cves) item(button,'small',row.kind);
         item(button,'code',short(row));
         button.setAttribute('aria-label',row.kind+' '+display(row));
         button.onclick=()=>select(selection?.row?.key===row.key ? null : {row,group});
@@ -1896,7 +1962,7 @@ else {
         const name=report.name.split(' · ')[0];
         const offset=i ? 0 : start;
         return {index,short,offset,members:report.rows,label:name.length>16 ? name.slice(0,15)+'…' : name,
-          color:report.kind==='Ransomware research' ? '#ffb38c' : '#c4afff',
+          color:report.kind.startsWith('Ransomware') ? '#ffb38c' : '#c4afff',
           rows:reportRows(report).slice(offset,offset+4)};
       });
       const keys=new Set(groups.flatMap(g=>g.rows.map(r=>r.key)));
@@ -1906,8 +1972,9 @@ else {
         links+=count;
         if (count>1) overlap++;
       }
-      summary.textContent=groups.length+' of '+options.length+' reports on globe · '+
-        links+' links'+(overlap ? ' · '+overlap+' shared indicators' : '');
+      summary.textContent=(cves ? keys.size+' CVEs · '+groups.length+' advisories' :
+        groups.length+' of '+options.length+' reports on globe')+' · '+
+        links+' links'+(overlap ? ' · '+overlap+(cves?' shared CVE':' shared indicators') : '');
       showReport(groups[0]);
       select(highlight ? {...groups[0],hub:true} : null,true);
     }
@@ -1916,10 +1983,47 @@ else {
       change(current,offset+4>=rows.length ? 0 : offset+4);
     };
     for (const [name,direction] of [['orbitPrev',-1],['orbitNext',1]]) {
-      byId(name).disabled = options.length===1;
       byId(name).onclick = () => change(current+direction);
     }
-    change(0,0,false);
+    function mode(useCves) {
+      if (options===indicators) lastReport=current;
+      cves=useCves;
+      options=cves ? advisories : indicators;
+      byId('orbitPrev').disabled=byId('orbitNext').disabled=options.length===1;
+      panel.dataset.mode=cves?'cves':'indicators';
+      byId('orbitIocs').setAttribute('aria-pressed',String(!cves));
+      byId('orbitCves').setAttribute('aria-pressed',String(cves));
+      byId('advisoryNote').hidden=!cves;
+      menu.replaceChildren();
+      shared.clear();
+      const seen=new Set();
+      for (const [i,topic] of options.entries()) {
+        menu.add(new Option(topic.name,String(i)));
+        for (const key of topic.rows.keys()) {
+          if (seen.has(key)) shared.add(key);
+          seen.add(key);
+        }
+      }
+      change(cves ? 0 : lastReport,0,false);
+    }
+    globe={
+      load(next) {
+        indicators.splice(0,indicators.length,...next);
+        byId('orbitIocs').disabled=!indicators.length;
+        mode(!indicators.length);
+      },
+      focus(key) {
+        mode(true);
+        const index=advisories.findIndex(t=>t.rows.has(key));
+        if (index<0) return;
+        change(index,0,false);
+        select({row:options[index].rows.get(key),group:groups[0]});
+      }
+    };
+    byId('orbitIocs').disabled=!indicators.length;
+    byId('orbitIocs').onclick=()=>mode(false);
+    byId('orbitCves').onclick=()=>mode(true);
+    mode(!indicators.length);
     panel.hidden = false;
     byId('backGlobe').hidden = false;
     byId('backGlobe').onclick = () => {
@@ -1927,6 +2031,21 @@ else {
       panel.scrollIntoView({block:'start'});
     };
     return true;
+  }
+  function openAdvisories(key) {
+    if (home) home.hidden=false;
+    if (!globe && !showGlobe()) return;
+    globe.focus(key);
+    byId('orbitName').focus({preventScroll:true});
+    byId('reportGlobe').scrollIntoView({block:'start'});
+  }
+  if (typeof createWorld==='function') {
+    byId('startAdvisories').hidden=false;
+    byId('startAdvisories').onclick=()=>openAdvisories();
+    window.swiftAdvisories={
+      includes:key=>advisoryList.some(t=>t.rows.has(key)),
+      open:openAdvisories
+    };
   }
   const studies = byId('studies');
   studies.checked = false;

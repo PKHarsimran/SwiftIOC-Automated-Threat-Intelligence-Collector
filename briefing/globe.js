@@ -264,7 +264,8 @@ function createWorld(canvas,onPick,tools) {
       const selected=node===active?.root;
       const dim=active && !active.points.has(node);
       ctx.globalAlpha=dim ? .32 : 1;
-      const color=node.color||'#7bfadd';
+      const cve=node.row?.kind==='CVE';
+      const color=node.color||(cve?'#91daff':'#7bfadd');
       const size=node.hub?8:selected?7:4.5;
       dot(p.x,p.y,size+7,color+'32');
       dot(p.x,p.y,size+1,'#09152d');
@@ -278,7 +279,12 @@ function createWorld(canvas,onPick,tools) {
         ctx.stroke();
       }
 
-      if (!node.hub && !selected) continue;
+      if (cve) {
+        ctx.strokeStyle='#d2f6ff';
+        ctx.lineWidth=1.5;
+        ctx.strokeRect(p.x-size-2,p.y-size-2,2*size+4,2*size+4);
+      }
+      if (!node.hub && !selected && !cve) continue;
       const text=(node.hub?node.label:node.short)+(selected && active.more?'  +'+active.more.toLocaleString():'');
       ctx.font='bold '+(w<420?11:13)+'px system-ui';
       const width=Math.ceil(ctx.measureText(text).width)+16;

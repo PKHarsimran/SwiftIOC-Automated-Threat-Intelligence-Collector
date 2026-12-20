@@ -37,7 +37,7 @@ def test_totals_only(tmp_path):
         "domains-license.txt", "honeypot-license.txt", "huntress-license.txt",
         "index.html", "orbit.svg", "globe.js", "groups.html", "policy.html", "sitemap.xml", "lookup.js", "style.css",
         "ransomware-cves.html", "known-exploited-vulnerabilities.html"}
-    for page in ("index.html", "groups.html"):
+    for page in ("index.html", "groups.html", "ioc.html"):
         html = (out / page).read_text(encoding="utf-8")
         assert html.count('id="catalog"') == 1
         assert 'data-release="2026-03-01"' in html
