@@ -916,3 +916,40 @@ body:has(#catalog[open]){overflow:hidden}
   #satellites button{transition:background .16s,box-shadow .16s}
   #satellites button>span{animation:orbitShow .2s ease-out}
 }
+
+/* Discovery evidence stays next to the plotted entries at every width. */
+.orbitModes{max-width:100%;flex-wrap:wrap;justify-content:center}
+#finding{padding:.8rem 1rem;border-radius:.85rem;background:linear-gradient(115deg,#12343f,#13273e);border:1px solid #35606b}
+#matchMetric,#matchSources small{color:var(--mint);font-variant-numeric:tabular-nums}
+#matchNote,#graphExplanation{font-size:.9rem;line-height:1.5;color:#d1dfef;margin:.35rem 0 0}
+#matchDates summary{font-size:.87rem;padding:.7rem 0;min-height:44px}
+#matchSources{margin-left:.35rem;border-left:1px solid #559f9b;max-height:14rem;overflow:auto}
+#matchSources>div{padding:0 .9rem .55rem;position:relative}
+#matchSources>div:before{content:'';position:absolute;left:-.25rem;top:.5rem;width:.5rem;height:.5rem;border-radius:50%;background:var(--mint)}
+#matchSources a{display:block;font-size:.88rem;min-height:36px;padding:.25rem 0}
+#watch:not([hidden]){display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:.7rem;margin-top:.7rem}
+#watch button{color:var(--mint);background:#1a324a;padding:.5rem .8rem;font-size:.85rem}
+#watch small{flex:1 1 9rem;color:#bbcade;line-height:1.4}
+#findingPicker{margin-bottom:.75rem;min-width:0;overflow-wrap:anywhere}
+#graphFind{width:100%;max-width:100%;min-height:44px;font-size:1rem;white-space:nowrap;text-overflow:ellipsis}
+#graphExplanation:empty{display:none}
+@media(max-width:540px){
+  .orbitModes{gap:.1rem;width:100%}
+  #reportGlobe .orbitModes button{font-size:clamp(.72rem,3.35vw,.9rem);padding:.45rem .28rem;flex:auto}
+  .reportChooser svg{display:none}
+  #finding{padding:.65rem;font-size:.9rem}
+  #reportGlobe .motionControl{top:4.1rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  #matchSources>div{animation:orbitShow .25s ease-out}
+}
+
+.readingFinding #graphSearch>label,.readingFinding #graphSearch>.entry,
+.readingFinding #graphStatus,.readingFinding #layerDrawer,.readingFinding #meshNav{display:none}
+#network #graphFind{border:1px solid #437089;color:#f2fbff;background:#10243b;border-radius:.65rem;padding:.65rem}
+#network #queryActions button{min-height:44px}
+#matchSources a{min-height:44px}
+@media(max-width:370px){
+  .orbitNav{flex-wrap:wrap}
+  #network #queryActions button{font-size:.82rem;padding:.5rem}
+}

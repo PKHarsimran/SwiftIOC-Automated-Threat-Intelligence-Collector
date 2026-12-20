@@ -44,8 +44,25 @@ else {
       .then(response=>{
         if (!response.ok) throw Error();
         return response.json();
-      }).then(prepareCatalog).catch(error=>{pending=null;throw error;});
+      }).then(prepareCatalog).then(data=>{
+        document.dispatchEvent(new CustomEvent('catalogReady',{detail:data}));
+        return data;
+      }).catch(error=>{pending=null;throw error;});
     return pending;
+  }
+  // The optional discovery view shares the same in-tab request and retry policy.
+  if (get('loadProducts')) {
+    const button=get('loadProducts'), message=get('productStatus');
+    button.onclick=async()=>{
+      button.disabled=true;
+      message.textContent='Checking CISA additions…';
+      try {
+        await download();
+      } catch {
+        button.disabled=false;
+        message.textContent='Catalog unavailable. Try again.';
+      }
+    };
   }
   function add(parent,tag,text) {
     const node=document.createElement(tag);

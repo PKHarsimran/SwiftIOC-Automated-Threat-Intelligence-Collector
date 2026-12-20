@@ -426,3 +426,59 @@ test('CVE mode links only reviewed advisory pairs and resolves the source per ed
     assert.match(row.link,/^https:\/\/www\.(?:cisa|ic3)\.gov\/.+\.pdf#page=\d+$/);
   }
 });
+
+const {discoveries,productFindings,discoveryGraph}=require('./ioc.js');
+test('discoveries count distinct entries per research file and separate snapshots',()=>{
+  const file=identify('a'.repeat(64)), domain=identify('example.org');
+  const a={publisher:'ESET',title:'Study A',link:'a'};
+  const b={publisher:'Talos',study:{name:'Study B'},link:'b'};
+  const feed={publisher:'List',stamp:'2026-01-20',link:'list'};
+  const records=new Map([[file.key,[{...file,...a},{...file,...a},{...file,...b}]],
+    [domain.key,[{...domain,...a}]]]);
+  const lookup=id=>[...records.get(id.key),...(id===records.get(domain.key)[0]?[feed]:[])];
+  const hosts=new Map();
+  const stories=discoveries(correlationIndex(records,hosts,lookup),hosts,lookup,records);
+  assert.equal(stories.length,2);
+  assert.equal(stories[0].score,.5);
+  assert.equal(stories[0].rows.size,1);
+  assert.equal(stories[1].type,'publishers');
+  assert.match(stories[1].metric,/2026-01-20/);
+  const slice=searchSlice(discoveryGraph(stories[0]),new Set(['reports']));
+  assert.equal(slice.lines.size,2);
+  assert.equal(slice.nodes.size,3);
+});
+
+test('host findings retain every path and distinguish a listing by another publisher',()=>{
+  const urls=Array.from({length:12},(_,i)=>identify('https://example.org/'+i));
+  const hosts=new Map([['example.org',new Map(urls.map(r=>[r.key,r]))]]);
+  const stories=discoveries([],hosts,r=>[{publisher:r.kind==='URL'?'A':'B'}],new Map());
+  assert.equal(stories[0].cross,true);
+  assert.equal(searchSlice(discoveryGraph(stories[0]),new Set(['reused'])).lines.size,12);
+  assert.equal(discoveries([],hosts,()=>[{publisher:'A'}],new Map())[0].cross,false);
+  assert.deepEqual(discoveries([],new Map(),()=>[],new Map()),[]);
+});
+
+test('product watch separates vendors, counts days and respects the inclusive release window',()=>{
+  const items=['2026-04-30','2026-04-30','2026-04-01','2026-03-31','2026-04-23']
+    .map((dateAdded,i)=>({vendorProject:i===4?'B':'A',product:'Core',dateAdded,cveID:'CVE-2026-100'+i}));
+  const results=productFindings({items,date:'2026-04-30'});
+  assert.equal(results.length,1);
+  assert.equal(results[0].days,2);
+  assert.equal(results[0].rows.size,3);
+  const graph=searchSlice(discoveryGraph(results[0]),new Set(['products']));
+  assert.equal(graph.lines.size,3);
+  assert.ok(graph.all.every(p=>p.kind==='CVE' && !p.id));
+});
+
+test('large discoveries collapse entries without inventing a direct link between studies',()=>{
+  const rows=new Map(Array.from({length:34},(_,i)=>{
+    const row=identify('item'+i+'.example.org');
+    return [row.key,row];
+  }));
+  const hubs=['A','B'].map(key=>({key,title:key,kind:'Study'}));
+  const slice=searchSlice(discoveryGraph({type:'reports',rows,hubs}),new Set(['reports']));
+  assert.equal(slice.grouped,true);
+  assert.equal(slice.all.length,35);
+  assert.equal(slice.lines.size,2);
+  assert.ok([...slice.lines.values()].every(edge=>[edge.a,edge.b].includes('Collection:Domain')));
+});
