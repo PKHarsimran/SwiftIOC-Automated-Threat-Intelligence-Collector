@@ -748,7 +748,23 @@ function advisoryTopics() {
     [key,{key,kind:'CVE',publisher:t.source,link:t.url+'#page='+page}]))}));
 }
 
-if (typeof document === 'undefined') module.exports = {discoveries,productFindings,discoveryGraph,advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+// Bump this version when the reviewed terms or source choices change.
+const sourceVersion='1-tweetfeed-20261023-phishunt-20261124';
+const preferenceKey='swiftIOC.sourceChoices';
+const preferenceLifetime=90*86400000;
+const sourceNames={studies:'Ransomware & malware',community:'TweetFeed',consent:'Phishunt'};
+function readChoices(raw,now=Date.now()) {
+  let saved;
+  try { saved=JSON.parse(raw); } catch { return null; }
+  if (saved?.version!==sourceVersion || !Number.isSafeInteger(saved.until) ||
+      saved.until<=now || saved.until>now+preferenceLifetime ||
+      !Array.isArray(saved.ids) || !saved.ids.length ||
+      !saved.ids.every(id=>typeof id==='string' && Object.hasOwn(sourceNames,id)) ||
+      new Set(saved.ids).size!==saved.ids.length) return null;
+  return saved;
+}
+
+if (typeof document === 'undefined') module.exports = {readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -2360,7 +2376,6 @@ else {
     };
   }
   const studies = byId('studies');
-  studies.checked = false;
   const studyStatus = byId('studyStatus');
   async function readStudyFile(url) {
     const response = await fetch(url,{credentials:'omit',redirect:'error',cache:'no-store',
@@ -2408,15 +2423,85 @@ else {
   }
   const consent = byId('consent');
   const community = byId('community');
-  community.checked = false;
-  consent.checked = false;
   const options = [studies,community,consent];
-  for (const option of options) option.onchange = () => {
-    const n = options.filter(o=>o.checked).length;
-    loadButton.textContent = n ? 'Load reports + '+n+' extra'+(n===1?'':'s')+' →' : 'Load reports →';
+  const remember=byId('rememberSources'), notice=byId('sourceNotice');
+  const savedBar=byId('savedSources'), choices=byId('sourceChoices');
+  const selected=()=>options.filter(o=>o.checked).map(o=>o.id);
+  let restored;
+  function updateLoadLabel() {
+    const n=selected().length;
+    loadButton.textContent=n ? 'Load reports + '+n+' extra'+(n===1?'':'s')+' →' : 'Load reports →';
+  }
+  function restoreChoices() {
+    restored=null;
+    try {
+      const raw=localStorage.getItem(preferenceKey);
+      restored=readChoices(raw);
+      if (raw && !restored) localStorage.removeItem(preferenceKey);
+    } catch {
+      remember.disabled=true;
+      notice.textContent='Browser storage is unavailable. Choices apply to this visit only.';
+    }
+    for (const option of options) option.checked=!!restored?.ids.includes(option.id);
+    remember.checked=!!restored;
+    savedBar.hidden=!restored;
+    choices.hidden=!!restored;
+    byId('savedNames').textContent=selected().map(id=>sourceNames[id]).join(' · ');
+    updateLoadLabel();
+  }
+  function saveChoices() {
+    const ids=selected();
+    notice.textContent='';
+    try {
+      if (!remember.checked || !ids.length) {
+        localStorage.removeItem(preferenceKey);
+        restored=null;
+        if (!remember.checked) notice.textContent='Choices won’t be remembered on this browser.';
+        return;
+      }
+      const next={version:sourceVersion,until:Date.now()+preferenceLifetime,ids};
+      localStorage.setItem(preferenceKey,JSON.stringify(next));
+      restored=next;
+      notice.textContent='Saved for 90 days. Turn off Remember choices to clear them.';
+    } catch {
+      restored=null;
+      remember.checked=false;
+      notice.textContent='Could not update saved choices. Check your browser storage settings.';
+    }
+  }
+  function editSources() {
+    savedBar.hidden=true;
+    choices.hidden=false;
+    studies.focus();
+  }
+  byId('editSources').onclick=editSources;
+  byId('forgetSources').onclick=()=>{
+    remember.checked=false;
+    for (const option of options) option.checked=false;
+    saveChoices();
+    updateLoadLabel();
+    editSources();
   };
+  remember.onchange=saveChoices;
+  for (const option of options) option.onchange=()=>{
+    updateLoadLabel();
+    if (remember.checked) saveChoices();
+  };
+  restoreChoices();
   loadButton.hidden = false;
   loadButton.onclick = async () => {
+    // Recheck before any requests, including after expiry or revocation in another tab.
+    if (restored) {
+      let latest;
+      try { latest=readChoices(localStorage.getItem(preferenceKey)); } catch { latest=null; }
+      if (latest?.until!==restored.until || latest.ids.join()!==selected().join()) {
+        restoreChoices();
+        notice.textContent='Saved choices changed or expired. Review the sources before loading.';
+        editSources();
+        return;
+      }
+    }
+    remember.disabled=byId('editSources').disabled=byId('forgetSources').disabled=true;
     loadButton.disabled = true;
     const status = byId('progress');
     const queue = ['scanner','domains','hashes', ...reports];

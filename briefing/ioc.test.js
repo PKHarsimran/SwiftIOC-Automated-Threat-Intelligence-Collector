@@ -482,3 +482,15 @@ test('large discoveries collapse entries without inventing a direct link between
   assert.equal(slice.lines.size,2);
   assert.ok([...slice.lines.values()].every(edge=>[edge.a,edge.b].includes('Collection:Domain')));
 });
+
+test('remembered sources require an exact, unexpired set of reviewed options',()=>{
+  const {readChoices,sourceVersion}=require('./ioc.js');
+  const now=Date.UTC(2026,11,20);
+  const saved={ids:['studies','community'],until:now+90*86400000,version:sourceVersion};
+  const parse=changes=>readChoices(JSON.stringify({...saved,...changes}),now);
+  assert.deepEqual(parse({}),saved);
+  assert.equal(readChoices('{'),null);
+  for (const changes of [{until:now},{until:saved.until+1},{version:'old'},
+    {ids:['community','community']},{ids:['other']},{ids:['constructor']},{ids:[]},{ids:true}])
+    assert.equal(parse(changes),null);
+});
