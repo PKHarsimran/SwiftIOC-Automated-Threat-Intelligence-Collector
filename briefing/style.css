@@ -520,18 +520,6 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 .worldTools button,#reportGlobe #hub{background:#192f4b;color:#dffaff;min-width:44px;padding:.5rem .8rem}
 #worldScale{min-width:3.5rem;text-align:center;font-variant-numeric:tabular-nums}
 #worldReset{font-size:.83rem}
-#satellites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin-top:.8rem}
-#satellites button{background:#0c1a32;color:#e5eeff;border:1px solid #405774;padding:.45rem;min-width:0}
-#satellites button.linked,#satellites button[aria-pressed=true]{background:#143441;border-color:var(--mint)}
-#satellites small,#satellites code{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.81rem}
-#satellites small{font-size:.7rem;color:var(--mint)}
-.atlasInfo{min-width:0;overflow-wrap:anywhere;align-self:start}
-.orbitNav,.orbitActions{display:flex;gap:.5rem}
-.orbitNav select{flex:1;min-width:0;background:#14233a;color:white;border:1px solid #405574;border-radius:.6rem;padding:.5rem;font:inherit;font-size:.88rem}
-.orbitNav button,#orbitMore{background:#1c314b;color:#dffaff}
-.orbitNav button{width:44px;padding:0}
-.orbitNav button:disabled{opacity:.45}
-#orbitKind{color:var(--tone);margin:.85rem 0 .25rem;font-size:.84rem;font-weight:650}
 .orbitDetail{position:relative;margin:.5rem 0;padding:.7rem .85rem;background:linear-gradient(110deg,#11313c,#101d34);border:1px solid #356271;border-radius:.9rem;overflow-wrap:anywhere}
 #orbitClear{position:absolute;right:0;top:0;min-width:44px;padding:0;color:#ccedff;background:transparent;font-size:1.35rem}
 #orbitType{display:block;color:var(--mint);padding-right:2rem;font-weight:650}
@@ -543,9 +531,7 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 .orbitDetail:not([hidden]){animation:orbitShow .18s ease-out}
 @keyframes orbitShow{from{opacity:0;transform:translateY(4px)}}
 }
-.orbitActions{flex-wrap:wrap;margin:.65rem 0}
 #reportGlobe button{min-height:44px}
-.orbitActions button{font-size:.82rem;padding:.6rem;flex:auto}
 @media(max-width:860px){
 #reportGlobe:not([hidden]){grid-template-columns:minmax(0,1fr);gap:.6rem;background:radial-gradient(circle at 50% 18%,#15365a,#0c1529 50%)}
 #sphere{height:clamp(270px,80vw,390px)}
@@ -609,8 +595,6 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
   #reportGlobe:not([hidden]){grid-template-columns:minmax(0,1.25fr) minmax(22rem,1fr);gap:clamp(1rem,2vw,2.5rem)}
   #sphere{height:clamp(20rem,min(41vw,55svh),46rem)}
   .atlasInfo{align-self:center}
-  #satellites button{padding:clamp(.45rem,1.1svh,.95rem)}
-  #satellites code{font-size:clamp(.81rem,1vw,1rem)}
   #orbitName{font-size:clamp(1.3rem,1.8vw,1.9rem)}
   #orbitValue{font-size:.9rem}
   .worldTools{flex-wrap:wrap}
@@ -675,8 +659,6 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
   .actions a{padding:.7rem .55rem;font-size:.83rem}
   .hero .stamp,.hero p:not(.stamp){margin-bottom:.45rem}
   #reportGlobe:not([hidden]){grid-template-columns:1fr 1fr;align-items:start}
-  #satellites code{font-size:.73rem}
-  .orbitNav select{font-size:.8rem}
 }
 
 @media(min-width:750px) and (max-width:900px){
@@ -749,7 +731,6 @@ nav a:not([aria-current]):hover{background:#152339;color:white}
 .choices input{margin-top:.1rem}
 #progress:not(:empty){padding:.65rem 1rem;background:#0d192c;color:#b4e9e0;max-width:none;border-left:3px solid var(--mint);border-radius:.45rem;overflow-wrap:anywhere}
 #reportGlobe:not([hidden]){background:radial-gradient(ellipse at 24% 28%,#143658,#0e192d 61%);border-color:#364d69}
-#orbitKind{font-weight:650;letter-spacing:.01em}
 #network .atlas-head{background:linear-gradient(105deg,#13353f,#14223a)}
 #atlasCount{color:#b0eee0;font-variant-numeric:tabular-nums}
 @media(max-width:850px){
@@ -864,13 +845,74 @@ body:has(#catalog[open]){overflow:hidden}
 #orbitEvidence div{padding:.35rem 0}
 #orbitEvidence a{display:block;padding:.45rem 0;line-height:1.55}
 #orbitCheck{background:transparent;color:var(--mint);font-size:.85rem;padding:.45rem 0}
-#reportGlobe[data-mode=cves] #satellites button{border-radius:.55rem;color:#a5e5ff}
-#reportGlobe[data-mode=cves] #satellites code{font-size:clamp(.76rem,1.12vw,1rem);white-space:normal;overflow-wrap:anywhere}
-@media(max-width:420px){
-  #reportGlobe[data-mode=cves] #satellites button{padding-inline:.15rem}
-}
 
 #startAdvisories{color:#a5e5ff;background:#172b48;border:1px solid #416082}
 #startAdvisories:hover{border-color:var(--mint)}
 #catalogRows button{display:block;margin:.6rem 0}
 @media(min-width:851px){#setup .launch{max-width:70%}}
+
+/* Report selector and evidence list */
+.atlasInfo{
+  min-width:0;overflow-wrap:anywhere;container-type:inline-size;
+  background:linear-gradient(140deg,#13243cdc,#0b162aee);
+  border:1px solid #334762;border-radius:1.2rem;padding:clamp(.8rem,1.55vw,1.45rem)
+}
+.orbitNav,.orbitNav>div,.reportChooser,.orbitListHeading,#orbitPaging:not([hidden]),.orbitActions{
+  display:flex;align-items:center;gap:.5rem;justify-content:space-between
+}
+.orbitNav{border-bottom:1px solid var(--line);padding-bottom:.7rem}
+.reportChooser{position:relative;justify-content:start;min-height:44px;color:var(--mint);font-size:.89rem;font-weight:650;border-radius:.5rem}
+.reportChooser svg{width:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.reportChooser select{cursor:pointer;position:absolute;inset:0;width:100%;opacity:0;font-size:1rem}
+.reportChooser:focus-within{outline:2px solid var(--mint);outline-offset:3px}
+.reportChooser:hover{color:white}
+.orbitNav button,#orbitPaging button{background:#1c314b;color:#e6faff;min-width:44px;padding:.4rem;font-size:1.12rem;border:1px solid #354964}
+.orbitNav button:hover:not(:disabled),#orbitPaging button:hover:not(:disabled){border-color:var(--mint)}
+.orbitNav button:disabled,#orbitPaging button:disabled{opacity:.38;cursor:default}
+#orbitPosition,#orbitRange,#orbitPaging label{color:#b7c9e1;font-size:.85rem;font-variant-numeric:tabular-nums}
+.orbitHeading{margin:1rem 0}
+#orbitKind{display:inline-flex;align-items:baseline;flex-wrap:wrap;color:var(--tone);font-size:.82rem;font-weight:650}
+#orbitKind:before{content:'';width:.48rem;height:.48rem;margin-right:.48rem;flex:none;background:currentColor;border-radius:50%;box-shadow:0 0 12px currentColor}
+#orbitKind a{margin-left:.55rem;padding-left:.55rem;border-left:1px solid #52617c;color:#c4d9f7;text-decoration:none}
+#orbitKind a:hover{text-decoration:underline;color:white}
+#satellites code span{display:none}
+@container(min-width:465px){#satellites code span{display:inline}}
+#orbitName{margin:.32rem 0 0;letter-spacing:-.035em;font-size:clamp(1.18rem,4.8cqw,1.8rem)}
+.orbitListHeading{margin:.85rem 0 .55rem;font-size:.88rem;flex-wrap:wrap}
+#satellites{background:#0a1527;border:1px solid #304660;border-radius:.9rem;overflow:hidden}
+#satellites button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.85rem;text-align:left;color:#e2eefa;background:transparent;border-radius:0;padding:.68rem .8rem}
+#satellites button+button{border-top:1px solid #25364f}
+#satellites button>small{font-size:.75rem;color:#94a9c6;font-variant-numeric:tabular-nums}
+#satellites button:after{content:'›';font-size:1.25rem;color:#91b0cc;line-height:1}
+#satellites button>span{min-width:0;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+#satellites code{min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-size:.91rem}
+#satellites span small,#satellites em{color:#b8cbe4;font-size:.73rem;font-style:normal;font-weight:550}
+#satellites em{background:#183e45;border-radius:.4rem;padding:.15rem .4rem;color:var(--mint)}
+#satellites button.linked{background:#132940}
+#satellites button:hover,#satellites button[aria-pressed=true]{color:#c4fff0;background:#143742;box-shadow:inset 3px 0 var(--mint)}
+#satellites button[aria-pressed=true]:after{content:'✓';color:var(--mint);font-size:.96rem}
+#satellites button:focus-visible{outline-offset:-3px}
+#orbitPaging:not([hidden]){margin-top:.6rem}
+#orbitPaging button{background:transparent;font-size:1.4rem;line-height:1}
+#orbitPage{width:4.5rem;padding:.4rem .2rem;border-radius:.5rem;background:#0b172b;border:1px solid #354964;color:white;font-size:1rem;text-align:center;min-height:44px;color-scheme:dark}
+.orbitActions{margin-top:.9rem;gap:.85rem;flex-wrap:wrap}
+#reportGlobe #hub{background:var(--mint);color:#082431;flex:1;font-size:.9rem;padding:.7rem}
+#reportGlobe #hub:hover{background:#bdffef}
+.orbitGuide{font-size:.84rem}
+.orbitGuide summary{padding:.72rem 0}
+.orbitGuide[open]{flex-basis:100%}
+.orbitGuide p{margin:.25rem 0}
+@container(max-width:350px){
+  .orbitNav,.orbitNav>div{gap:.26rem}
+  .reportChooser{font-size:.8rem;gap:.25rem}
+  #orbitPosition,#orbitRange{font-size:.76rem}
+  #satellites button{gap:.45rem;padding:.66rem .5rem}
+  #satellites code{font-size:.8rem}
+  .orbitActions{display:block}
+  #reportGlobe #hub{width:100%}
+  .orbitGuide summary{text-align:center}
+}
+@media(prefers-reduced-motion:no-preference){
+  #satellites button{transition:background .16s,box-shadow .16s}
+  #satellites button>span{animation:orbitShow .2s ease-out}
+}

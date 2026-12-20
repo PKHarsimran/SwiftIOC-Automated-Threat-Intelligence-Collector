@@ -1838,13 +1838,17 @@ else {
       return true;
     }
     const advisories=advisoryList;
-    let options, cves=false, lastReport=0;
+    let options, cves=false, lastReport=0, lastOffset=0;
     const shared=new Set();
     const panel = byId('reportGlobe'), sphere = byId('sphere'), menu = byId('orbitPick');
     const nodes = byId('satellites');
-    const ordered = new Map();
+    const ordered = new Map(), fileReports = new Set();
     function reportRows(topic) {
-      if (!ordered.has(topic)) ordered.set(topic,[...topic.rows.values()].sort((a,b)=>Number(shared.has(b.key))-Number(shared.has(a.key))));
+      if (!ordered.has(topic)) {
+        const items=[...topic.rows.values()].sort((a,b)=>Number(shared.has(b.key))-Number(shared.has(a.key)));
+        if (items.every(row=>row.kind==='SHA-256')) fileReports.add(topic);
+        ordered.set(topic,items);
+      }
       return ordered.get(topic);
     }
     const short = row => {
@@ -1936,22 +1940,57 @@ else {
       rows=reportRows(topic);
       offset=group.offset;
       byId('orbitName').textContent=topic.name;
-      const unit=cves?'CVE':'indicator';
-      byId('orbitKind').textContent=topic.kind+' · '+rows.length.toLocaleString()+' '+unit+(rows.length===1?'':'s');
+      const publisher=topic.source || rows[0].publisher;
+      const kind=byId('orbitKind');
+      kind.textContent=topic.kind;
+      const link=cves ? topic.url : topic.link;
+      if (link && publisher) {
+        const source=item(kind,'a',publisher+' ↗');
+        source.href=link;
+        source.target='_blank';
+        source.rel='noopener noreferrer';
+      } else if (publisher) kind.append(' · '+publisher);
+      byId('orbitPosition').textContent=(current+1)+' / '+options.length;
       panel.dataset.tone=topic.kind.startsWith('Ransomware') ? 'warm' : 'violet';
       const hub=byId('hub');
       hub.hidden=cves && !topics.has(topic.related);
-      hub.textContent=cves ? 'Separate IOC report →' : 'Full report graph';
+      hub.textContent=cves ? 'Separate IOC report →' : 'Open connection graph →';
       hub.setAttribute('aria-label','Explore indicator connections for '+topic.name);
       hub.onclick=()=>openGraph(cves ? topic.related : topic.name);
-      byId('orbitMore').hidden=rows.length<=4;
+      const page=byId('orbitPage'), total=Math.ceil(rows.length/4);
+      page.max=String(total);
+      page.value=String(offset/4+1);
+      byId('orbitTotal').textContent='of '+total.toLocaleString();
+      byId('orbitPaging').hidden=total===1;
+      byId('orbitLess').disabled=offset===0;
+      byId('orbitMore').disabled=offset+4>=rows.length;
+      const fileList=fileReports.has(topic);
+      byId('orbitListTitle').textContent=cves?'Reported CVEs':fileList?'File hashes · SHA-256':'Indicators';
+      const first=(offset+1).toLocaleString();
+      const range=group.rows.length===1 ? first : first+'–'+(offset+group.rows.length).toLocaleString();
+      byId('orbitRange').textContent=range+' of '+rows.length.toLocaleString();
       nodes.replaceChildren();
-      for (const row of group.rows) {
+      for (const [i,row] of group.rows.entries()) {
         const button=item(nodes,'button','');
-        if (!cves) item(button,'small',row.kind);
-        item(button,'code',short(row));
-        button.setAttribute('aria-label',row.kind+' '+display(row));
-        button.onclick=()=>select(selection?.row?.key===row.key ? null : {row,group});
+        const value=display(row);
+        item(button,'small',String(offset+i+1).padStart(2,'0'));
+        const label=item(button,'span','');
+        const code=item(label,'code','');
+        if (fileList) {
+          code.append(value.slice(0,12));
+          item(code,'span',value.slice(12,22));
+          code.append('…');
+          item(code,'span',value.slice(-18,-8));
+          code.append(value.slice(-8));
+        } else code.textContent=value;
+        if (!fileList && !cves) item(label,'small',row.kind);
+        if (shared.has(row.key)) item(label,'em','In multiple reports');
+        button.setAttribute('aria-label',row.kind+' '+value+(shared.has(row.key)?', in multiple reports':''));
+        button.title=value;
+        button.onclick=()=>{
+          select(selection?.row?.key===row.key ? null : {row,group});
+          if (!card.hidden && card.getBoundingClientRect().top<0) card.scrollIntoView({block:'nearest'});
+        };
       }
     }
     function change(index,start=0,highlight=true) {
@@ -1979,14 +2018,24 @@ else {
       select(highlight ? {...groups[0],hub:true} : null,true);
     }
     menu.onchange = () => change(menu.selectedIndex);
-    byId('orbitMore').onclick = () => {
-      change(current,offset+4>=rows.length ? 0 : offset+4);
+    function pageTo(number) {
+      const last=Math.ceil(rows.length/4);
+      if (Number.isInteger(number) && number>=1 && number<=last && number!==offset/4+1) {
+        change(current,(number-1)*4,false);
+      }
+      byId('orbitPage').value=String(offset/4+1);
+    }
+    byId('orbitPage').onchange=e=>pageTo(e.target.valueAsNumber);
+    byId('orbitPage').onkeydown=e=>{
+      if (e.key==='Enter') pageTo(e.target.valueAsNumber);
     };
+    byId('orbitLess').onclick=()=>pageTo(offset/4);
+    byId('orbitMore').onclick=()=>pageTo(offset/4+2);
     for (const [name,direction] of [['orbitPrev',-1],['orbitNext',1]]) {
       byId(name).onclick = () => change(current+direction);
     }
     function mode(useCves) {
-      if (options===indicators) lastReport=current;
+      if (options===indicators) { lastReport=current; lastOffset=offset; }
       cves=useCves;
       options=cves ? advisories : indicators;
       byId('orbitPrev').disabled=byId('orbitNext').disabled=options.length===1;
@@ -2004,7 +2053,7 @@ else {
           seen.add(key);
         }
       }
-      change(cves ? 0 : lastReport,0,false);
+      change(cves ? 0 : lastReport,cves ? 0 : lastOffset,false);
     }
     globe={
       load(next) {
