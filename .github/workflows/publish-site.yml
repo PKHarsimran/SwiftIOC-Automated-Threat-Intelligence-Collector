@@ -62,3 +62,34 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify published homepage
+        timeout-minutes: 2
+        run: |
+          python - <<'PY'
+          import time
+          from pathlib import Path
+          import requests
+          from scripts.public_briefing import BASE
+
+          expected = Path("_site/index.html").read_text(encoding="utf-8").encode("utf-8")
+          pending = {BASE, BASE + "index.html"}
+          for attempt in range(4):
+              if attempt:
+                  time.sleep(10)
+              for url in sorted(pending):
+                  try:
+                      response = requests.get(url, headers={"Cache-Control": "no-cache"}, timeout=(3, 5))
+                      if response.status_code == 200 and response.content == expected:
+                          pending.remove(url)
+                      else:
+                          print(f"Waiting for {url} (HTTP {response.status_code}).")
+                  except requests.RequestException as exc:
+                      print(f"Unable to verify {url} ({type(exc).__name__}).")
+              if not pending:
+                  print("Both homepage URLs match the approved build.")
+                  break
+          if len(pending) == 2:
+              raise SystemExit("Neither homepage URL matched the build. Check deployment and caching.")
+          for url in pending:
+              print(f"::warning::The other URL matched, but {url} may still be cached or unavailable.")
+          PY

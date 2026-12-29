@@ -981,3 +981,37 @@ body:has(#catalog[open]){overflow:hidden}
   #reviewSources{font-size:.8rem}
 }
 #clearChoices{background:transparent;color:var(--mint);text-decoration:underline;font-size:.85rem;min-height:44px;padding:.4rem}
+
+.reportStamp{display:flex;align-items:center;gap:.35rem 1rem;flex-wrap:wrap;margin:1.2rem auto .85rem;max-width:116rem;font-size:.82rem;color:#afc5dd}
+.reportStamp b{margin-right:auto;font-size:1.12rem;color:#edf6ff}
+.reportStamp span:last-child:before{content:'';display:inline-block;background:var(--mint);width:.42rem;height:.42rem;border-radius:50%;margin-right:.5rem;vertical-align:middle}
+.trend{container-type:inline-size}
+.chartTabs:not([hidden]),.quickFilters{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.chartTabs:not([hidden]){border-radius:.8rem;background:#091528;width:fit-content;padding:.2rem;margin:.65rem 0}
+.chartTabs button,.quickFilters button{min-height:42px;padding:.5rem .8rem;color:#c2d3eb;background:transparent;font-size:.86rem}
+.chartTabs button[aria-pressed=true]{background:#343259;color:#ebe7ff}
+.chartTabs #linkedWeeks[aria-pressed=true]{background:#493137;color:#ffd2b1}
+.chartTabs button:hover,.quickFilters button:hover{color:white;background:#253552}
+.trend.linkedOnly .legend span:first-child,.trend.linkedOnly .chart i{display:none}
+.trend.linkedOnly .chart span{background:linear-gradient(#ffcc9e,#f28e70)}
+.trend #weekNote{display:flex;gap:.25rem .85rem;align-items:baseline;flex-wrap:wrap;color:#e3ebfd;margin-bottom:.2rem}
+#weekNote b{color:var(--mint)}
+#weekNote small{margin-left:auto;color:#c3cfe6;font-size:.82rem}
+.weekBrowse small{color:#adc1dc}
+#lookup input{font-size:1rem;min-height:46px}
+#lookup .quickFilters{margin:.8rem 0}
+.quickFilters button{border:1px solid #344f69;border-radius:2rem;color:var(--mint)}
+#lookup>small{border-top:1px solid var(--line);padding-top:.9rem;color:#b9cce4}
+.trendHeader{display:flex;align-items:center;justify-content:space-between;gap:.55rem;flex-wrap:wrap}
+.trendHeader .chartTabs:not([hidden]){margin:0}
+.trendHeader h2{margin:0}
+.trend .chartTabs button,.quickFilters button{min-height:44px}
+.trend .weekBrowse button:disabled{color:#aab9ce;cursor:default;text-decoration:none}
+@container(max-width:420px){
+  .chartTabs button{font-size:.8rem;padding:.45rem .5rem}
+  .chartTabs:not([hidden]){gap:0}
+  #weekNote small{margin-left:0}
+  .trend .weekBrowse{gap:.15rem}
+}
+@media(max-width:740px){.reportStamp b{width:100%}.reportStamp{font-size:.78rem}}
+@media(prefers-reduced-motion:no-preference){.trend .chart span{transition:height .3s ease-out}}

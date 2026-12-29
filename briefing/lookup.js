@@ -134,14 +134,15 @@ else {
   for (const button of document.querySelectorAll('[data-browse]')) {
     if (button.dataset.browse!=='evidence') button.hidden=false;
     button.onclick=()=>{
-      query.value=button.dataset.browse==='match' ? get('cve').value.trim() : button.dataset.id || '';
-      linked.checked=document.body.classList.contains('groups');
+      query.value=button.dataset.id || '';
+      linked.checked=document.body.classList.contains('groups') ||
+        (button.dataset.browse==='week' && get('linkedWeeks')?.getAttribute('aria-pressed')==='true');
       week=document.querySelector('[data-week][aria-pressed=true]')?.dataset;
       if (week) {
         if (period.options.length===2) period.add(new Option('','week'));
         period.options[2].textContent=week.week.split(' · ')[0];
       }
-      period.value=['match','evidence'].includes(button.dataset.browse)?'all':button.dataset.browse;
+      period.value=button.dataset.browse==='evidence'?'all':button.dataset.browse;
       dialog.showModal();
       browse();
     };
@@ -160,10 +161,46 @@ else {
   get('catalogNext').onclick=()=>{page++;renderPage();};
 
   if (get('cve')) {
-    const load = document.getElementById('load');
-    const answer = document.getElementById('answer');
-    const input = document.getElementById('cve');
-    const weeks = document.querySelectorAll('[data-week]');
+    const input=get('cve');
+    const trend=document.querySelector('.trend');
+    const all=get('allWeeks'), ransomware=get('linkedWeeks');
+    const weeks=[...document.querySelectorAll('[data-week]')];
+    let onlyLinked=false;
+    function selectWeek(bar) {
+      for (const other of weeks) other.setAttribute('aria-pressed',String(other===bar));
+      const index=weeks.indexOf(bar);
+      const field=onlyLinked?'linked':'count';
+      const count=Number(bar.dataset[field]);
+      const delta=index ? count-Number(weeks[index-1].dataset[field]) : null;
+      const note=get('weekNote');
+      note.replaceChildren();
+      add(note,'b',bar.dataset.week.split(' · ')[0]);
+      add(note,'span',onlyLinked?count+' linked to ransomware':count+' added · '+bar.dataset.linked+' linked to ransomware');
+      if (delta!==null) add(note,'small',delta===0?'Same as prior week':Math.abs(delta)+(delta>0?' more':' fewer')+' than prior week');
+      const browseWeek=trend.querySelector('[data-browse]');
+      browseWeek.disabled=!count;
+      browseWeek.textContent=count ? (onlyLinked?'View linked flaws →':'Browse week →') : 'No entries this week';
+    }
+    function chartMode(linkedOnly) {
+      onlyLinked=linkedOnly;
+      all.setAttribute('aria-pressed',String(!onlyLinked));
+      ransomware.setAttribute('aria-pressed',String(onlyLinked));
+      trend.classList.toggle('linkedOnly',onlyLinked);
+      trend.querySelector('.legend span:last-child').textContent=onlyLinked?'Linked to ransomware':'Of those, linked to ransomware';
+      const field=onlyLinked?'linked':'count';
+      const max=Math.max(1,...weeks.map(bar=>Number(bar.dataset[field])));
+      for (const bar of weeks) {
+        const count=Number(bar.dataset[field]);
+        bar.querySelector('b').textContent=count;
+        bar.querySelector('span').style.setProperty('--height',100*count/max+'%');
+        bar.setAttribute('aria-label',onlyLinked?bar.dataset.week.split(' · ')[0]+' · '+count+' linked to ransomware':bar.dataset.week);
+      }
+      selectWeek(weeks.find(bar=>bar.getAttribute('aria-pressed')==='true') || weeks.at(-1));
+    }
+    all.parentElement.hidden=false;
+    all.onclick=()=>chartMode(false);
+    ransomware.onclick=()=>chartMode(true);
+
     for (const [index,bar] of weeks.entries()) {
       bar.onkeydown = e => {
         const target = {ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:weeks.length-1}[e.key];
@@ -173,60 +210,19 @@ else {
         next.focus();
         next.click();
       };
-      bar.onclick = () => {
-        for (const other of weeks) other.setAttribute('aria-pressed',String(other===bar));
-        document.getElementById('weekNote').textContent = bar.dataset.week;
-      };
+      bar.onclick=()=>selectWeek(bar);
     }
-    if (weeks.length) weeks[weeks.length-1].click();
-    document.getElementById('query').hidden = false;
-    input.onkeydown = e => {
-      if (e.key==='Enter' && !load.hidden) load.click();
-    };
-    load.hidden = false;
-    load.onclick = async () => {
-      if (!validCve(input.value.trim().toUpperCase())) {
-        answer.dataset.state='notice';
-        answer.textContent = 'Enter a complete CVE identifier.';
-        input.focus();
-        return;
-      }
-      load.disabled = true;
-      answer.dataset.state='loading';
-      answer.textContent = 'Loading the catalog…';
-      try {
-        const {date,records}=await download();
-        input.oninput = () => {
-          const key = input.value.trim().toUpperCase();
-          const row = records.get(key);
-          const button=get('lookup').querySelector('[data-browse]');
-          button.dataset.browse=row?'match':'all';
-          button.textContent=row?'Read CISA guidance →':'Browse by product →';
-          answer.dataset.state=row ? 'listed' : 'notice';
-          if (!row) {
-            answer.textContent = !key ? 'Catalog loaded · ' + date :
-              !validCve(key) ? 'Enter a complete CVE identifier.' :
-              'Not listed in this release (' + date + '). This does not establish safety.';
-            return;
-          }
-          const heading=document.createElement('b');
-          heading.textContent='Listed by CISA on ' + row.dateAdded;
-          const product=document.createElement('span');
-          product.textContent=row.product;
-          const status=document.createElement('span');
-          status.textContent=row.knownRansomwareCampaignUse === 'Known' ?
-            'Known ransomware use' : 'Ransomware use unknown';
-          answer.replaceChildren(heading,product,status);
-        };
-        load.hidden = true;
-        if (!dialog.open && document.activeElement===load) input.focus();
-        input.oninput();
-      } catch {
-        answer.dataset.state='notice';
-        answer.textContent = 'Unable to load the catalog. Try again or ';
-        add(answer,'a','visit CISA directly ↗').href='https://www.cisa.gov/known-exploited-vulnerabilities-catalog';
-        load.disabled = false;
-      }
+    selectWeek(weeks.at(-1));
+    get('query').hidden=false;
+    get('query').onsubmit=event=>{
+      event.preventDefault();
+      week=document.querySelector('[data-week][aria-pressed=true]').dataset;
+      if (period.options.length>2) period.options[2].textContent=week.week.split(' · ')[0];
+      query.value=input.value.trim();
+      linked.checked=false;
+      period.value='all';
+      dialog.showModal();
+      browse();
     };
   }
 }

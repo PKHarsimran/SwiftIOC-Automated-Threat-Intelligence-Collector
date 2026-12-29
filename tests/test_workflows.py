@@ -14,6 +14,8 @@ def test_publish_builds_only_approved_aggregates():
     assert "refs/heads/main" in job["if"]
     steps = job["steps"]
     upload = next(step for step in steps if step.get("id") == "pages_archive")
+    assert steps[-1]["name"] == "Verify published homepage"
+    assert "response.content == expected" in steps[-1]["run"]
     assert upload["with"]["path"] == "_site"
     assert upload["with"]["retention-days"] == "1"
     assert any("python scripts/public_briefing.py" in step.get("run", "") for step in steps)

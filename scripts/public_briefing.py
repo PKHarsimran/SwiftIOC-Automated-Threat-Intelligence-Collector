@@ -2,7 +2,7 @@
 import json
 import re
 import shutil
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 from string import Template
@@ -56,7 +56,7 @@ def calculate(data):
         share = round(100 * linked_weeks[i] / max(1, count), 2)
         finish = (start + timedelta(days=6)).strftime("%b %d")
         tip = f"{label} – {finish} · {count} added · {linked_weeks[i]} linked to ransomware"
-        bars.append(f'<button type="button" aria-label="{tip}" data-week="{tip}" data-from="{start}" data-until="{start + timedelta(days=6)}"><b>{count}</b>'
+        bars.append(f'<button type="button" aria-label="{tip}" data-count="{count}" data-linked="{linked_weeks[i]}" data-week="{tip}" data-from="{start}" data-until="{start + timedelta(days=6)}"><b>{count}</b>'
                     f'<span style="--height:{height}%"><i style="height:{share}%"></i></span>'
                     f'<small>{label}</small></button>')
     return dict(asof=end.isoformat(), total=f"{len(records):,}", recent=recent, previous=previous,
@@ -103,7 +103,7 @@ def build(out, stats):
         org, repo, revision = path.split("/", 2)
         url = f"https://github.com/{org}/{repo}/blob/{revision}"
         links.append(f'<li><a href="{url}">{escape(title)}</a></li>')
-    stats = dict(stats, report_links="".join(links))
+    stats = dict(stats, report_links="".join(links), checked=datetime.now(timezone.utc).strftime("%b %d, %Y · %H:%M UTC"))
     stats["explorer"] = Template((ROOT / "explorer.html").read_text(encoding="utf-8")).substitute(stats)
     stats["catalog"] = Template((ROOT / "catalog.html").read_text(encoding="utf-8")).substitute(stats)
     slugs = {"ioc.html": "ioc.html", "index.html": "", "groups.html": "groups.html", "policy.html": "policy.html"}

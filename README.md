@@ -27,7 +27,7 @@ Load the reports, then choose **Explore an example** or enter an indicator. Sele
 
 ## Public site
 
-SwiftIOC counts vulnerabilities in the [CISA Known Exploited Vulnerabilities catalog](https://github.com/cisagov/kev-data), calculates rolling comparisons and shows ransomware campaign overlap. The daily build fetches one CC0 catalog. A visitor can choose to download the catalog directly from GitHub for an in-browser CVE check. No search terms are sent by the tool.
+SwiftIOC counts vulnerabilities in the [CISA Known Exploited Vulnerabilities catalog](https://github.com/cisagov/kev-data), calculates rolling comparisons and shows ransomware campaign overlap. The daily build fetches one CC0 catalog. The homepage separates the catalog release from the time SwiftIOC checked it. Select a week or switch to **Ransomware only** to browse matching entries. Search by product, vendor or CVE to see CISA guidance in the same catalog. The browser downloads it from GitHub on demand. No search terms are sent by the tool.
 
 The public site no longer distributes third-party threat feeds, group records, raw indicators, historical snapshots or detection packs. Former download links are retired. Earlier commits can contain previously published material that is **not covered by the code license**. Older documentation and wiki examples describing the previous publishing model are historical.
 
