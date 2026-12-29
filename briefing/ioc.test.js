@@ -494,3 +494,22 @@ test('remembered sources require an exact, unexpired set of reviewed options',()
     {ids:['community','community']},{ids:['other']},{ids:['constructor']},{ids:[]},{ids:true}])
     assert.equal(parse(changes),null);
 });
+
+test('weekly baseline handles small numbers and existing peaks',()=>{
+  const {weeklySignal,productKey}=require('./lookup.js');
+  assert.equal(weeklySignal([0,0,0,0,0,0,0,4]).unusual,false);
+  assert.equal(weeklySignal([7,5,5,5,6,1,2,10]).unusual,true);
+  assert.equal(weeklySignal([7,5,5,5,6,1,2,9]).unusual,false);
+  assert.equal(weeklySignal([5]),null);
+  assert.notEqual(productKey({product:'Core',vendorProject:'A'}),productKey({product:'Core',vendorProject:'B'}));
+  assert.equal(productKey({product:'Core'}),'');
+});
+test('connection changes ignore revision churn and identify added paths',async()=>{
+  const {markChanges,snapshotStories}=require('./ioc.js');
+  const story={type:'reports',hubs:[{key:'/blob/'+'a'.repeat(40)+'/study'}],rows:new Map([['example.org',{}]])};
+  const first=await snapshotStories([story]);
+  story.hubs[0].key=story.hubs[0].key.replaceAll('a','b');
+  story.rows.set('another.example',{});
+  assert.equal(markChanges(await snapshotStories([story]),first.map(r=>r.id)),1);
+  assert.deepEqual([...story.fresh],['another.example']);
+});

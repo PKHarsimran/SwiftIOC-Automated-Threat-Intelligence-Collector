@@ -21,6 +21,13 @@ Choose **Explore reports → Load reports**. When entries overlap, the globe and
 - **Website connections** group distinct URLs by their exact host. Many unrelated sites can share an address.
 - **Products to watch** uses the same on-demand CISA download as the catalog. It groups exact vendor and product names with multiple flaws added in the 30 days ending on the catalog release date. Products listed on more distinct days appear first.
 
+### Follow changes
+
+- **My watchlist** filters the CISA catalog to exact vendor and product pairs. Open a result and choose **Watch product**. Remove it from the watchlist to clear it from this browser.
+- **Weekly additions** flags a rise when the latest count is at least twice the prior seven-week median and exceeds it by at least five. This measures catalog listings. It cannot tell you how many attacks took place.
+- **Source health** shows the latest dates and coverage available from each loaded feed. A verified historical file is a fixed reference.
+- **Remember connections** saves fingerprints of indicator connections locally. The next complete load with the same choices highlights new links. Changing sources pauses comparison until you restore the previous selection or clear history. Partial loads are skipped. Use **Clear history** to stop tracking. Comparisons expire after 90 days.
+
 ### Relationship graph
 
 Load the reports, then choose **Explore an example** or enter an indicator. Select a host or a related item to move through the graph. **Back** restores the previous filter and page. A source node jumps to its local evidence card. The separate original report link opens an external site. The graph uses the reports already in this tab and saves no search history to storage.

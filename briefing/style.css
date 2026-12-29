@@ -1015,3 +1015,33 @@ body:has(#catalog[open]){overflow:hidden}
 }
 @media(max-width:740px){.reportStamp b{width:100%}.reportStamp{font-size:.78rem}}
 @media(prefers-reduced-motion:no-preference){.trend .chart span{transition:height .3s ease-out}}
+
+#surge:not([hidden]),#changes:not([hidden]),#health:not([hidden]),#watchManager:not([hidden]){
+  background:linear-gradient(120deg,#132f40,#11233a);border:1px solid #315669;border-radius:.9rem;padding:.65rem .9rem;margin:.55rem 0;overflow-wrap:anywhere
+}
+.trend.linkedOnly #surge:not([hidden]){display:none}
+#surgeWeek{display:block;background:transparent;color:var(--mint);padding:0;min-height:44px;text-align:left;font-size:.9rem}
+#surge small,#changes p,#watchManager p,#healthGrid small{color:#bfd1e6;font-size:.84rem;margin:.15rem 0;line-height:1.5}
+#health summary{cursor:pointer;color:var(--mint);font-weight:650;padding:.25rem 0}
+#healthGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.6rem;margin-top:.7rem}
+#healthGrid>div{background:#0e1d32;border-radius:.7rem;padding:.75rem;display:grid;align-content:start;gap:.2rem;font-size:.9rem}
+#healthGrid span{color:var(--mint);font-size:.8rem}
+#healthGrid .warn span{color:var(--warm)}
+#changes:not([hidden]),#savedProducts{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
+#changes>div{flex:1 1 16rem}
+#changes button,#savedProducts button{min-height:44px;font-size:.85rem;white-space:normal;overflow-wrap:anywhere}
+#changes #compareLocal,#catalog button[aria-pressed=true]{background:#163f47;color:var(--mint);border:1px solid #477d80}
+#watchNotice{color:var(--mint);font-size:.87rem}
+#watchNotice:empty{display:none}
+#catalog .watchProduct{margin:.2rem 0 .8rem}
+#catalog #watchOnly{white-space:nowrap}
+#savedProducts{margin-top:.45rem}
+@media(max-width:540px){
+  #catalog .catalogFilters label{width:auto}
+  .catalogFilters{display:grid;grid-template-columns:1fr auto}
+  #catalog .catalogFilters label{order:0}
+  #catalog select{width:100%}
+  #catalog .catalogFilters button,#catalog .catalogFilters label,#catalog select{font-size:.8rem}
+  #catalog #catalogQuery{font-size:1rem}
+  #changes button{flex:auto}
+}
