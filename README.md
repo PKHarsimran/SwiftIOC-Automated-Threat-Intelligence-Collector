@@ -10,7 +10,7 @@ Check the Zen Morro Scanner List, PhishDestroy primary domains, emth361h honeypo
 
 ### Remember optional sources
 
-On a personal device, select your sources and check **Remember choices** once. This browser remembers the selection for 90 days across the homepage and IOC explorer. Next time, choose **Load reports** directly, **Edit** to change sources or **Forget** to clear the selection. Each age-restricted source needs its own agreement. Searches and reports stay out of browser storage.
+On a personal device, select your sources and check **Remember choices** once. This browser remembers the selection for 90 days across the homepage and IOC explorer. Next time, choose **Load saved sources** on the homepage to go straight to your reports. Use **Edit sources** to change the selection or **Forget** in the explorer to clear it. Each age-restricted source needs its own agreement. Searches and reports stay out of browser storage.
 
 ### Discoveries on the globe
 

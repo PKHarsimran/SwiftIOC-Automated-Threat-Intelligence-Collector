@@ -52,14 +52,14 @@
 <h2>Explore the network</h2>
 <p>Load three updated lists and 12 research files to explore IP addresses, domains, web links and file fingerprints.</p>
 <div id="savedSources" hidden>
-<div><strong>Saved sources</strong><span id="savedNames"></span></div>
+<div><strong>Saved sources</strong><span id="savedNames"></span><small id="savedUntil"></small></div>
 <button id="editSources" aria-controls="sourceChoices">Edit</button>
 <button id="forgetSources">Forget</button>
 </div>
 <div class="launch"><button id="fetch" hidden>Load reports →</button><button id="startAdvisories" hidden>View CVE links only →</button><span>GitHub sees file requests. Your searches stay in this tab.</span></div>
 <div id="sourceChoices">
 <div class="optionalTitle"><h3>Optional sources</h3>
-<label><input type="checkbox" autocomplete="off" id="rememberSources"> Remember choices on this browser for 90 days</label></div>
+<label><input type="checkbox" autocomplete="off" id="rememberSources"> Remember choices on this browser for 90 days</label><button hidden id="clearChoices">Forget saved sources</button></div>
 <div class="choices">
 <label><input id="studies" type="checkbox" autocomplete="off"><span><b>Ransomware &amp; malware</b>Cisco Talos and Huntress · Up to 16 extra requests</span></label>
 <label><input id="community" type="checkbox" autocomplete="off"><span><b>Shared mentions · TweetFeed</b>I’m 16 or older and agree to the <a href="https://tweetfeed.live/tos/" target="_blank" rel="noopener noreferrer">TweetFeed terms ↗</a></span></label>
@@ -156,4 +156,4 @@
 <p>Seven campaign reports from <a href="https://github.com/infobloxopen/threat-intelligence/tree/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv">Infoblox Threat Intel</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and five research hash lists from <a href="https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f">ESET Research</a> (<a href="eset-license.txt">BSD license and copyright</a>).</p>
 <p>SwiftIOC standardizes spelling, groups identical entries and separates host matches from full URL matches. Report dates can be historical. Daily and weekly feeds require a snapshot or update within 48 hours when loaded. Snapshot dates do not indicate when individual items were seen. Shared posts do not establish a download, infection or common operator. Reopen this page for a new check. The historical selection below stays fixed.</p>
 <details><summary>View the twelve historical source files</summary><ul>$report_links</ul></details></section>
-<script src="reports.js?v=14" defer></script><script src="globe.js?v=5" defer></script><script src="ioc.js?v=22" defer></script>
+<script src="reports.js?v=14" defer></script><script src="globe.js?v=5" defer></script><script src="ioc.js?v=23" defer></script>

@@ -2040,7 +2040,10 @@ else {
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'center'});
   };
-  byId('restart').onclick = () => location.reload();
+  byId('restart').onclick = () => {
+    history.replaceState(history.state,'','#edit-sources');
+    location.reload();
+  };
   const home = byId('homeReports');
   if (home) {
     byId('closeReports').onclick = () => {
@@ -2053,6 +2056,11 @@ else {
         if (event.ctrlKey || event.metaKey || event.shiftKey) return;
         event.preventDefault();
         home.hidden = false;
+        if (link===byId('startExplorer') && restored && !started) {
+          loadButton.click();
+          home.scrollIntoView({block:'start'});
+          return;
+        }
         const target = !byId('reportGlobe').hidden ? byId('orbitName') :
           !byId('search').hidden ? byId('findTitle') : loadButton;
         target.focus({preventScroll:true});
@@ -2427,7 +2435,18 @@ else {
   const remember=byId('rememberSources'), notice=byId('sourceNotice');
   const savedBar=byId('savedSources'), choices=byId('sourceChoices');
   const selected=()=>options.filter(o=>o.checked).map(o=>o.id);
-  let restored;
+  let restored, started=false;
+  function updateShortcut() {
+    const names=selected().map(id=>sourceNames[id]).join(' · ');
+    byId('clearChoices').hidden=!restored || started;
+    byId('savedNames').textContent=names;
+    byId('savedUntil').textContent=restored?'Saved until '+new Date(restored.until).toLocaleDateString(undefined,{dateStyle:'medium'}):'';
+    if (!home) return;
+    const quick=!!restored && !started;
+    byId('quickSources').hidden=!quick;
+    byId('quickNames').textContent=quick?names:'';
+    byId('startExplorer').textContent=started?'Return to reports →':quick?'Load saved sources →':'Explore reports →';
+  }
   function updateLoadLabel() {
     const n=selected().length;
     loadButton.textContent=n ? 'Load reports + '+n+' extra'+(n===1?'':'s')+' →' : 'Load reports →';
@@ -2446,7 +2465,7 @@ else {
     remember.checked=!!restored;
     savedBar.hidden=!restored;
     choices.hidden=!!restored;
-    byId('savedNames').textContent=selected().map(id=>sourceNames[id]).join(' · ');
+    updateShortcut();
     updateLoadLabel();
   }
   function saveChoices() {
@@ -2467,6 +2486,8 @@ else {
       restored=null;
       remember.checked=false;
       notice.textContent='Could not update saved choices. Check your browser storage settings.';
+    } finally {
+      updateShortcut();
     }
   }
   function editSources() {
@@ -2475,7 +2496,7 @@ else {
     studies.focus();
   }
   byId('editSources').onclick=editSources;
-  byId('forgetSources').onclick=()=>{
+  byId('clearChoices').onclick=byId('forgetSources').onclick=()=>{
     remember.checked=false;
     for (const option of options) option.checked=false;
     saveChoices();
@@ -2487,7 +2508,18 @@ else {
     updateLoadLabel();
     if (remember.checked) saveChoices();
   };
+  function reviewSources() {
+    if (home) home.hidden=false;
+    if (restored) restoreChoices();
+    editSources();
+    choices.scrollIntoView({block:'center'});
+  }
   restoreChoices();
+  if (home) byId('reviewSources').onclick=reviewSources;
+  if (location.hash==='#edit-sources') {
+    history.replaceState(history.state,'',location.pathname+location.search);
+    reviewSources();
+  }
   loadButton.hidden = false;
   loadButton.onclick = async () => {
     // Recheck before any requests, including after expiry or revocation in another tab.
@@ -2501,6 +2533,8 @@ else {
         return;
       }
     }
+    started=true;
+    updateShortcut();
     remember.disabled=byId('editSources').disabled=byId('forgetSources').disabled=true;
     loadButton.disabled = true;
     const status = byId('progress');
@@ -2515,6 +2549,8 @@ else {
     const total = queue.length;
     let done = 0;
     status.textContent = 'Loading the selected reports…';
+    status.tabIndex=-1;
+    status.focus({preventScroll:true});
     async function worker() {
       while (queue.length) {
         const report = queue.shift();
