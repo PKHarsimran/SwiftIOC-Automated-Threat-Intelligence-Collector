@@ -86,7 +86,7 @@
 <div><b>File fingerprints</b> · <a href="https://github.com/emth361h/honeypot-iocs">emth361h</a> · <a href="honeypot-license.txt">MIT</a>
 <p id="hashes">SHA-256 hashes observed by a honeypot. These files may be unclassified.</p></div>
 <div><b>Ransomware &amp; malware research</b> · <a href="https://github.com/Cisco-Talos/IOCs">Cisco Talos</a> (<a href="https://github.com/Cisco-Talos/IOCs/blob/main/LICENSE">CC0</a>) and <a href="https://github.com/huntresslabs/threat-intel">Huntress</a> (<a href="huntress-license.txt">MIT</a>)
-<p>Explore up to six earlier ransomware studies and four recent files per publisher. Recent files come from folders starting within the last 120 days.</p>
+<p>Explore up to six earlier ransomware studies and four recent files per publisher. Each load checks folders from the last 120 days. Discoveries highlights CVEs and named threats listed alongside indicators. Select a report to see its sources.</p>
 
 <p id="studyStatus"></p></div>
 <div><b>Reports in common</b> · <a href="https://github.com/0xDanielLopez/TweetFeed">TweetFeed</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>
@@ -122,8 +122,8 @@
 <div id="layerBox" hidden>
 <div id="graphSearch">
 <div id="findingPicker" hidden><label for="graphFind">Discoveries</label><select id="graphFind"></select><p id="graphExplanation"></p></div>
-<label for="graphQuery">Search indicators, malware or groups</label>
-<div class="entry"><input id="graphQuery" type="search" enterkeyhint="search" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Indicator or name"><button id="graphGo">Search</button></div>
+<label for="graphQuery">Search indicators, CVEs, malware or groups</label>
+<div class="entry"><input id="graphQuery" type="search" enterkeyhint="search" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Indicator, CVE or name"><button id="graphGo">Search</button></div>
 <div id="suggestions" aria-label="Matching studies and labels"></div>
 <div id="graphStatus" role="status"></div>
 <div id="queryActions" hidden><button id="newSearch" hidden>New search</button><button id="queryBack">← Previous search</button><button id="graphReset">Show overview</button></div>

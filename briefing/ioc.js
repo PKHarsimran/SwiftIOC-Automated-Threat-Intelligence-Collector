@@ -107,6 +107,7 @@ function studyRows(source,text) {
     const id = identify(value);
     if (id && id.kind===kind && value.length<=4096) rows.set(id.key,id);
   }
+  const members=new Map();
   let title;
   if (source==='talos') {
     const {objects} = JSON.parse(text);
@@ -117,11 +118,21 @@ function studyRows(source,text) {
     const withheld = markings.length!==publicIds.size || objects.some(o=>o.revoked ||
       o.object_marking_refs?.some(ref=>!publicIds.has(ref)) || o.granular_markings?.length ||
       o.labels?.some(l=>/tlp/i.test(l) && !/^\s*tlp:\s*(white|clear)\s*$/i.test(l)));
-    if (reports.length!==1 || withheld) throw Error();
+    if (reports.length!==1 || withheld || /\btlp\s*:\s*(?!white\b|clear\b)\w/i.test(reports[0].name)) throw Error();
     const refs = new Set(reports[0].object_refs);
     title = reports[0].name;
     for (const o of objects) {
-      if (o.type!=='indicator' || !refs.has(o.id)) continue;
+      if (!o.id || !refs.has(o.id)) continue;
+      if (o.type==='vulnerability') {
+        for (const ref of o.external_references || []) {
+          if (ref.source_name==='cve' && /^CVE-[0-9]{4}-[0-9]{4,19}$/.test(ref.external_id))
+            members.set(ref.external_id,'CVE');
+        }
+      }
+      if (['malware','intrusion-set','threat-actor'].includes(o.type) &&
+          typeof o.name==='string' && /^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,63}$/.test(o.name))
+        members.set(o.name,o.type==='malware'?'Malware':'Reported actor');
+      if (o.type!=='indicator') continue;
       const field = /^\[(file:hashes\.SHA256|domain-name:value|url:value|ipv4-addr:value) = '([^']+)'\]$/.exec(o.pattern);
       if (field) add({'file:hashes.SHA256':'SHA-256','domain-name:value':'Domain',
         'url:value':'URL','ipv4-addr:value':'IPv4'}[field[1]],field[2]);
@@ -140,7 +151,9 @@ function studyRows(source,text) {
     }
   }
   if (!rows.size || typeof title!=='string' || !title.trim() || title.length>300) throw Error();
-  return {title,rows:[...rows.values()]};
+  // Titles are report metadata. Never mine IOC strings, free-form comments or filenames.
+  for (const id of title.match(/\bCVE-[0-9]{4}-[0-9]{4,19}\b/gi) || []) members.set(id.toUpperCase(),'CVE');
+  return {title,rows:[...rows.values()],members};
 }
 
 // Only curated report names and exact tags create paths. Never inherit labels from a host or peer.
@@ -289,6 +302,7 @@ function correlationIndex(records, hosts, lookup) {
 // A study is identified by its source file, a post by its original link and an
 // indicator by its normalized key. Equal captions alone never connect records.
 const layerInfo = {
+  advisory:['Report links','#77e1d4'],
   products:['Product flaws','#ffc68b'],
   reports:['Studies','#d5aeff'], chains:['File + URL + host','#ffc68b'],
   publishers:['Publishers','#88caff'], repeated:['Multiple days','#ffadcb'],
@@ -388,13 +402,45 @@ function productFindings({items,date}) {
   return results.sort((a,b)=>b.days-a.days || b.rows.size-a.rows.size || a.name.localeCompare(b.name));
 }
 
+// A study is a common source, not a direct actor-to-file or exploit claim.
+// Only an explicitly reviewed cross-reference can bridge two separate publications.
+function advisoryFindings(topics,citations) {
+  const found=[];
+  for (const topic of topics.values()) {
+    if (!topic.rows.size || topic.evidence) continue;
+    const reviewed=citations.find(c=>c.related && c.related===topic.name);
+    const rows=new Map();
+    const first=topic.rows.values().next().value;
+    for (const [key,kind] of topic.members || []) {
+      if (topic.rows.has(key)) continue;
+      rows.set(key,{kind,key,reference:true,publisher:first.publisher,month:first.month,
+        link:first.link,reason:'Named in the research file'});
+    }
+    if (reviewed) for (const [key,row] of reviewed.rows) {
+      if (!rows.has(key)) rows.set(key,{...row,reference:true,reason:'Cited by '+reviewed.source});
+    }
+    if (!rows.size) continue;
+    const refs=rows.size;
+    for (const [key,row] of topic.rows) rows.set(key,row);
+    const name=reviewed ? reviewed.name+' · '+first.publisher+' + advisory' : topic.name;
+    const hub={...entity(reviewed?'Subject':'Study',first.link,reviewed?.name || topic.name),
+      publisher:first.publisher,link:first.link};
+    found.push({type:'advisory',kind:'Advisories & indicators',name,rows,hubs:[hub],
+      metric:refs+(refs===1?' reference':' references')+' · '+topic.rows.size+' listed indicators',
+      note:reviewed ? reviewed.source+' names flaws linked to '+reviewed.name+'. '+first.publisher+
+        ' lists indicators separately. No specific file or address is tied to a flaw here.' :
+        'This research file names these subjects or flaws and lists these indicators. It does not establish which indicator goes with which flaw.'});
+  }
+  return found;
+}
+
 function discoveryGraph(story) {
   const records=new Set(),matched=new Set();
   for (const row of story.rows.values()) {
-    const part=row.kind==='CVE'?entity('CVE',row.key):graphEntry(row);
+    const part=row.reference?{...entity(row.kind,row.key),link:row.link}:row.kind==='CVE'?entity('CVE',row.key):graphEntry(row);
     matched.add(part.key);
     for (const hub of story.hubs) records.add({type:story.type,row,parts:[hub,part],
-      summary:row.kind==='CVE'?'Added '+row.date:story.metric});
+      summary:row.reason || (story.type==='advisory'?'Listed by '+row.publisher:row.kind==='CVE'?'Added '+row.date:story.metric)});
   }
   return {root:story.hubs[0],query:'',story,records,matched,layers:new Map([[story.type,true]])};
 }
@@ -527,6 +573,10 @@ function searchSlice(search,enabled) {
   }
   const records = [];
   for (const [kind,parts] of groups) {
+    if (search.story?.type==='advisory' && ['CVE','Malware','Reported actor'].includes(kind) && parts.length<=6) {
+      for (const part of parts) records.push(...part.records);
+      continue;
+    }
     const bucket = {...entity('Collection',kind,parts.length.toLocaleString()+' × '+kind),bucket:kind};
     for (const type of new Set(parts.flatMap(n=>[...n.records].map(r=>r.type))))
       for (const hub of search.story?.hubs || [search.root])
@@ -777,7 +827,7 @@ function markChanges(rows,previous) {
   return added;
 }
 
-if (typeof document === 'undefined') module.exports = {directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -865,16 +915,19 @@ else {
   function timeline(story,rows) {
     const list=byId('matchSources'),events=new Map();
     list.replaceChildren();
-    const entries=story.type==='reused'?[story.hubs[0].id,...rows]:rows;
+    const entries=story.type==='advisory' ? story.rows.values() :
+      story.type==='reused' ? [story.hubs[0].id,...rows] : rows;
     for (const row of entries) {
-      for (const hit of row.kind==='CVE'?[row]:lookup(row)) {
+      for (const hit of row.kind==='CVE'||story.type==='advisory'?[row]:lookup(row)) {
         if (!hit.link) continue;
         if (story.type==='reports' && !story.hubs.some(h=>h.key==='Study:'+hit.link)) continue;
         if (story.type==='publishers' && !story.hubs.some(h=>h.key==='Study:'+hit.link || h.key==='Publisher:'+hit.publisher)) continue;
         const date=hit.month || hit.date || hit.stamp || '';
-        const label=hit.month?'Report month':hit.kind==='CVE'?'Added':hit.date?'Reported':hit.stamp?'Snapshot':'Date unavailable';
-        const title=hit.kind==='CVE'?hit.key:hit.study?.name || hit.title || hit.publisher;
-        events.set(hit.link+'|'+date,{date,label,title,hit});
+        const label=hit.month?'Report month':hit.reference?'Source':hit.kind==='CVE'?'Added':hit.date?'Reported':hit.stamp?'Snapshot':'Date unavailable';
+        const title=hit.reference || hit.kind==='CVE'?hit.key:hit.study?.name || hit.title || hit.publisher;
+        const eventKey=hit.link+'|'+date;
+        if (hit.reference && events.has(eventKey)) events.get(eventKey).title+=', '+title;
+        else if (!events.has(eventKey)) events.set(eventKey,{date,label,title,hit});
       }
     }
     for (const {date,label,title,hit} of [...events.values()].sort((a,b)=>(a.date||'z').localeCompare(b.date||'z'))) {
@@ -956,6 +1009,7 @@ else {
   const trail = [];
   const limit = 4;
   function display(row) {
+    if (row.reference) return row.key;
     return row.key.replace(/^http/,'hxxp').replaceAll('.','[.]');
   }
   function visit(value,remember = true,topic = '',pick = -1) {
@@ -1222,10 +1276,22 @@ else {
     }
     for (const [key,slot] of slots) buttons.get(key).style.order=slot;
   }
+  function matchingAdvisories(text) {
+    const q=text.toLowerCase(), id=identify(text);
+    if (id) return findings.filter(f=>f.type==='advisory' && f.rows.has(id.key));
+    return findings.filter(f=>f.type==='advisory' && (f.name.toLowerCase().includes(q) ||
+      [...f.rows.values()].some(r=>r.reference && r.key.toLowerCase().includes(q))));
+  }
   function graphSuggestions() {
     const parent = byId('suggestions');
     parent.replaceChildren();
     const text = graphQuery.value.trim();
+    if (text.length>=2) {
+      for (const story of matchingAdvisories(text).slice(0,5)) {
+        const button=item(parent,'button',story.name+' · References & indicators');
+        button.onclick=()=>openFinding(story);
+      }
+    }
     if (identify(text)) return;
     const choices = text ? matchingTopics(text,topics).slice(0,5) :
       ['Ransomware research','Malware research','Infoblox label','Community tag']
@@ -1262,9 +1328,14 @@ else {
     const next = findNetwork(query,topics,lookup,hosts,model) ||
       (matches.length===1 && findNetwork(matches[0].name,topics,lookup,hosts,model));
     if (!next) {
+      const reports=query && matchingAdvisories(query);
+      if (reports.length===1) {
+        const reference=reports[0].rows.get(query.toUpperCase());
+        return openFinding(reports[0],reference?.reference ? reference.kind+':'+reference.key : undefined);
+      }
       graphSuggestions();
       byId('graphStatus').textContent = !query ? 'Enter an indicator or a name.' :
-        matches.length ? 'Choose a matching name above or type more letters.' :
+        matches.length || reports.length ? 'Choose a matching name above or type more letters.' :
         'No match in the loaded reports. Try a full indicator or a shorter name. The graph below is unchanged.';
       return;
     }
@@ -1301,7 +1372,7 @@ else {
   }
   function followPart(part) {
     if (part.kind==='CVE') return showFlaw(part.title);
-    if (part.kind==='Product') {
+    if (part.kind==='Product' || (part.link && search?.story?.type==='advisory')) {
       globe?.discover(findings.indexOf(search.story));
       return byId('backGlobe').click();
     }
@@ -1317,8 +1388,8 @@ else {
     byId('matchContext').textContent=matches.size+(matches.size===1?' direct match':' direct matches')+
       ' in the selected connections. Choose an entry to check its evidence.';
     const rows=[...matches.values()];
-    if (part.kind==='Study') {
-      const hit=rows[0]?.id && lookup(rows[0].id).find(h=>'Study:'+h.link===part.key);
+    if (part.kind==='Study' || part.kind==='Subject') {
+      const hit=part.link?part:rows[0]?.id && lookup(rows[0].id).find(h=>'Study:'+h.link===part.key);
       if (hit) {
         const link=item(byId('matchContext'),'a','Open '+hit.publisher+' research file ↗');
         link.href=hit.link;
@@ -1336,6 +1407,7 @@ else {
           sourceMatches.close();
           if (row.id) visit(row.id.key);
           else if (row.kind==='CVE') showFlaw(row.title);
+          else if (row.link && search?.story) followPart(row);
           else if (topics.has(row.title)) visit('',true,row.title);
         };
       }
@@ -1438,6 +1510,12 @@ else {
       const matches=data.id || data.kind==='Product' || data.kind==='CVE' ? null :
         directLinks(key,fullRecords ? [...fullRecords].filter(active) : recordsHere);
       if (matches?.size) item(info,'small',matches.size+' matching '+(matches.size===1?'entry':'entries')+' across the active filters');
+      if (data.link && !data.id) {
+        const link=item(info,'a','Open original source ↗');
+        link.href=data.link;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+      }
       if (data.id && direct.size) {
         const labels=[...direct.values()].filter(p=>!p.id && !p.bucket).map(p=>p.title);
         if (labels.length) item(info,'small','Listed with '+labels.slice(0,3).join(' · ')+(labels.length>3?' +'+(labels.length-3):''));
@@ -1461,8 +1539,10 @@ else {
           drawNetwork([],null,true);
         };
       }
-      byId('details').textContent=matches?.size?'See matches ('+matches.size+')':data.kind==='Product'?'View on globe →':data.kind==='CVE'?'Read CISA guidance →':'View evidence →';
+      const reportMember=data.link && data.key!==search?.root.key && data.kind!=='CVE';
+      byId('details').textContent=reportMember?'View report on globe →':matches?.size?'See matches ('+matches.size+')':data.kind==='Product'?'View on globe →':data.kind==='CVE'?'Check CISA catalog →':'View evidence →';
       byId('details').onclick = () => {
+        if (reportMember) return followPart(search.root);
         if (matches?.size) return showMatches(data,matches);
         if (data.kind==='CVE' || data.kind==='Product') return followPart(data);
         if (data.id) return visit(data.id.key);
@@ -2190,7 +2270,7 @@ else {
     const ordered = new Map(), fileReports = new Set();
     function reportRows(topic) {
       if (!ordered.has(topic)) {
-        const priority=r=>topic.fresh?.has(r.key)?2:Number(shared.has(r.key));
+        const priority=r=>r.reference?3:topic.fresh?.has(r.key)?2:Number(shared.has(r.key));
         const items=[...topic.rows.values()].sort((a,b)=>priority(b)-priority(a));
         if (items.every(row=>row.kind==='SHA-256')) fileReports.add(topic);
         ordered.set(topic,items);
@@ -2251,9 +2331,9 @@ else {
           const flaw=node.row?.kind==='CVE';
           byId('orbitType').textContent=node.hub?group.part.kind:node.row.kind;
           byId('orbitValue').textContent=node.hub?nodeTitle(group.part):display(node.row);
-          byId('orbitEvidence').textContent=flaw?'Added by CISA '+node.row.date:topic.metric;
-          byId('orbitOpen').textContent=flaw?'Read CISA guidance →':'See in graph →';
-          byId('orbitOpen').onclick=()=>flaw?showFlaw(node.row.key):openFinding(topic,node.hub?group.part.key:graphEntry(node.row).key);
+          byId('orbitEvidence').textContent=node.row?.reason || (flaw?'Added by CISA '+node.row.date:topic.metric);
+          byId('orbitOpen').textContent=flaw?'Check CISA catalog →':'See in graph →';
+          byId('orbitOpen').onclick=()=>flaw?showFlaw(node.row.key):openFinding(topic,node.hub?group.part.key:node.row.reference?node.row.kind+':'+node.row.key:graphEntry(node.row).key);
         } else if (cves) {
           world(groups,node,recenter);
           evidenceCard(node,topic);
@@ -2318,7 +2398,7 @@ else {
         byId('matchMetric').textContent=(topic.fresh?topic.fresh.size+' new · ':'')+topic.metric;
         byId('matchNote').textContent=topic.note;
         byId('matchDates').open=false;
-        byId('matchDates').querySelector('summary').textContent=rows.length>4?'Timeline & sources for this page':'Timeline & sources';
+        byId('matchDates').querySelector('summary').textContent=topic.type==='advisory'?'Sources for this connection':rows.length>4?'Timeline & sources for this page':'Timeline & sources';
         timeline(topic,group.rows);
         hub.textContent='See in graph →';
         hub.onclick=()=>openFinding(topic);
@@ -2331,7 +2411,7 @@ else {
       byId('orbitLess').disabled=offset===0;
       byId('orbitMore').disabled=offset+4>=rows.length;
       const fileList=fileReports.has(topic);
-      byId('orbitListTitle').textContent=topic.type==='products'?'Flaws added by CISA':cves?'Reported CVEs':fileList?'File hashes · SHA-256':'Indicators';
+      byId('orbitListTitle').textContent=topic.type==='advisory'?'References & indicators':topic.type==='products'?'Flaws added by CISA':cves?'Reported CVEs':fileList?'File hashes · SHA-256':'Indicators';
       const first=(offset+1).toLocaleString();
       const range=group.rows.length===1 ? first : first+'–'+(offset+group.rows.length).toLocaleString();
       byId('orbitRange').textContent=range+' of '+rows.length.toLocaleString();
@@ -2349,7 +2429,7 @@ else {
           item(code,'span',value.slice(-18,-8));
           code.append(value.slice(-8));
         } else code.textContent=value;
-        if (!fileList && !cves) item(label,'small',row.kind==='CVE'?row.date:row.kind);
+        if (!fileList && !cves) item(label,'small',row.kind==='CVE'&&row.date?row.date:row.kind);
         if (topic.fresh?.has(row.key)) item(label,'em','New');
         if (shared.has(row.key)) item(label,'em','In multiple reports');
         button.setAttribute('aria-label',row.kind+' '+value+(shared.has(row.key)?', in multiple reports':''));
@@ -2530,13 +2610,13 @@ else {
             if (Date.now()>deadline) throw Error();
             const revision = repo+'/'+tree.sha+'/'+path;
             const text = await readStudyFile('https://raw.githubusercontent.com/'+revision);
-            const {title,rows} = studyRows(source,text);
+            const {title,rows,members} = studyRows(source,text);
             const link = 'https://github.com/'+repo+'/blob/'+tree.sha+'/'+path;
             const month = source==='talos' ? path.slice(0,7).replace('/','-') : path.slice(5,12);
             const name = archives.has(path) ? archives.get(path)+' · '+publisher :
               publisher+' · '+path.split('/').pop().split('.')[0].replace(/^\d{8}_/,'').replace(/[-_]/g,' ')+' · '+month;
             const kind = archives.has(path) ? 'Ransomware research' : 'Recent studies';
-            addRows(rows,{publisher,title,link,month,study:{name,kind,link},label:'Listed in this report · '+month});
+            addRows(rows,{publisher,title,link,month,study:{name,kind,link,members},label:'Listed in this report · '+month});
             loaded++;
           } catch { failed.push(path); }
         }
@@ -2594,7 +2674,7 @@ else {
           return;
         }
         const count=markChanges(rows,previous.ids);
-        note.textContent=count+' new indicator connections since '+new Date(previous.time).toLocaleString();
+        note.textContent=count+' new connections since '+new Date(previous.time).toLocaleString();
         const changed=findings.filter(f=>f.fresh);
         let cursor=0;
         next.hidden=!count;
@@ -2870,6 +2950,9 @@ else {
     examples = [...new Set(candidates)].filter(key=>key.length<=4096).slice(0,1000);
     picks = featuredConnections(records,hosts,lookup);
     findings=discoveries(correlations,hosts,lookup,records);
+    const links=advisoryFindings(topics,advisoryList);
+    findings.splice(studies.checked?0:1,0,...links);
+    if (links.length) status.textContent+=' · '+links.length+' report connections in Discoveries';
     await compareFindings();
     model = buildNetwork(correlations,picks,lookup);
     refreshFindings();

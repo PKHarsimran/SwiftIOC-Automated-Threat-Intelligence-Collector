@@ -530,3 +530,41 @@ test('direct links deduplicate entries without linking sources to each other',()
   assert.deepEqual([...directLinks(a.key,rows).keys()],['file','domain']);
   assert.deepEqual([...directLinks(b.key,rows).keys()],['study','publisher']);
 });
+
+const {advisoryFindings}=require('./ioc.js');
+test('only named report members and exact title CVEs become references',()=>{
+  const report={type:'report',name:'CVE-2025-1234 and cve-2025-1234',object_refs:['file','v','m','a']};
+  const objects=[report,{type:'indicator',id:'file',pattern:"[domain-name:value = 'example.org']"},
+    {type:'malware',id:'m',name:'Sample RAT'},{type:'intrusion-set',id:'a',name:'Sample Group'},
+    {type:'threat-actor',id:'other',name:'Unrelated'},
+    {type:'vulnerability',id:'v',external_references:[{source_name:'cve',external_id:'CVE-2020-8888'},
+      {source_name:'other',external_id:'CVE-2020-7777'}]}];
+  const parse=()=>studyRows('talos',JSON.stringify({objects}));
+  assert.deepEqual([...parse().members.keys()].sort(),['CVE-2020-8888','CVE-2025-1234','Sample Group','Sample RAT']);
+  report.name='TLP:AMBER CVE-2020-8888';
+  assert.throws(parse);
+  const csv='type,data,info\ndescription,,CVE-2024-1234 and CVE-2025-1234x\ndomain,example.org,CVE-2025-2345';
+  assert.deepEqual([...studyRows('huntress',csv).members.keys()],['CVE-2024-1234']);
+});
+
+test('mixed report graph keeps references visible without drawing exploit edges',()=>{
+  const rows=new Map();
+  for(let i=0;i<40;i++){
+    const id=identify('host'+i+'.example.org');
+    rows.set(id.key,{...id,publisher:'Sample',link:'report'});
+  }
+  const cve='CVE-2025-1234';
+  const topic={name:'Sample',rows,members:new Map([[cve,'CVE'],['Sample RAT','Malware']])};
+  const [story]=advisoryFindings([topic],[]);
+  const graph=discoveryGraph(story);
+  assert.equal(graph.records.size,42);
+  for(const r of graph.records) assert.equal(r.parts[0].key,'Study:report');
+  const slice=searchSlice(graph,new Set(['advisory']));
+  assert.ok(slice.grouped && slice.nodes.has('CVE:'+cve) && slice.nodes.has('Malware:Sample RAT'));
+  assert.equal(slice.lines.size,3);
+  const reviewed=[{related:'Sample',name:'Reviewed',source:'Agency',rows:new Map([[cve,{key:cve,kind:'CVE',link:'agency'}]])}];
+  delete topic.members;
+  assert.equal(advisoryFindings([topic],reviewed)[0].rows.get(cve).link,'agency');
+  topic.name='Sample 2';
+  assert.equal(advisoryFindings([topic],reviewed).length,0);
+});
