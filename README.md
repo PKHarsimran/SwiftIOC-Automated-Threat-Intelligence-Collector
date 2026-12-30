@@ -28,9 +28,13 @@ Choose **Explore reports → Load reports**. When entries overlap, the globe and
 - **Source health** shows the latest dates and coverage available from each loaded feed. A verified historical file is a fixed reference.
 - **Remember connections** saves fingerprints of indicator connections locally. The next complete load with the same choices highlights new links. Changing sources pauses comparison until you restore the previous selection or clear history. Partial loads are skipped. Use **Clear history** to stop tracking. Comparisons expire after 90 days.
 
+### Follow a named advisory
+
+On **Ransomware**, choose a CVE in a named advisory to open that exact report on the globe. If two advisories cite the same flaw, the globe shows both sources. A shared flaw does not establish cooperation between groups. The catalog totals include many flaws outside this small, manually reviewed set.
+
 ### Relationship graph
 
-Load the reports, then choose **Explore an example** or enter an indicator. Select a host or a related item to move through the graph. **Back** restores the previous filter and page. A source node jumps to its local evidence card. The separate original report link opens an external site. The graph uses the reports already in this tab and saves no search history to storage.
+Select a study or publisher in the graph and choose **See matches** to inspect all direct matches for the current filters. Load the reports, then choose **Explore an example** or enter an indicator. Select a host or a related item to move through the graph. **Back** restores the previous filter and page. A source node jumps to its local evidence card. The separate original report link opens an external site. The graph uses the reports already in this tab and saves no search history to storage.
 
 ## Public site
 

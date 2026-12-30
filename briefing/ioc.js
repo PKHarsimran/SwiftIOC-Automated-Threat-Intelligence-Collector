@@ -327,7 +327,7 @@ function discoveries(groups,hosts,lookup,records) {
     for (const a of hits.filter(isResearch)) for (const b of hits)
       if (b.stamp && !isResearch(b) && b.publisher!==a.publisher) add(history,a,b,row);
   }
-  const reportHub=h=>entity('Study',h.link,label(h));
+  const reportHub=h=>({...entity('Study',h.link,label(h)),publisher:h.publisher});
   const shortName=h=>h.study?.kind==='Recent studies'?h.study.name.split(' · ')[1] || label(h):label(h).split(' · ')[0];
   const exact=[...pairs.values()].map(({sources,rows})=>{
     const items=[...rows.values()], files=items.filter(r=>r.kind==='SHA-256').length;
@@ -338,7 +338,7 @@ function discoveries(groups,hosts,lookup,records) {
       name:sources.map(shortName).join(' + '),rows,hubs:sources.map(reportHub),
       score:rows.size/union,
       metric:rows.size+' shared out of '+union+' unique entries · '+(100*rows.size/union<.1?'<0.1':(100*rows.size/union).toFixed(1))+'% overlap',
-      note:(files?'Both studies list the same file. Others may use it too.':'Both studies list matching '+kinds.join(' and ')+' entries.')+
+      note:(files?'Both studies list the same file fingerprint. A tool can be used by different groups.':'Both studies list matching '+kinds.join(' and ')+' entries.')+
         (nested?' A shared URL uses a matching host. Count that host once.':'')+
         ' This does not establish who was behind an attack.'};
   }).sort((a,b)=>b.score-a.score || a.name.localeCompare(b.name));
@@ -560,6 +560,20 @@ function networkSlice(model,page,extra=[]) {
   return {nodes,lines,shown};
 }
 
+// Only immediate neighbors count. A third node on the same path is indirect.
+function directLinks(key,records) {
+  const nearby=new Map();
+  for (const {parts} of records) {
+    for (let i=0;i<parts.length;i++) {
+      if (parts[i].key!==key) continue;
+      for (const other of [parts[i-1],parts[i+1]]) {
+        if (other && other.key!==key) nearby.set(other.key,other);
+      }
+    }
+  }
+  return nearby;
+}
+
 function connectionPath(type,row,proof) {
   const entry = (id,caption=id.kind) => ({id,caption,type:'indicator',
     tint:id.kind==='URL' ? 'url' : id.kind==='SHA-256' ? 'file' : 'host'});
@@ -716,38 +730,6 @@ function globeTopics(topics) {
   return ordered;
 }
 
-// Manually reviewed advisory references. Neither a KEV flag nor a shared file
-// authorizes a named relationship. Keep each claim scoped to its own source.
-function advisoryTopics() {
-  const cisa='https://www.cisa.gov/sites/default/files/';
-  const entries=[
-    {name:'RansomHub',kind:'Ransomware affiliates',source:'FBI / CISA · AA24-242A',
-      evidence:'The advisory lists these flaws among exploits observed in RansomHub activity.',
-      url:'https://www.ic3.gov/CSA/2024/240829.pdf',
-      related:'RansomHub · EDRKillShifter',
-      refs:[['CVE-2017-0144',5],['CVE-2023-3519',4],['CVE-2023-27997',4],['CVE-2023-46604',4]]},
-    {name:'Truebot',kind:'Malware',source:'CISA · AA23-187A',
-      evidence:'The advisory documents exploitation of this flaw to deliver Truebot.',
-      url:cisa+'2023-07/aa23-187a-increased-truebot-activity-infects-us-and-canada-based-networks_2.pdf',
-      refs:[['CVE-2022-31199',2]]},
-    {name:'WannaCry',kind:'Ransomware family',source:'DHS · WannaCry fact sheet',
-      evidence:'DHS lists this flaw among those associated with WannaCry exploits.',
-      url:cisa+'FactSheets/NCCIC%20ICS_FactSheet_WannaCry_Ransomware_S508C.pdf',
-      refs:[['CVE-2017-0144',2]]},
-    {name:'Akira',kind:'Ransomware group',source:'FBI / CISA · AA24-109A',
-      evidence:'The advisory reports these Cisco flaws in Akira initial access activity.',
-      url:cisa+'2024-04/aa24-109a-stopransomware-akira-ransomware_2.pdf',
-      related:'Akira · Cisco Talos',
-      refs:[['CVE-2020-3259',2],['CVE-2023-20269',2]]},
-    {name:'LockBit 3.0',kind:'Ransomware affiliates',source:'CISA · AA23-325A',
-      evidence:'The advisory reports LockBit affiliates exploiting Citrix Bleed.',
-      url:cisa+'2023-11/aa23-325a_lockbit_3.0_ransomware_affiliates_exploit_cve-2023-4966_citrix_bleed_vulnerability_0.pdf',
-      refs:[['CVE-2023-4966',2]]}
-  ];
-  return entries.map(t=>({...t,rows:new Map(t.refs.map(([key,page])=>
-    [key,{key,kind:'CVE',publisher:t.source,link:t.url+'#page='+page}]))}));
-}
-
 // Bump this version when the reviewed terms or source choices change.
 const sourceVersion='1-tweetfeed-20261023-phishunt-20261124';
 const preferenceKey='swiftIOC.sourceChoices';
@@ -795,7 +777,7 @@ function markChanges(rows,previous) {
   return added;
 }
 
-if (typeof document === 'undefined') module.exports = {connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -832,11 +814,15 @@ else {
     graphFind.disabled=!findings.length;
     byId('findingPicker').hidden=!findings.length;
   }
-  function openFinding(story) {
+  function openFinding(story,focusKey) {
     if (!combined()) render('@combined');
     searches.length=0;
-    applySearch(discoveryGraph(story));
-    graphFind.focus({preventScroll:true});
+    applySearch(discoveryGraph(story),true,focusKey);
+    if (focusKey && selectedKey) {
+      const button=paths.querySelector('.chosen');
+      button?.focus({preventScroll:true});
+      byId('selection').scrollIntoView({block:'nearest'});
+    } else graphFind.focus({preventScroll:true});
   }
   graphFind.onchange=()=>{
     if (!graphFind.value) { searches.length=0; applySearch(null); return; }
@@ -1249,7 +1235,7 @@ else {
       button.onclick = () => runSearch(topic.name);
     }
   }
-  function applySearch(next,scroll=true) {
+  function applySearch(next,scroll=true,focusKey) {
     if (next && !search) beforeSearch = new Set(enabled);
     search = next;
     byId('layerBox').classList.toggle('readingFinding',!!next?.story);
@@ -1263,7 +1249,7 @@ else {
     byId('queryBack').hidden = !searches.length;
     byId('within').value = '';
     neighbors.open = false;
-    selectedKey = '';
+    selectedKey = focusKey || '';
     setupLayers(next ? null : beforeSearch);
     if (!next) graphSuggestions();
     graphQuery.blur();
@@ -1320,10 +1306,53 @@ else {
       return byId('backGlobe').click();
     }
     if (part.id || topics.has(part.title)) runSearch(part.id ? part.id.key : part.title);
-    else {
-      const hit = [...part.records][0];
-      visit(hit.row.key);
+    else showMatches(part,directLinks(part.key,[...search.records].filter(r=>enabled.has(r.type))));
+  }
+  const sourceMatches=byId('sourceMatches');
+  byId('closeMatches').onclick=()=>sourceMatches.close();
+  function showMatches(part,matches) {
+    const list=byId('matchEntries');
+    list.replaceChildren();
+    byId('matchTitle').textContent=part.title;
+    byId('matchContext').textContent=matches.size+(matches.size===1?' direct match':' direct matches')+
+      ' in the selected connections. Choose an entry to check its evidence.';
+    const rows=[...matches.values()];
+    if (part.kind==='Study') {
+      const hit=rows[0]?.id && lookup(rows[0].id).find(h=>'Study:'+h.link===part.key);
+      if (hit) {
+        const link=item(byId('matchContext'),'a','Open '+hit.publisher+' research file ↗');
+        link.href=hit.link;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+      }
     }
+    let start=0;
+    function more() {
+      for (const row of rows.slice(start,start+12)) {
+        const button=item(list,'button','');
+        item(button,'small',row.kind==='SHA-256'?'File fingerprint':row.kind==='IPv4'?'IP address':row.kind);
+        item(button,'b',nodeTitle(row));
+        button.onclick=()=>{
+          sourceMatches.close();
+          if (row.id) visit(row.id.key);
+          else if (row.kind==='CVE') showFlaw(row.title);
+          else if (topics.has(row.title)) visit('',true,row.title);
+        };
+      }
+      start+=12;
+      if (start<rows.length) {
+        const button=item(list,'button','Show more · '+(rows.length-start)+' left');
+        button.onclick=()=>{
+          const next=button.previousElementSibling;
+          button.remove();
+          more();
+          next.nextElementSibling.focus();
+        };
+      }
+    }
+    more();
+    sourceMatches.showModal();
+    sourceMatches.scrollTop=0;
   }
   function showNeighbors(slice) {
     const list = byId('neighborList'), within = byId('within');
@@ -1381,13 +1410,14 @@ else {
       const recordsHere = data ? [...data.records].filter(active) : [];
       const nearby = data && !search ? [...model.incident.get(key)].filter(r=>active(r) && !slice.shown.has(r)) : [];
       const current = new Set(recordsHere);
+      const direct=directLinks(key,recordsHere);
       for (const [id,button] of buttons) {
         button.classList.toggle('chosen',key===id);
-        button.classList.toggle('muted',current.size>0 && ![...slice.nodes.get(id).records].some(r=>current.has(r)));
+        button.setAttribute('aria-pressed',String(id===key));
+        button.classList.toggle('muted',current.size>0 && id!==key && !direct.has(id));
       }
       for (const {line,index} of links) {
-        const lit = [...current].some(r=>index.types.has(r.type) &&
-          r.parts.some(p=>p.key===index.a) && r.parts.some(p=>p.key===index.b));
+        const lit = (index.a===key || index.b===key) && [...index.types].some(t=>enabled.has(t));
         line.classList.toggle('muted',current.size>0 && !lit);
         line.classList.toggle('lit',lit);
       }
@@ -1403,6 +1433,14 @@ else {
         neighbors.scrollIntoView({block:'start'});
         byId('selection').hidden = true;
         return;
+      }
+      const fullRecords=search ? search.records : model.incident.get(key);
+      const matches=data.id || data.kind==='Product' || data.kind==='CVE' ? null :
+        directLinks(key,fullRecords ? [...fullRecords].filter(active) : recordsHere);
+      if (matches?.size) item(info,'small',matches.size+' matching '+(matches.size===1?'entry':'entries')+' across the active filters');
+      if (data.id && direct.size) {
+        const labels=[...direct.values()].filter(p=>!p.id && !p.bucket).map(p=>p.title);
+        if (labels.length) item(info,'small','Listed with '+labels.slice(0,3).join(' · ')+(labels.length>3?' +'+(labels.length-3):''));
       }
       const limit=search?.story ? 1 : 5;
       for (const record of recordsHere.slice(0,limit)) {
@@ -1423,8 +1461,9 @@ else {
           drawNetwork([],null,true);
         };
       }
-      byId('details').textContent=data.kind==='Product'?'View on globe →':data.kind==='CVE'?'Read CISA guidance →':'View evidence →';
+      byId('details').textContent=matches?.size?'See matches ('+matches.size+')':data.kind==='Product'?'View on globe →':data.kind==='CVE'?'Read CISA guidance →':'View evidence →';
       byId('details').onclick = () => {
+        if (matches?.size) return showMatches(data,matches);
         if (data.kind==='CVE' || data.kind==='Product') return followPart(data);
         if (data.id) return visit(data.id.key);
         if (data.kind==='Study' || data.kind==='Label') {
@@ -1466,7 +1505,7 @@ else {
           if (hub) button.classList.add('farHub');
           button.style.gridArea=stacked?(hub?story.rows.size+2:1)+' / 1':
             '1 / '+(hub?3:1)+' / span '+story.rows.size;
-          button.querySelector('small').textContent=story.hubs[hub].kind;
+          button.querySelector('small').textContent=story.hubs[hub].publisher || story.hubs[hub].kind;
         }
       }
     } else arrangeMesh(buttons,slice.lines);
@@ -2177,8 +2216,8 @@ else {
     const card=byId('orbitCard'), summary=byId('worldSummary');
     function evidenceCard(node,topic) {
       const key=node.row?.key;
-      const linked=node.hub ? [topic] : options.filter(t=>t.rows.has(key));
-      byId('orbitType').textContent=node.hub ? topic.kind : 'Reported links · '+linked.length;
+      const linked=node.hub ? [topic] : [topic,...options.filter(t=>t!==topic && t.rows.has(key))];
+      byId('orbitType').textContent=node.hub ? topic.kind : linked.length+(linked.length===1?' cited advisory':' cited advisories');
       byId('orbitValue').textContent=node.hub ? topic.name : key;
       const evidence=byId('orbitEvidence');
       evidence.replaceChildren();
@@ -2191,6 +2230,7 @@ else {
         link.target='_blank';
         link.rel='noopener noreferrer';
       }
+      if (linked.length>1) item(evidence,'small','Both advisories name this flaw. That alone does not link the groups.');
       const check=byId('orbitCheck');
       check.hidden=node.hub;
       check.dataset.id=key || '';
@@ -2213,7 +2253,7 @@ else {
           byId('orbitValue').textContent=node.hub?nodeTitle(group.part):display(node.row);
           byId('orbitEvidence').textContent=flaw?'Added by CISA '+node.row.date:topic.metric;
           byId('orbitOpen').textContent=flaw?'Read CISA guidance →':'See in graph →';
-          byId('orbitOpen').onclick=()=>flaw?showFlaw(node.row.key):openFinding(topic);
+          byId('orbitOpen').onclick=()=>flaw?showFlaw(node.row.key):openFinding(topic,node.hub?group.part.key:graphEntry(node.row).key);
         } else if (cves) {
           world(groups,node,recenter);
           evidenceCard(node,topic);
@@ -2417,9 +2457,9 @@ else {
         byId('orbitIocs').disabled=!indicators.length;
         mode(!indicators.length && !findings.length,!!findings.length);
       },
-      focus(key) {
+      focus(key,report) {
         mode(true);
-        const index=advisories.findIndex(t=>t.rows.has(key));
+        const index=advisories.findIndex(t=>t.rows.has(key) && (!report || report===t.name));
         if (index<0) return;
         change(index,0,false);
         select({row:options[index].rows.get(key),group:groups[0]});
@@ -2437,17 +2477,27 @@ else {
     };
     return true;
   }
-  function openAdvisories(key) {
+  function openAdvisories(key,report) {
     if (home) home.hidden=false;
     if (!globe && !showGlobe()) return;
-    globe.focus(key);
+    globe.focus(key,report);
+    if (!home && report && advisoryList.some(t=>t.name===report && t.rows.has(key))) {
+      history.replaceState(history.state,'','#cve-links?'+new URLSearchParams({id:key,report}));
+    }
     byId('orbitName').focus({preventScroll:true});
     byId('reportGlobe').scrollIntoView({block:'start'});
   }
   if (typeof createWorld==='function') {
     byId('startAdvisories').hidden=false;
     byId('startAdvisories').onclick=()=>openAdvisories();
-    if (!home && location.hash==='#cve-links') openAdvisories();
+    if (!home) {
+      const followCitation=()=>{
+        const match=advisorySelection(location.hash,advisoryList);
+        if (match) openAdvisories(match.key,match.report);
+      };
+      window.addEventListener('hashchange',followCitation);
+      followCitation();
+    }
     window.swiftAdvisories={
       includes:key=>advisoryList.some(t=>t.rows.has(key)),
       open:openAdvisories

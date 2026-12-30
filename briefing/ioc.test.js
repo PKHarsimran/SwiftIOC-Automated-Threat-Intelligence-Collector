@@ -513,3 +513,20 @@ test('connection changes ignore revision churn and identify added paths',async()
   assert.equal(markChanges(await snapshotStories([story]),first.map(r=>r.id)),1);
   assert.deepEqual([...story.fresh],['another.example']);
 });
+
+test('a shared flaw opens the chosen report and unknown links cannot introduce claims',()=>{
+  const {advisoryTopics,advisorySelection}=require('./advisories.js');
+  const list=advisoryTopics();
+  assert.deepEqual(advisorySelection('#cve-links?id=CVE-2017-0144&report=WannaCry',list),
+    {key:'CVE-2017-0144',report:'WannaCry'});
+  assert.equal(advisorySelection('#cve-links?id=CVE-2017-0144&report=Akira',list).report,'RansomHub');
+  assert.deepEqual(advisorySelection('#cve-links?id=unknown',list),{});
+  assert.equal(advisorySelection('#other',list),null);
+});
+test('direct links deduplicate entries without linking sources to each other',()=>{
+  const {directLinks}=require('./ioc.js');
+  const [a,b,c,d]=['study','file','publisher','domain'].map(key=>({key}));
+  const rows=[{parts:[a,b,c]},{parts:[a,d]},{parts:[a,b]}];
+  assert.deepEqual([...directLinks(a.key,rows).keys()],['file','domain']);
+  assert.deepEqual([...directLinks(b.key,rows).keys()],['study','publisher']);
+});

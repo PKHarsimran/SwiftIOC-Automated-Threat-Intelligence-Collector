@@ -137,6 +137,42 @@ else {
     parent.append(node);
     return node;
   }
+  const citations=advisoryTopics();
+  function globeLink(parent,topic,key,text) {
+    const params=new URLSearchParams({id:key,report:topic.name});
+    const link=add(parent,'a',text);
+    link.href='ioc.html#cve-links?'+params;
+    link.setAttribute('aria-label','Show '+topic.name+' and '+key+' on the globe');
+    return link;
+  }
+  if (get('namedLinks')) {
+    const reports=citations.filter(t=>t.kind.startsWith('Ransomware'));
+    const counts=new Map();
+    for (const report of reports) for (const key of report.rows.keys())
+      counts.set(key,(counts.get(key)||0)+1);
+    get('citationCount').textContent=reports.length+' advisories · '+counts.size+' unique flaws';
+    for (const topic of reports) {
+      const card=add(get('citationRows'),'article','');
+      const header=add(card,'div','');
+      add(header,'h3',topic.name);
+      add(header,'small',topic.kind);
+      add(card,'p',topic.evidence);
+      const links=add(card,'div','');
+      links.className='citedFlaws';
+      for (const key of topic.rows.keys()) {
+        const link=globeLink(links,topic,key,key);
+        if (counts.get(key)>1) {
+          const peers=reports.filter(other=>other!==topic && other.rows.has(key));
+          add(link,'small','Also cited for '+peers.map(t=>t.name).join(', '));
+        }
+      }
+      const source=add(card,'a',topic.source+' ↗');
+      source.href=topic.url;
+      source.target='_blank';
+      source.rel='noopener noreferrer';
+    }
+    get('namedLinks').hidden=false;
+  }
   function renderPage() {
     const start=page*size, end=Math.min(start+size,matches.length);
     list.replaceChildren();
@@ -180,12 +216,20 @@ else {
         add(item,'p',row.requiredAction);
       }
       if (row.knownRansomwareCampaignUse!=='Known') add(item,'small','Ransomware use unknown');
-      if (window.swiftAdvisories?.includes(row.cveID)) {
-        const link=add(item,'button','View cited links on globe →');
-        link.onclick=()=>{
-          dialog.close();
-          window.swiftAdvisories.open(row.cveID);
-        };
+      const reports=citations.filter(t=>t.rows.has(row.cveID));
+      if (reports.length) {
+        const links=add(item,'div','');
+        links.className='citedFlaws';
+        add(links,'b','Cited in');
+        for (const report of reports) {
+          const link=globeLink(links,report,row.cveID,report.name+' →');
+          if (window.swiftAdvisories) link.onclick=e=>{
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            dialog.close();
+            window.swiftAdvisories.open(row.cveID,report.name);
+          };
+        }
       }
     }
     pages.hidden=matches.length<=size;
