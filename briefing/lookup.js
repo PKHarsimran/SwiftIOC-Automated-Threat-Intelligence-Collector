@@ -228,8 +228,8 @@ else {
       watching=false;
       watchControls();
       query.value=button.dataset.id || '';
-      linked.checked=document.body.classList.contains('groups') ||
-        (button.dataset.browse==='week' && get('linkedWeeks')?.getAttribute('aria-pressed')==='true');
+      linked.checked=button.dataset.browse==='week' ?
+        get('linkedWeeks')?.getAttribute('aria-pressed')==='true' : document.body.classList.contains('groups');
       week=document.querySelector('[data-week][aria-pressed=true]')?.dataset;
       if (week) {
         if (period.options.length===2) period.add(new Option('','week'));
@@ -255,8 +255,7 @@ else {
   get('catalogPrev').onclick=()=>{page--;renderPage();};
   get('catalogNext').onclick=()=>{page++;renderPage();};
 
-  if (get('cve')) {
-    const input=get('cve');
+  if (get('allWeeks')) {
     const trend=document.querySelector('.trend');
     const all=get('allWeeks'), ransomware=get('linkedWeeks');
     const weeks=[...document.querySelectorAll('[data-week]')];
@@ -311,7 +310,14 @@ else {
       };
       bar.onclick=()=>selectWeek(bar);
     }
-    selectWeek(weeks.at(-1));
+    if (document.body.classList.contains('groups')) {
+      const latest=[...weeks].reverse().find(bar=>Number(bar.dataset.linked)>0);
+      if (latest) selectWeek(latest);
+      chartMode(true);
+    } else {
+      selectWeek(weeks.at(-1));
+      updatePeak(false);
+    }
     function updatePeak(linkedOnly) {
       const field=linkedOnly?'linked':'count';
       const values=weeks.map(b=>Number(b.dataset[field]));
@@ -327,7 +333,9 @@ else {
         'Latest week '+signal.count+' · Prior 7-week median '+signal.median;
       shortcut.onclick=()=>{target.click();target.focus();};
     }
-    updatePeak(false);
+  }
+  if (get('cve')) {
+    const input=get('cve');
     get('query').hidden=false;
     get('query').onsubmit=event=>{
       event.preventDefault();

@@ -30,6 +30,8 @@ def test_totals_only(tmp_path):
     assert 'data-count="1" data-linked="1"' in chart
     assert 'data-from="2026-02-23" data-until="2026-03-01"' in chart
     assert stats["change"] == "+1"
+    assert stats["recent_share"] == 50
+    assert stats["previous_known"] == 0
     assert "Feb 23 – Mar 01 · 1 added · 1 linked to ransomware" in chart
     assert (stats["recent"], stats["previous"], stats["recent_known"], stats["percent"]) == (2, 1, 1, 25)
     out = tmp_path / "site"
@@ -42,6 +44,9 @@ def test_totals_only(tmp_path):
     for page in ("index.html", "groups.html", "ioc.html"):
         html = (out / page).read_text(encoding="utf-8")
         assert html.count('id="catalog"') == 1
+        if page != "ioc.html":
+            assert html.count('data-week=') == 8
+            assert html.count('id="linkedWeeks"') == 1
         assert 'data-release="2026-03-01"' in html
     for page in ("index.html", "ioc.html"):
         html = (out / page).read_text(encoding="utf-8")

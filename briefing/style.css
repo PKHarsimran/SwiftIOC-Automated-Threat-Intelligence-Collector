@@ -680,10 +680,10 @@ summary{cursor:pointer;color:#93ebd2}li{padding:.4rem 0}nav{row-gap:0}
 }
 
 /* Shared navigation and report panels */
-nav svg,.briefingGrid h2 svg,#lookup small svg{
+nav svg,.briefingGrid h2 svg,.trendHeader svg,#lookup small svg{
   width:1.12rem;height:1.12rem;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;flex:none
 }
-nav a,.briefingGrid h2{display:flex;align-items:center;gap:.55rem}
+nav a,.briefingGrid h2,.trendHeader h2{display:flex;align-items:center;gap:.55rem}
 nav a[aria-current]{background:#143237;box-shadow:inset 0 0 0 1px #285156}
 nav a:not([aria-current]):hover{background:#152339;color:white}
 .logo svg{filter:drop-shadow(0 0 .65rem #64f5d433)}
@@ -714,7 +714,7 @@ nav a:not([aria-current]):hover{background:#152339;color:white}
 #lookup small{display:flow-root}
 #lookup input:focus{border-color:var(--mint);outline-offset:2px}
 .briefingGrid h2 svg{width:1.3rem;height:1.3rem;color:var(--mint)}
-.trend h2 svg{color:var(--violet)}
+.trend h2 svg{width:1.3rem;height:1.3rem;color:var(--violet)}
 .stats article{box-shadow:inset 3px 0 color-mix(in srgb,var(--accent) 70%,transparent)}
 .stats .delta{font:650 .78rem/1.5 system-ui;vertical-align:middle;letter-spacing:0;color:#d2ccff;background:#4136678c;padding:.18rem .48rem;border-radius:.45rem}
 .chart button[aria-pressed=true]{background:linear-gradient(180deg,#80eed423,#80eed407);box-shadow:inset 0 -2px #80eed4}
@@ -1142,4 +1142,99 @@ body:has(#catalog[open]){overflow:hidden}
     :is(.hero .actions a,#load,#fetch,#hub,.quickFilters button,.orbitNav button,.worldTools button):hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 16px #02081155}
   }
   :is(.hero .actions a,#load,#fetch,#hub,.quickFilters button,.orbitNav button,.worldTools button):active:not(:disabled){transform:scale(.97)}
+}
+
+/* Report overview and ransomware briefing */
+.pageLead{margin:clamp(1.25rem,3vw,2.6rem) 0 1.4rem}
+.pageLead .stamp{margin:0 0 .6rem}
+.pageLead h1{font-size:clamp(1.9rem,4vw,3.5rem);letter-spacing:-.05em;margin:0}
+.pageLead h1 span{color:#96e8de}
+.pageLead p:last-child{margin:.55rem 0 0;color:#bbcfe3;max-width:64ch}
+.ransomBoard,.ransomStats,.sourceGuide{display:grid;gap:1rem;min-width:0}
+.ransomBoard{grid-template-columns:minmax(20rem,1fr) minmax(0,1.6fr)}
+.ransomBoard section,.ransomBoard p{margin:0}
+.groups .catalogPrivacy{max-width:none}
+.groups .catalogPrivacy a{white-space:nowrap}
+.ransomBoard .trend{display:flex;flex-direction:column;justify-content:space-between;--plot:clamp(7rem,16svh,13rem)}
+.ransomStats{grid-template-rows:1fr 1fr auto}
+.ransomCard{--tone:var(--warm);display:flex;align-items:center;gap:clamp(.85rem,2vw,2rem);background:radial-gradient(circle at 0 0,#703d3b33,transparent 75%),#101e34}
+.ransomCard.recent{--tone:var(--mint);background:radial-gradient(circle at 0 0,#15646044,transparent 75%),#101e34}
+.ransomCard h2{margin:.3rem 0;font-size:clamp(1.55rem,2.25vw,2.5rem);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.ransomCard h2 span{font-size:1rem;letter-spacing:0;color:#c6d6e8;font-weight:500}
+.ransomCard small,.sourceIntro small,.researchRoute small{color:var(--tone,var(--mint));font-weight:700;letter-spacing:.055em;text-transform:uppercase;font-size:.73rem}
+.ransomNote,.ransomCard p{color:#b5c5d8;font-size:.86rem}
+.ransomNote{padding:0 .3rem}
+.shareRing{flex:none;width:clamp(5.5rem,8vw,8.5rem);aspect-ratio:1;display:grid;place-items:center;position:relative}
+.shareRing:before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--tone) var(--share),#374861 0);mask:radial-gradient(closest-side,transparent 79%,black 81%)}
+.shareRing strong{font:700 clamp(1rem,1.5vw,1.5rem)/1.2 system-ui;color:var(--tone)}
+.researchRoute,.sourceIntro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:2rem;align-items:center}
+.researchRoute,#setup .sourceIntro{background:radial-gradient(ellipse at 83% 45%,#19475666,transparent 52%),linear-gradient(120deg,#122540,#0d192f)}
+.researchRoute h2,.sourceIntro h2{margin:.4rem 0 0}
+.researchRoute p,.sourceIntro p{margin:.5rem 0 0;max-width:60ch}
+.researchRoute .actions{margin-top:.9rem}
+.routeArt{isolation:isolate;display:flex;align-items:center;justify-content:center;max-width:33rem;width:100%;margin:auto;position:relative;padding:1.4rem .6rem}
+.routeArt:before{content:'';position:absolute;inset:-1rem 0;z-index:-1;background:radial-gradient(#75b5d955 1px,transparent 1px) center/14px 14px;mask-image:radial-gradient(ellipse,black,transparent 75%)}
+.routeArt span,.routeArt b{border-radius:.9rem;border:1px solid #44718c;background:#122944;color:#c6e2ff;font-size:.9rem;padding:.85rem 1rem}
+.routeArt b{background:#183f45;color:var(--mint);border-color:#51bcad;box-shadow:0 0 32px #3bd6c528}
+.routeArt i{height:2px;flex:1;background:#4a8b9e;position:relative}
+.routeArt i:before{content:'';position:absolute;width:7px;height:7px;top:-2.5px;border-radius:50%;background:var(--mint);box-shadow:0 0 9px var(--mint);left:50%}
+#setup{background:none}
+#setup .sourceIntro{padding:1.15rem 1.25rem;border:1px solid #324663;border-radius:1rem}
+#setup .launch{margin-top:1rem;max-width:none}
+#setup .optionalTitle{margin-top:1rem;padding-top:.8rem}
+#setup .choices{margin:.55rem 0}
+#setup .choices label{background:linear-gradient(135deg,#16263e,#0d1a2e);border-radius:1rem}
+#setup .choices label:has(:checked){background:#12363c;border-color:#6edec2}
+.sourceGuide{grid-template-columns:repeat(3,minmax(0,1fr));font-size:.9rem}
+.sourceGuide h2{font-size:1.04rem;color:#d8ebff}
+.sourceGuide p{margin:.55rem 0}
+.sourceGuide details{grid-column:1/-1;border-top:1px solid var(--line);padding-top:.8rem}
+.sourceGuide summary{color:var(--mint);cursor:pointer}
+#network #paths.mesh.evidenceLanes:not([hidden]){grid-template-columns:repeat(var(--columns),minmax(0,1fr));align-content:center;gap:.8rem clamp(3rem,6vw,7rem);padding:1.3rem}
+#network #paths.mesh.evidenceLanes.stacked:not([hidden]){grid-template-columns:minmax(0,1fr);gap:.65rem;padding:.9rem 2.35rem}
+#network #paths.mesh.evidenceLanes button{padding:.6rem .75rem;border-radius:.8rem;min-height:54px}
+#network #paths.mesh.evidenceLanes button b{font-size:.88rem}
+#network #paths.mesh.evidenceLanes button small{font-size:.76rem}
+#network #paths.mesh.evidenceLanes .sourceHub{outline:none;background:linear-gradient(120deg,#163d46,#152d42);border-color:#57bda9}
+#network #paths.mesh.evidenceLanes .sourceHub small{color:var(--mint)}
+#network #paths.mesh.evidenceLanes .sourceHub:is(:focus-visible,.chosen){outline:2px solid var(--mint)}
+#paths.mesh.evidenceLanes path{stroke-linecap:round;opacity:.75}
+#network #atlas .atlas-head{padding:.9rem 1rem;gap:.6rem;flex-wrap:wrap}
+#network #atlas #graphExplanation{padding:.6rem 0 0;background:none;line-height:1.55}
+#network #atlas #graphFind{margin-top:.4rem}
+@media(max-width:960px){
+  .ransomBoard{grid-template-columns:minmax(0,1fr)}
+  .ransomStats{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}
+  .ransomNote{grid-column:1/-1}
+  .ransomCard{padding:.95rem}
+  .sourceIntro,.researchRoute{gap:1rem}
+}
+@media(max-width:740px){
+  .ransomStats,.researchRoute,.sourceIntro,.sourceGuide{grid-template-columns:minmax(0,1fr);gap:.75rem}
+  .pageLead{margin:1.25rem 0 1rem}
+  .pageLead p:last-child,.ransomCard h2 span{font-size:.92rem}
+  .ransomCard h2{margin:.25rem 0}
+  .shareRing{width:clamp(4.2rem,21vw,5.25rem)}
+  .shareRing strong{font-size:.95rem}
+  .ransomCard p{font-size:.8rem}
+  .groups .trend{padding:1rem}
+  .ransomBoard .trendHeader h2{font-size:1.1rem}
+  .ransomCard button{font-size:.82rem;text-align:left}
+  .routeArt{padding:.45rem 0}
+  .routeArt span,.routeArt b{padding:.6rem .65rem;font-size:.8rem}
+  .researchRoute .actions a{flex:auto;text-align:center}
+  #setup .sourceIntro{padding:.85rem;font-size:.92rem}
+  .sourceGuide p{margin-bottom:0}
+  .sourceGuide details{overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:no-preference){
+  .ransomCard,.researchRoute,.sourceIntro,.sourceGuide,.ransomBoard .trend{animation:briefIn .34s var(--ease-out) backwards}
+  .ransomCard.recent,.sourceGuide{animation-delay:.09s}
+  .shareRing:before{animation:ringIn .65s var(--ease-out) backwards}
+  @keyframes ringIn{from{opacity:.25;transform:rotate(-45deg) scale(.92)}}
+  .routeArt i:before{animation:linkTravel 2s ease-in-out 2}
+  .routeArt i:last-of-type:before{animation-direction:reverse}
+  @keyframes linkTravel{0%{left:0;opacity:0}25%,75%{opacity:1}100%{left:96%;opacity:0}}
+  #network #paths.mesh.evidenceLanes button{animation:orbitShow .24s var(--ease-out)}
+  #paths.mesh.evidenceLanes path{transition:opacity .2s ease}
 }

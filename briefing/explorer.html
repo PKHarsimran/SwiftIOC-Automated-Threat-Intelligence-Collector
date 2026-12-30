@@ -49,14 +49,15 @@
 </div></section>
 <section class="explorer">
 <div id="setup">
-<h2>Explore the network</h2>
-<p>Load three updated lists and 12 research files to explore IP addresses, domains, web links and file fingerprints.</p>
+<div class="sourceIntro"><div><small>Start here</small><h2>Choose your sources</h2>
+<p>Start with three updated lists and 12 research files. Add optional sources below, or go straight to published CVE links.</p></div>
+<div class="routeArt" aria-hidden="true"><span>Report</span><i></i><b>File</b><i></i><span>Report</span></div></div>
 <div id="savedSources" hidden>
 <div><strong>Saved sources</strong><span id="savedNames"></span><small id="savedUntil"></small></div>
 <button id="editSources" aria-controls="sourceChoices">Edit</button>
 <button id="forgetSources">Forget</button>
 </div>
-<div class="launch"><button id="fetch" hidden>Load reports →</button><button id="startAdvisories" hidden>View CVE links only →</button><span>GitHub sees file requests. Your searches stay in this tab.</span></div>
+<div class="launch"><button id="fetch" hidden>Load reports →</button><button id="startAdvisories" hidden>View CVE links →</button><span>Files load from GitHub. Searches stay in this tab.</span></div>
 <div id="sourceChoices">
 <div class="optionalTitle"><h3>Optional sources</h3>
 <label><input type="checkbox" autocomplete="off" id="rememberSources"> Remember choices on this browser for 90 days</label><button hidden id="clearChoices">Forget saved sources</button></div>
@@ -155,8 +156,9 @@
 <details id="totals"><summary>All loaded indicators</summary><div id="coverage" aria-label="Unique entries by type"></div></details>
 </div></section>
 </div>
-<section><h2>What’s included</h2>
-<p>Seven campaign reports from <a href="https://github.com/infobloxopen/threat-intelligence/tree/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv">Infoblox Threat Intel</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and five research hash lists from <a href="https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f">ESET Research</a> (<a href="eset-license.txt">BSD license and copyright</a>).</p>
-<p>SwiftIOC standardizes spelling, groups identical entries and separates host matches from full URL matches. Report dates can be historical. Daily and weekly feeds require a snapshot or update within 48 hours when loaded. Snapshot dates do not indicate when individual items were seen. Shared posts do not establish a download, infection or common operator. Reopen this page for a new check. The historical selection below stays fixed.</p>
+<section class="sourceGuide"><div><h2>What’s included</h2>
+<p>Seven campaign reports from <a href="https://github.com/infobloxopen/threat-intelligence/tree/0139e81e4633c21c8ac0b21a985f13a61f650432/indicators/csv">Infoblox Threat Intel</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and five research hash lists from <a href="https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f">ESET Research</a> (<a href="eset-license.txt">BSD license and copyright</a>).</p></div>
+<div><h2>How to read a match</h2><p>A shared file or address connects reports. It cannot identify who used it. A match on a website name alone does not confirm a specific link.</p></div>
+<div><h2>When data changes</h2><p>Rolling lists must have a snapshot or update within 48 hours. Reload to check again. Research files stay fixed.</p></div>
 <details><summary>View the twelve historical source files</summary><ul>$report_links</ul></details></section>
-<script src="reports.js?v=14" defer></script><script src="globe.js?v=6" defer></script><script src="ioc.js?v=24" defer></script>
+<script src="reports.js?v=14" defer></script><script src="globe.js?v=6" defer></script><script src="ioc.js?v=25" defer></script>

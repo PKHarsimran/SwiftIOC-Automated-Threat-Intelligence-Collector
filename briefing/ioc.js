@@ -1149,6 +1149,16 @@ else {
         const x=(a.left+a.width/2-box.left)/zoom, y=(a.top+a.height/2-box.top)/zoom;
         const u=(b.left+b.width/2-box.left)/zoom, v=(b.top+b.height/2-box.top)/zoom;
         const dx=u-x, dy=v-y;
+        if (paths.classList.contains('evidenceLanes')) {
+          // Keep connectors outside the entry cards, even in a single column.
+          const side=from.classList.contains('farHub')?1:-1;
+          const stacked=paths.classList.contains('stacked');
+          const start=stacked ? x+side*a.width/(2*zoom) : x-side*a.width/(2*zoom);
+          const end=u+side*b.width/(2*zoom);
+          const mid=stacked ? (side<0 ? 10 : paths.clientWidth-10) : (start+end)/2;
+          line.setAttribute('d','M '+start+' '+y+' C '+mid+' '+y+' '+mid+' '+v+' '+end+' '+v);
+          continue;
+        }
         // Route long links in the gap next to the starting card.
         let path;
         if (Math.abs(dy)>145) {
@@ -1353,7 +1363,10 @@ else {
     neighbors.hidden = !search;
     if (search) showNeighbors(slice);
     paths.classList.toggle('searched',!!search);
-    if (search?.story) byId('networkHelp').textContent='Tap a point to see its evidence. Drag to rearrange the view.';
+    if (search?.story) {
+      byId('atlasTitle').textContent=search.story.kind;
+      byId('networkHelp').textContent='Tap a card to highlight its links and read the evidence. Drag to rearrange.';
+    }
     else if (search) byId('networkHelp').textContent =
       'Tap a node to explore its evidence. Shared reports or posts alone do not establish who used a file.';
     const buttons = new Map();
@@ -1436,7 +1449,27 @@ else {
       button.onclick = () => inspect(selectedKey===key ? '' : key);
       buttons.set(key,button);
     }
-    arrangeMesh(buttons,slice.lines);
+    const story=search?.story;
+    if (story && !slice.grouped && story.rows.size<=4 && buttons.size) {
+      const stacked=viewport.clientWidth<640;
+      paths.classList.add('evidenceLanes');
+      paths.classList.toggle('stacked',stacked);
+      paths.style.setProperty('--columns',story.hubs.length+1);
+      let entry=0;
+      for (const [key,button] of buttons) {
+        const hub=story.hubs.findIndex(h=>h.key===key);
+        if (hub<0) {
+          entry++;
+          button.style.gridArea=stacked?(entry+1)+' / 1':entry+' / 2';
+        } else {
+          button.classList.add('sourceHub');
+          if (hub) button.classList.add('farHub');
+          button.style.gridArea=stacked?(hub?story.rows.size+2:1)+' / 1':
+            '1 / '+(hub?3:1)+' / span '+story.rows.size;
+          button.querySelector('small').textContent=story.hubs[hub].kind;
+        }
+      }
+    } else arrangeMesh(buttons,slice.lines);
     for (const edge of slice.lines.values()) wire(buttons.get(edge.a),buttons.get(edge.b),edge);
     refreshLayers = (toggled=false) => {
       for (const button of byId('layers').children)
@@ -1490,6 +1523,7 @@ else {
     }
     byId('selection').hidden = !expansion;
     if (!expansion) byId('details').onclick = null;
+    paths.classList.remove('evidenceLanes','stacked');
     paths.replaceChildren();
     links = [];
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -2413,6 +2447,7 @@ else {
   if (typeof createWorld==='function') {
     byId('startAdvisories').hidden=false;
     byId('startAdvisories').onclick=()=>openAdvisories();
+    if (!home && location.hash==='#cve-links') openAdvisories();
     window.swiftAdvisories={
       includes:key=>advisoryList.some(t=>t.rows.has(key)),
       open:openAdvisories
@@ -2797,9 +2832,9 @@ else {
     } else render('@combined');
     input.addEventListener('input',()=>{ trail.length = 0; render(); });
     byId('clear').onclick = () => { trail.length = 0; input.value = ''; render(); input.focus(); };
-    if (showGlobe() && home) {
+    if (showGlobe()) {
       byId('orbitName').focus({preventScroll:true});
-      home.scrollIntoView({block:'start'});
+      (home || byId('reportGlobe')).scrollIntoView({block:'start'});
       return;
     }
     const start = picks.length || combined() ? byId('mapTitle') : byId('findTitle');

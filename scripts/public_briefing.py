@@ -31,7 +31,7 @@ def calculate(data):
     seen = set()
     weeks = [0] * 8
     linked_weeks = [0] * 8
-    recent = previous = known = recent_known = 0
+    recent = previous = known = recent_known = previous_known = 0
     for row in records:
         key = row["cveID"]
         age = (end - date.fromisoformat(row["dateAdded"])).days
@@ -45,6 +45,7 @@ def calculate(data):
             recent_known += linked
         elif age < 60:
             previous += 1
+            previous_known += linked
         if age < 56:
             weeks[7 - age // 7] += 1
             linked_weeks[7 - age // 7] += linked
@@ -61,7 +62,9 @@ def calculate(data):
                     f'<small>{label}</small></button>')
     return dict(asof=end.isoformat(), total=f"{len(records):,}", recent=recent, previous=previous,
                 change=f"{recent - previous:+,}" if recent != previous else "No change",
-                known=known, recent_known=recent_known, percent=round(100 * known / len(records), 1),
+                known=known, recent_known=recent_known, previous_known=previous_known,
+                recent_share=round(100 * recent_known / recent, 1) if recent else 0,
+                percent=round(100 * known / len(records), 1),
                 release=end.strftime("%b %d, %Y"), chart="".join(bars))
 
 
@@ -104,6 +107,7 @@ def build(out, stats):
         url = f"https://github.com/{org}/{repo}/blob/{revision}"
         links.append(f'<li><a href="{url}">{escape(title)}</a></li>')
     stats = dict(stats, report_links="".join(links), checked=datetime.now(timezone.utc).strftime("%b %d, %Y · %H:%M UTC"))
+    stats["trend"] = Template((ROOT / "trend.html").read_text(encoding="utf-8")).substitute(stats)
     stats["explorer"] = Template((ROOT / "explorer.html").read_text(encoding="utf-8")).substitute(stats)
     stats["catalog"] = Template((ROOT / "catalog.html").read_text(encoding="utf-8")).substitute(stats)
     slugs = {"ioc.html": "ioc.html", "index.html": "", "groups.html": "groups.html", "policy.html": "policy.html"}
