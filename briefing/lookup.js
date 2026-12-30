@@ -270,8 +270,12 @@ else {
       const note=get('weekNote');
       note.replaceChildren();
       add(note,'b',bar.dataset.week.split(' · ')[0]);
-      add(note,'span',onlyLinked?count+' linked to ransomware':count+' added · '+bar.dataset.linked+' linked to ransomware');
-      if (delta!==null) add(note,'small',delta===0?'Same as prior week':Math.abs(delta)+(delta>0?' more':' fewer')+' than prior week');
+      add(note,'span',onlyLinked?count+' linked to ransomware':count+' added · '+bar.dataset.linked+' ransomware-linked');
+      add(note,'small',delta===null?'First week shown':delta===0?'Unchanged from prior week':Math.abs(delta)+(delta>0?' more':' fewer')+' than prior week');
+      if (note.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        note.getAnimations().forEach(a=>a.cancel());
+        note.animate([{opacity:.65,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});
+      }
       const browseWeek=trend.querySelector('[data-browse]');
       browseWeek.disabled=!count;
       browseWeek.textContent=count ? (onlyLinked?'View linked flaws →':'Browse week →') : 'No entries this week';
@@ -281,7 +285,7 @@ else {
       all.setAttribute('aria-pressed',String(!onlyLinked));
       ransomware.setAttribute('aria-pressed',String(onlyLinked));
       trend.classList.toggle('linkedOnly',onlyLinked);
-      trend.querySelector('.legend span:last-child').textContent=onlyLinked?'Linked to ransomware':'Of those, linked to ransomware';
+      updatePeak(onlyLinked);
       const field=onlyLinked?'linked':'count';
       const max=Math.max(1,...weeks.map(bar=>Number(bar.dataset[field])));
       for (const bar of weeks) {
@@ -308,19 +312,22 @@ else {
       bar.onclick=()=>selectWeek(bar);
     }
     selectWeek(weeks.at(-1));
-    const signal=weeklySignal(weeks.map(b=>Number(b.dataset.count)));
-    const peak=Math.max(...weeks.map(b=>Number(b.dataset.count)));
-    if (signal && peak) {
-      const target=signal.unusual?weeks.at(-1):weeks.find(b=>Number(b.dataset.count)===peak);
+    function updatePeak(linkedOnly) {
+      const field=linkedOnly?'linked':'count';
+      const values=weeks.map(b=>Number(b.dataset[field]));
+      const signal=weeklySignal(values);
+      const peak=Math.max(...values);
+      const target=signal.unusual?weeks.at(-1):weeks[values.lastIndexOf(peak)];
+      const shortcut=get('surgeWeek');
       get('surge').hidden=false;
-      get('surgeWeek').textContent=signal.unusual?
-        'Unusual rise · '+signal.count+' this week vs a typical '+signal.median+' →':
-        'Busiest week · '+target.dataset.week.split(' · ')[0]+' · '+peak+' added →';
-      get('surge').querySelector('small').textContent=signal.unusual?
-        'At least double the prior seven-week median and five more listings. This measures catalog additions.':
-        'Latest week · '+signal.count+' additions vs a seven-week median of '+signal.median+'.';
-      get('surgeWeek').onclick=()=>{chartMode(false);target.click();target.focus();};
+      shortcut.hidden=!peak;
+      shortcut.textContent=(signal.unusual?'Unusual rise':'Peak week')+' · '+target.dataset.week.split(' · ')[0]+' →';
+      get('surge').querySelector('small').textContent=!peak?'No entries in these eight weeks.':signal.unusual?
+        'At least twice the prior median and five more listings.':
+        'Latest week '+signal.count+' · Prior 7-week median '+signal.median;
+      shortcut.onclick=()=>{target.click();target.focus();};
     }
+    updatePeak(false);
     get('query').hidden=false;
     get('query').onsubmit=event=>{
       event.preventDefault();

@@ -91,7 +91,7 @@ function createWorld(canvas,onPick,tools) {
   const control=canvas.parentElement.querySelector('.motionControl');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const clock=motionClock();
-  let running=!reduced.matches, inView=false, dirty=true, elapsed=0;
+  let running=!reduced.matches, inView=false, dirty=true, elapsed=0, tween=null;
   function schedule() {
     dirty=true;
     request();
@@ -105,10 +105,21 @@ function createWorld(canvas,onPick,tools) {
     if (!inView || document.hidden) return;
     // Cap idle animation at 30 fps. Direct manipulation uses the display rate.
     const delta=running ? clock.advance(now) : 0;
+    if (tween) {
+      const t=reduced.matches?1:clamp((now-tween.start)/280,0,1);
+      const ease=1-(1-t)**3;
+      zoom=tween.zoom+(tween.target-tween.zoom)*ease;
+      if (tween.reset) {
+        yaw=tween.yaw*(1-ease);
+        tilt=tween.tilt*(1-ease);
+      }
+      if (t===1) tween=null;
+      dirty=true;
+    }
     if (dirty || delta) {
       elapsed+=delta;
       yaw=(yaw+tau*delta/90000)%tau;
-      dirty=false;
+      dirty=!!tween;
       paint();
     }
     request();
@@ -312,25 +323,34 @@ function createWorld(canvas,onPick,tools) {
     ctx.globalAlpha=1;
     targets.push(...labels);
   }
-  function zoomTo(value) {
-    zoom=clamp(value,.7,3);
-    if (tools) tools.scale.textContent=Math.round(zoom*100)+'%';
+  function zoomTo(value,smooth=false,resetView=false) {
+    const target=clamp(value,.7,3);
+    tween=null;
+    if (smooth && !reduced.matches && inView) {
+      tween={start:performance.now(),zoom,target,reset:resetView,tilt,yaw:Math.atan2(Math.sin(yaw),Math.cos(yaw))};
+    } else {
+      zoom=target;
+      if (resetView) yaw=tilt=0;
+    }
+    if (tools) tools.scale.textContent=Math.round(target*100)+'%';
     schedule();
   }
   function rotate(dx,dy) {
+    if (tween) zoomTo(zoom);
     yaw=(yaw+dx)%tau;
     tilt=clamp(tilt+dy,-Math.PI/2,Math.PI/2);
     schedule();
   }
-  function reset() {yaw=tilt=0;zoomTo(1);}
+  function reset() {zoomTo(1,true,true);}
+  function stepZoom(factor) {zoomTo((tween?.target ?? zoom)*factor,true);}
   if (tools) {
-    tools.minus.onclick=()=>zoomTo(zoom/1.25);
-    tools.plus.onclick=()=>zoomTo(zoom*1.25);
+    tools.minus.onclick=()=>stepZoom(.8);
+    tools.plus.onclick=()=>stepZoom(1.25);
     tools.reset.onclick=reset;
   }
   canvas.onkeydown=e=>{
     const keys={ArrowLeft:()=>rotate(-.2,0),ArrowRight:()=>rotate(.2,0),ArrowUp:()=>rotate(0,-.2),
-      ArrowDown:()=>rotate(0,.2),Home:reset,'+':()=>zoomTo(zoom*1.25),'=':()=>zoomTo(zoom*1.25),'-':()=>zoomTo(zoom/1.25)};
+      ArrowDown:()=>rotate(0,.2),Home:reset,'+':()=>stepZoom(1.25),'=':()=>stepZoom(1.25),'-':()=>stepZoom(.8)};
     if (Object.hasOwn(keys,e.key)) {e.preventDefault();keys[e.key]();}
   };
   canvas.addEventListener('wheel',e=>{
