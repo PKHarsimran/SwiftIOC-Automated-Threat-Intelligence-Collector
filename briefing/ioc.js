@@ -71,7 +71,10 @@ function parseRolling(source, text, now = Date.now()) {
   return {rows:[...rows.values()],stamp:new Date(latest).toISOString().slice(0,16).replace('T',' ') + ' UTC'};
 }
 
+const huntressArchives=new Map([['2026/2026-05/20260521_gentlemen.csv','The Gentlemen']]);
 const archives = new Map([
+  ['2023/11/deep-dive-into-phobos-ransomware.json','8Base · Phobos'],
+  ['2024/03/GhostSec-GhostLocker2-ransomware.json','GhostSec · GhostLocker 2'],
   ['2024/10/Akira-ransomware-continues-to-evolve.json','Akira'],
   ['2024/11/emerging-interlock-ransomware.json','Interlock'],
   ['2025/07/new-chaos-ransomware.json','Chaos'],
@@ -94,11 +97,46 @@ function studyFiles(source, tree, now = Date.now()) {
     const match = file.path.match(pattern);
     if (!match || file.type!=='blob' || file.mode!=='100644' || !(file.size>0 && file.size<=500000)) continue;
     const date = Date.UTC(+match[1],+match[2]-1);
-    if (source==='talos' && archives.has(file.path)) fixed.push(file.path);
+    if ((source==='talos'?archives:huntressArchives).has(file.path)) fixed.push(file.path);
     else if (date<=now && now-date<=120*86400000) recent.push(file.path);
   }
   // Talos folders have month precision. Within a month use a stable filename order.
   return [...new Set([...fixed,...recent.sort().reverse().slice(0,4)])];
+}
+
+// Pinned, reviewed CSV layouts. Take only the named SHA-256 columns.
+const withSecureFiles=[
+  ['Andariel2025/andariel_iocs.csv','290f891ccfb20ca8998793874e33884971f189067fa9d7449a8dfd162a1dfbcc'],
+  ['SILKLOADER/iocs.csv','88dab9075258f3a559dcaea4089deb3db80c83122da11252d55ab8fb1a9ce0c9'],
+  ['TangleCrypt/TangleCrypt_IOC.csv','6efbd5263e0aaba1fe1cc35a7922d33003440e85f2c7ba276ab2ebc654f90ee9']
+];
+function componentRows(text) {
+  const lines=text.trim().split(/\r?\n/);
+  const header=lines.shift();
+  if (!['Value,Type,Notes','Indicator type,Data',
+    'Component,SHA256,Applied packers,Architecture,Payload compiler,Driver name,Targeted AV/EDR vendors,Cert thumbprint'].includes(header) ||
+    /\btlp\s*:/i.test(text)) throw Error();
+  const groups=new Map();
+  const components=new Map([['SILKLOADER_SHA256','SILKLOADER'],['BAILLOADER_SHA256','BAILLOADER'],
+    ['SILKLOADER_dropper_SHA256','SILKLOADER dropper']]);
+  for (const line of lines) {
+    const [a,b]=line.split(',',2);
+    let name,hash;
+    if (header==='Value,Type,Notes' && b==='SHA256') {
+      name='Andariel study'; hash=a;
+    } else if (header==='Indicator type,Data') {
+      name=components.get(a); hash=b;
+    } else if (header.startsWith('Component,') && ['STONESTOP','ABYSSWORKER','XWorm'].includes(a)) {
+      name=a; hash=b;
+    }
+    if (!name) continue;
+    const id=identify(hash || '');
+    if (id?.kind!=='SHA-256') throw Error();
+    if (!groups.has(name)) groups.set(name,new Map());
+    groups.get(name).set(id.key,id);
+  }
+  if (!groups.size) throw Error();
+  return groups;
 }
 
 function studyRows(source,text) {
@@ -419,19 +457,26 @@ function advisoryFindings(topics,citations) {
     if (reviewed) for (const [key,row] of reviewed.rows) {
       if (!rows.has(key)) rows.set(key,{...row,reference:true,reason:'Cited by '+reviewed.source});
     }
-    if (!rows.size) continue;
+    if (!rows.size && !topic.featured) continue;
     const refs=rows.size;
     for (const [key,row] of topic.rows) rows.set(key,row);
     const name=reviewed ? reviewed.name+' · '+first.publisher+' + advisory' : topic.name;
-    const hub={...entity(reviewed?'Subject':'Study',first.link,reviewed?.name || topic.name),
+    const identity=first.publisher==='WithSecure Labs'?first.link+'#'+first.title:first.link;
+    const hub={...entity(reviewed?'Subject':'Study',identity,reviewed?.name || topic.name),
       publisher:first.publisher,link:first.link};
+    if (!refs) {
+      found.push({type:'advisory',kind:'Research by name',name,rows,hubs:[hub],
+        metric:rows.size+(rows.size===1?' listed indicator · ':' listed indicators · ')+first.publisher,
+        note:'These entries appear together in the linked research. A match alone cannot identify who used a file or address.'});
+      continue;
+    }
     found.push({type:'advisory',kind:'Advisories & indicators',name,rows,hubs:[hub],
       metric:refs+(refs===1?' reference':' references')+' · '+topic.rows.size+' listed indicators',
       note:reviewed ? reviewed.source+' names flaws linked to '+reviewed.name+'. '+first.publisher+
         ' lists indicators separately. No specific file or address is tied to a flaw here.' :
         'This research file names these subjects or flaws and lists these indicators. It does not establish which indicator goes with which flaw.'});
   }
-  return found;
+  return found.sort((a,b)=>a.kind.localeCompare(b.kind));
 }
 
 function discoveryGraph(story) {
@@ -781,7 +826,7 @@ function globeTopics(topics) {
 }
 
 // Bump this version when the reviewed terms or source choices change.
-const sourceVersion='1-tweetfeed-20261023-phishunt-20261124';
+const sourceVersion='2-withsecure-20261230';
 const preferenceKey='swiftIOC.sourceChoices';
 const preferenceLifetime=90*86400000;
 const sourceNames={studies:'Ransomware & malware',community:'TweetFeed',consent:'Phishunt'};
@@ -816,6 +861,10 @@ async function snapshotStories(stories) {
   }
   return rows;
 }
+// Only a complete, consented comparison can mark a discovery as new.
+function prioritizeChanges(stories) {
+  stories.sort((a,b)=>Number(!!b.fresh?.size)-Number(!!a.fresh?.size));
+}
 function markChanges(rows,previous) {
   const seen=new Set(previous);
   let added=0;
@@ -827,7 +876,7 @@ function markChanges(rows,previous) {
   return added;
 }
 
-if (typeof document === 'undefined') module.exports = {advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -2270,7 +2319,7 @@ else {
     const ordered = new Map(), fileReports = new Set();
     function reportRows(topic) {
       if (!ordered.has(topic)) {
-        const priority=r=>r.reference?3:topic.fresh?.has(r.key)?2:Number(shared.has(r.key));
+        const priority=r=>topic.fresh?.has(r.key)?4:r.reference?3:Number(shared.has(r.key));
         const items=[...topic.rows.values()].sort((a,b)=>priority(b)-priority(a));
         if (items.every(row=>row.kind==='SHA-256')) fileReports.add(topic);
         ordered.set(topic,items);
@@ -2430,9 +2479,12 @@ else {
           code.append(value.slice(-8));
         } else code.textContent=value;
         if (!fileList && !cves) item(label,'small',row.kind==='CVE'&&row.date?row.date:row.kind);
-        if (topic.fresh?.has(row.key)) item(label,'em','New');
+        if (topic.fresh?.has(row.key)) {
+          button.classList.add('newConnection');
+          item(label,'em','New');
+        }
         if (shared.has(row.key)) item(label,'em','In multiple reports');
-        button.setAttribute('aria-label',row.kind+' '+value+(shared.has(row.key)?', in multiple reports':''));
+        button.setAttribute('aria-label',row.kind+' '+value+(topic.fresh?.has(row.key)?', new since last visit':'')+(shared.has(row.key)?', in multiple reports':''));
         button.title=value;
         button.onclick=()=>{
           select(selection?.row?.key===row.key ? null : {row,group});
@@ -2447,7 +2499,7 @@ else {
         const visible=reportRows(story).slice(start,start+4);
         groups=story.hubs.map((part,index)=>{
           const label=nodeTitle(part).split(' · ')[0];
-          return {index,storyIndex:current,part,short,offset:start,rows:visible,
+          return {index,storyIndex:current,part,short,offset:start,rows:visible,fresh:story.fresh,
             label:label.length>18?label.slice(0,17)+'…':label,color:index?'#ffc68b':'#78efce'};
         });
         summary.textContent=story.kind+' · '+visible.length+' of '+story.rows.size+' shown';
@@ -2528,6 +2580,10 @@ else {
     byId('orbitFinds').onclick=()=>mode(false,true);
     globe={
       discover(index) { lastFind=index; mode(false,true); },
+      clearChanges() {
+        ordered.clear();
+        if (discovering) { discoveryMenu(menu); change(current); }
+      },
       refresh() {
         byId('orbitFinds').hidden=!findings.length;
         if (discovering) { discoveryMenu(menu); menu.value=String(current); }
@@ -2585,12 +2641,17 @@ else {
   }
   const studies = byId('studies');
   const studyStatus = byId('studyStatus');
-  async function readStudyFile(url) {
+  async function readStudyFile(url,digest) {
     const response = await fetch(url,{credentials:'omit',redirect:'error',cache:'no-store',
       referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
     if (!response.ok || +response.headers.get('content-length')>500000) throw Error();
-    const text = await response.text();
-    if (text.length>500000) throw Error();
+    const bytes=await response.arrayBuffer();
+    if (bytes.byteLength>500000) throw Error();
+    if (digest) {
+      const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+      if (Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('')!==digest) throw Error();
+    }
+    const text=new TextDecoder().decode(bytes);
     return text;
   }
   async function loadStudies() {
@@ -2603,6 +2664,10 @@ else {
         if (Date.now()>deadline) throw Error();
         const tree = JSON.parse(await readStudyFile('https://api.github.com/repos/'+repo+'/git/trees/HEAD?recursive=1'));
         const paths = studyFiles(source,tree);
+        const archive=source==='talos'?archives:huntressArchives;
+        const missing=[...archive.keys()].filter(path=>!paths.includes(path));
+        failed.push(...missing);
+        const expected=paths.length+missing.length;
         let loaded = 0;
         for (const path of paths) {
           byId('progress').textContent = 'Checking '+publisher+' research…';
@@ -2613,22 +2678,41 @@ else {
             const {title,rows,members} = studyRows(source,text);
             const link = 'https://github.com/'+repo+'/blob/'+tree.sha+'/'+path;
             const month = source==='talos' ? path.slice(0,7).replace('/','-') : path.slice(5,12);
-            const name = archives.has(path) ? archives.get(path)+' · '+publisher :
+            const name = archive.has(path) ? archive.get(path)+' · '+publisher :
               publisher+' · '+path.split('/').pop().split('.')[0].replace(/^\d{8}_/,'').replace(/[-_]/g,' ')+' · '+month;
-            const kind = archives.has(path) ? 'Ransomware research' : 'Recent studies';
-            addRows(rows,{publisher,title,link,month,study:{name,kind,link,members},label:'Listed in this report · '+month});
+            const kind = archive.has(path) ? 'Ransomware research' : 'Recent studies';
+            addRows(rows,{publisher,title,link,month,study:{name,kind,link,members,featured:archive.has(path)},label:'Listed in this report · '+month});
             loaded++;
           } catch { failed.push(path); }
         }
         if (!paths.length) throw Error();
-        healthRow(publisher,loaded===paths.length?'Loaded':'Partial',loaded+' of '+paths.length+' studies · historical and recent',loaded!==paths.length);
-        messages.push(publisher+' · '+loaded+' of '+paths.length+' studies');
+        healthRow(publisher,loaded===expected?'Loaded':'Partial',loaded+' of '+expected+' studies · historical and recent',loaded!==expected);
+        messages.push(publisher+' · '+loaded+' of '+expected+' studies');
       } catch {
         healthRow(publisher,'Unavailable','Study index excluded',true);
         failed.push(publisher);
         messages.push(publisher+' unavailable');
       }
     }
+    const root='WithSecureLabs/iocs', rev='1a8384468dd292c6d2c5114c32e42dc0da1f5ae1';
+    let loaded=0;
+    byId('progress').textContent='Checking WithSecure Labs research…';
+    for (const [path,digest] of withSecureFiles) {
+      try {
+        if (Date.now()>deadline) throw Error();
+        const text=await readStudyFile('https://raw.githubusercontent.com/'+root+'/'+rev+'/'+path,digest);
+        const link='https://github.com/'+root+'/blob/'+rev+'/'+path;
+        for (const [title,rows] of componentRows(text)) {
+          const name=title+' · WithSecure Labs';
+          addRows(rows.values(),{title,link,publisher:'WithSecure Labs',label:title+' · File in research',
+            study:{name,kind:'Malware research',link,featured:true}});
+        }
+        loaded++;
+      } catch { failed.push(path); }
+    }
+    const detail=loaded+' of '+withSecureFiles.length+' files';
+    healthRow('WithSecure Labs',loaded===withSecureFiles.length?'Verified':'Incomplete',detail,loaded!==withSecureFiles.length);
+    messages.push('WithSecure Labs · '+detail);
     return messages.join(' / ');
   }
   function healthRow(name,state,detail,warn=false) {
@@ -2645,7 +2729,7 @@ else {
       const bad=failed.includes(id);
       healthRow(name,off?'Off':bad?'Excluded':'Loaded',byId(id).textContent,bad);
     }
-    if (!studies.checked) healthRow('Cisco Talos & Huntress','Off','Optional studies');
+    if (!studies.checked) healthRow('Talos, Huntress & WithSecure','Off','Optional studies');
     byId('health').hidden=false;
     byId('healthTitle').textContent='Source health · '+(failed.length?failed.length+' unavailable':'All selected files loaded');
   }
@@ -2654,7 +2738,7 @@ else {
     const note=byId('changeNote'), button=byId('compareLocal'), next=byId('nextNew');
     byId('changes').hidden=false;
     const scope=selected().join(',');
-    const prompt='Compare complete loads with the same sources. Save fingerprints of connections on this browser for up to 90 days.';
+    const prompt='Highlight new connections on your next complete load with the same sources. Save fingerprints on this browser for up to 90 days.';
     async function save(previous) {
       button.disabled=true;
       try {
@@ -2675,7 +2759,18 @@ else {
         }
         const count=markChanges(rows,previous.ids);
         note.textContent=count+' new connections since '+new Date(previous.time).toLocaleString();
-        const changed=findings.filter(f=>f.fresh);
+        prioritizeChanges(findings);
+        const changed=findings.filter(f=>f.fresh?.size);
+        if (count && typeof createWorld==='function') {
+          byId('orbitUpdates').hidden=false;
+          byId('orbitChangeCount').textContent=count.toLocaleString()+' new '+(count===1?'connection':'connections')+' since your last check';
+          byId('orbitChangeNext').hidden=changed.length<2;
+          byId('orbitChangeNext').onclick=()=>{
+            const current=Number(byId('orbitPick').value);
+            const inFindings=byId('orbitFinds').getAttribute('aria-pressed')==='true';
+            globe?.discover(inFindings && current<changed.length ? (current+1)%changed.length : 0);
+          };
+        }
         let cursor=0;
         next.hidden=!count;
         next.onclick=()=>{
@@ -2705,6 +2800,11 @@ else {
             button.dataset.saved='';
             button.textContent='Remember connections';
             note.textContent='History cleared. '+prompt;
+            byId('orbitUpdates').hidden=true;
+            for (const story of findings) delete story.fresh;
+            discoveryMenu(graphFind,true);
+            graphFind.value=search?.story ? String(findings.indexOf(search.story)) : '';
+            globe?.clearChanges();
             next.hidden=true;
             button.disabled=!!failed.length;
           } else save(null);
@@ -2951,6 +3051,11 @@ else {
     picks = featuredConnections(records,hosts,lookup);
     findings=discoveries(correlations,hosts,lookup,records);
     const links=advisoryFindings(topics,advisoryList);
+    // When no comparison is available, lead with a report that names its own subjects.
+    if (studies.checked) {
+      const direct=story=>story.hubs[0].kind==='Study' && story.kind==='Advisories & indicators';
+      links.sort((a,b)=>Number(direct(b))-Number(direct(a)));
+    }
     findings.splice(studies.checked?0:1,0,...links);
     if (links.length) status.textContent+=' · '+links.length+' report connections in Discoveries';
     await compareFindings();

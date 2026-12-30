@@ -22,6 +22,7 @@
 </div>
 </div>
 <div class="atlasInfo">
+<div id="orbitUpdates" hidden><span id="orbitChangeCount" role="status"></span><button id="orbitChangeNext">Next discovery →</button></div>
 <div class="orbitNav">
 <label class="reportChooser"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg><span id="orbitSwitch">Switch report</span>
 <select id="orbitPick" aria-label="Choose a report"></select></label>
@@ -47,7 +48,7 @@
 <div class="orbitActions"><button id="hub">Open connection graph →</button>
 <details class="orbitGuide"><summary>Globe guide</summary>
 <p>Drag to rotate. Pinch or scroll to zoom. Select a row to highlight its links. Tap empty space to clear.</p>
-<p>Lines show report associations. Positions are illustrative. A report alone cannot establish who used a file.</p></details></div>
+<p>Gold rings mark connections new since your last saved check. They may come from older reports. Lines show report associations. Positions are illustrative. A report alone cannot establish who used a file.</p></details></div>
 <div id="watch" hidden><button id="loadProducts">Products to watch →</button><small id="productStatus" role="status">Use the CISA catalog from GitHub</small></div>
 </div></section>
 <section class="explorer">
@@ -65,7 +66,7 @@
 <div class="optionalTitle"><h3>Optional sources</h3>
 <label><input type="checkbox" autocomplete="off" id="rememberSources"> Remember choices on this browser for 90 days</label><button hidden id="clearChoices">Forget saved sources</button></div>
 <div class="choices">
-<label><input id="studies" type="checkbox" autocomplete="off"><span><b>Ransomware &amp; malware</b>Cisco Talos and Huntress · Up to 16 extra requests</span></label>
+<label><input id="studies" type="checkbox" autocomplete="off"><span><b>Ransomware &amp; malware</b>Talos, Huntress &amp; WithSecure · Up to 22 extra requests</span></label>
 <label><input id="community" type="checkbox" autocomplete="off"><span><b>Shared mentions · TweetFeed</b>I’m 16 or older and agree to the <a href="https://tweetfeed.live/tos/" target="_blank" rel="noopener noreferrer">TweetFeed terms ↗</a></span></label>
 <label><input id="consent" type="checkbox" autocomplete="off"><span><b>Phishing URLs · Phishunt</b>I’m 16 or older and agree to the <a href="https://phishunt.io/tos/" target="_blank" rel="noopener noreferrer">Phishunt terms ↗</a></span></label>
 </div>
@@ -86,7 +87,7 @@
 <div><b>File fingerprints</b> · <a href="https://github.com/emth361h/honeypot-iocs">emth361h</a> · <a href="honeypot-license.txt">MIT</a>
 <p id="hashes">SHA-256 hashes observed by a honeypot. These files may be unclassified.</p></div>
 <div><b>Ransomware &amp; malware research</b> · <a href="https://github.com/Cisco-Talos/IOCs">Cisco Talos</a> (<a href="https://github.com/Cisco-Talos/IOCs/blob/main/LICENSE">CC0</a>) and <a href="https://github.com/huntresslabs/threat-intel">Huntress</a> (<a href="huntress-license.txt">MIT</a>)
-<p>Explore up to six earlier ransomware studies and four recent files per publisher. Each load checks folders from the last 120 days. Discoveries highlights CVEs and named threats listed alongside indicators. Select a report to see its sources.</p>
+<p>Check nine earlier ransomware studies and up to four recent files each from Cisco Talos and Huntress. Three <a href="https://github.com/WithSecureLabs/iocs">WithSecure Labs</a> reports add labeled file hashes (<a href="withsecure-license.txt">BSD notice</a>). Each load checks folders from the last 120 days. Discoveries highlights CVEs and named threats listed alongside indicators. Select a report to see its sources.</p>
 
 <p id="studyStatus"></p></div>
 <div><b>Reports in common</b> · <a href="https://github.com/0xDanielLopez/TweetFeed">TweetFeed</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>

@@ -37,7 +37,7 @@ function orbitScene(groups) {
         const scale = (1+.17*Math.sin(Math.PI*t))/Math.max(.001,Math.hypot(...v));
         return v.map(x=>x*scale);
       });
-      arcs.push({hub,target,path});
+      arcs.push({hub,target,path,fresh:!!hub.fresh?.has(key)});
     }
   }
   return {hubs,nodes:[...nodes.values()],arcs};
@@ -264,8 +264,9 @@ function createWorld(canvas,onPick,tools) {
         line(edge.path,'#96afd045',1);
         continue;
       }
-      line(edge.path,selected?'#83fce5':edge.hub.color+'bf',selected?2.6:1.5);
-      if (elapsed) pulse(edge.path,(elapsed/2600+i*.381966)%1,selected?'#76ffe2':edge.hub.color,selected?3.4:2.5);
+      const accent=edge.fresh?'#ffca7a':edge.hub.color;
+      line(edge.path,selected?'#83fce5':accent+'bf',selected?2.6:edge.fresh?2:1.5);
+      if (elapsed) pulse(edge.path,(elapsed/2600+i*.381966)%1,selected?'#76ffe2':accent,selected?3.4:2.5);
     }
     const labels=[];
     targets=[...scene.hubs,...scene.nodes].map(node=>({...project(node.point),node})).filter(p=>p.z>=0);
@@ -276,7 +277,15 @@ function createWorld(canvas,onPick,tools) {
       const dim=active && !active.points.has(node);
       ctx.globalAlpha=dim ? .32 : 1;
       const cve=node.row?.kind==='CVE';
-      const color=node.color||(cve?'#91daff':'#7bfadd');
+      const fresh=node.group?.fresh?.has(node.row.key);
+      const color=node.color||(fresh?'#ffca7a':cve?'#91daff':'#7bfadd');
+      if (fresh && !dim) {
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,11+(running?2*Math.sin(elapsed/380):0),0,tau);
+        ctx.strokeStyle='#ffca7ac9';
+        ctx.lineWidth=1.5;
+        ctx.stroke();
+      }
       const size=node.hub?8:selected?7:4.5;
       dot(p.x,p.y,size+7,color+'32');
       dot(p.x,p.y,size+1,'#09152d');

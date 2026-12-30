@@ -568,3 +568,25 @@ test('mixed report graph keeps references visible without drawing exploit edges'
   topic.name='Sample 2';
   assert.equal(advisoryFindings([topic],reviewed).length,0);
 });
+
+test('WithSecure parsers retain only reviewed labels and validated file hashes',()=>{
+  const {componentRows}=require('./ioc.js');
+  const hash='a'.repeat(64);
+  const data='Indicator type,Data\nSILKLOADER_SHA256,'+hash+'\nIP,192.0.2.1\nUnknown_SHA256,'+hash;
+  assert.deepEqual([...componentRows(data).keys()],['SILKLOADER']);
+  assert.deepEqual([...componentRows('Value,Type,Notes\n'+hash+',SHA256,\nexample.org,Domain,').get('Andariel study').keys()],[hash]);
+  assert.throws(()=>componentRows(data+'\nTLP:AMBER'));
+  assert.throws(()=>componentRows(data.replace(hash,'bad')));
+  assert.throws(()=>componentRows('Type,Data\nSILKLOADER_SHA256,'+hash));
+});
+
+test('only new report links move to the front and light their own globe arcs',()=>{
+  const {prioritizeChanges,markChanges}=require('./ioc.js');
+  const {orbitScene}=require('./globe.js');
+  const group=()=>({rows:[{key:'shared'}],short:r=>r.key});
+  const a=group(),b=group(),c=group(),stories=[a,b,c];
+  assert.equal(markChanges([{key:'shared',story:a,id:'seen'},{key:'shared',story:c,id:'added'}],['seen']),1);
+  prioritizeChanges(stories);
+  assert.deepEqual(stories,[c,a,b]);
+  assert.deepEqual(orbitScene(stories).arcs.map(e=>e.fresh),[true,false,false]);
+});
