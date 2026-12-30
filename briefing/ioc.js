@@ -830,12 +830,17 @@ const sourceVersion='2-withsecure-20261230';
 const preferenceKey='swiftIOC.sourceChoices';
 const preferenceLifetime=90*86400000;
 const sourceNames={studies:'Ransomware & malware',community:'TweetFeed',consent:'Phishunt'};
+function autoEligible(saved,last,now=Date.now()) {
+  return saved?.auto===true && saved.until>now &&
+    (last===null || (Number.isSafeInteger(last) && now-last>=60000));
+}
 function readChoices(raw,now=Date.now()) {
   let saved;
   try { saved=JSON.parse(raw); } catch { return null; }
   if (saved?.version!==sourceVersion || !Number.isSafeInteger(saved.until) ||
       saved.until<=now || saved.until>now+preferenceLifetime ||
-      !Array.isArray(saved.ids) || !saved.ids.length ||
+      (saved.auto!==undefined && typeof saved.auto!=='boolean') ||
+      !Array.isArray(saved.ids) || (!saved.ids.length && !saved.auto) ||
       !saved.ids.every(id=>typeof id==='string' && Object.hasOwn(sourceNames,id)) ||
       new Set(saved.ids).size!==saved.ids.length) return null;
   return saved;
@@ -876,7 +881,7 @@ function markChanges(rows,previous) {
   return added;
 }
 
-if (typeof document === 'undefined') module.exports = {prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -2738,11 +2743,16 @@ else {
     const note=byId('changeNote'), button=byId('compareLocal'), next=byId('nextNew');
     byId('changes').hidden=false;
     const scope=selected().join(',');
+    const autoCurrent=()=>{
+      const saved=readChoices(localStorage.getItem(preferenceKey));
+      return restored?.auto && saved?.auto && saved.until===restored.until && saved.ids.join(',')===scope;
+    };
     const prompt='Highlight new connections on your next complete load with the same sources. Save fingerprints on this browser for up to 90 days.';
-    async function save(previous) {
+    async function save(previous,automaticBaseline=false) {
       button.disabled=true;
       try {
         const rows=await snapshotStories(findings);
+        if (automaticBaseline && (!autoCurrent() || previousLoad()?.time!==previous?.time)) return;
         if (previous && localStorage.getItem(comparisonKey)===null) {
           note.textContent=prompt;
           button.dataset.saved='';
@@ -2752,7 +2762,7 @@ else {
         const now=Date.now();
         localStorage.setItem(comparisonKey,JSON.stringify({scope,time:now,ids:rows.map(r=>r.id)}));
         button.dataset.saved='yes';
-        button.textContent='Clear history';
+        button.textContent=restored?.auto?'Stop auto-load & clear history':'Clear history';
         if (!previous || previous.scope!==scope) {
           note.textContent='Saved this visit. Load the same sources again to see new connections.';
           return;
@@ -2796,6 +2806,7 @@ else {
       button.onclick=()=>{
         try {
           if (button.dataset.saved==='yes') {
+            if (restored?.auto) stopAuto();
             localStorage.removeItem(comparisonKey);
             button.dataset.saved='';
             button.textContent='Remember connections';
@@ -2812,12 +2823,13 @@ else {
       };
       if (previous) {
         button.dataset.saved='yes';
-        button.textContent='Clear history';
+        button.textContent=restored?.auto?'Stop auto-load & clear history':'Clear history';
       }
       if (failed.length) {
         note.textContent='Comparison skipped because some sources were unavailable.';
         button.disabled=!previous;
-      } else if (previous && previous.scope===scope) await save(previous);
+      } else if (previous?.scope!==scope && autoCurrent()) await save(previous,true);
+      else if (previous && previous.scope===scope) await save(previous);
       else if (previous) {
         note.textContent='Sources changed. Clear history to start a new comparison, or load your previous sources.';
       }
@@ -2829,16 +2841,19 @@ else {
   const consent = byId('consent');
   const community = byId('community');
   const options = [studies,community,consent];
+  const auto=byId('autoLoad'), lastKey='swiftIOC.lastHomeLoad';
   const remember=byId('rememberSources'), notice=byId('sourceNotice');
   const savedBar=byId('savedSources'), choices=byId('sourceChoices');
   const selected=()=>options.filter(o=>o.checked).map(o=>o.id);
   let restored, started=false;
   function updateShortcut() {
-    const names=selected().map(id=>sourceNames[id]).join(' · ');
+    const names=selected().map(id=>sourceNames[id]).join(' · ') || 'Base reports';
     byId('clearChoices').hidden=!restored || started;
     byId('savedNames').textContent=names;
     byId('savedUntil').textContent=restored?'Saved until '+new Date(restored.until).toLocaleDateString(undefined,{dateStyle:'medium'}):'';
     if (!home) return;
+    byId('stopAuto').hidden=!restored?.auto;
+    byId('autoEdit').hidden=!started;
     const quick=!!restored && !started;
     byId('quickSources').hidden=!quick;
     byId('quickNames').textContent=quick?names:'';
@@ -2854,12 +2869,14 @@ else {
       const raw=localStorage.getItem(preferenceKey);
       restored=readChoices(raw);
       if (raw && !restored) localStorage.removeItem(preferenceKey);
+      if (!restored?.auto) localStorage.removeItem(lastKey);
     } catch {
-      remember.disabled=true;
+      auto.disabled=remember.disabled=true;
       notice.textContent='Browser storage is unavailable. Choices apply to this visit only.';
     }
     for (const option of options) option.checked=!!restored?.ids.includes(option.id);
     remember.checked=!!restored;
+    auto.checked=!!restored?.auto;
     savedBar.hidden=!restored;
     choices.hidden=!!restored;
     updateShortcut();
@@ -2869,19 +2886,20 @@ else {
     const ids=selected();
     notice.textContent='';
     try {
-      if (!remember.checked || !ids.length) {
+      if (!auto.checked) localStorage.removeItem(lastKey);
+      if (!remember.checked || (!ids.length && !auto.checked)) {
         localStorage.removeItem(preferenceKey);
         restored=null;
         if (!remember.checked) notice.textContent='Choices won’t be remembered on this browser.';
         return;
       }
-      const next={version:sourceVersion,until:Date.now()+preferenceLifetime,ids};
+      const next={version:sourceVersion,until:Date.now()+preferenceLifetime,ids,auto:auto.checked};
       localStorage.setItem(preferenceKey,JSON.stringify(next));
       restored=next;
       notice.textContent='Saved for 90 days. Turn off Remember choices to clear them.';
     } catch {
       restored=null;
-      remember.checked=false;
+      auto.checked=remember.checked=false;
       notice.textContent='Could not update saved choices. Check your browser storage settings.';
     } finally {
       updateShortcut();
@@ -2894,13 +2912,37 @@ else {
   }
   byId('editSources').onclick=editSources;
   byId('clearChoices').onclick=byId('forgetSources').onclick=()=>{
-    remember.checked=false;
+    auto.checked=remember.checked=false;
     for (const option of options) option.checked=false;
     saveChoices();
     updateLoadLabel();
     editSources();
   };
-  remember.onchange=saveChoices;
+  auto.onchange=()=>{
+    if (auto.checked) remember.checked=true;
+    saveChoices();
+  };
+  remember.onchange=()=>{
+    if (!remember.checked) auto.checked=false;
+    saveChoices();
+  };
+  function stopAuto() {
+    const current=readChoices(localStorage.getItem(preferenceKey));
+    if (current?.auto) {
+      if (current.ids.length) localStorage.setItem(preferenceKey,JSON.stringify({...current,auto:false}));
+      else localStorage.removeItem(preferenceKey);
+    }
+    localStorage.removeItem(lastKey);
+    auto.checked=false;
+    if (restored) restored.auto=false;
+    if (!started) restoreChoices();
+    else updateShortcut();
+    if (home) byId('autoStatus').textContent='Automatic loading is off for future visits.';
+    if (byId('compareLocal').dataset.saved==='yes') byId('compareLocal').textContent='Clear history';
+  }
+  if (home) byId('stopAuto').onclick=()=>{
+    try { stopAuto(); } catch { byId('autoStatus').textContent='Unable to update browser settings.'; }
+  };
   for (const option of options) option.onchange=()=>{
     updateLoadLabel();
     if (remember.checked) saveChoices();
@@ -2918,12 +2960,14 @@ else {
     reviewSources();
   }
   loadButton.hidden = false;
-  loadButton.onclick = async () => {
+  loadButton.onclick = () => loadReports(false);
+  async function loadReports(automatic) {
+    if (started) return;
     // Recheck before any requests, including after expiry or revocation in another tab.
     if (restored) {
       let latest;
       try { latest=readChoices(localStorage.getItem(preferenceKey)); } catch { latest=null; }
-      if (latest?.until!==restored.until || latest.ids.join()!==selected().join()) {
+      if (latest?.until!==restored.until || latest.auto!==restored.auto || latest.ids.join()!==selected().join()) {
         restoreChoices();
         notice.textContent='Saved choices changed or expired. Review the sources before loading.';
         editSources();
@@ -2931,6 +2975,11 @@ else {
       }
     }
     started=true;
+    auto.disabled=true;
+    if (home && restored?.auto) {
+      home.hidden=false;
+      byId('autoStatus').textContent='Loading saved reports…';
+    }
     updateShortcut();
     remember.disabled=byId('editSources').disabled=byId('forgetSources').disabled=true;
     loadButton.disabled = true;
@@ -2947,7 +2996,7 @@ else {
     let done = 0;
     status.textContent = 'Loading the selected reports…';
     status.tabIndex=-1;
-    status.focus({preventScroll:true});
+    if (!automatic) status.focus({preventScroll:true});
     async function worker() {
       while (queue.length) {
         const report = queue.shift();
@@ -2978,11 +3027,13 @@ else {
       unique += extra;
       counts.set(kind,(counts.get(kind)||0)+extra);
     }
+    if (home && restored?.auto) byId('autoStatus').textContent=!unique?'Could not load reports.':
+      failed.length?'Some sources were unavailable.':'Saved reports loaded.';
     if (!unique) {
       loadButton.hidden = false;
       loadButton.disabled = false;
       loadButton.textContent = 'Reload and try again';
-      loadButton.onclick = () => location.reload();
+      loadButton.onclick = byId('restart').onclick;
       return;
     }
     byId('setup').hidden = true;
@@ -3071,12 +3122,38 @@ else {
     input.addEventListener('input',()=>{ trail.length = 0; render(); });
     byId('clear').onclick = () => { trail.length = 0; input.value = ''; render(); input.focus(); };
     if (showGlobe()) {
+      if (automatic) return;
       byId('orbitName').focus({preventScroll:true});
       (home || byId('reportGlobe')).scrollIntoView({block:'start'});
       return;
     }
+    if (automatic) return;
     const start = picks.length || combined() ? byId('mapTitle') : byId('findTitle');
     start.focus({preventScroll:true});
     (picks.length || combined() ? map : start).scrollIntoView({block:'start'});
-  };
+  }
+  // Only a foreground homepage visit may start a batch. Never poll or retry.
+  if (home && restored?.auto && !location.hash && choices.hidden && window.top===window) {
+    function startSaved() {
+      if (document.visibilityState!=='visible') return;
+      document.removeEventListener('visibilitychange',startSaved);
+      if (started || !choices.hidden || location.hash || !restored?.auto) return;
+      try {
+        const saved=readChoices(localStorage.getItem(preferenceKey));
+        if (!saved?.auto || saved.until!==restored.until || saved.ids.join()!==selected().join()) {
+          restoreChoices();
+          return;
+        }
+        const last=localStorage.getItem(lastKey);
+        if (!autoEligible(saved,last===null?null:Number(last))) {
+          byId('quickNames').textContent+=' · Automatic checks are limited to once a minute.';
+          return;
+        }
+        localStorage.setItem(lastKey,String(Date.now()));
+      } catch { return; }
+      loadReports(true);
+    }
+    document.addEventListener('visibilitychange',startSaved);
+    startSaved();
+  }
 }

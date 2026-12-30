@@ -590,3 +590,22 @@ test('only new report links move to the front and light their own globe arcs',()
   assert.deepEqual(stories,[c,a,b]);
   assert.deepEqual(orbitScene(stories).arcs.map(e=>e.fresh),[true,false,false]);
 });
+
+test('homepage loading requires a separate current opt-in and a quiet minute',()=>{
+  const {readChoices,autoEligible,sourceVersion}=require('./ioc.js');
+  const now=Date.UTC(2026,11,20);
+  const saved={ids:['studies'],version:sourceVersion,until:now+100000};
+  const parse=change=>readChoices(JSON.stringify({...saved,...change}),now);
+  assert.equal(autoEligible(parse({}),null,now),false);
+  assert.equal(autoEligible(parse({auto:false}),null,now),false);
+  assert.equal(parse({auto:'true'}),null);
+  assert.equal(parse({auto:true,ids:['invalid']}),null);
+  assert.equal(parse({auto:true,version:'old'}),null);
+  const base=parse({auto:true,ids:[]});
+  assert.deepEqual(base.ids,[]);
+  assert.equal(autoEligible(base,null,now),true);
+  assert.equal(autoEligible(base,null,base.until),false);
+  assert.equal(autoEligible(base,now-59999,now),false);
+  assert.equal(autoEligible(base,now-60000,now),true);
+  assert.equal(autoEligible(base,NaN,now),false);
+});

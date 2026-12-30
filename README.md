@@ -10,7 +10,9 @@ Check the Zen Morro Scanner List, PhishDestroy primary domains, emth361h honeypo
 
 ### Remember optional sources
 
-On a personal device, select your sources and check **Remember choices** once. This browser remembers the selection for 90 days across the homepage and IOC explorer. Next time, choose **Load saved sources** on the homepage to go straight to your reports. Use **Edit sources** to change the selection or **Forget** in the explorer to clear it. Each age-restricted source needs its own agreement. Searches and reports stay out of browser storage.
+For hands-free visits, open **Explore reports** or **Edit sources**, select your sources and turn on **Load these reports automatically on the homepage**. This saves your choices for 90 days and starts a local comparison on the first complete load. Subsequent visits show changed discoveries first. Switching sources starts a new comparison. Turn off automatic loading above the globe to keep loading manually, or stop and clear history below it. **Remember choices** alone keeps loading manual. Each age-restricted source needs its own agreement. Avoid saving settings on shared devices.
+
+Only a visible homepage with no section link starts a request automatically. Rapid visits within one minute leave the manual load button available. SwiftIOC never polls in the background. Reports and search terms stay out of storage.
 
 ### Discoveries on the globe
 

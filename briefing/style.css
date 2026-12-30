@@ -1285,3 +1285,14 @@ body:has(#catalog[open]){overflow:hidden}
 #orbitChangeNext:hover{text-decoration:underline}
 #satellites button.newConnection{border-color:#ffca7a99}
 #satellites .newConnection em:first-of-type{color:#ffda9e;background:#ffca7a18}
+
+.autoSetting,.reportTools{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.autoSetting{margin-top:.85rem;padding:.85rem 1rem;border-radius:1rem;background:#101f36;border:1px solid #334969;cursor:pointer;align-items:flex-start}
+.autoSetting span{flex:1;min-width:0}
+.autoSetting input{width:1.25rem;height:1.25rem;accent-color:var(--mint);margin:.15rem 0}
+.autoSetting:has(:checked){border-color:var(--mint);background:#102f39}
+.autoSetting small{display:block;font-size:.85rem;color:#c5d9eb;margin-top:.25rem}
+.reportTools{margin:.75rem 0;font-size:.87rem;color:#c5d9eb}
+.reportTools #closeReports{margin:0}
+.reportTools button,.reportTools a{min-height:44px;padding:.7rem .9rem}
+.reportTools #stopAuto{color:#d7eeff;background:#1c3249}
