@@ -670,3 +670,27 @@ test('history keeps only first and last check each UTC day, using per-card finge
   for (const t of [1,5,10,86400000,86400001,86400002]) checks=statHistory(checks,sample,t);
   assert.deepEqual(checks.map(c=>c.time),[1,10,86400000,86400002]);
 });
+
+test('discovery globe keeps whole pairs, favors common entries and bounds the scene',()=>{
+  const {discoverySet}=require('./ioc.js');
+  const {orbitScene}=require('./globe.js');
+  const make=(key,values)=>({hubs:[{key}],rows:new Map(values.map(key=>[key,{key}]))});
+  const stories=[make('a',['shared','one']),make('b',['two']),make('c',['shared','three'])];
+  stories[2].hubs.push({key:'d'});
+  const groups=discoverySet(stories,0,0,t=>[...t.rows.values()],3);
+  assert.deepEqual(groups.map(g=>g.part.key),['a','c','d']);
+  const scene=orbitScene(groups.map(g=>({...g,short:r=>r.key})));
+  assert.equal(scene.nodes.length,3);
+  assert.equal(scene.arcs.length,6);
+  assert.ok(scene.arcs.every(e=>e.hub.members.has(e.target.row.key)));
+  const large=Array.from({length:40},(_,i)=>make(String(i),[String(i)]));
+  assert.equal(discoverySet(large,21,0,t=>[...t.rows.values()])[0].storyIndex,21);
+  assert.equal(discoverySet(large,21,0,t=>[...t.rows.values()]).length,12);
+});
+test('arc picking uses the nearest visible segment and respects end points',()=>{
+  const {closestArc}=require('./globe.js');
+  const segments=[0,8].map(y=>({a:{x:0,y},b:{x:100,y},edge:y}));
+  assert.equal(closestArc(segments,45,6,5),8);
+  assert.equal(closestArc(segments,50,0,5),0);
+  assert.equal(closestArc(segments,120,0,5),undefined);
+});

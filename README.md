@@ -33,6 +33,8 @@ Choose **Explore reports → Load reports**. When entries overlap, the globe and
 
 ### Follow a named advisory
 
+The globe shows several discoveries together. It favors exact overlaps with the selected page, new findings and distinct sources. The number on screen depends on available evidence and display size. Hover over a line or point for a preview, or tap it to pin the details. Choose another discovery from the menu to bring it to the front. Globe positions do not represent geographic locations.
+
 In **Discoveries → Advisories & indicators**, choose a report to see the CVEs, malware or actors it names alongside the indicators it lists. Search by CVE in the graph to find a matching report. With optional research enabled, each load checks the current Talos and Huntress indexes. The browser reads CVE IDs from report titles and explicit references from Talos reports. Separate publications are joined only through reviewed links, currently Akira and RansomHub. The graph shows report membership, and cannot tell you which file exploited a flaw. Coverage is sampled and can change as files rotate.
 
 On **Ransomware**, choose a CVE in a named advisory to open that exact report on the globe. If two advisories cite the same flaw, the globe shows both sources. A shared flaw does not establish cooperation between groups. The catalog totals include many flaws outside this small, manually reviewed set.

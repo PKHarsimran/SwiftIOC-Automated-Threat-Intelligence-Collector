@@ -6,17 +6,23 @@ function spherical(lon,lat) {
   return [Math.sin(lon)*Math.cos(lat),Math.sin(lat),Math.cos(lon)*Math.cos(lat)];
 }
 function orbitScene(groups) {
-  const slots = [[0,-.44],[-.68,.34],[.68,.34],[Math.PI,-.44],[2.42,.34],[-2.42,.34]];
+  const slots = groups[0]?.mapRows ?
+    [[0,-.26],[-.78,.31],[.78,.31],[-1.04,-.66],[1.04,-.66],[0,.99],
+      [3.04,.18],[-2.27,-.35],[2.27,-.35],[2.07,.78],[-2.07,.78],[3.04,-1.07]] :
+    [[0,-.44],[-.68,.34],[.68,.34],[Math.PI,-.44],[2.42,.34],[-2.42,.34]];
   const hubs = [], nodes = new Map(), arcs = [];
   groups.slice(0,slots.length).forEach((group,i)=>{
     const [lon,lat] = slots[i];
     const point = spherical(lon,lat);
     const hub = {...group,point,hub:true};
     hubs.push(hub);
-    group.rows.forEach((row,j)=>{
+    (group.mapRows || group.rows).forEach((row,j)=>{
       if (!nodes.has(row.key)) {
-        const angle = j*tau/4+.7;
-        const p = spherical(lon+.42*Math.cos(angle),lat+.36*Math.sin(angle));
+        const angle=j<4?j*tau/4+.7:(j-4)*tau/8+(j>=12 ? .6 : .26);
+        const distance=j>=12 ? .81 : j>=4 ? .61 : .35;
+        const p=j>=4 && groups.length<=5 ?
+          spherical(lon+(j-3)*2.399963,Math.asin(2*(j-3.5)/(group.mapRows.length-4)-1)) :
+          spherical(lon+distance*Math.cos(angle)/Math.max(.66,Math.cos(lat)),lat+distance*Math.sin(angle));
         nodes.set(row.key,{point:p,row,group});
       }
       nodes.get(row.key).short = group.short(row);
@@ -25,22 +31,34 @@ function orbitScene(groups) {
   // Include exact matches even when another report supplied the displayed point.
   for (const hub of hubs) {
     const point=hub.point;
-    const keys=new Set(hub.rows.map(row=>row.key));
+    const keys=new Set((hub.mapRows || hub.rows).map(row=>row.key));
     for (const key of nodes.keys()) if (hub.members?.has(key)) keys.add(key);
     for (const key of keys) {
       const target=nodes.get(key);
       // Interpolate above the sphere, including near-opposite endpoints.
       const end = target.point;
+      const lift=Math.min(.17,.24*Math.hypot(...point.map((v,k)=>v-end[k])));
       const path = Array.from({length:33},(_,k)=>{
         const t = k/32;
         const v = point.map((x,d)=>x*(1-t)+end[d]*t);
-        const scale = (1+.17*Math.sin(Math.PI*t))/Math.max(.001,Math.hypot(...v));
+        const scale = (1+lift*Math.sin(Math.PI*t))/Math.max(.001,Math.hypot(...v));
         return v.map(x=>x*scale);
       });
       arcs.push({hub,target,path,fresh:!!hub.fresh?.has(key)});
     }
   }
   return {hubs,nodes:[...nodes.values()],arcs};
+}
+
+function closestArc(segments,x,y,radius) {
+  let best, distance=radius*radius;
+  for (const {a,b,edge} of segments) {
+    const dx=b.x-a.x,dy=b.y-a.y;
+    const u=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy || 1)));
+    const d=(x-a.x-u*dx)**2+(y-a.y-u*dy)**2;
+    if (d<distance) { best=edge; distance=d; }
+  }
+  return best;
 }
 
 function orbitFocus(scene,selection) {
@@ -79,6 +97,18 @@ function createWorld(canvas,onPick,tools) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   let yaw=0, tilt=0, zoom=1, frame=0, scene=orbitScene([]), active=null, targets=[], groupsShown=null;
+  let segments=[],hovered=null;
+  const tip=document.createElement('div');
+  tip.className='orbitTooltip';
+  tip.hidden=true;
+  if (tools?.preview) canvas.after(tip);
+  function unhover() {
+    if (!hovered) return;
+    hovered=null;
+    tip.hidden=true;
+    canvas.style.cursor='';
+    schedule();
+  }
   const grid = [], rings = [];
   for (let i=0;i<24;i++) grid.push(Array.from({length:49},(_,j)=>spherical(i*tau/24,(j-24)*Math.PI/48)));
   for (let i=-5;i<=5;i++) grid.push(Array.from({length:97},(_,j)=>spherical(j*tau/96,i*Math.PI/12)));
@@ -118,7 +148,7 @@ function createWorld(canvas,onPick,tools) {
     }
     if (dirty || delta) {
       elapsed+=delta;
-      yaw=(yaw+tau*delta/90000)%tau;
+      if (!hovered) yaw=(yaw+tau*delta/90000)%tau;
       dirty=!!tween;
       paint();
     }
@@ -180,19 +210,22 @@ function createWorld(canvas,onPick,tools) {
       ctx.fillStyle=color;
       ctx.fill();
     }
-    function trace(points,surface=false) {
-      let connected=false;
+    function trace(points,surface=false,edge) {
+      let connected=false,prev;
       for (const v of points) {
         const p=project(v);
         if (surface ? p.z<0 : !visible(p)) { connected=false; continue; }
-        if (connected) ctx.lineTo(p.x,p.y);
-        else ctx.moveTo(p.x,p.y);
+        if (connected) {
+          ctx.lineTo(p.x,p.y);
+          if (edge) segments.push({a:prev,b:p,edge});
+        } else ctx.moveTo(p.x,p.y);
+        prev=p;
         connected=true;
       }
     }
-    function line(points,color,width) {
+    function line(points,color,width,edge) {
       ctx.beginPath();
-      trace(points);
+      trace(points,false,edge);
       ctx.strokeStyle=color;
       ctx.lineWidth=width;
       ctx.stroke();
@@ -258,14 +291,15 @@ function createWorld(canvas,onPick,tools) {
       }
       return;
     }
+    segments=[];
     for (const [i,edge] of scene.arcs.entries()) {
-      const selected=active?.links.has(edge);
+      const selected=active?.links.has(edge) || hovered===edge || hovered===edge.target || hovered===edge.hub;
       if (active && !selected) {
-        line(edge.path,'#96afd045',1);
+        line(edge.path,'#96afd045',1,edge);
         continue;
       }
       const accent=edge.fresh?'#ffca7a':edge.hub.color;
-      line(edge.path,selected?'#83fce5':accent+'bf',selected?2.6:edge.fresh?2:1.5);
+      line(edge.path,selected?'#83fce5':accent+'bf',selected?2.6:edge.fresh?2:1.5,edge);
       if (elapsed) pulse(edge.path,(elapsed/2600+i*.381966)%1,selected?'#76ffe2':accent,selected?3.4:2.5);
     }
     const labels=[];
@@ -278,7 +312,7 @@ function createWorld(canvas,onPick,tools) {
       ctx.globalAlpha=dim ? .32 : 1;
       const cve=node.row?.kind==='CVE';
       const fresh=node.group?.fresh?.has(node.row.key);
-      const color=node.color||(fresh?'#ffca7a':cve?'#91daff':'#7bfadd');
+      const color=node.color||(fresh?'#ffca7a':cve?'#91daff':node.group.color || '#7bfadd');
       if (fresh && !dim) {
         ctx.beginPath();
         ctx.arc(p.x,p.y,11+(running?2*Math.sin(elapsed/380):0),0,tau);
@@ -304,7 +338,7 @@ function createWorld(canvas,onPick,tools) {
         ctx.lineWidth=1.5;
         ctx.strokeRect(p.x-size-2,p.y-size-2,2*size+4,2*size+4);
       }
-      if (!node.hub && !selected && !cve) continue;
+      if (!node.hub && !selected && (!cve || (w<450 && scene.hubs.length>4 && !active?.points.has(node)))) continue;
       const text=(node.hub?node.label:node.short)+(selected && active.more?'  +'+active.more.toLocaleString():'');
       ctx.font='bold '+(w<420?11:13)+'px system-ui';
       const width=Math.ceil(ctx.measureText(text).width)+16;
@@ -312,7 +346,7 @@ function createWorld(canvas,onPick,tools) {
       const positions=[p.y-39,p.y+14,p.y-69,p.y+44];
       if (node.hub) positions.splice(2,0,p.y-12);
       for (const y of positions) {
-        if (left>p.x+12 || left+width<p.x-12 || y<0 || y+25>h ||
+        if ((w<450 && y<45 && left+width>w-50) || left>p.x+12 || left+width<p.x-12 || y<0 || y+25>h ||
           targets.some(q=>q!==p && q.x>left-8 && q.x<left+width+8 && q.y>y-8 && q.y<y+33) ||
           labels.some(q=>left<q.left+q.width+3 && left+width+3>q.left && y<q.y+27 && y+27>q.y)) continue;
         const box={left,width,y,node};
@@ -375,7 +409,30 @@ function createWorld(canvas,onPick,tools) {
     return Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
   };
   let dragged=false;
+  function hitTest(e) {
+    const box=canvas.getBoundingClientRect(), x=e.clientX-box.left,y=e.clientY-box.top;
+    const touch=e.pointerType==='touch';
+    let nearest,dist=touch?17:10;
+    for (const t of targets) {
+      if (t.width) {
+        if (x>=t.left && x<=t.left+t.width && y>=t.y && y<=t.y+25) return t.node;
+        continue;
+      }
+      const delta=Math.hypot(x-t.x,y-t.y);
+      if (delta<dist) {nearest=t.node;dist=delta;}
+    }
+    return nearest || closestArc(segments,x,y,touch?11:6);
+  }
+  function picked(hit) {
+    if (!hit?.target) return hit;
+    const group=hit.hub;
+    return {row:group.members?.get(hit.target.row.key) || hit.target.row,group};
+  }
+  canvas.onpointerleave=unhover;
+  canvas.addEventListener('keydown',unhover);
+  canvas.addEventListener('wheel',unhover);
   canvas.onpointerdown=e=>{
+    unhover();
     if (e.button!==0) return;
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,e);
@@ -383,7 +440,24 @@ function createWorld(canvas,onPick,tools) {
   };
   canvas.onpointermove=e=>{
     const last=pointers.get(e.pointerId);
-    if (!last) return;
+    if (!last) {
+      if (!tools?.preview || e.pointerType==='touch' || pointers.size) return;
+      const hit=hitTest(e);
+      if (!hit) return unhover();
+      if (hovered!==hit) {
+        hovered=hit;
+        canvas.style.cursor='pointer';
+        const [title,detail]=tools.preview(picked(hit));
+        const heading=document.createElement('b');
+        heading.textContent=title;
+        tip.replaceChildren(heading,document.createTextNode(detail));
+        tip.hidden=false;
+        schedule();
+      }
+      tip.style.top=(e.offsetY>canvas.clientHeight/2?canvas.offsetTop+8:
+        canvas.offsetTop+canvas.clientHeight-tip.offsetHeight-8)+'px';
+      return;
+    }
     if (pointers.size>1) {
       const old=gap();
       pointers.set(e.pointerId,e);
@@ -400,18 +474,9 @@ function createWorld(canvas,onPick,tools) {
   canvas.onlostpointercapture=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
   canvas.onpointerup=e=>{
     if (!pointers.delete(e.pointerId) || dragged || !onPick) return;
-    const box=canvas.getBoundingClientRect(), x=e.clientX-box.left,y=e.clientY-box.top;
-    const scale=Math.min(2,window.devicePixelRatio||1);
-    if (dirty || canvas.width!==Math.round(canvas.clientWidth*scale) || canvas.height!==Math.round(canvas.clientHeight*scale)) paint();
-    let nearest,dist=22;
-    for (const t of targets) {
-      if (t.width && x>=t.left && x<=t.left+t.width && y>=t.y && y<=t.y+25) {
-        nearest=t.node;break;
-      }
-      const delta=Math.hypot(x-t.x,y-t.y);
-      if (delta<dist) {nearest=t.node;dist=delta;}
-    }
-    onPick(nearest===active?.root ? null : nearest || null);
+    if (dirty) paint();
+    const hit=hitTest(e);
+    onPick(hit===active?.root ? null : picked(hit) || null);
   };
   new ResizeObserver(()=>{
     // Paused canvases also need a new backing buffer before the next hit test.
@@ -420,6 +485,7 @@ function createWorld(canvas,onPick,tools) {
   }).observe(canvas);
   if (canvas.clientWidth) paint();
   return (groups,selection,recenter=false)=>{
+    unhover();
     if (groups!==groupsShown) {
       groupsShown=groups;
       scene=orbitScene(groups);
@@ -430,7 +496,7 @@ function createWorld(canvas,onPick,tools) {
     return active?.links.size || 0;
   };
 }
-if (typeof document==='undefined') module.exports={orbitScene,orbitFocus,motionClock};
+if (typeof document==='undefined') module.exports={closestArc,orbitScene,orbitFocus,motionClock};
 else {
   const preview=document.getElementById('previewSphere');
   if (preview) createWorld(preview);

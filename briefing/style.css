@@ -1342,3 +1342,6 @@ body:has(#catalog[open]){overflow:hidden}
 #statsMeaning{font-size:.87rem;color:#c7d6eb;margin:.3rem 0 0}
 #statsMeaning summary{cursor:pointer;padding:.7rem 0;color:var(--mint)}
 #statsMeaning p{margin:.35rem 0;max-width:85ch}
+
+.orbitTooltip{position:absolute;pointer-events:none;z-index:4;left:50%;transform:translateX(-50%);width:min(92%,25rem);padding:.7rem .9rem;border-radius:.85rem;background:#081426f5;border:1px solid #487d8b;color:#d0e1f4;box-shadow:0 8px 28px #050b1866;overflow-wrap:anywhere;font-size:.83rem;line-height:1.5}
+.orbitTooltip b{display:block;color:var(--mint);font-size:.95rem;margin-bottom:.2rem}

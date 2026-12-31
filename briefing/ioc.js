@@ -523,6 +523,45 @@ function advisoryFindings(topics,citations) {
   return found.sort((a,b)=>a.kind.localeCompare(b.kind));
 }
 
+// Include whole discoveries. Prefer links to the focus, then new findings
+// and different sources. Never invent links just to fill the sphere.
+function discoverySet(stories,current,start,ordered,limit=12) {
+  const focus=stories[current], keys=new Set(ordered(focus).slice(start,start+4).map(r=>r.key));
+  const ranked=stories.map((story,index)=>({story,index,score:
+    (index===current?100:0)+(story.fresh?.size?2:0)+
+    [...keys].filter(key=>story.rows.has(key)).length*4+
+    (story.hubs.length>1?1.5:0)+Math.min(story.rows.size,4)/4}));
+  ranked.sort((a,b)=>b.score-a.score);
+  const picks=[],used=new Set();
+  let room=limit;
+  for (const repeat of [false,true]) for (const candidate of ranked) {
+    const {story}=candidate;
+    if (!room) break;
+    if (story.hubs.length>room || picks.includes(candidate)) continue;
+    if (!repeat && story.hubs.some(h=>used.has(h.key))) continue;
+    picks.push(candidate);
+    room-=story.hubs.length;
+    story.hubs.forEach(h=>used.add(h.key));
+  }
+  const groups=[];
+  const palette=['#78efce','#ffbf85','#ac9bff','#84cbff','#ff98b6','#e5d67e'];
+  for (const [i,{story,index}] of picks.entries()) {
+    const offset=index===current?start:0;
+    const rows=ordered(story);
+    const page=rows.slice(offset,offset+4);
+    const extra=[];
+    const count=room>=3?Math.min(16,Math.ceil(4*room/picks.length)):0;
+    for (const row of rows) {
+      if (extra.length>=count) break;
+      if (!page.includes(row)) extra.push(row);
+    }
+    for (const part of story.hubs) groups.push({index:groups.length,storyIndex:index,part,
+      rows:page,mapRows:page.concat(extra),members:story.rows,offset,fresh:story.fresh,
+      color:palette[i%palette.length]});
+  }
+  return groups;
+}
+
 function discoveryGraph(story) {
   const records=new Set(),matched=new Set();
   for (const row of story.rows.values()) {
@@ -973,7 +1012,7 @@ function markChanges(rows,previous) {
   return added;
 }
 
-if (typeof document === 'undefined') module.exports = {statSnapshot,statHistory,statDelta,rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {discoverySet,statSnapshot,statHistory,statDelta,rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -2514,7 +2553,16 @@ else {
       return value.length>15 ? value.slice(0,6)+'…'+value.slice(-5) : value;
     };
     if (typeof createWorld!=='function') return false;
-    const world = createWorld(sphere,node=>select(node),{minus:byId('worldMinus'),plus:byId('worldPlus'),
+    function preview(node) {
+      const group=node.hub?node:node.group;
+      const topic=options[group.storyIndex ?? group.index];
+      const title=node.hub?(group.part?nodeTitle(group.part):topic.name):display(node.row);
+      const context=node.row?.reason || topic.metric || topic.source || topic.kind;
+      const report=group.part?nodeTitle(group.part):topic.name;
+      const detail=node.hub && report!==topic.name?topic.name+' · '+context:context;
+      return [title,node.hub?detail:(topic.hubs?.length>1?topic.name:report)+' · '+context];
+    }
+    const world = createWorld(sphere,node=>select(node),{preview,minus:byId('worldMinus'),plus:byId('worldPlus'),
       reset:byId('worldReset'),scale:byId('worldScale')});
     if (!world) return false;
     let current = 0, rows, offset;
@@ -2556,14 +2604,21 @@ else {
       byId('orbitCheck').hidden=true;
       if (node) {
         const group=node.hub ? node : node.group;
-        if (!discovering && current!==group.index) showReport(group);
-        const topic=options[group.storyIndex ?? group.index];
+        const index=group.storyIndex ?? group.index;
+        const topic=options[index];
+        if (discovering && node.row && !group.rows.some(r=>r.key===node.row.key)) {
+          const orderedRows=reportRows(topic);
+          const at=orderedRows.findIndex(r=>r.key===node.row.key);
+          const start=Math.max(0,Math.floor(at/4)*4);
+          showReport({...group,offset:start,rows:orderedRows.slice(start,start+4)});
+        } else if (current!==index || group.offset!==offset) showReport(group);
         if (discovering) {
-          world(groups,node,recenter);
+          const degree=world(groups,node,recenter);
           const flaw=node.row?.kind==='CVE';
           byId('orbitType').textContent=node.hub?group.part.kind:node.row.kind;
           byId('orbitValue').textContent=node.hub?nodeTitle(group.part):display(node.row);
-          byId('orbitEvidence').textContent=node.row?.reason || (flaw?'Added by CISA '+node.row.date:topic.metric);
+          byId('orbitEvidence').textContent=(node.hub || topic.hubs.length>1?topic.name:nodeTitle(group.part))+' · '+(node.row?.reason ||
+            (flaw?'Added by CISA '+node.row.date:topic.metric))+' · '+degree+(degree===1?' link on globe':' links on globe');
           byId('orbitOpen').textContent=flaw?'Check CISA catalog →':'See in graph →';
           byId('orbitOpen').onclick=()=>flaw?showFlaw(node.row.key):openFinding(topic,node.hub?group.part.key:node.row.reference?node.row.kind+':'+node.row.key:graphEntry(node.row).key);
         } else if (cves) {
@@ -2678,14 +2733,16 @@ else {
     function change(index,start=0,highlight=true) {
       current=(index+options.length)%options.length;
       if (discovering) {
-        const story=options[current];
-        const visible=reportRows(story).slice(start,start+4);
-        groups=story.hubs.map((part,index)=>{
-          const label=nodeTitle(part).split(' · ')[0];
-          return {index,storyIndex:current,part,short,offset:start,rows:visible,fresh:story.fresh,
-            label:label.length>18?label.slice(0,17)+'…':label,color:index?'#ffc68b':'#78efce'};
-        });
-        summary.textContent=story.kind+' · '+visible.length+' of '+story.rows.size+' shown';
+        groups=discoverySet(options,current,start,reportRows,(sphere.clientWidth || panel.parentElement.clientWidth)<450?10:12);
+        for (const group of groups) {
+          const parts=nodeTitle(group.part).split(' · ');
+          const label=/^(Cisco Talos|Huntress)$/.test(parts[0])?parts[1] || parts[0]:parts[0];
+          group.label=label.length>18?label.slice(0,17)+'…':label;
+          group.short=short;
+        }
+        const shown=new Set(groups.map(g=>g.storyIndex)).size;
+        const entries=new Set(groups.flatMap(g=>g.mapRows.map(r=>r.key))).size;
+        summary.textContent=shown+' of '+options.length+' discoveries · '+entries+' unique entries on globe';
         showReport(groups[0]);
         select(null,true);
         return;
