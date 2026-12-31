@@ -224,7 +224,7 @@ function createWorld(canvas,onPick,tools) {
   const clock=motionClock(), tour=discoveryClock();
   const region=canvas.closest('#reportGlobe') || canvas.parentElement;
   const meter=region.querySelector('.tourMeter');
-  let touring=false;
+  let touring=false, userPaused=false, glide=null, spotlight=false;
   function updateTour() {
     if (!meter) return;
     meter.hidden=!touring;
@@ -232,7 +232,7 @@ function createWorld(canvas,onPick,tools) {
     region.querySelector('.orbitHeading').setAttribute('aria-live',touring && running?'off':'polite');
     region.querySelector('#orbitRange').setAttribute('aria-live',touring && running?'off':'polite');
     const action=running?'Pause':'Play';
-    control.title=action+(touring?' discovery tour':' globe animation');
+    control.title=action+(tools?.mapTour?.()?' IP map tour':touring?' discovery tour':' globe animation');
     control.setAttribute('aria-label',control.title);
   }
   let running=!reduced.matches, inView=false, dirty=true, elapsed=0, sceneStart=0, tween=null;
@@ -249,7 +249,7 @@ function createWorld(canvas,onPick,tools) {
     if (!inView || document.hidden) return;
     // Cap idle animation at 60 fps. Direct manipulation uses the display rate.
     const delta=running ? clock.advance(now) : 0;
-    if (delta && touring && !document.querySelector('dialog[open]')) {
+    if (delta && touring && !tools.waiting?.() && !document.querySelector('dialog[open]')) {
       if (tour.advance(delta)) tools.advance();
       if (meter) meter.firstElementChild.style.transform='scaleX('+tour.progress+')';
     }
@@ -267,6 +267,15 @@ function createWorld(canvas,onPick,tools) {
     if (dirty || delta) {
       elapsed+=delta;
       yaw=(yaw+spinRate*delta)%tau;
+      if (glide && delta) {
+        const before=glide.time/glide.duration;
+        glide.time=Math.min(glide.duration,glide.time+delta);
+        const t=glide.time/glide.duration;
+        const step=(Math.cos(Math.PI*before)-Math.cos(Math.PI*t))/2;
+        yaw=(yaw+step*glide.travel)%tau;
+        tilt+=step*glide.pitch;
+        if (t===1) glide=null;
+      }
       dirty=!!tween;
       paint();
     }
@@ -286,6 +295,7 @@ function createWorld(canvas,onPick,tools) {
   document.addEventListener('visibilitychange',visibility);
   function setMotion(value) {
     running=value;
+    if (!running) glide=null;
     clock.reset();
     control.textContent=running?'Ⅱ':'▶';
     control.title=running?'Pause globe animation':'Play globe animation';
@@ -295,7 +305,9 @@ function createWorld(canvas,onPick,tools) {
   }
   control.hidden=false;
   control.onclick=()=>{
+    userPaused=running;
     setMotion(!running);
+    if (running) tools?.resume?.();
   };
   setMotion(running);
   reduced.addEventListener('change',()=>{if (reduced.matches) setMotion(false);});
@@ -674,7 +686,7 @@ function createWorld(canvas,onPick,tools) {
     if (!pointers.delete(e.pointerId) || dragged || !onPick) return;
     if (dirty) paint();
     const hit=hitTest(e);
-    onPick(hit===active?.root ? null : picked(hit) || null);
+    onPick(!spotlight && hit===active?.root ? null : picked(hit) || null);
   };
   new ResizeObserver(()=>{
     // Paused canvases also need a new backing buffer before the next hit test.
@@ -686,14 +698,16 @@ function createWorld(canvas,onPick,tools) {
     if (running && !recenter) clearPreview();
     else unhover();
     if (groups!==groupsShown) {
+      glide=null;
       touring=!!tools?.touring?.();
       tour.reset();
       updateTour();
       groupsShown=groups;
       sceneStart=elapsed;
-      const continuing=touring && !recenter;
+      const continuing=touring && !recenter && !tools?.mapTour?.();
       scene=continuing ? orbitScene(groups,{yaw:yaw+spinRate*storyDuration/2,tilt},scene) : orbitScene(groups);
     }
+    spotlight=false;
     active=orbitFocus(scene,selection);
     if (recenter) reset();
     schedule();
@@ -704,6 +718,28 @@ function createWorld(canvas,onPick,tools) {
     tween=null;
     yaw=-lon;
     tilt=-lat;
+    schedule();
+  };
+  render.playing=()=>running;
+  render.autoplay=()=>{
+    if (!userPaused && !reduced.matches) setMotion(true);
+  };
+  render.spotlight=(node,place)=>{
+    active=orbitFocus(scene,node);
+    spotlight=!!active;
+    glide=null;
+    if (running && !reduced.matches) {
+      // Keep turning forward. Only accelerate when the next location is far
+      // from the visible hemisphere. Never rewind the camera at a set boundary.
+      // Frame the highlighted location together with its report diamonds.
+      const anchors=[...active.points].filter(p=>p.hub).map(({point:[x,y,z]})=>({
+        lon:15+Math.atan2(x,z)*360/tau,lat:-Math.asin(y)*360/tau
+      }));
+      const [lon,lat]=geoAngles(mapCenter([place,place,...anchors]));
+      const distance=Math.atan2(Math.sin(-lon-yaw),Math.cos(-lon-yaw));
+      const travel=distance<-.98?distance+tau-.28:Math.max(0,distance-.28);
+      glide={travel,pitch:-lat-tilt,time:0,duration:1600+travel*700};
+    }
     schedule();
   };
   render.pause=pause;

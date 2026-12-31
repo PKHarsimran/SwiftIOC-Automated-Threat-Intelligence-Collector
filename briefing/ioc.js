@@ -919,6 +919,41 @@ function locationReports(indicators,records=new Map()) {
 
 // Round-robin sampling gives each report a turn before adding more IPs.
 // Only exact address matches make a link, including matches outside the sample.
+// Keep overlapping studies together before splitting the tour into small sets.
+function mapOrder(reports,limit) {
+  const owners=new Map(), scores=reports.map(()=>new Map());
+  for (const [i,t] of reports.entries()) for (const key of t.rows.keys()) {
+    if (!owners.has(key)) owners.set(key,[]);
+    for (const j of owners.get(key)) {
+      scores[i].set(j,(scores[i].get(j)||0)+1);
+      scores[j].set(i,scores[i].get(j));
+    }
+    owners.get(key).push(i);
+  }
+  const remaining=new Set(reports.keys()), order=[];
+  while (remaining.size) {
+    const batch=[];
+    while (batch.length<limit && remaining.size) {
+      let best=-1,weight=-1;
+      for (const i of remaining) {
+        const overlap=batch.reduce((sum,j)=>sum+(scores[i].get(j)||0),0);
+        const score=overlap || [...scores[i]].reduce((n,[j,count])=>remaining.has(j)?Math.max(n,count):n,0)*.001;
+        if (score>weight) { best=i; weight=score; }
+      }
+      batch.push(best);
+      remaining.delete(best);
+      order.push(reports[best]);
+    }
+  }
+  return order;
+}
+
+function mapHighlights(groups,points) {
+  const common=points.map(row=>({row,links:groups.filter(g=>g.mapRows.includes(row))}))
+    .filter(s=>s.links.length>1).sort((a,b)=>b.links.length-a.links.length);
+  return [...common,...groups.map(group=>({group,links:[group]}))];
+}
+
 function mapBatch(reports,start,limit=5) {
   const colors=['#79f3d5','#ffc082','#c3abff','#78caff','#ff9cbc','#e7ed80'];
   const batch=reports.slice(start,start+limit);
@@ -1160,7 +1195,7 @@ function markChanges(rows,previous) {
   return added;
 }
 
-if (typeof document === 'undefined') module.exports = {mapBatch,findPlace,locationReports,discoveryBrief,discoverySet,statSnapshot,statHistory,statDelta,rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {mapOrder,mapHighlights,mapBatch,findPlace,locationReports,discoveryBrief,discoverySet,statSnapshot,statHistory,statDelta,rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -2688,9 +2723,15 @@ else {
     const locate=locationReader(), mapButton=byId('orbitGeo');
     let mapped=locationReports(indicators,records), geo=false, pageToken=0;
     mapButton.hidden=!mapped.length;
-    mapButton.onclick=()=>mode(false,false,true);
+    mapButton.onclick=()=>{
+      mode(false,false,true);
+      if (overview) world.autoplay();
+    };
     let options, cves=false, discovering=false, lastReport=0, lastOffset=0, lastFind=0;
     let overview=false,batchSize=5,batchIndex=0;
+    let stops=[],stopIndex=0,loadingMap=false;
+    // Retain resolved addresses in this tab so loops never refetch successful lookups.
+    const estimates=new Map();
     const shared=new Set();
     const panel = byId('reportGlobe'), sphere = byId('sphere'), menu = byId('orbitPick');
     const nodes = byId('satellites');
@@ -2720,6 +2761,13 @@ else {
       return [title,node.hub?detail:(topic.hubs?.length>1?topic.name:report)+' · '+context];
     }
     function advance() {
+      if (overview) {
+        if (loadingMap) return;
+        if (stopIndex+1<stops.length) highlight(stopIndex+1);
+        else if (mapped.length<=batchSize) highlight(0);
+        else showOverview(batchIndex+1,true);
+        return;
+      }
       change(current+1,0,false,false);
       if (sphere.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         for (const section of [byId('tourCaption'),panel.querySelector('.orbitHeading'),byId('finding'),nodes]) {
@@ -2729,7 +2777,10 @@ else {
       }
     }
     const world = createWorld(sphere,node=>select(node),{preview,advance,
-      touring:()=>discovering && options.length>1,minus:byId('worldMinus'),plus:byId('worldPlus'),
+      touring:()=>overview || (discovering && options.length>1),
+      mapTour:()=>overview,waiting:()=>overview && loadingMap,
+      resume:()=>{ if (overview && !loadingMap) highlight(stopIndex); },
+      minus:byId('worldMinus'),plus:byId('worldPlus'),
       reset:byId('worldReset'),scale:byId('worldScale')});
     if (!world) return false;
     let current = 0, rows, offset;
@@ -2764,6 +2815,10 @@ else {
     }
     function select(node,recenter=false) {
       selection=node;
+      if (overview) {
+        for (const button of byId('geoContext').querySelectorAll('.spotlight')) button.classList.remove('spotlight');
+        byId('tourCaption').hidden=true;
+      }
       if (!node) world(groups,null,recenter);
       card.hidden=!node;
       summary.hidden=!!node;
@@ -2919,7 +2974,10 @@ else {
       }
     }
     async function resolvePlaces(page,token) {
-      const results=await Promise.allSettled(page.map(row=>locate(row.key)));
+      const results=await Promise.allSettled(page.map(async row=>{
+        if (!estimates.has(row.key)) estimates.set(row.key,await locate(row.key));
+        return estimates.get(row.key);
+      }));
       if (token!==pageToken) return;
       let failures=0;
       results.forEach((result,i)=>{
@@ -2934,14 +2992,58 @@ else {
       });
       return failures;
     }
-    async function showOverview(number=0) {
+    function highlight(index) {
+      stopIndex=index;
+      const stop=stops[index];
+      if (!stop) return;
+      if (selection) select(null);
+      const {row,group,links}=stop;
+      const caption=byId('tourCaption');
+      caption.hidden=false;
+      caption.replaceChildren();
+      const addresses=row?[row]:group.mapRows;
+      const places=[...new Set(addresses.map(r=>r.place.label))];
+      const report=row?null:mapped[group.index];
+      const title=row?'Shared IP · '+row.place.label:report.name;
+      const publishers=row?[...new Set(links.map(g=>mapped[g.index].rows.get(row.key)?.publisher).filter(Boolean))]:[];
+      const sourceText=publishers.length===links.length ? 'reports from '+publishers.join(' and '):
+        links.map(g=>mapped[g.index].name).join(' and ');
+      const names=row?[]:[...(report.members instanceof Map?report.members:[])]
+        .filter(([,kind])=>kind==='Malware' || kind==='Reported actor').map(([name])=>name);
+      const text=row?display(row)+' appears in '+sourceText+'.':
+        addresses.length+' mapped IP'+(addresses.length===1?'':'s')+' near '+places.slice(0,3).join(' · ')+
+        (places.length>3?' and '+(places.length-3)+' more locations':'')+'.'+
+        (names.length?' Also named in the report: '+names.slice(0,2).join(' and ')+'.':'');
+      item(caption,'b',title);
+      item(caption,'span',text);
+      for (const button of byId('geoContext').querySelectorAll('[data-report]'))
+        button.classList.toggle('spotlight',links.some(g=>g.index===Number(button.dataset.report)));
+      for (const [i,button] of [...nodes.children].entries())
+        button.classList.toggle('linked',addresses.includes(rows[i]));
+      world.spotlight(row?{row}:{hub:true,index:group.index},mapCenter(addresses.map(r=>r.place)));
+    }
+    async function showOverview(number=0,automatic=false) {
       const token=++pageToken;
       overview=true;
       const pages=Math.ceil(mapped.length/batchSize);
       byId('orbitSwitch').textContent='Combined IP map';
-      batchIndex=(number+pages)%pages;
-      const start=batchIndex*batchSize;
+      const next=(number+pages)%pages;
+      const start=next*batchSize;
       const {page,reportsShown}=mapBatch(mapped,start,batchSize);
+      loadingMap=true;
+      if (!automatic) {
+        groups=[];
+        nodes.replaceChildren();
+        select(null);
+        byId('tourCaption').hidden=true;
+        summary.textContent='Matching IP locations…';
+        byId('geoContext').replaceChildren();
+      }
+      const failures=await resolvePlaces(page,token);
+      if (token!==pageToken) return;
+      loadingMap=false;
+      if (automatic && !world.playing()) return;
+      batchIndex=next;
       current=start;
       menu.value='all';
       groups=[];
@@ -2959,9 +3061,6 @@ else {
       const context=byId('geoContext');
       context.replaceChildren();
       context.classList.add('mapLegend');
-      summary.textContent='Matching IP locations…';
-      const failures=await resolvePlaces(page,token);
-      if (token!==pageToken) return;
       rows=page;
       offset=0;
       const points=page.filter(row=>row.place);
@@ -3014,7 +3113,10 @@ else {
         };
       }
       select(null);
-      if (center) world.center(center);
+      stops=mapHighlights(groups,points);
+      stopIndex=0;
+      if (center && !automatic) world.center(center);
+      if (world.playing()) highlight(0);
     }
     async function showPlaces(index,start,token) {
       const topic=options[index];
@@ -3051,6 +3153,7 @@ else {
     function change(index,start=0,highlight=true,recenter=true) {
       if (overview) {
         overview=false;
+        loadingMap=false;
         if (geo) byId('orbitSwitch').textContent='Switch report';
         byId('geoContext').classList.remove('mapLegend');
         byId('orbitPrev').disabled=byId('orbitNext').disabled=options.length===1;
@@ -3126,6 +3229,10 @@ else {
       if (options===indicators) { lastReport=current; lastOffset=offset; }
       cves=useCves;
       discovering=find;
+      if (geo) {
+        batchSize=sphere.clientWidth<450?4:6;
+        mapped=mapOrder(mapped,batchSize);
+      }
       options=geo?mapped:find?findings:cves ? advisories : indicators;
       byId('orbitFinds').hidden=!findings.length;
       byId('orbitFinds').setAttribute('aria-pressed',String(find));
@@ -3153,7 +3260,6 @@ else {
         }
       }
       if (geo && mapped.length>1) {
-        batchSize=sphere.clientWidth<450?4:6;
         return showOverview();
       }
       change(geo||cves?0:lastReport,geo||cves?0:lastOffset,false);

@@ -1380,3 +1380,7 @@ body:has(#catalog[open]){overflow:hidden}
   #reportGlobe:has(.mapLegend) .world{position:sticky;top:1rem}
   #reportGlobe:has(.mapLegend) #satellites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
 }
+
+.mapLegend button.spotlight{background:#19374a;box-shadow:inset 3px 0 var(--report)}
+#reportGlobe[data-mode=geo] #tourCaption:not([hidden]){border-radius:.75rem;background:#0a172c;padding:.7rem;margin:.45rem 0}
+#reportGlobe[data-mode=geo] #tourCaption span{font-size:.88rem}

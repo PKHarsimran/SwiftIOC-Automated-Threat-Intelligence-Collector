@@ -826,3 +826,25 @@ test('combined IP map deduplicates exact matches and keeps colocated IPs separat
   assert.equal(orbitFocus(scene,{row:{key:'one'}}).links.size,1);
   assert.equal(mapBatch(input,2,2).reportsShown[0].index,2);
 });
+
+test('IP tour groups matching reports, highlights shared IPs first and visits every mapped report',()=>{
+  const {mapOrder,mapBatch,mapHighlights}=require('./ioc.js');
+  const study=(name,keys)=>({name,rows:new Map(keys.map(key=>[key,{key}]))});
+  const reports=[study('A',['one']),study('B',['shared','another']),study('C',['two']),study('D',['shared'])];
+  const sorted=mapOrder(reports,2);
+  assert.deepEqual(sorted.map(t=>t.name),['B','D','A','C']);
+  assert.equal(reports[0].name,'A');
+  const visited=[];
+  for (const start of [0,2]) {
+    const {page,reportsShown}=mapBatch(sorted,start,2);
+    const groups=reportsShown.map(g=>({...g,mapRows:g.rows}));
+    const highlights=mapHighlights(groups,page);
+    if (!start) {
+      assert.equal(highlights[0].row.key,'shared');
+      assert.equal(highlights[0].links.length,2);
+    }
+    for (const stop of highlights) if (stop.group) visited.push(stop.group.index);
+  }
+  assert.deepEqual(visited,[0,1,2,3]);
+  assert.deepEqual(mapHighlights([],[]),[]);
+});
