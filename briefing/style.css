@@ -1353,3 +1353,14 @@ body:has(#catalog[open]){overflow:hidden}
 #tourCaption b{display:block;font-size:.78rem;color:var(--mint);font-weight:650;margin-bottom:.25rem}
 #tourCaption span{font-size:clamp(.92rem,1.1vw,1.02rem);color:#edf6ff;text-wrap:pretty}
 #tourCaption:not([hidden])+#worldSummary{margin:.3rem auto;color:#adc0d9;font-size:.76rem}
+
+#geoNote small{display:block;text-align:center;color:var(--muted);line-height:1.45;margin:.3rem auto}
+#geoContext{border-left:3px solid var(--mint);padding:.5rem .8rem;background:#102940;font-size:.9rem;overflow-wrap:anywhere}
+#geoContext small{display:block;color:var(--muted)}
+#reportGlobe[data-mode=geo] #satellites button>span small{flex-basis:100%;color:#98efda;overflow-wrap:anywhere}
+#reportGlobe[data-mode=geo] #satellites button{min-height:56px}
+.orbitModes:has(#orbitGeo:not([hidden])){display:grid;grid-template-columns:repeat(4,auto)}
+@media(max-width:520px){
+  .orbitModes:has(#orbitGeo:not([hidden])){grid-template-columns:repeat(2,1fr)}
+  #reportGlobe .world:has(#orbitGeo:not([hidden])) .motionControl{top:7rem}
+}

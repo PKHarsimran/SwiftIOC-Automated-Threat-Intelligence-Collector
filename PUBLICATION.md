@@ -2,7 +2,9 @@
 
 ## Active permissions
 
-The [source register](briefing/policy.json) and [isolated renderer](scripts/public_briefing.py) allow one server-side data source. [CISA KEV](https://github.com/cisagov/kev-data/blob/main/LICENSE) is CC0 1.0. No rights are assumed for linked vendor material. Only numeric counts and validated dates leave the build. The site does not use account secrets. Lookup runs in a visitor's browser on request and fetches a fixed URL.
+The optional IP map uses [DB-IP City Lite](https://db-ip.com/db/download/ip-to-city-lite) via [sapics](https://github.com/sapics/ip-location-db) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the linked DB-IP attribution on every page that uses it. The monthly cache contains only adapted public IPv4 ranges, rounded coordinates and city and country labels. No indicator reports enter this step. The browser requests local tiles by first octet only when IP map is opened. To disable publication remove ip_map approval in the source register.
+
+The [source register](briefing/policy.json) and [isolated renderer](scripts/public_briefing.py) use one server-side threat feed for the briefing. [CISA KEV](https://github.com/cisagov/kev-data/blob/main/LICENSE) is CC0 1.0. No rights are assumed for linked vendor material. Only numeric counts and validated dates leave the build. The site does not use account secrets. Lookup runs in a visitor's browser on request and fetches a fixed URL.
 
 The separate IOC page uses fixed browser-only reports. [Infoblox](https://github.com/infobloxopen/threat-intelligence/blob/0139e81e4633c21c8ac0b21a985f13a61f650432/README.md) permits sharing and adaptation under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [ESET](https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f) provides indicators under its [BSD license](briefing/eset-license.txt). Attribution and normalization notices are on the lookup page. Only report paths and file checksums ship with the site. Visitors load twelve historical files and the latest IP, domain and hash lists directly from GitHub. Phishunt and TweetFeed each require a separate opt-in before loading. A visitor can choose to remember those selections locally for 90 days. Update sourceVersion in briefing/ioc.js after a terms or source change to invalidate previous choices. No raw indicators, query strings or per-visitor results are sent to the build or stored by the app.
 
@@ -26,7 +28,7 @@ Everything else is excluded from hosted collection, processing and publication. 
 
 ## Operating checklist
 
-- Only publish-site.yml can deploy the briefing. Use a standard public runner, daily schedule, six-minute timeout, one-day Pages artifact retention, no data caches and no generated Git commits. Never redeploy pre-transition workflows, snapshots or release files. Failed builds leave the last successful briefing online. Check its catalog date.
+- Only publish-site.yml can deploy the briefing. Use a standard public runner, daily schedule, six-minute timeout, one-day Pages artifact retention, no threat data caches and no generated Git commits. Never redeploy pre-transition workflows, snapshots or release files. Failed builds leave the last successful briefing online. Check its catalog date.
 - Set owner-level GitHub budgets with hard stops where supported and review actual usage. Check provider subscriptions separately. Revoke unused provider keys at their issuers. Deleting GitHub secrets alone cannot cancel subscriptions. Keep permission evidence in private storage.
 - On a correction request, acknowledge receipt, identify affected fields and output paths, pause publication if necessary, rebuild only from approved inputs, check old URLs, and respond with the outcome. For old commits, forks, indexing and provider accounts, coordinate with affected owners. Never rewrite repository history without a recovery plan and owner approval.
 

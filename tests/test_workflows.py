@@ -19,7 +19,14 @@ def test_publish_builds_only_approved_aggregates():
     assert upload["with"]["path"] == "_site"
     assert upload["with"]["retention-days"] == "1"
     assert any("python scripts/public_briefing.py" in step.get("run", "") for step in steps)
-    for forbidden in ("download-artifact", "secrets.", "actions/cache", "git push", "public/"):
+    caches = [step for step in steps if "actions/cache" in step.get("uses", "")]
+    assert len(caches) == 2
+    for step in caches:
+        assert step["with"]["path"] == "geo-cache"
+        assert step["with"]["key"].startswith("dbip-v1-")
+        assert step["with"].get("restore-keys", "dbip-v1-") == "dbip-v1-"
+    assert "actions/cache" not in str([step for step in steps if step not in caches])
+    for forbidden in ("download-artifact", "secrets.", "git push", "public/"):
         assert forbidden not in str(job)
 
 

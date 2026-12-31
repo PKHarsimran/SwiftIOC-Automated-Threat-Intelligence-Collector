@@ -13,12 +13,16 @@
 <section id="reportGlobe" hidden aria-label="Report connections">
 <div class="world">
 <div class="orbitModes" role="group" aria-label="Globe view">
-<button id="orbitFinds" hidden>Discoveries</button><button id="orbitIocs">Indicators</button><button id="orbitCves">CVE links</button>
+<button id="orbitFinds" hidden>Discoveries</button><button id="orbitIocs">Indicators</button><button id="orbitGeo" hidden>IP map</button><button id="orbitCves">CVE links</button>
 </div>
 <canvas id="sphere" tabindex="0" aria-label="3D report network. Arrow keys rotate, plus and minus zoom, Home resets. Select reports and indicators below."></canvas><button class="motionControl" aria-controls="sphere" hidden>Pause</button>
 <div class="tourMeter" aria-hidden="true" hidden><i></i></div>
 <div id="tourCaption" hidden></div>
-<small>Lines show report links. Dots do not mark attack locations.</small>
+<div id="geoNote" hidden>
+<small>Dots show estimated IP locations. Diamonds represent reports, not where groups operate. Hosting and VPNs can mask location.</small>
+<small><a href="https://db-ip.com" target="_blank" rel="noopener noreferrer">IP Geolocation by DB-IP</a> · <span id="geoMonth"></span> City Lite · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Rounded</small>
+</div>
+<small id="networkNote">Lines show report links. Dots do not mark attack locations.</small>
 <div id="worldSummary"></div>
 <div class="orbitDetail" id="orbitCard" hidden>
 <button id="orbitClear" aria-label="Clear highlight">×</button>
@@ -44,6 +48,7 @@
 <div class="orbitHeading" aria-live="polite" aria-atomic="true">
 <span id="orbitKind"></span><h2 id="orbitName" tabindex="-1"></h2>
 </div>
+<div id="geoContext" hidden></div>
 <div id="finding" hidden>
 <b id="matchMetric"></b><p id="matchNote"></p>
 <details id="matchDates"><summary>Sources &amp; dates</summary><div id="matchSources"></div></details>
@@ -59,7 +64,7 @@
 <div class="orbitActions"><button id="hub">Open connection graph →</button>
 <details class="orbitGuide"><summary>Globe guide</summary>
 <p>New connections since your last saved check come first. The tour favors recent reports, exact matches and links across publishers. Dates describe reports or catalog additions. Discoveries advance every eight seconds. Click or tap to pause. Press Play to resume. Drag to rotate. Pinch or scroll to zoom. Hover over a dot or line for details. Tap to pin the connection and open its discovery. Tap empty space to clear.</p>
-<p>Gold rings mark connections new since your last saved check. They may come from older reports. Lines show report associations. Positions are illustrative. A report alone cannot establish who used a file.</p></details></div>
+<p>Gold rings mark connections new since your last saved check. They may come from older reports. Lines show report associations. Only the IP map uses approximate locations. A report alone cannot establish who used a file.</p></details></div>
 <div id="watch" hidden><button id="loadProducts">Products to watch →</button><small id="productStatus" role="status">Use the CISA catalog from GitHub</small></div>
 </div></section>
 <section class="explorer">
@@ -177,4 +182,4 @@
 <div><h2>How to read a match</h2><p>A shared file or address connects reports. It cannot identify who used it. A match on a website name alone does not confirm a specific link.</p></div>
 <div><h2>When data changes</h2><p>Rolling lists must have a snapshot or update within 48 hours. Reload to check again. Research files stay fixed.</p></div>
 <details><summary>View the twelve historical source files</summary><ul>$report_links</ul></details></section>
-<script src="reports.js?v=14" defer></script><script src="land.js?v=1" defer></script><script src="globe.js?v=10" defer></script><script src="ioc.js?v=34" defer></script>
+<script src="reports.js?v=14" defer></script><script src="land.js?v=1" defer></script><script src="globe.js?v=11" defer></script><script src="ioc.js?v=35" defer></script>

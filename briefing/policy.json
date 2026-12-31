@@ -6,6 +6,12 @@
     "redistribute_records": false,
     "license": "https://github.com/cisagov/kev-data/blob/main/LICENSE"
   },
+  "ip_map": {
+    "source": "https://db-ip.com/db/download/ip-to-city-lite",
+    "mirror": "https://github.com/sapics/ip-location-db",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "publish_rounded_ipv4_tiles": true
+  },
   "disabled": [
     "RIPEstat",
     "OpenPhish",

@@ -33,6 +33,9 @@ function route(start,end) {
   return path;
 }
 
+function geoAngles({lon,lat}) {
+  return [(lon-15)*tau/360,-lat*tau/360];
+}
 function orbitScene(groups,view=null,previous=null) {
   const slots = groups[0]?.mapRows ?
     [[0,-.26],[-.78,.31],[.78,.31],[-1.04,-.66],[1.04,-.66],[0,.99],
@@ -55,11 +58,15 @@ function orbitScene(groups,view=null,previous=null) {
   groups.slice(0,slots.length).forEach((group,i)=>{
     const id=ids[i], prior=oldHubs.get(id);
     const slot=prior?.slot ?? free.shift();
-    const [lon,lat] = slots[slot];
-    const point = spherical(lon,lat);
+    const [lon,lat] = group.geo ? geoAngles(group.origin) : slots[slot];
+    const point = group.geo ? spherical(lon+.58,lat*.64+(lat>0?-.26:.26)) : spherical(lon,lat);
     const hub = {...group,id,slot,point,hub:true,incoming:!!previous && !prior,color:prior?.color ?? group.color};
     hubs.push(hub);
     (group.mapRows || group.rows).forEach((row,j)=>{
+      if (group.geo) {
+        if (row.place) nodes.set(row.key,{point:spherical(...geoAngles(row.place)),row,group:hub,short:row.place.label});
+        return;
+      }
       if (!nodes.has(row.key)) {
         const angle=j<4?j*tau/4+.7:(j-4)*tau/8+(j>=12 ? .6 : .26);
         const distance=j>=12 ? .81 : j>=4 ? .61 : .35;
@@ -89,6 +96,7 @@ function orbitScene(groups,view=null,previous=null) {
     for (const key of nodes.keys()) if (hub.members?.has(key)) keys.add(key);
     for (const key of keys) {
       const target=nodes.get(key);
+      if (!target) continue;
       const path=route(point,target.point);
       const priorPhase=oldHubs.get(hub.id)?.phases.get(key);
       const phase=priorPhase ?? (hub.slot*.381966+hub.phases.size*.236068)%1;
@@ -467,7 +475,16 @@ function createWorld(canvas,onPick,tools) {
       const size=node.hub?8:selected?7:4.5;
       dot(p.x,p.y,size+7,color+'32');
       dot(p.x,p.y,size+1,'#09152d');
-      dot(p.x,p.y,size,color);
+      if (node.geo) {
+        ctx.fillStyle='#ffbe83';
+        ctx.beginPath();
+        ctx.moveTo(p.x,p.y-10);
+        ctx.lineTo(p.x+10,p.y);
+        ctx.lineTo(p.x,p.y+10);
+        ctx.lineTo(p.x-10,p.y);
+        ctx.closePath();
+        ctx.fill();
+      } else dot(p.x,p.y,size,color);
       if (selected) {
         dot(p.x,p.y,3,'#fff');
         ctx.strokeStyle='#fff';
@@ -482,7 +499,7 @@ function createWorld(canvas,onPick,tools) {
         ctx.lineWidth=1.5;
         ctx.strokeRect(p.x-size-2,p.y-size-2,2*size+4,2*size+4);
       }
-      if (!node.hub && !selected && (!cve || (w<450 && scene.hubs.length>4 && !active?.points.has(node)))) continue;
+      if (!node.hub && !node.group?.geo && !selected && (!cve || (w<450 && scene.hubs.length>4 && !active?.points.has(node)))) continue;
       const text=(node.hub?node.label:node.short)+(selected && active.more?'  +'+active.more.toLocaleString():'');
       ctx.font='bold '+(w<420?11:13)+'px system-ui';
       const width=Math.ceil(ctx.measureText(text).width)+16;
@@ -652,6 +669,13 @@ function createWorld(canvas,onPick,tools) {
     schedule();
     return active?.links.size || 0;
   }
+  render.center=place=>{
+    const [lon,lat]=geoAngles(place);
+    tween=null;
+    yaw=-lon;
+    tilt=-lat;
+    schedule();
+  };
   render.pause=pause;
   return render;
 }

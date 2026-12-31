@@ -33,6 +33,27 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
           python scripts/public_briefing.py
+      - name: Identify monthly location cache
+        id: month
+        run: echo "value=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        id: locations
+        with:
+          path: geo-cache
+          key: dbip-v1-${{ steps.month.outputs.value }}
+          restore-keys: dbip-v1-
+      - name: Prepare optional DB-IP map tiles
+        id: tiles
+        run: |
+          python scripts/ip_locations.py
+          if grep -qs "${{ steps.month.outputs.value }}" _site/geo/version.json; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/cache/save@v6
+        if: steps.tiles.outputs.current == 'true' && steps.locations.outputs.cache-hit != 'true'
+        with:
+          path: geo-cache
+          key: dbip-v1-${{ steps.month.outputs.value }}
       - uses: actions/configure-pages@v6
       - name: Upload Pages artifact
         id: pages_archive

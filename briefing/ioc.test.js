@@ -782,3 +782,25 @@ test('long globe routes move in equal angular steps and stay above the surface',
     }
   }
 });
+
+test('IP map preserves range boundaries, gaps and the Earth longitude offset',()=>{
+  const {findPlace,locationReports}=require('./ioc.js');
+  const {orbitScene}=require('./globe.js');
+  const tile=[[123,124,0,126,126,1],[[45,15,'Example','ZZ'],[-10,-100,'Other','ZZ']]];
+  assert.equal(findPlace(tile,'0.0.0.122'),null);
+  assert.equal(findPlace(tile,'0.0.0.123').lat,45);
+  assert.equal(findPlace(tile,'0.0.0.124').lon,15);
+  assert.equal(findPlace(tile,'0.0.0.125'),null);
+  assert.equal(findPlace(tile,'0.0.0.126').lon,-100);
+  const place=findPlace(tile,'0.0.0.123');
+  const rows=[{key:'a',kind:'IPv4',place},{key:'b',kind:'IPv4',place},{key:'c',kind:'IPv4'}];
+  const scene=orbitScene([{geo:true,index:0,origin:place,mapRows:rows}]);
+  assert.equal(scene.arcs.length,2);
+  assert.deepEqual(scene.nodes[0].point,scene.nodes[1].point);
+  assert.ok(Math.abs(scene.nodes[0].point[1]+Math.SQRT1_2)<1e-8);
+  assert.equal(scene.nodes[0].point[0],0);
+  const reports=locationReports([{name:'Study',rows:new Map([['a',rows[0]],['host',{kind:'Domain'}]])},
+    {name:'Unrelated',rows:new Map([['host',{kind:'Domain'}]])}]);
+  assert.equal(reports.length,1);
+  assert.deepEqual([...reports[0].rows.keys()],['a']);
+});
