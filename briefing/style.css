@@ -1318,3 +1318,19 @@ body:has(#catalog[open]){overflow:hidden}
   #reportStats strong{min-width:3ch;text-align:center}
   #reportStats small{font-size:.86rem}
 }
+
+#reportStats .statLead,#reportStats .statTrack{grid-column:1/-1}
+#reportStats .statLead{display:flex;justify-content:space-between;gap:.65rem;margin-top:.55rem;color:var(--tint);font-variant-numeric:tabular-nums}
+.statLead b:first-child{overflow-wrap:anywhere}
+.statLead b:last-child{white-space:nowrap}
+.statTrack{background:#31435b;border-radius:5px;height:4px;overflow:hidden;margin-top:.35rem}
+.statTrack i{display:block;height:100%;background:var(--tint);border-radius:inherit;transform-origin:left}
+#matchFilter{width:100%;min-width:0;max-width:100%;margin-bottom:.85rem;min-height:44px;text-overflow:ellipsis}
+@media(prefers-reduced-motion:no-preference){
+  .statTrack i{animation:fillShare .45s ease-out}
+  @keyframes fillShare{from{transform:scaleX(0)}}
+}
+@container(max-width:850px){
+  #reportStats .statLead{margin-top:.2rem}
+  #reportStats .statTrack{margin-top:.2rem}
+}

@@ -31,6 +31,9 @@ def calculate(data):
     seen = set()
     weeks = [0] * 8
     linked_weeks = [0] * 8
+    products = [set() for _ in weeks]
+    linked_products = [set() for _ in weeks]
+    recent_products = set()
     recent = previous = known = recent_known = previous_known = 0
     for row in records:
         key = row["cveID"]
@@ -40,13 +43,21 @@ def calculate(data):
         seen.add(key)
         linked = row["knownRansomwareCampaignUse"] == "Known"
         known += linked
+        pair = (row.get("vendorProject"), row.get("product"))
+        named = all(isinstance(value, str) and value.strip() for value in pair)
         if age < 30:
+            if named:
+                recent_products.add(pair)
             recent += 1
             recent_known += linked
         elif age < 60:
             previous += 1
             previous_known += linked
         if age < 56:
+            if named:
+                products[7 - age // 7].add(pair)
+                if linked:
+                    linked_products[7 - age // 7].add(pair)
             weeks[7 - age // 7] += 1
             linked_weeks[7 - age // 7] += linked
     bars = []
@@ -57,10 +68,11 @@ def calculate(data):
         share = round(100 * linked_weeks[i] / max(1, count), 2)
         finish = (start + timedelta(days=6)).strftime("%b %d")
         tip = f"{label} – {finish} · {count} added · {linked_weeks[i]} linked to ransomware"
-        bars.append(f'<button type="button" aria-label="{tip}" data-count="{count}" data-linked="{linked_weeks[i]}" data-week="{tip}" data-from="{start}" data-until="{start + timedelta(days=6)}"><b>{count}</b>'
+        bars.append(f'<button type="button" aria-label="{tip}" data-count="{count}" data-linked="{linked_weeks[i]}" data-products="{len(products[i])}" data-ransom-products="{len(linked_products[i])}" data-week="{tip}" data-from="{start}" data-until="{start + timedelta(days=6)}"><b>{count}</b>'
                     f'<span style="--height:{height}%"><i style="height:{share}%"></i></span>'
                     f'<small>{label}</small></button>')
     return dict(asof=end.isoformat(), total=f"{len(records):,}", recent=recent, previous=previous,
+                product_count=len(recent_products),
                 change=f"{recent - previous:+,}" if recent != previous else "No change",
                 known=known, recent_known=recent_known, previous_known=previous_known,
                 recent_share=round(100 * recent_known / recent, 1) if recent else 0,

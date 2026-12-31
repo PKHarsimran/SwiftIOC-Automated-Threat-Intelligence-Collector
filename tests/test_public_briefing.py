@@ -80,3 +80,16 @@ def test_browser_only_report_sources():
     config["reports"][0][1] = "unapproved/url"
     with pytest.raises(ValueError):
         browser_reports(policy)
+
+
+def test_distinct_products_by_week_and_ransomware_filter():
+    records = [
+        {"cveID": f"CVE-2026-{1000+i}", "dateAdded": "2026-03-01",
+         "vendorProject": vendor, "product": "sample", "knownRansomwareCampaignUse": flag}
+        for i, (vendor, flag) in enumerate([("A", "Known"), ("A", "Known"), ("B", "Unknown"), ("", "Unknown")])
+    ]
+    stats = calculate({"dateReleased": "2026-03-01", "vulnerabilities": records, "count": 4})
+    assert stats["product_count"] == 2
+    chart = stats["chart"]
+    assert isinstance(chart, str)
+    assert 'data-products="2" data-ransom-products="1"' in chart

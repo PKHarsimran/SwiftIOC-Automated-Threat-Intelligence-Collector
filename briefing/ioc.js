@@ -272,6 +272,13 @@ function isResearch(hit) {
 }
 
 // Compare only like-for-like entries. A URL host is never a match for the URL itself.
+function rankedGroups(rows) {
+  const counts=new Map();
+  for (const row of rows) for (const name of new Set(row.groups))
+    counts.set(name,(counts.get(name)||0)+1);
+  return [...counts].sort(([a,n],[b,m])=>m-n || a.localeCompare(b));
+}
+
 function reportStats(records,lists) {
   const covered=new Set(lists.map(list=>list.kind));
   const shared=[],current=[],ransom=[],files=new Set();
@@ -286,11 +293,12 @@ function reportStats(records,lists) {
     for (const list of lists) if (list.kind===row.kind && list.keys.has(key)) rolling.push(list.hit);
     const publishers=new Set([...hits,...rolling].map(h=>h.publisher).filter(Boolean));
     if (publishers.size>1) shared.push({...graphEntry(row),count:publishers.size,
+      groups:[{IPv4:'IP addresses',Domain:'Domains',URL:'URLs','SHA-256':'Files'}[row.kind] || row.kind],
       detail:[...publishers].sort().join(' · ')});
     if (!studies.length) continue;
     if (covered.has(row.kind)) {
       comparable++;
-      if (rolling.length) current.push({...graphEntry(row),
+      if (rolling.length) current.push({...graphEntry(row),groups:rolling.map(h=>h.publisher),
         detail:[...new Set(studies.map(h=>h.study?.name || h.title))].join(', ')+' → '+
           [...new Set(rolling.map(h=>h.publisher+' · '+h.stamp))].join(', ')});
     }
@@ -301,7 +309,7 @@ function reportStats(records,lists) {
       files.add(h.link);
       names.add(t.name);
     }
-    if (names.size) ransom.push({...graphEntry(row),count:names.size,detail:[...names].sort().join(' · ')});
+    if (names.size) ransom.push({...graphEntry(row),groups:[...names],count:names.size,detail:[...names].sort().join(' · ')});
   }
   const rank=(a,b)=>b.count-a.count || a.title.localeCompare(b.title);
   return {shared:shared.sort(rank),current,comparable,ransom:ransom.sort(rank),reports:files.size};
@@ -917,7 +925,7 @@ function markChanges(rows,previous) {
   return added;
 }
 
-if (typeof document === 'undefined') module.exports = {reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -1475,28 +1483,34 @@ else {
     const {shared,current,comparable,ransom,reports}=reportStats(records,lists);
     const grid=byId('reportStats');
     const number=n=>n.toLocaleString();
-    function card(title,value,caption,rows,context) {
+    function card(title,value,caption,rows,context,category) {
       const button=item(grid,rows.length?'button':'div','');
       item(button,'small',title);
       item(button,'strong',value);
       item(button,'span',caption);
-      if (rows.length) button.onclick=()=>showMatches({title,context},rows);
+      if (!rows.length) return;
+      const groups=rankedGroups(rows);
+      const [name,count]=groups[0];
+      const share=100*count/rows.length;
+      const lead=item(button,'span','');
+      lead.className='statLead';
+      item(lead,'b',(groups[1]?.[1]===count?'Joint lead · ':'')+name.replace(/ · (Cisco Talos|Huntress)$/,''));
+      item(lead,'b',number(count)+' of '+number(rows.length));
+      const track=item(button,'span','');
+      track.className='statTrack';
+      track.setAttribute('aria-hidden','true');
+      item(track,'i','').style.width=share+'%';
+      button.onclick=()=>showMatches({title,context,category,groups},rows);
     }
-    const types=new Map();
-    for (const row of shared) types.set(row.kind,(types.get(row.kind)||0)+1);
-    const breakdown=[...types].sort((a,b)=>b[1]-a[1]).map(([kind,n])=>{
-      const label={IPv4:'IP address',Domain:'domain','SHA-256':'file',URL:'URL'}[kind];
-      return number(n)+' '+label+(n===1?'':kind==='IPv4'?'es':'s');
-    });
     card('Listed by multiple publishers',number(shared.length),
-      breakdown.join(' · ') || 'No exact overlap found',shared,
-      'Each entry appears under at least two publisher names. The most widely listed appear first. Publishers may share data.');
+      shared.length?'Exact matches by type':'No exact overlap found',shared,
+      'At least two publishers listed each entry. They may share data. Entries with the most publishers appear first.','entry types');
     card('Research matches on current lists',comparable?number(current.length):'—',
       comparable?'Of '+number(comparable)+' research entries checked':'No comparable lists loaded',current,
-      'Exact matches between research and the latest loaded lists. Only types covered by a loaded list count. Dates are list updates. A match does not prove recent activity.');
+      'Exact matches between research and the latest loaded lists. Only types covered by a loaded list count. Dates are list updates. A match does not prove recent activity.','lists');
     card('Files in ransomware reports',number(ransom.length),
-      reports?'Across '+number(reports)+(reports===1?' research file':' research files'):'No file hashes found',ransom,
-      'Each file fingerprint counts once, even across several reports. A report can include shared tools. It cannot tell you who used a file.');
+      reports?'Across '+number(reports)+(reports===1?' study':' studies'):'No file hashes found',ransom,
+      'Each file fingerprint counts once, even across several reports. A report can include shared tools. It cannot tell you who used a file.','studies');
     byId('statsScope').textContent=failed.length?'Partial results · Some sources were unavailable':'Each entry counts once per card';
     byId('reportOverview').hidden=false;
   }
@@ -1506,7 +1520,25 @@ else {
     byId('matchTitle').textContent=part.title;
     byId('matchContext').textContent=part.context || matches.size+(matches.size===1?' direct match':' direct matches')+
       ' in the selected connections. Choose an entry to check its evidence.';
-    const rows=Array.isArray(matches)?matches:[...matches.values()];
+    const allRows=Array.isArray(matches)?matches:[...matches.values()];
+    let rows=allRows;
+    const filter=byId('matchFilter');
+    filter.replaceChildren();
+    filter.hidden=!part.groups;
+    filter.onchange=null;
+    if (part.groups) {
+      filter.setAttribute('aria-label','Filter by '+part.category);
+      filter.add(new Option('All '+part.category+' · '+rows.length,''));
+      for (const [name,count] of part.groups) filter.add(new Option(name+' · '+count,name));
+      if (part.groups.reduce((n,g)=>n+g[1],0)>rows.length)
+        byId('matchContext').textContent+=' Some entries appear in more than one group.';
+      filter.onchange=()=>{
+        rows=filter.value?allRows.filter(r=>r.groups.includes(filter.value)):allRows;
+        start=0;
+        list.replaceChildren();
+        more();
+      };
+    }
     if (part.kind==='Study' || part.kind==='Subject') {
       const hit=part.link?part:rows[0]?.id && lookup(rows[0].id).find(h=>'Study:'+h.link===part.key);
       if (hit) {

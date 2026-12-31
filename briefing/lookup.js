@@ -313,7 +313,10 @@ else {
       const note=get('weekNote');
       note.replaceChildren();
       add(note,'b',bar.dataset.week.split(' · ')[0]);
-      add(note,'span',onlyLinked?count+' linked to ransomware':count+' added · '+bar.dataset.linked+' ransomware-linked');
+      const products=Number(onlyLinked?bar.dataset.ransomProducts:bar.dataset.products);
+      const scope=products?' across '+products+(products===1?' product':' products'):'';
+      add(note,'span',count+(onlyLinked?' linked to ransomware':' added')+scope+
+        (onlyLinked?'':' · '+bar.dataset.linked+' ransomware-linked'));
       add(note,'small',delta===null?'First week shown':delta===0?'Unchanged from prior week':Math.abs(delta)+(delta>0?' more':' fewer')+' than prior week');
       if (note.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         note.getAnimations().forEach(a=>a.cancel());

@@ -638,3 +638,10 @@ test('listed hosts do not count as URL matches and missing list types are exclud
   assert.equal(stats.comparable,1);
   assert.equal(stats.shared.length,0);
 });
+
+test('rankings count each entry once per group and order tied names consistently',()=>{
+  const {rankedGroups}=require('./ioc.js');
+  assert.deepEqual(rankedGroups([{groups:['B','A','B']},{groups:['C','A']}]),
+    [['A',2],['B',1],['C',1]]);
+  assert.deepEqual(rankedGroups([]),[]);
+});
