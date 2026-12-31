@@ -271,6 +271,42 @@ function isResearch(hit) {
   return hit.link && (hit.study || hit.publisher==='Infoblox' || hit.publisher==='ESET');
 }
 
+// Compare only like-for-like entries. A URL host is never a match for the URL itself.
+function reportStats(records,lists) {
+  const covered=new Set(lists.map(list=>list.kind));
+  const shared=[],current=[],ransom=[],files=new Set();
+  let comparable=0;
+  for (const hits of records.values()) {
+    for (const h of hits) if (h.stamp && !isResearch(h)) covered.add(h.kind);
+  }
+  for (const [key,hits] of records) {
+    const row=hits[0];
+    const studies=hits.filter(isResearch);
+    const rolling=hits.filter(h=>h.stamp && !isResearch(h));
+    for (const list of lists) if (list.kind===row.kind && list.keys.has(key)) rolling.push(list.hit);
+    const publishers=new Set([...hits,...rolling].map(h=>h.publisher).filter(Boolean));
+    if (publishers.size>1) shared.push({...graphEntry(row),count:publishers.size,
+      detail:[...publishers].sort().join(' · ')});
+    if (!studies.length) continue;
+    if (covered.has(row.kind)) {
+      comparable++;
+      if (rolling.length) current.push({...graphEntry(row),
+        detail:[...new Set(studies.map(h=>h.study?.name || h.title))].join(', ')+' → '+
+          [...new Set(rolling.map(h=>h.publisher+' · '+h.stamp))].join(', ')});
+    }
+    if (row.kind!=='SHA-256') continue;
+    const names=new Set();
+    for (const h of studies) for (const t of topicsFor(h)) {
+      if (t.kind!=='Ransomware research') continue;
+      files.add(h.link);
+      names.add(t.name);
+    }
+    if (names.size) ransom.push({...graphEntry(row),count:names.size,detail:[...names].sort().join(' · ')});
+  }
+  const rank=(a,b)=>b.count-a.count || a.title.localeCompare(b.title);
+  return {shared:shared.sort(rank),current,comparable,ransom:ransom.sort(rank),reports:files.size};
+}
+
 function correlationIndex(records, hosts, lookup) {
   const groups = [];
   function group(type,name,route,note) {
@@ -881,7 +917,7 @@ function markChanges(rows,previous) {
   return added;
 }
 
-if (typeof document === 'undefined') module.exports = {autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -1435,13 +1471,42 @@ else {
   }
   const sourceMatches=byId('sourceMatches');
   byId('closeMatches').onclick=()=>sourceMatches.close();
+  function showReportStats() {
+    const {shared,current,comparable,ransom,reports}=reportStats(records,lists);
+    const grid=byId('reportStats');
+    const number=n=>n.toLocaleString();
+    function card(title,value,caption,rows,context) {
+      const button=item(grid,rows.length?'button':'div','');
+      item(button,'small',title);
+      item(button,'strong',value);
+      item(button,'span',caption);
+      if (rows.length) button.onclick=()=>showMatches({title,context},rows);
+    }
+    const types=new Map();
+    for (const row of shared) types.set(row.kind,(types.get(row.kind)||0)+1);
+    const breakdown=[...types].sort((a,b)=>b[1]-a[1]).map(([kind,n])=>{
+      const label={IPv4:'IP address',Domain:'domain','SHA-256':'file',URL:'URL'}[kind];
+      return number(n)+' '+label+(n===1?'':kind==='IPv4'?'es':'s');
+    });
+    card('Listed by multiple publishers',number(shared.length),
+      breakdown.join(' · ') || 'No exact overlap found',shared,
+      'Each entry appears under at least two publisher names. The most widely listed appear first. Publishers may share data.');
+    card('Research matches on current lists',comparable?number(current.length):'—',
+      comparable?'Of '+number(comparable)+' research entries checked':'No comparable lists loaded',current,
+      'Exact matches between research and the latest loaded lists. Only types covered by a loaded list count. Dates are list updates. A match does not prove recent activity.');
+    card('Files in ransomware reports',number(ransom.length),
+      reports?'Across '+number(reports)+(reports===1?' research file':' research files'):'No file hashes found',ransom,
+      'Each file fingerprint counts once, even across several reports. A report can include shared tools. It cannot tell you who used a file.');
+    byId('statsScope').textContent=failed.length?'Partial results · Some sources were unavailable':'Each entry counts once per card';
+    byId('reportOverview').hidden=false;
+  }
   function showMatches(part,matches) {
     const list=byId('matchEntries');
     list.replaceChildren();
     byId('matchTitle').textContent=part.title;
-    byId('matchContext').textContent=matches.size+(matches.size===1?' direct match':' direct matches')+
+    byId('matchContext').textContent=part.context || matches.size+(matches.size===1?' direct match':' direct matches')+
       ' in the selected connections. Choose an entry to check its evidence.';
-    const rows=[...matches.values()];
+    const rows=Array.isArray(matches)?matches:[...matches.values()];
     if (part.kind==='Study' || part.kind==='Subject') {
       const hit=part.link?part:rows[0]?.id && lookup(rows[0].id).find(h=>'Study:'+h.link===part.key);
       if (hit) {
@@ -1457,6 +1522,7 @@ else {
         const button=item(list,'button','');
         item(button,'small',row.kind==='SHA-256'?'File fingerprint':row.kind==='IPv4'?'IP address':row.kind);
         item(button,'b',nodeTitle(row));
+        if (row.detail) item(button,'span',row.detail);
         button.onclick=()=>{
           sourceMatches.close();
           if (row.id) visit(row.id.key);
@@ -3065,6 +3131,7 @@ else {
         if (kinds.has('IPv4')) ipHashes.add(member.key);
       }
     }
+    showReportStats();
     correlations = correlationIndex(records,hosts,lookup);
     for (const group of correlations) topics.set(group.name,group);
     const chips = {reports:'Shared studies',chains:'File + URL + host',publishers:'Shared sources',reused:'Shared hosts'};
@@ -3108,7 +3175,7 @@ else {
       links.sort((a,b)=>Number(direct(b))-Number(direct(a)));
     }
     findings.splice(studies.checked?0:1,0,...links);
-    if (links.length) status.textContent+=' · '+links.length+' report connections in Discoveries';
+    if (links.length) status.textContent+=' · '+links.length+(links.length===1?' report connection':' report connections')+' in Discoveries';
     await compareFindings();
     model = buildNetwork(correlations,picks,lookup);
     refreshFindings();

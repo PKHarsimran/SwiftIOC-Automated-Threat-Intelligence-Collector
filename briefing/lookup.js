@@ -272,8 +272,8 @@ else {
       watching=false;
       watchControls();
       query.value=button.dataset.id || '';
-      linked.checked=button.dataset.browse==='week' ?
-        get('linkedWeeks')?.getAttribute('aria-pressed')==='true' : document.body.classList.contains('groups');
+      linked.checked=button.hasAttribute('data-linked-month') || (button.dataset.browse==='week' ?
+        get('linkedWeeks')?.getAttribute('aria-pressed')==='true' : document.body.classList.contains('groups'));
       week=document.querySelector('[data-week][aria-pressed=true]')?.dataset;
       if (week) {
         if (period.options.length===2) period.add(new Option('','week'));

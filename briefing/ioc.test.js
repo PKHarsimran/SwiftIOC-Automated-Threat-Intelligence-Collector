@@ -609,3 +609,32 @@ test('homepage loading requires a separate current opt-in and a quiet minute',()
   assert.equal(autoEligible(base,now-60000,now),true);
   assert.equal(autoEligible(base,NaN,now),false);
 });
+
+test('report statistics deduplicate files and count publishers separately from studies',()=>{
+  const {reportStats}=require('./ioc.js');
+  const hash=identify('a'.repeat(64));
+  const hit={...hash,publisher:'A',link:'one',study:{kind:'Ransomware research',name:'Sample'}};
+  const records=new Map([[hash.key,[hit,hit,{...hit,link:'two'}]]]);
+  const stats=reportStats(records,[]);
+  assert.equal(stats.reports,2);
+  assert.equal(stats.ransom.length,1);
+  assert.equal(stats.shared.length,0);
+  assert.equal(stats.comparable,0);
+  const list={kind:hash.kind,keys:new Set([hash.key]),hit:{publisher:'B',stamp:'2026-01-01'}};
+  const joined=reportStats(records,[list]);
+  assert.equal(joined.current.length,1);
+  assert.equal(joined.comparable,1);
+  assert.equal(joined.shared.length,1);
+  assert.equal(joined.shared[0].count,2);
+});
+test('listed hosts do not count as URL matches and missing list types are excluded',()=>{
+  const {reportStats}=require('./ioc.js');
+  const records=new Map(['https://example.org/a','other.example.org'].map(value=>{
+    const id=identify(value);
+    return [id.key,[{...id,publisher:'Infoblox',link:'study'}]];
+  }));
+  const stats=reportStats(records,[{kind:'Domain',keys:new Set(['example.org']),hit:{publisher:'B'}}]);
+  assert.equal(stats.current.length,0);
+  assert.equal(stats.comparable,1);
+  assert.equal(stats.shared.length,0);
+});
