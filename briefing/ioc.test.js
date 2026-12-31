@@ -694,3 +694,17 @@ test('arc picking uses the nearest visible segment and respects end points',()=>
   assert.equal(closestArc(segments,50,0,5),0);
   assert.equal(closestArc(segments,120,0,5),undefined);
 });
+
+test('tour advances once per eight seconds of visible playback and resets on manual navigation',()=>{
+  const {discoveryClock}=require('./globe.js');
+  const clock=discoveryClock();
+  assert.equal(clock.advance(4000),false);
+  assert.equal(clock.progress,.5);
+  assert.equal(clock.advance(0),false);
+  assert.equal(clock.advance(3999),false);
+  assert.equal(clock.advance(1),true);
+  assert.equal(clock.progress,0);
+  clock.advance(7999);
+  clock.reset();
+  assert.equal(clock.advance(1),false);
+});

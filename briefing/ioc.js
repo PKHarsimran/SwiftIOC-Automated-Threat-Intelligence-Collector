@@ -2562,7 +2562,17 @@ else {
       const detail=node.hub && report!==topic.name?topic.name+' · '+context:context;
       return [title,node.hub?detail:(topic.hubs?.length>1?topic.name:report)+' · '+context];
     }
-    const world = createWorld(sphere,node=>select(node),{preview,minus:byId('worldMinus'),plus:byId('worldPlus'),
+    function advance() {
+      change(current+1);
+      if (sphere.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        for (const section of [panel.querySelector('.orbitHeading'),byId('finding'),nodes]) {
+          section.animate([{opacity:.2,transform:'translateY(5px)'},{opacity:1,transform:'none'}],
+            {duration:380,easing:'ease-out'});
+        }
+      }
+    }
+    const world = createWorld(sphere,node=>select(node),{preview,advance,
+      touring:()=>discovering && options.length>1,minus:byId('worldMinus'),plus:byId('worldPlus'),
       reset:byId('worldReset'),scale:byId('worldScale')});
     if (!world) return false;
     let current = 0, rows, offset;
@@ -2769,7 +2779,10 @@ else {
       showReport(groups[0]);
       select(highlight ? {...groups[0],hub:true} : null,true);
     }
-    menu.onchange = () => change(Number(menu.value));
+    menu.onchange=()=>{
+      world.pause();
+      change(Number(menu.value));
+    };
     function pageTo(number) {
       const last=Math.ceil(rows.length/4);
       if (Number.isInteger(number) && number>=1 && number<=last && number!==offset/4+1) {
@@ -2819,7 +2832,12 @@ else {
     }
     byId('orbitFinds').onclick=()=>mode(false,true);
     globe={
-      discover(index) { lastFind=index; mode(false,true); },
+      discover(index) {
+        if (index<0 || index>=findings.length) return;
+        lastFind=index;
+        mode(false,true);
+        world.pause();
+      },
       clearChanges() {
         ordered.clear();
         if (discovering) { discoveryMenu(menu); change(current); }

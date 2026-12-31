@@ -93,6 +93,22 @@ function motionClock() {
   };
 }
 
+// Count only time actually spent viewing the globe. Tab suspension, hover
+// and a long frame must never cause the tour to skip discoveries.
+function discoveryClock(duration=8000) {
+  let time=0;
+  return {
+    reset() { time=0; },
+    get progress() { return time/duration; },
+    advance(delta) {
+      time+=delta;
+      if (time<duration) return false;
+      time=0;
+      return true;
+    }
+  };
+}
+
 function createWorld(canvas,onPick,tools) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
@@ -120,21 +136,58 @@ function createWorld(canvas,onPick,tools) {
   const clamp = (n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   const control=canvas.parentElement.querySelector('.motionControl');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const clock=motionClock();
+  const clock=motionClock(), tour=discoveryClock();
+  const region=canvas.closest('#reportGlobe') || canvas.parentElement;
+  const meter=region.querySelector('.tourMeter');
+  let holding=false, touring=false;
+  function updateTour() {
+    if (!meter) return;
+    meter.hidden=!touring;
+    meter.firstElementChild.style.transform='scaleX('+tour.progress+')';
+    region.querySelector('.orbitHeading').setAttribute('aria-live',touring && running?'off':'polite');
+    region.querySelector('#orbitRange').setAttribute('aria-live',touring && running?'off':'polite');
+    const action=running?'Pause':'Play';
+    control.title=action+(touring?' discovery tour':' globe animation');
+    control.setAttribute('aria-label',control.title);
+  }
+  function advanceStory() {
+    if (!reduced.matches && canvas.animate) {
+      // Retain the outgoing frame only while the next network fades in.
+      const old=document.createElement('canvas');
+      old.width=canvas.width;
+      old.height=canvas.height;
+      const copy=old.getContext('2d');
+      if (copy) {
+        copy.drawImage(canvas,0,0);
+        old.setAttribute('aria-hidden','true');
+        old.className='tourFrame';
+        old.style.top=canvas.offsetTop+'px';
+        old.style.height=canvas.clientHeight+'px';
+        canvas.after(old);
+        const fade=old.animate([{opacity:1},{opacity:0}],{duration:480,easing:'ease-out'});
+        fade.onfinish=fade.oncancel=()=>old.remove();
+      }
+    }
+    tools.advance();
+  }
   let running=!reduced.matches, inView=false, dirty=true, elapsed=0, tween=null;
   function schedule() {
     dirty=true;
     request();
   }
   function request() {
-    if (!frame && inView && !document.hidden && (dirty || running))
+    if (!frame && inView && !document.hidden && (dirty || (running && !holding)))
       frame=requestAnimationFrame(tick);
   }
   function tick(now) {
     frame=0;
     if (!inView || document.hidden) return;
     // Cap idle animation at 30 fps. Direct manipulation uses the display rate.
-    const delta=running ? clock.advance(now) : 0;
+    const delta=running && !holding ? clock.advance(now) : 0;
+    if (delta && touring && !hovered && !document.querySelector('dialog[open]')) {
+      if (tour.advance(delta)) advanceStory();
+      if (meter) meter.firstElementChild.style.transform='scaleX('+tour.progress+')';
+    }
     if (tween) {
       const t=reduced.matches?1:clamp((now-tween.start)/280,0,1);
       const ease=1-(1-t)**3;
@@ -161,9 +214,10 @@ function createWorld(canvas,onPick,tools) {
     schedule();
   }
   new IntersectionObserver(entries=>{
-    inView=entries[entries.length-1].isIntersecting;
+    const entry=entries[entries.length-1];
+    inView=entry.isIntersecting && (!tools || entry.intersectionRatio>=.2);
     visibility();
-  }).observe(canvas);
+  },{threshold:[0,.2]}).observe(canvas);
   document.addEventListener('visibilitychange',visibility);
   function setMotion(value) {
     running=value;
@@ -171,16 +225,37 @@ function createWorld(canvas,onPick,tools) {
     control.textContent=running?'Ⅱ':'▶';
     control.title=running?'Pause globe animation':'Play globe animation';
     control.setAttribute('aria-label',control.title);
+    updateTour();
     schedule();
   }
   control.hidden=false;
-  control.onclick=()=>setMotion(!running);
+  control.onclick=()=>{
+    holding=false;
+    if (!running && touring) tour.reset();
+    setMotion(!running);
+  };
   setMotion(running);
   reduced.addEventListener('change',()=>{if (reduced.matches) setMotion(false);});
   function pause() {
     if (running) setMotion(false);
   }
-  const region=canvas.closest('#reportGlobe') || canvas.parentElement;
+  if (tools?.advance) {
+    const hold=e=>{
+      if (e.pointerType!=='mouse' || holding || !running || e.target===control) return;
+      holding=true;
+      clock.reset();
+    };
+    region.addEventListener('pointerenter',hold);
+    region.addEventListener('pointermove',hold);
+    region.addEventListener('pointerleave',()=>{
+      holding=false;
+      clock.reset();
+      schedule();
+    });
+    region.addEventListener('focusin',e=>{
+      if (e.target.tabIndex>=0 && e.target!==control && e.target.matches(':focus-visible')) pause();
+    });
+  }
   for (const event of ['pointerdown','keydown','change','click']) {
     region.addEventListener(event,e=>{
       if (e.target!==control && e.isTrusted && e.key!=='Tab') pause();
@@ -484,9 +559,12 @@ function createWorld(canvas,onPick,tools) {
     else schedule();
   }).observe(canvas);
   if (canvas.clientWidth) paint();
-  return (groups,selection,recenter=false)=>{
+  function render(groups,selection,recenter=false) {
     unhover();
     if (groups!==groupsShown) {
+      touring=!!tools?.touring?.();
+      tour.reset();
+      updateTour();
       groupsShown=groups;
       scene=orbitScene(groups);
     }
@@ -494,9 +572,11 @@ function createWorld(canvas,onPick,tools) {
     if (recenter) reset();
     schedule();
     return active?.links.size || 0;
-  };
+  }
+  render.pause=pause;
+  return render;
 }
-if (typeof document==='undefined') module.exports={closestArc,orbitScene,orbitFocus,motionClock};
+if (typeof document==='undefined') module.exports={discoveryClock,closestArc,orbitScene,orbitFocus,motionClock};
 else {
   const preview=document.getElementById('previewSphere');
   if (preview) createWorld(preview);

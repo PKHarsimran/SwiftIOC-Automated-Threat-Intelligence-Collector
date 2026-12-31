@@ -33,7 +33,7 @@ Choose **Explore reports → Load reports**. When entries overlap, the globe and
 
 ### Follow a named advisory
 
-The globe shows several discoveries together. It favors exact overlaps with the selected page, new findings and distinct sources. The number on screen depends on available evidence and display size. Hover over a line or point for a preview, or tap it to pin the details. Choose another discovery from the menu to bring it to the front. Globe positions do not represent geographic locations.
+The globe shows several discoveries together. In Discoveries, it moves to the next finding every eight seconds and loops through the full list. Hover to pause temporarily. Tap, drag or select a report to pause until you press Play. The tour starts paused if your device requests reduced motion. It favors exact overlaps with the selected page, new findings and distinct sources. The number on screen depends on available evidence and display size. Hover over a line or point for a preview, or tap it to pin the details. Choose another discovery from the menu to bring it to the front. Globe positions do not represent geographic locations.
 
 In **Discoveries → Advisories & indicators**, choose a report to see the CVEs, malware or actors it names alongside the indicators it lists. Search by CVE in the graph to find a matching report. With optional research enabled, each load checks the current Talos and Huntress indexes. The browser reads CVE IDs from report titles and explicit references from Talos reports. Separate publications are joined only through reviewed links, currently Akira and RansomHub. The graph shows report membership, and cannot tell you which file exploited a flaw. Coverage is sampled and can change as files rotate.
 

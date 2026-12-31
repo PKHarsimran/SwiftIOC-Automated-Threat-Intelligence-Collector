@@ -1345,3 +1345,7 @@ body:has(#catalog[open]){overflow:hidden}
 
 .orbitTooltip{position:absolute;pointer-events:none;z-index:4;left:50%;transform:translateX(-50%);width:min(92%,25rem);padding:.7rem .9rem;border-radius:.85rem;background:#081426f5;border:1px solid #487d8b;color:#d0e1f4;box-shadow:0 8px 28px #050b1866;overflow-wrap:anywhere;font-size:.83rem;line-height:1.5}
 .orbitTooltip b{display:block;color:var(--mint);font-size:.95rem;margin-bottom:.2rem}
+
+.tourFrame{position:absolute;pointer-events:none;left:0;width:100%;border-radius:1rem;background:#101e32}
+.tourMeter{height:3px;border-radius:4px;background:#324663;margin:.55rem .75rem .25rem;overflow:hidden}
+.tourMeter i{display:block;height:100%;background:linear-gradient(90deg,#8caeff,var(--mint));transform-origin:left;transform:scaleX(0)}
