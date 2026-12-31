@@ -645,3 +645,28 @@ test('rankings count each entry once per group and order tied names consistently
     [['A',2],['B',1],['C',1]]);
   assert.deepEqual(rankedGroups([]),[]);
 });
+
+test('30-day changes separate additions, removals, continuous and returning entries',()=>{
+  const {statHistory,statDelta}=require('./ioc.js');
+  const day=86400000;
+  const save=(history,d,...shared)=>statHistory(history,{shared,current:[],ransom:[]},day*d);
+  let checks=save([],1,'old');
+  assert.equal(statDelta(checks,'shared'),null);
+  checks=save(checks,2,'back','gone','kept');
+  checks=save(checks,8,'kept');
+  checks=save(checks,31,'kept','back','new');
+  assert.equal(checks.length,3);
+  assert.deepEqual(statDelta(checks,'shared'),{gone:1,labels:['Every check','Returned','New'],counts:[3,2,1]});
+  assert.equal(statDelta(save(checks,32),'shared').gone,1);
+  assert.equal(save(checks,62).length,1);
+});
+test('history keeps only first and last check each UTC day, using per-card fingerprints',async()=>{
+  const {statSnapshot,statHistory}=require('./ioc.js');
+  const rows=[{key:'ioc:example.org'}];
+  const sample=await statSnapshot({shared:rows,current:rows,ransom:[]});
+  assert.notEqual(sample.shared[0],sample.current[0]);
+  assert.ok(!JSON.stringify(sample).includes('example.org'));
+  let checks=[];
+  for (const t of [1,5,10,86400000,86400001,86400002]) checks=statHistory(checks,sample,t);
+  assert.deepEqual(checks.map(c=>c.time),[1,10,86400000,86400002]);
+});

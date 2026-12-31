@@ -910,7 +910,55 @@ async function snapshotStories(stories) {
   }
   return rows;
 }
-// Only a complete, consented comparison can mark a discovery as new.
+const statKeys=['shared','current','ransom'];
+const utcDay=time=>Math.floor(time/86400000);
+
+// Keep the first and latest complete checks per UTC day, never raw entries.
+async function statSnapshot(stats) {
+  const sample={};
+  const encoder=new TextEncoder();
+  for (const name of statKeys) {
+    const rows=stats[name], ids=[];
+    for (let i=0;i<rows.length;i+=100) {
+      const batch=await Promise.all(rows.slice(i,i+100).map(async row=>{
+        const bytes=encoder.encode(JSON.stringify(['card',name,row.key]));
+        const digest=await crypto.subtle.digest('SHA-256',bytes);
+        return btoa(String.fromCharCode(...new Uint8Array(digest)));
+      }));
+      ids.push(...batch);
+    }
+    sample[name]=ids;
+  }
+  return sample;
+}
+
+function statHistory(previous,sample,time) {
+  const day=utcDay(time);
+  const checks=[];
+  if (Array.isArray(previous)) for (const check of previous) {
+    if (!Number.isSafeInteger(check?.time) || check.time>=time || utcDay(check.time)<day-29 ||
+        !statKeys.every(k=>Array.isArray(check[k]) && check[k].every(id=>typeof id==='string'))) continue;
+    checks.push(check);
+  }
+  checks.sort((a,b)=>a.time-b.time);
+  if (checks.length>=2 && utcDay(checks.at(-2).time)===day) checks.pop();
+  checks.push({...sample,time});
+  return checks;
+}
+
+function statDelta(checks,name) {
+  if (checks.length<2) return null;
+  const first=new Set(checks[0][name]), last=new Set(checks.at(-1)[name]);
+  const frequency=new Map();
+  for (const check of checks) {
+    for (const id of new Set(check[name])) frequency.set(id,(frequency.get(id)||0)+1);
+  }
+  const labels=checks.at(-1)[name].map(id=>!first.has(id)?'New':
+    frequency.get(id)===checks.length?'Every check':'Returned');
+  const gone=[...first].filter(id=>!last.has(id)).length;
+  return {gone,labels,counts:checks.at(-1)[name].map(id=>frequency.get(id))};
+}
+
 function prioritizeChanges(stories) {
   stories.sort((a,b)=>Number(!!b.fresh?.size)-Number(!!a.fresh?.size));
 }
@@ -925,7 +973,7 @@ function markChanges(rows,previous) {
   return added;
 }
 
-if (typeof document === 'undefined') module.exports = {rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {statSnapshot,statHistory,statDelta,rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -1479,15 +1527,37 @@ else {
   }
   const sourceMatches=byId('sourceMatches');
   byId('closeMatches').onclick=()=>sourceMatches.close();
-  function showReportStats() {
-    const {shared,current,comparable,ransom,reports}=reportStats(records,lists);
+  let stats;
+  function showReportStats(checks=[]) {
+    const {shared,current,comparable,ransom,reports}=stats;
+    const days=new Set(checks.map(c=>utcDay(c.time))).size;
+    const first=checks.length?new Date(checks[0].time).toISOString().slice(0,10):'';
+    const scope=byId('statsScope');
+    scope.textContent=failed.length?'Partial results · Comparison paused':checks.length>1?
+      'Since '+first+' · '+days+' of 30 days checked · UTC':checks.length?
+      'First check saved · Changes will appear next visit':'Each entry counts once per card';
+    const explanation=byId('statsMeaning');
+    explanation.hidden=checks.length<2;
     const grid=byId('reportStats');
     const number=n=>n.toLocaleString();
-    function card(title,value,caption,rows,context,category) {
+    grid.replaceChildren();
+    function card(nameKey,title,value,caption,rows,context,category) {
       const button=item(grid,rows.length?'button':'div','');
       item(button,'small',title);
       item(button,'strong',value);
       item(button,'span',caption);
+      const delta=statDelta(checks,nameKey);
+      if (delta) {
+        const line=item(button,'span','');
+        line.className='statChanges';
+        for (const label of ['New','Gone','Every check','Returned']) {
+          const n=label==='Gone'?delta.gone:delta.labels.filter(v=>v===label).length;
+          if (label==='Returned' && !n) continue;
+          item(line,'b',label+' '+number(n));
+        }
+        context+=' Compared with the first saved check on '+first+' UTC. '+number(delta.gone)+
+          ' entries from that check are missing now. Only counts are available for missing entries.';
+      }
       if (!rows.length) return;
       const groups=rankedGroups(rows);
       const [name,count]=groups[0];
@@ -1500,18 +1570,19 @@ else {
       track.className='statTrack';
       track.setAttribute('aria-hidden','true');
       item(track,'i','').style.width=share+'%';
-      button.onclick=()=>showMatches({title,context,category,groups},rows);
+      button.onclick=()=>showMatches({title,context,category,groups},delta?rows.map((r,i)=>({
+        ...r,trend:delta.labels[i],detail:delta.labels[i]+' · '+delta.counts[i]+' of '+checks.length+' saved checks · '+r.detail
+      })):rows);
     }
-    card('Listed by multiple publishers',number(shared.length),
+    card('shared','Listed by multiple publishers',number(shared.length),
       shared.length?'Exact matches by type':'No exact overlap found',shared,
       'At least two publishers listed each entry. They may share data. Entries with the most publishers appear first.','entry types');
-    card('Research matches on current lists',comparable?number(current.length):'—',
+    card('current','Research matches on current lists',comparable?number(current.length):'—',
       comparable?'Of '+number(comparable)+' research entries checked':'No comparable lists loaded',current,
       'Exact matches between research and the latest loaded lists. Only types covered by a loaded list count. Dates are list updates. A match does not prove recent activity.','lists');
-    card('Files in ransomware reports',number(ransom.length),
+    card('ransom','Files in ransomware reports',number(ransom.length),
       reports?'Across '+number(reports)+(reports===1?' study':' studies'):'No file hashes found',ransom,
       'Each file fingerprint counts once, even across several reports. A report can include shared tools. It cannot tell you who used a file.','studies');
-    byId('statsScope').textContent=failed.length?'Partial results · Some sources were unavailable':'Each entry counts once per card';
     byId('reportOverview').hidden=false;
   }
   function showMatches(part,matches) {
@@ -1530,10 +1601,19 @@ else {
       filter.setAttribute('aria-label','Filter by '+part.category);
       filter.add(new Option('All '+part.category+' · '+rows.length,''));
       for (const [name,count] of part.groups) filter.add(new Option(name+' · '+count,name));
+      if (allRows[0]?.trend) {
+        const options=item(filter,'optgroup','');
+        options.label='Changes since first check';
+        for (const label of ['New','Every check','Returned']) {
+          const n=allRows.filter(r=>r.trend===label).length;
+          if (n) options.append(new Option(label+' · '+n,'trend:'+label));
+        }
+      }
       if (part.groups.reduce((n,g)=>n+g[1],0)>rows.length)
         byId('matchContext').textContent+=' Some entries appear in more than one group.';
       filter.onchange=()=>{
-        rows=filter.value?allRows.filter(r=>r.groups.includes(filter.value)):allRows;
+        rows=filter.value.startsWith('trend:')?allRows.filter(r=>r.trend===filter.value.slice(6)):
+          filter.value?allRows.filter(r=>r.groups.includes(filter.value)):allRows;
         start=0;
         list.replaceChildren();
         more();
@@ -2845,11 +2925,12 @@ else {
       const saved=readChoices(localStorage.getItem(preferenceKey));
       return restored?.auto && saved?.auto && saved.until===restored.until && saved.ids.join(',')===scope;
     };
-    const prompt='Highlight new connections on your next complete load with the same sources. Save fingerprints on this browser for up to 90 days.';
+    const prompt='Highlight new connections on your next complete load with the same sources. Save fingerprints here for 30-day card comparisons and up to 90 days between globe checks.';
     async function save(previous,automaticBaseline=false) {
       button.disabled=true;
       try {
         const rows=await snapshotStories(findings);
+        const sample=await statSnapshot(stats);
         if (automaticBaseline && (!autoCurrent() || previousLoad()?.time!==previous?.time)) return;
         if (previous && localStorage.getItem(comparisonKey)===null) {
           note.textContent=prompt;
@@ -2858,7 +2939,11 @@ else {
           return;
         }
         const now=Date.now();
-        localStorage.setItem(comparisonKey,JSON.stringify({scope,time:now,ids:rows.map(r=>r.id)}));
+        const same=previous?.scope===scope && previous.statVersion===sourceVersion;
+        const checks=statHistory(same?previous.checks:[],sample,now);
+        localStorage.setItem(comparisonKey,JSON.stringify({scope,time:now,ids:rows.map(r=>r.id),
+          statVersion:sourceVersion,checks}));
+        showReportStats(checks);
         button.dataset.saved='yes';
         button.textContent=restored?.auto?'Stop auto-load & clear history':'Clear history';
         if (!previous || previous.scope!==scope) {
@@ -2906,6 +2991,7 @@ else {
           if (button.dataset.saved==='yes') {
             if (restored?.auto) stopAuto();
             localStorage.removeItem(comparisonKey);
+            showReportStats();
             button.dataset.saved='';
             button.textContent='Remember connections';
             note.textContent='History cleared. '+prompt;
@@ -3163,6 +3249,7 @@ else {
         if (kinds.has('IPv4')) ipHashes.add(member.key);
       }
     }
+    stats=reportStats(records,lists);
     showReportStats();
     correlations = correlationIndex(records,hosts,lookup);
     for (const group of correlations) topics.set(group.name,group);
