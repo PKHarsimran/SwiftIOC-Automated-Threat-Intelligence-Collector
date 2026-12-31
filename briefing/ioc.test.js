@@ -371,7 +371,7 @@ test('globe uses elapsed time, limits idle frames and skips hidden time', () => 
       elapsed+=delta;
       if (delta) frames++;
     }
-    assert.equal(frames,30);
+    assert.equal(frames,60);
     assert.equal(elapsed,1000);
     assert.equal(clock.advance(5000),80);
     clock.reset();
@@ -745,5 +745,27 @@ test('continuous tour keeps the leading discovery on the visible side through a 
     for (const angle of [yaw-16*Math.PI/180,yaw,yaw+16*Math.PI/180]) {
       assert.ok(z*Math.cos(angle)-x*Math.sin(angle)>0);
     }
+  }
+});
+
+test('tour changes preserve the surface coordinates and pulse of shared connections',()=>{
+  const {orbitScene}=require('./globe.js');
+  const reports=ids=>ids.map((id,index)=>({
+    index,storyIndex:id,part:{key:String(id)},color:'color'+index,short:r=>r.key,
+    mapRows:[{key:'shared'},{key:'entry'+id}]
+  }));
+  let scene=orbitScene(reports([1,2,3]));
+  for (let step=1;step<=24;step++) {
+    const next=orbitScene(reports(step%2?[3,4,1]:[1,2,3]),{yaw:step*Math.PI/6,tilt:0},scene);
+    assert.equal(new Set(next.hubs.map(h=>h.slot)).size,3);
+    for (const edge of next.arcs) {
+      const old=scene.arcs.find(e=>e.hub.id===edge.hub.id && e.target.row.key===edge.target.row.key);
+      assert.equal(edge.incoming,!old);
+      if (!old) continue;
+      assert.deepEqual(edge.path,old.path);
+      assert.equal(edge.phase,old.phase);
+      assert.equal(edge.hub.color,old.hub.color);
+    }
+    scene=next;
   }
 });

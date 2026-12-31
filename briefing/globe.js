@@ -5,32 +5,50 @@ const tau = 2*Math.PI;
 function spherical(lon,lat) {
   return [Math.sin(lon)*Math.cos(lat),Math.sin(lat),Math.cos(lon)*Math.cos(lat)];
 }
-function orbitScene(groups,view=null) {
+function orbitScene(groups,view=null,previous=null) {
   const slots = groups[0]?.mapRows ?
     [[0,-.26],[-.78,.31],[.78,.31],[-1.04,-.66],[1.04,-.66],[0,.99],
       [3.04,.18],[-2.27,-.35],[2.27,-.35],[2.07,.78],[-2.07,.78],[3.04,-1.07]] :
     [[0,-.44],[-.68,.34],[.68,.34],[Math.PI,-.44],[2.42,.34],[-2.42,.34]];
+  // Keep shared reports anchored to the rotating surface. Only incoming
+  // reports choose a free slot, even when the ranking wraps back to zero.
+  const oldNodes=new Map(previous?.nodes.map(node=>[node.row.key,node]));
+  const oldHubs=new Map(previous?.hubs.map(hub=>[hub.id,hub]));
+  const ids=groups.map(group=>JSON.stringify([group.storyIndex,group.part?.key ?? group.index]));
+  const reserved=new Set(ids.map(id=>oldHubs.get(id)?.slot));
+  const free=slots.map((_,i)=>i).filter(i=>!reserved.has(i));
   if (view) {
-    // Put the lead story on the near side for the middle of its turn.
-    // Move the network into place, never rewind the camera.
     const {yaw,tilt}=view;
     const depth=([lon,lat])=>Math.cos(lon+yaw)*Math.cos(lat)*Math.cos(tilt)-Math.sin(lat)*Math.sin(tilt);
-    slots.sort((a,b)=>depth(b)-depth(a));
+    free.sort((a,b)=>depth(slots[b])-depth(slots[a]));
   }
+  const occupied=new Set([...oldNodes.values()].map(n=>n.point.join()));
   const hubs = [], nodes = new Map(), arcs = [];
   groups.slice(0,slots.length).forEach((group,i)=>{
-    const [lon,lat] = slots[i];
+    const id=ids[i], prior=oldHubs.get(id);
+    const slot=prior?.slot ?? free.shift();
+    const [lon,lat] = slots[slot];
     const point = spherical(lon,lat);
-    const hub = {...group,point,hub:true};
+    const hub = {...group,id,slot,point,hub:true,incoming:!!previous && !prior,color:prior?.color ?? group.color};
     hubs.push(hub);
     (group.mapRows || group.rows).forEach((row,j)=>{
       if (!nodes.has(row.key)) {
         const angle=j<4?j*tau/4+.7:(j-4)*tau/8+(j>=12 ? .6 : .26);
         const distance=j>=12 ? .81 : j>=4 ? .61 : .35;
-        const p=j>=4 && groups.length<=5 ?
+        let p=j>=4 && groups.length<=5 ?
           spherical(lon+(j-3)*2.399963,Math.asin(2*(j-3.5)/(group.mapRows.length-4)-1)) :
           spherical(lon+distance*Math.cos(angle)/Math.max(.66,Math.cos(lat)),lat+distance*Math.sin(angle));
-        nodes.set(row.key,{point:p,row,group});
+        const old=oldNodes.get(row.key);
+        if (old) p=old.point;
+        else {
+          let radius=.24;
+          while (occupied.has(p.join())) {
+            p=spherical(lon+radius*Math.cos(angle),lat+radius*Math.sin(angle));
+            radius+=.04;
+          }
+        }
+        occupied.add(p.join());
+        nodes.set(row.key,{point:p,row,group:hub,incoming:!!previous && !old});
       }
       nodes.get(row.key).short = group.short(row);
     });
@@ -38,6 +56,7 @@ function orbitScene(groups,view=null) {
   // Include exact matches even when another report supplied the displayed point.
   for (const hub of hubs) {
     const point=hub.point;
+    hub.phases=new Map();
     const keys=new Set((hub.mapRows || hub.rows).map(row=>row.key));
     for (const key of nodes.keys()) if (hub.members?.has(key)) keys.add(key);
     for (const key of keys) {
@@ -51,7 +70,10 @@ function orbitScene(groups,view=null) {
         const scale = (1+lift*Math.sin(Math.PI*t))/Math.max(.001,Math.hypot(...v));
         return v.map(x=>x*scale);
       });
-      arcs.push({hub,target,path,fresh:!!hub.fresh?.has(key)});
+      const priorPhase=oldHubs.get(hub.id)?.phases.get(key);
+      const phase=priorPhase ?? (hub.slot*.381966+hub.phases.size*.236068)%1;
+      hub.phases.set(key,phase);
+      arcs.push({hub,target,path,phase,incoming:!!previous && priorPhase===undefined,fresh:!!hub.fresh?.has(key)});
     }
   }
   return {hubs,nodes:[...nodes.values()],arcs};
@@ -92,7 +114,7 @@ function motionClock() {
     advance(now) {
       if (now<next-1) return 0;
       const delta=last===null ? 0 : Math.min(80,now-last);
-      const interval=1000/30;
+      const interval=1000/60;
       next=(last===null || now-next>=interval ? now : next)+interval;
       last=now;
       return delta;
@@ -162,27 +184,7 @@ function createWorld(canvas,onPick,tools) {
     control.title=action+(touring?' discovery tour':' globe animation');
     control.setAttribute('aria-label',control.title);
   }
-  function advanceStory() {
-    if (!reduced.matches && canvas.animate) {
-      // Retain the outgoing frame only while the next network fades in.
-      const old=document.createElement('canvas');
-      old.width=canvas.width;
-      old.height=canvas.height;
-      const copy=old.getContext('2d');
-      if (copy) {
-        copy.drawImage(canvas,0,0);
-        old.setAttribute('aria-hidden','true');
-        old.className='tourFrame';
-        old.style.top=canvas.offsetTop+'px';
-        old.style.height=canvas.clientHeight+'px';
-        canvas.after(old);
-        const fade=old.animate([{opacity:1},{opacity:0}],{duration:480,easing:'ease-out'});
-        fade.onfinish=fade.oncancel=()=>old.remove();
-      }
-    }
-    tools.advance();
-  }
-  let running=!reduced.matches, inView=false, dirty=true, elapsed=0, tween=null;
+  let running=!reduced.matches, inView=false, dirty=true, elapsed=0, sceneStart=0, tween=null;
   function schedule() {
     dirty=true;
     request();
@@ -194,10 +196,10 @@ function createWorld(canvas,onPick,tools) {
   function tick(now) {
     frame=0;
     if (!inView || document.hidden) return;
-    // Cap idle animation at 30 fps. Direct manipulation uses the display rate.
+    // Cap idle animation at 60 fps. Direct manipulation uses the display rate.
     const delta=running ? clock.advance(now) : 0;
     if (delta && touring && !document.querySelector('dialog[open]')) {
-      if (tour.advance(delta)) advanceStory();
+      if (tour.advance(delta)) tools.advance();
       if (meter) meter.firstElementChild.style.transform='scaleX('+tour.progress+')';
     }
     if (tween) {
@@ -331,9 +333,9 @@ function createWorld(canvas,onPick,tools) {
       const p=project(v);
       if (p.z>0) ctx.fillRect(p.x,p.y,1.4,1.4);
     }
-    if (!tools) ctx.restore();
+
     // Sample the actual 3D path so the glow disappears behind the globe.
-    function pulse(path,phase,color,size) {
+    function pulse(path,phase,color,size,opacity=1) {
       const count=path.length-1;
       for (let j=6;j>=0;j--) {
         const t=phase-j*.014;
@@ -343,7 +345,7 @@ function createWorld(canvas,onPick,tools) {
         const p=project([from[0]+(to[0]-from[0])*mix,from[1]+(to[1]-from[1])*mix,from[2]+(to[2]-from[2])*mix]);
         if (!visible(p)) continue;
         if (!j) dot(p.x,p.y,size*2.5,color+'42');
-        ctx.globalAlpha=1-j/7;
+        ctx.globalAlpha=opacity*(1-j/7);
         dot(p.x,p.y,size*(1-j/9),j ? color : '#ffffff');
       }
       ctx.globalAlpha=1;
@@ -362,10 +364,14 @@ function createWorld(canvas,onPick,tools) {
           dot(p.x,p.y,4,'#bdfff6');
         }
       }
+      ctx.restore();
       return;
     }
     segments=[];
-    for (const [i,edge] of scene.arcs.entries()) {
+    const fade=running && !reduced.matches ? Math.min(1,(elapsed-sceneStart)/450) : 1;
+    for (const edge of scene.arcs) {
+      const opacity=edge.incoming ? fade : 1;
+      ctx.globalAlpha=opacity;
       const selected=active?.links.has(edge) || hovered===edge || hovered===edge.target || hovered===edge.hub;
       if (active && !selected) {
         line(edge.path,'#96afd045',1,edge);
@@ -373,7 +379,7 @@ function createWorld(canvas,onPick,tools) {
       }
       const accent=edge.fresh?'#ffca7a':edge.hub.color;
       line(edge.path,selected?'#83fce5':accent+'bf',selected?2.6:edge.fresh?2:1.5,edge);
-      if (elapsed) pulse(edge.path,(elapsed/2600+i*.381966)%1,selected?'#76ffe2':accent,selected?3.4:2.5);
+      if (elapsed) pulse(edge.path,(elapsed/2600+edge.phase)%1,selected?'#76ffe2':accent,selected?3.4:2.5,opacity);
     }
     const labels=[];
     targets=[...scene.hubs,...scene.nodes].map(node=>({...project(node.point),node})).filter(p=>p.z>=0);
@@ -382,7 +388,7 @@ function createWorld(canvas,onPick,tools) {
       const node=p.node;
       const selected=node===active?.root;
       const dim=active && !active.points.has(node);
-      ctx.globalAlpha=dim ? .32 : 1;
+      ctx.globalAlpha=dim ? .32 : node.incoming ? fade : 1;
       const cve=node.row?.kind==='CVE';
       const fresh=node.group?.fresh?.has(node.row.key);
       const color=node.color||(fresh?'#ffca7a':cve?'#91daff':node.group.color || '#7bfadd');
@@ -572,7 +578,9 @@ function createWorld(canvas,onPick,tools) {
       tour.reset();
       updateTour();
       groupsShown=groups;
-      scene=orbitScene(groups,touring && !recenter ? {yaw:yaw+spinRate*storyDuration/2,tilt} : null);
+      sceneStart=elapsed;
+      const continuing=touring && !recenter;
+      scene=continuing ? orbitScene(groups,{yaw:yaw+spinRate*storyDuration/2,tilt},scene) : orbitScene(groups);
     }
     active=orbitFocus(scene,selection);
     if (recenter) reset();
