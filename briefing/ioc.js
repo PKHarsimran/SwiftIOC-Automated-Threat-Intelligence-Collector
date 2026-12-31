@@ -2638,7 +2638,7 @@ else {
       return [title,node.hub?detail:(topic.hubs?.length>1?topic.name:report)+' · '+context];
     }
     function advance() {
-      change(current+1);
+      change(current+1,0,false,false);
       if (sphere.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         for (const section of [byId('tourCaption'),panel.querySelector('.orbitHeading'),byId('finding'),nodes]) {
           section.animate([{opacity:.2,transform:'translateY(5px)'},{opacity:1,transform:'none'}],
@@ -2821,7 +2821,7 @@ else {
         };
       }
     }
-    function change(index,start=0,highlight=true) {
+    function change(index,start=0,highlight=true,recenter=true) {
       current=(index+options.length)%options.length;
       if (discovering) {
         groups=discoverySet(options,current,start,reportRows,(sphere.clientWidth || panel.parentElement.clientWidth)<450?10:12);
@@ -2835,7 +2835,7 @@ else {
         const entries=new Set(groups.flatMap(g=>g.mapRows.map(r=>r.key))).size;
         summary.textContent=shown+' of '+options.length+' discoveries · '+entries+' unique entries on globe';
         showReport(groups[0]);
-        select(null,true);
+        select(null,recenter);
         return;
       }
       groups=Array.from({length:Math.min(options.length,6)},(_,i)=>{

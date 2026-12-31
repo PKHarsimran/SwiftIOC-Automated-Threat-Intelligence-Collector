@@ -732,3 +732,18 @@ test('a list refresh alone cannot date a connection or newly rank an old report'
   story.hubs[0].month='2028-05';
   assert.equal(discoveryBrief(story,Date.UTC(2026,3,30)).date,'');
 });
+
+test('continuous tour keeps the leading discovery on the visible side through a full turn',()=>{
+  const {orbitScene}=require('./globe.js');
+  const groups=Array.from({length:12},(_,index)=>({index,mapRows:[],members:new Map()}));
+  for (let step=0;step<90;step++) {
+    const yaw=step*Math.PI/45;
+    const scene=orbitScene(groups,{yaw,tilt:0});
+    const [x,,z]=scene.hubs[0].point;
+    assert.equal(scene.hubs[0].index,0);
+    // Eight seconds of a 90-second turn spans 16 degrees either side of center.
+    for (const angle of [yaw-16*Math.PI/180,yaw,yaw+16*Math.PI/180]) {
+      assert.ok(z*Math.cos(angle)-x*Math.sin(angle)>0);
+    }
+  }
+});

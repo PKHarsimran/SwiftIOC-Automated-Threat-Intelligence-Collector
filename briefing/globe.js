@@ -5,11 +5,18 @@ const tau = 2*Math.PI;
 function spherical(lon,lat) {
   return [Math.sin(lon)*Math.cos(lat),Math.sin(lat),Math.cos(lon)*Math.cos(lat)];
 }
-function orbitScene(groups) {
+function orbitScene(groups,view=null) {
   const slots = groups[0]?.mapRows ?
     [[0,-.26],[-.78,.31],[.78,.31],[-1.04,-.66],[1.04,-.66],[0,.99],
       [3.04,.18],[-2.27,-.35],[2.27,-.35],[2.07,.78],[-2.07,.78],[3.04,-1.07]] :
     [[0,-.44],[-.68,.34],[.68,.34],[Math.PI,-.44],[2.42,.34],[-2.42,.34]];
+  if (view) {
+    // Put the lead story on the near side for the middle of its turn.
+    // Move the network into place, never rewind the camera.
+    const {yaw,tilt}=view;
+    const depth=([lon,lat])=>Math.cos(lon+yaw)*Math.cos(lat)*Math.cos(tilt)-Math.sin(lat)*Math.sin(tilt);
+    slots.sort((a,b)=>depth(b)-depth(a));
+  }
   const hubs = [], nodes = new Map(), arcs = [];
   groups.slice(0,slots.length).forEach((group,i)=>{
     const [lon,lat] = slots[i];
@@ -93,9 +100,10 @@ function motionClock() {
   };
 }
 
-// Count only time actually spent viewing the globe. Tab suspension, hover
+// Count only time actually spent viewing the globe. Tab suspension
 // and a long frame must never cause the tour to skip discoveries.
-function discoveryClock(duration=8000) {
+const storyDuration=8000, spinRate=tau/90000;
+function discoveryClock(duration=storyDuration) {
   let time=0;
   return {
     reset() { time=0; },
@@ -113,12 +121,16 @@ function createWorld(canvas,onPick,tools) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   let yaw=0, tilt=0, zoom=1, frame=0, scene=orbitScene([]), active=null, targets=[], groupsShown=null;
-  let segments=[],hovered=null;
+  let segments=[],hovered=null, cursor=null;
   const tip=document.createElement('div');
   tip.className='orbitTooltip';
   tip.hidden=true;
   if (tools?.preview) canvas.after(tip);
   function unhover() {
+    cursor=null;
+    clearPreview();
+  }
+  function clearPreview() {
     if (!hovered) return;
     hovered=null;
     tip.hidden=true;
@@ -139,7 +151,7 @@ function createWorld(canvas,onPick,tools) {
   const clock=motionClock(), tour=discoveryClock();
   const region=canvas.closest('#reportGlobe') || canvas.parentElement;
   const meter=region.querySelector('.tourMeter');
-  let holding=false, touring=false;
+  let touring=false;
   function updateTour() {
     if (!meter) return;
     meter.hidden=!touring;
@@ -176,15 +188,15 @@ function createWorld(canvas,onPick,tools) {
     request();
   }
   function request() {
-    if (!frame && inView && !document.hidden && (dirty || (running && !holding)))
+    if (!frame && inView && !document.hidden && (dirty || running))
       frame=requestAnimationFrame(tick);
   }
   function tick(now) {
     frame=0;
     if (!inView || document.hidden) return;
     // Cap idle animation at 30 fps. Direct manipulation uses the display rate.
-    const delta=running && !holding ? clock.advance(now) : 0;
-    if (delta && touring && !hovered && !document.querySelector('dialog[open]')) {
+    const delta=running ? clock.advance(now) : 0;
+    if (delta && touring && !document.querySelector('dialog[open]')) {
       if (tour.advance(delta)) advanceStory();
       if (meter) meter.firstElementChild.style.transform='scaleX('+tour.progress+')';
     }
@@ -201,7 +213,7 @@ function createWorld(canvas,onPick,tools) {
     }
     if (dirty || delta) {
       elapsed+=delta;
-      if (!hovered) yaw=(yaw+tau*delta/90000)%tau;
+      yaw=(yaw+spinRate*delta)%tau;
       dirty=!!tween;
       paint();
     }
@@ -230,8 +242,6 @@ function createWorld(canvas,onPick,tools) {
   }
   control.hidden=false;
   control.onclick=()=>{
-    holding=false;
-    if (!running && touring) tour.reset();
     setMotion(!running);
   };
   setMotion(running);
@@ -240,18 +250,6 @@ function createWorld(canvas,onPick,tools) {
     if (running) setMotion(false);
   }
   if (tools?.advance) {
-    const hold=e=>{
-      if (e.pointerType!=='mouse' || holding || !running || e.target===control) return;
-      holding=true;
-      clock.reset();
-    };
-    region.addEventListener('pointerenter',hold);
-    region.addEventListener('pointermove',hold);
-    region.addEventListener('pointerleave',()=>{
-      holding=false;
-      clock.reset();
-      schedule();
-    });
     region.addEventListener('focusin',e=>{
       if (e.target.tabIndex>=0 && e.target!==control && e.target.matches(':focus-visible')) pause();
     });
@@ -440,6 +438,7 @@ function createWorld(canvas,onPick,tools) {
     }
     ctx.globalAlpha=1;
     targets.push(...labels);
+    if (cursor && running) refreshPreview(cursor);
   }
   function zoomTo(value,smooth=false,resetView=false) {
     const target=clamp(value,.7,3);
@@ -503,6 +502,21 @@ function createWorld(canvas,onPick,tools) {
     const group=hit.hub;
     return {row:group.members?.get(hit.target.row.key) || hit.target.row,group};
   }
+  function refreshPreview(e) {
+    const hit=hitTest(e);
+    if (!hit) return clearPreview();
+    if (hovered!==hit) {
+      hovered=hit;
+      canvas.style.cursor='pointer';
+      const [title,detail]=tools.preview(picked(hit));
+      const heading=document.createElement('b');
+      heading.textContent=title;
+      tip.replaceChildren(heading,document.createTextNode(detail));
+      tip.hidden=false;
+    }
+    tip.style.top=(e.clientY-canvas.getBoundingClientRect().top>canvas.clientHeight/2?canvas.offsetTop+8:
+      canvas.offsetTop+canvas.clientHeight-tip.offsetHeight-8)+'px';
+  }
   canvas.onpointerleave=unhover;
   canvas.addEventListener('keydown',unhover);
   canvas.addEventListener('wheel',unhover);
@@ -517,20 +531,11 @@ function createWorld(canvas,onPick,tools) {
     const last=pointers.get(e.pointerId);
     if (!last) {
       if (!tools?.preview || e.pointerType==='touch' || pointers.size) return;
-      const hit=hitTest(e);
-      if (!hit) return unhover();
-      if (hovered!==hit) {
-        hovered=hit;
-        canvas.style.cursor='pointer';
-        const [title,detail]=tools.preview(picked(hit));
-        const heading=document.createElement('b');
-        heading.textContent=title;
-        tip.replaceChildren(heading,document.createTextNode(detail));
-        tip.hidden=false;
+      cursor={clientX:e.clientX,clientY:e.clientY};
+      if (!running || !inView) {
+        refreshPreview(cursor);
         schedule();
       }
-      tip.style.top=(e.offsetY>canvas.clientHeight/2?canvas.offsetTop+8:
-        canvas.offsetTop+canvas.clientHeight-tip.offsetHeight-8)+'px';
       return;
     }
     if (pointers.size>1) {
@@ -560,13 +565,14 @@ function createWorld(canvas,onPick,tools) {
   }).observe(canvas);
   if (canvas.clientWidth) paint();
   function render(groups,selection,recenter=false) {
-    unhover();
+    if (running && !recenter) clearPreview();
+    else unhover();
     if (groups!==groupsShown) {
       touring=!!tools?.touring?.();
       tour.reset();
       updateTour();
       groupsShown=groups;
-      scene=orbitScene(groups);
+      scene=orbitScene(groups,touring && !recenter ? {yaw:yaw+spinRate*storyDuration/2,tilt} : null);
     }
     active=orbitFocus(scene,selection);
     if (recenter) reset();
