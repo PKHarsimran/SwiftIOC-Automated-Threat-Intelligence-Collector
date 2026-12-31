@@ -917,6 +917,29 @@ function locationReports(indicators,records=new Map()) {
   return reports;
 }
 
+// Round-robin sampling gives each report a turn before adding more IPs.
+// Only exact address matches make a link, including matches outside the sample.
+function mapBatch(reports,start,limit=5) {
+  const colors=['#79f3d5','#ffc082','#c3abff','#78caff','#ff9cbc','#e7ed80'];
+  const batch=reports.slice(start,start+limit);
+  const counts=new Map();
+  for (const report of batch) for (const key of report.rows.keys())
+    counts.set(key,(counts.get(key)||0)+1);
+  const lists=batch.map(t=>[...t.rows.keys()].sort((a,b)=>counts.get(b)-counts.get(a)));
+  const chosen=new Map();
+  for (let pass=0;pass<2;pass++) for (const [i,list] of lists.entries()) {
+    const key=list.find(k=>!chosen.has(k));
+    if (key) chosen.set(key,{...batch[i].rows.get(key)});
+  }
+  const page=[...chosen.values()];
+  const reportsShown=batch.map((topic,i)=>({
+    index:start+i,offset:0,geo:true,color:colors[i],
+    label:topic.name.replace(/^(Cisco Talos|Huntress) · /,'').split(' · ')[0].slice(0,18),
+    rows:page.filter(row=>topic.rows.has(row.key))
+  }));
+  return {page,reportsShown};
+}
+
 function findPlace([ranges,places],ip) {
   const address=ip.split('.').reduce((n,x)=>n*256+Number(x),0);
   let lo=0,hi=ranges.length/3-1;
@@ -947,7 +970,7 @@ function locationReader() {
     release ??= read('version.json').then(r=>r.json()).catch(e=>{release=null;throw e;});
     const month=await release;
     if (!cache.has(prefix)) {
-      if (cache.size>=8) cache.delete(cache.keys().next().value);
+      if (cache.size>=12) cache.delete(cache.keys().next().value);
       cache.set(prefix,read(prefix+'.bin?v='+month).then(response=>
         new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json()
       ).catch(e=>{cache.delete(prefix);throw e;}));
@@ -1137,7 +1160,7 @@ function markChanges(rows,previous) {
   return added;
 }
 
-if (typeof document === 'undefined') module.exports = {findPlace,locationReports,discoveryBrief,discoverySet,statSnapshot,statHistory,statDelta,rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {mapBatch,findPlace,locationReports,discoveryBrief,discoverySet,statSnapshot,statHistory,statDelta,rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -2667,6 +2690,7 @@ else {
     mapButton.hidden=!mapped.length;
     mapButton.onclick=()=>mode(false,false,true);
     let options, cves=false, discovering=false, lastReport=0, lastOffset=0, lastFind=0;
+    let overview=false,batchSize=5,batchIndex=0;
     const shared=new Set();
     const panel = byId('reportGlobe'), sphere = byId('sphere'), menu = byId('orbitPick');
     const nodes = byId('satellites');
@@ -2754,7 +2778,7 @@ else {
           const at=orderedRows.findIndex(r=>r.key===node.row.key);
           const start=Math.max(0,Math.floor(at/4)*4);
           showReport({...group,offset:start,rows:orderedRows.slice(start,start+4)});
-        } else if (current!==index || group.offset!==offset) showReport(group);
+        } else if (!overview && (current!==index || group.offset!==offset)) showReport(group);
         if (discovering) {
           const degree=world(groups,node,recenter);
           const flaw=node.row?.kind==='CVE';
@@ -2791,7 +2815,10 @@ else {
       }
       for (const [i,button] of [...nodes.children].entries()) {
         button.setAttribute('aria-pressed',String(node?.row?.key===rows[offset+i].key));
-        button.classList.toggle('linked',!!node?.hub);
+        button.classList.toggle('linked',!!node?.hub && (!overview || node.rows.some(row=>row.key===rows[i].key)));
+      }
+      if (overview) for (const button of byId('geoContext').querySelectorAll('[data-report]')) {
+        button.setAttribute('aria-pressed',String(node?.hub && node.index===Number(button.dataset.report) || false));
       }
     }
     function clearCard() {
@@ -2891,21 +2918,7 @@ else {
         };
       }
     }
-    async function showPlaces(index,start,token) {
-      const topic=options[index];
-      const page=reportRows(topic).slice(start,start+4).map(row=>({...row}));
-      const title=topic.name.replace(/^(Cisco Talos|Huntress) · /,'').split(' · ')[0];
-      const group={index,rows:page,offset:start,geo:true,short,color:'#83fce5',label:'Report · '+title.slice(0,18)};
-      groups=[];
-      showReport(group);
-      select(null);
-      summary.textContent='Looking up this page locally…';
-      const context=byId('geoContext');
-      context.replaceChildren();
-      const names=[...(topic.members instanceof Map?topic.members:[])].filter(([,kind])=>kind==='Malware' || kind==='Reported actor');
-      item(context,'b',topic.kind==='Community tag'?'Community tag · unverified':names.length?'Named in this report':topic.kind==='Reported scanning'?'Listed for scanning activity':'Reported together');
-      for (const [name,kind] of names) item(context,'div',kind+' · '+name);
-      item(context,'small','A shared listing does not prove who controlled an IP. Select a dot or address to check the evidence.');
+    async function resolvePlaces(page,token) {
       const results=await Promise.allSettled(page.map(row=>locate(row.key)));
       if (token!==pageToken) return;
       let failures=0;
@@ -2919,6 +2932,108 @@ else {
           page[i].status='No location estimate';
         }
       });
+      return failures;
+    }
+    async function showOverview(number=0) {
+      const token=++pageToken;
+      overview=true;
+      const pages=Math.ceil(mapped.length/batchSize);
+      byId('orbitSwitch').textContent='Combined IP map';
+      batchIndex=(number+pages)%pages;
+      const start=batchIndex*batchSize;
+      const {page,reportsShown}=mapBatch(mapped,start,batchSize);
+      current=start;
+      menu.value='all';
+      groups=[];
+      nodes.replaceChildren();
+      select(null);
+      byId('orbitPrev').disabled=byId('orbitNext').disabled=pages===1;
+      byId('orbitPrev').setAttribute('aria-label','Previous report set');
+      byId('orbitNext').setAttribute('aria-label','Next report set');
+      byId('orbitPosition').textContent=(batchIndex+1)+' / '+pages;
+      byId('orbitKind').textContent='IP map · '+(start+1)+'–'+(start+reportsShown.length)+' of '+mapped.length+' reports';
+      byId('orbitName').textContent='Connected reports';
+      byId('orbitListTitle').textContent='IP addresses';
+      byId('orbitRange').textContent='';
+      for (const id of ['orbitPaging','finding','tourCaption','hub']) byId(id).hidden=true;
+      const context=byId('geoContext');
+      context.replaceChildren();
+      context.classList.add('mapLegend');
+      summary.textContent='Matching IP locations…';
+      const failures=await resolvePlaces(page,token);
+      if (token!==pageToken) return;
+      rows=page;
+      offset=0;
+      const points=page.filter(row=>row.place);
+      const center=points.length?mapCenter(points.map(r=>r.place)):null;
+      // The renderer uses array identity to detect new scenes.
+      groups=[];
+      for (const group of reportsShown) {
+        group.mapRows=group.rows.filter(row=>row.place);
+        if (group.mapRows.length) {
+          group.origin=center;
+          groups.push(group);
+        }
+        const topic=mapped[group.index];
+        const line=item(context,'div','');
+        line.style.setProperty('--report',group.color);
+        const focus=item(line,'button',topic.name);
+        focus.dataset.report=group.index;
+        focus.disabled=!group.mapRows.length;
+        focus.onclick=()=>{
+          const active=selection?.hub && selection.index===group.index;
+          select(active?null:{...group,hub:true});
+          world.center(center);
+          if (!active && sphere.getBoundingClientRect().bottom<120) sphere.scrollIntoView({block:'center'});
+        };
+        const single=item(line,'button',group.mapRows.length+' / '+topic.rows.size.toLocaleString()+' →');
+        single.setAttribute('aria-label','Open '+topic.name+' individually');
+        single.onclick=()=>change(group.index);
+      }
+      item(context,'small','Tap a report to highlight its links. Counts show mapped IPs out of all listed. Use → to open one report.');
+      const links=groups.reduce((n,g)=>n+g.mapRows.length,0);
+      const common=points.filter(row=>groups.filter(g=>g.mapRows.includes(row)).length>1).length;
+      summary.textContent=points.length+' of '+page.length+' IPs mapped · '+links+(links===1?' link':' links')+
+        ' · '+groups.length+(groups.length===1?' report':' reports')+(common?' · '+common+' shared IP'+(common===1?'':'s'):'');
+      if (failures) item(summary,'button','Retry locations').onclick=()=>showOverview(batchIndex);
+      byId('orbitRange').textContent='Sample · '+page.length;
+      for (const row of page) {
+        const matches=reportsShown.filter(g=>g.rows.includes(row));
+        const button=item(nodes,'button','');
+        const marks=item(button,'small','');
+        for (const g of matches) item(marks,'i','◆').style.color=g.color;
+        const label=item(button,'span','');
+        item(label,'code',display(row));
+        item(label,'small',(row.place?.label || row.status)+' · '+matches.map(g=>g.label).join(' + '));
+        button.disabled=!row.place;
+        button.onclick=()=>{
+          const active=selection?.row?.key===row.key;
+          select(active?null:{row,group:matches[0]});
+          world.center(active?center:row.place);
+          if (!active && sphere.getBoundingClientRect().bottom<120) sphere.scrollIntoView({block:'center'});
+        };
+      }
+      select(null);
+      if (center) world.center(center);
+    }
+    async function showPlaces(index,start,token) {
+      const topic=options[index];
+      const page=reportRows(topic).slice(start,start+4).map(row=>({...row}));
+      const title=topic.name.replace(/^(Cisco Talos|Huntress) · /,'').split(' · ')[0];
+      const group={index,rows:page,offset:start,geo:true,short,color:'#83fce5',label:'Report · '+title.slice(0,18)};
+      groups=[];
+      showReport(group);
+      select(null);
+      summary.textContent='Looking up this page locally…';
+      const context=byId('geoContext');
+      context.replaceChildren();
+      if (mapped.length>1) item(context,'button','← Combined IP map').onclick=()=>showOverview(Math.floor(index/batchSize));
+      const names=[...(topic.members instanceof Map?topic.members:[])].filter(([,kind])=>kind==='Malware' || kind==='Reported actor');
+      item(context,'b',topic.kind==='Community tag'?'Community tag · unverified':names.length?'Named in this report':topic.kind==='Reported scanning'?'Listed for scanning activity':'Reported together');
+      for (const [name,kind] of names) item(context,'div',kind+' · '+name);
+      item(context,'small','A shared listing does not prove who controlled an IP. Select a dot or address to check the evidence.');
+      const failures=await resolvePlaces(page,token);
+      if (token!==pageToken) return;
       group.mapRows=page.filter(r=>r.place);
       if (group.mapRows.length) {
         group.origin=group.mapRows[0].place;
@@ -2934,6 +3049,14 @@ else {
       }
     }
     function change(index,start=0,highlight=true,recenter=true) {
+      if (overview) {
+        overview=false;
+        if (geo) byId('orbitSwitch').textContent='Switch report';
+        byId('geoContext').classList.remove('mapLegend');
+        byId('orbitPrev').disabled=byId('orbitNext').disabled=options.length===1;
+        byId('orbitPrev').setAttribute('aria-label','Previous report');
+        byId('orbitNext').setAttribute('aria-label','Next report');
+      }
       pageToken++;
       current=(index+options.length)%options.length;
       if (geo) return showPlaces(current,start,pageToken);
@@ -2976,6 +3099,7 @@ else {
     }
     menu.onchange=()=>{
       world.pause();
+      if (geo && menu.value==='all') return showOverview(Math.floor(current/batchSize));
       change(Number(menu.value));
     };
     function pageTo(number) {
@@ -2992,10 +3116,9 @@ else {
     byId('orbitLess').onclick=()=>pageTo(offset/4);
     byId('orbitMore').onclick=()=>pageTo(offset/4+2);
     for (const [name,direction] of [['orbitPrev',-1],['orbitNext',1]]) {
-      byId(name).onclick = () => change(current+direction);
+      byId(name).onclick = () => overview?showOverview(batchIndex+direction):change(current+direction);
     }
     function mode(useCves,find=false,locations=false) {
-      const previous=options;
       geo=locations;
       mapButton.setAttribute('aria-pressed',String(geo));
       byId('geoNote').hidden=byId('geoContext').hidden=!geo;
@@ -3020,6 +3143,7 @@ else {
         change(lastFind,0,false);
         return;
       }
+      if (geo && mapped.length>1) menu.add(new Option('Combined IP map','all'));
       const seen=new Set();
       for (const [i,topic] of options.entries()) {
         menu.add(new Option(topic.name,String(i)));
@@ -3028,8 +3152,11 @@ else {
           seen.add(key);
         }
       }
-      const matching=geo && previous===indicators?mapped.findIndex(t=>t.name===indicators[lastReport]?.name):-1;
-      change(geo?Math.max(0,matching):cves?0:lastReport,geo||cves?0:lastOffset,false);
+      if (geo && mapped.length>1) {
+        batchSize=sphere.clientWidth<450?4:6;
+        return showOverview();
+      }
+      change(geo||cves?0:lastReport,geo||cves?0:lastOffset,false);
     }
     byId('orbitFinds').onclick=()=>mode(false,true);
     globe={

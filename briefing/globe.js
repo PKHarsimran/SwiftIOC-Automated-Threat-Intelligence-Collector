@@ -36,6 +36,28 @@ function route(start,end) {
 function geoAngles({lon,lat}) {
   return [(lon-15)*tau/360,-lat*tau/360];
 }
+// Aim the combined view at the hemisphere containing the most sampled IPs.
+function mapCenter(places) {
+  const vectors=places.map(place=>spherical(...geoAngles(place)));
+  const sum=[0,1,2].map(i=>vectors.reduce((n,v)=>n+v[i],0));
+  const length=Math.hypot(...sum);
+  const candidates=length>.001?[sum.map(x=>x/length),...vectors]:vectors;
+  const score=v=>vectors.reduce((n,[x,y,z])=>{
+    const depth=x*v[0]+y*v[1]+z*v[2];
+    return n+(depth>.08?20:0)+Math.max(0,depth);
+  },0);
+  const [x,y,z]=candidates.sort((a,b)=>score(b)-score(a))[0];
+  return {lon:15+Math.atan2(x,z)*360/tau,lat:-Math.asin(Math.max(-1,Math.min(1,y)))*360/tau};
+}
+
+// Report diamonds sit around the map center. IP pins keep their real coordinates.
+function reportPoint(lon,lat,i,count) {
+  const angle=tau*i/count+.72;
+  const u=.78*Math.cos(angle),v=.78*Math.sin(angle),z=Math.sqrt(1-.78**2);
+  const depth=z*Math.cos(lat)-v*Math.sin(lat);
+  return [u*Math.cos(lon)+depth*Math.sin(lon),v*Math.cos(lat)+z*Math.sin(lat),
+    depth*Math.cos(lon)-u*Math.sin(lon)];
+}
 function orbitScene(groups,view=null,previous=null) {
   const slots = groups[0]?.mapRows ?
     [[0,-.26],[-.78,.31],[.78,.31],[-1.04,-.66],[1.04,-.66],[0,.99],
@@ -59,12 +81,13 @@ function orbitScene(groups,view=null,previous=null) {
     const id=ids[i], prior=oldHubs.get(id);
     const slot=prior?.slot ?? free.shift();
     const [lon,lat] = group.geo ? geoAngles(group.origin) : slots[slot];
-    const point = group.geo ? spherical(lon+.58,lat*.64+(lat>0?-.26:.26)) : spherical(lon,lat);
+    const point = !group.geo ? spherical(lon,lat) : groups.length>1 ? reportPoint(lon,lat,i,groups.length) :
+      spherical(lon+.58,lat*.64+(lat>0?-.26:.26));
     const hub = {...group,id,slot,point,hub:true,incoming:!!previous && !prior,color:prior?.color ?? group.color};
     hubs.push(hub);
     (group.mapRows || group.rows).forEach((row,j)=>{
       if (group.geo) {
-        if (row.place) nodes.set(row.key,{point:spherical(...geoAngles(row.place)),row,group:hub,short:row.place.label});
+        if (row.place && !nodes.has(row.key)) nodes.set(row.key,{point:spherical(...geoAngles(row.place)),row,group:hub,short:row.place.label});
         return;
       }
       if (!nodes.has(row.key)) {
@@ -476,7 +499,7 @@ function createWorld(canvas,onPick,tools) {
       dot(p.x,p.y,size+7,color+'32');
       dot(p.x,p.y,size+1,'#09152d');
       if (node.geo) {
-        ctx.fillStyle='#ffbe83';
+        ctx.fillStyle=scene.hubs.length>1?color:'#ffbe83';
         ctx.beginPath();
         ctx.moveTo(p.x,p.y-10);
         ctx.lineTo(p.x+10,p.y);
@@ -499,6 +522,7 @@ function createWorld(canvas,onPick,tools) {
         ctx.lineWidth=1.5;
         ctx.strokeRect(p.x-size-2,p.y-size-2,2*size+4,2*size+4);
       }
+      if (node.group?.geo && scene.hubs.length>1 && !selected && !active?.points.has(node)) continue;
       if (!node.hub && !node.group?.geo && !selected && (!cve || (w<450 && scene.hubs.length>4 && !active?.points.has(node)))) continue;
       const text=(node.hub?node.label:node.short)+(selected && active.more?'  +'+active.more.toLocaleString():'');
       ctx.font='bold '+(w<420?11:13)+'px system-ui';
@@ -546,7 +570,13 @@ function createWorld(canvas,onPick,tools) {
     tilt=clamp(tilt+dy,-Math.PI/2,Math.PI/2);
     schedule();
   }
-  function reset() {zoomTo(1,true,true);}
+  function reset() {
+    const report=scene.hubs[0];
+    if (report?.geo) {
+      zoomTo(1);
+      render.center(report.origin);
+    } else zoomTo(1,true,true);
+  }
   function stepZoom(factor) {zoomTo((tween?.target ?? zoom)*factor,true);}
   if (tools) {
     tools.minus.onclick=()=>stepZoom(.8);
@@ -679,7 +709,7 @@ function createWorld(canvas,onPick,tools) {
   render.pause=pause;
   return render;
 }
-if (typeof document==='undefined') module.exports={route,discoveryClock,closestArc,orbitScene,orbitFocus,motionClock};
+if (typeof document==='undefined') module.exports={mapCenter,route,discoveryClock,closestArc,orbitScene,orbitFocus,motionClock};
 else {
   const preview=document.getElementById('previewSphere');
   if (preview) createWorld(preview);

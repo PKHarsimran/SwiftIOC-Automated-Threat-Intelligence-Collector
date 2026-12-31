@@ -804,3 +804,25 @@ test('IP map preserves range boundaries, gaps and the Earth longitude offset',()
   assert.equal(reports.length,1);
   assert.deepEqual([...reports[0].rows.keys()],['a']);
 });
+
+test('combined IP map deduplicates exact matches and keeps colocated IPs separate',()=>{
+  const {mapBatch}=require('./ioc.js');
+  const {orbitScene,orbitFocus,mapCenter}=require('./globe.js');
+  const report=(name,keys)=>({name,rows:new Map(keys.map(key=>[key,{key,kind:'IPv4'}]))});
+  const input=[report('A',['one','two','both']),report('B',['three','both','five']),report('C',['four'])];
+  const {page,reportsShown}=mapBatch(input,0,2);
+  assert.equal(page[0].key,'both');
+  assert.equal(page.length,4);
+  assert.equal(reportsShown.length,2);
+  for (const row of page) row.place={lat:40,lon:179,label:'Same city'};
+  assert.equal(input[0].rows.get('one').place,undefined);
+  const origin=mapCenter([{lat:40,lon:179},{lat:40,lon:-179}]);
+  assert.ok(Math.abs(Math.sin(origin.lon*Math.PI/180))<.01);
+  const scene=orbitScene(reportsShown.map(g=>({...g,origin,mapRows:g.rows})));
+  assert.equal(scene.nodes.length,4);
+  assert.equal(scene.arcs.length,5);
+  assert.notDeepEqual(scene.hubs[0].point,scene.hubs[1].point);
+  assert.equal(orbitFocus(scene,{row:page[0]}).links.size,2);
+  assert.equal(orbitFocus(scene,{row:{key:'one'}}).links.size,1);
+  assert.equal(mapBatch(input,2,2).reportsShown[0].index,2);
+});

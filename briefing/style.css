@@ -1364,3 +1364,19 @@ body:has(#catalog[open]){overflow:hidden}
   .orbitModes:has(#orbitGeo:not([hidden])){grid-template-columns:repeat(2,1fr)}
   #reportGlobe .world:has(#orbitGeo:not([hidden])) .motionControl{top:7rem}
 }
+
+#geoContext.mapLegend{padding:0;border:0;background:none}
+.mapLegend>div{display:flex;align-items:stretch;border-bottom:1px solid #32455f}
+.mapLegend button{color:#e0f2ff;min-height:44px;padding:.55rem .65rem;background:none;text-align:left;font-size:.85rem}
+.mapLegend button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.mapLegend button:first-child:before{content:'◆';color:var(--report);margin-right:.55rem}
+.mapLegend button:last-child{color:var(--mint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mapLegend button:is(:hover,[aria-pressed=true]){background:#1a3348;box-shadow:inset 3px 0 var(--report)}
+.mapLegend>small{margin-top:.6rem}
+#satellites small i{font-style:normal}
+#geoContext>button{display:block;margin-bottom:.5rem;color:var(--mint);background:#19374a;min-height:44px}
+
+@media(min-width:1050px){
+  #reportGlobe:has(.mapLegend) .world{position:sticky;top:1rem}
+  #reportGlobe:has(.mapLegend) #satellites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+}
