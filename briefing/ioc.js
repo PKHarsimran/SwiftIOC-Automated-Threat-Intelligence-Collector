@@ -423,7 +423,7 @@ function discoveries(groups,hosts,lookup,records) {
     for (const a of hits.filter(isResearch)) for (const b of hits)
       if (b.stamp && !isResearch(b) && b.publisher!==a.publisher) add(history,a,b,row);
   }
-  const reportHub=h=>({...entity('Study',h.link,label(h)),publisher:h.publisher});
+  const reportHub=h=>({...entity('Study',h.link,label(h)),publisher:h.publisher,month:h.month});
   const shortName=h=>h.study?.kind==='Recent studies'?h.study.name.split(' · ')[1] || label(h):label(h).split(' · ')[0];
   const exact=[...pairs.values()].map(({sources,rows})=>{
     const items=[...rows.values()], files=items.filter(r=>r.kind==='SHA-256').length;
@@ -448,10 +448,14 @@ function discoveries(groups,hosts,lookup,records) {
     const host=rows.values().next().value.host, listed=lookup(host);
     if (rows.size<2 && !listed.length) continue;
     const names=new Set(), sources=new Set(listed.map(h=>h.publisher));
-    for (const url of rows.values()) for (const h of lookup(url)) names.add(h.publisher);
+    let reported='';
+    for (const url of rows.values()) for (const h of lookup(url)) {
+      names.add(h.publisher);
+      if (h.date && h.date>reported) reported=h.date;
+    }
     const cross=[...sources].some(p=>[...names].some(n=>n!==p));
     infrastructure.push({type:'reused',kind:cross?'Host in another publisher’s list':'Website connections',
-      name:host.key.replaceAll('.','[.]'),rows,hubs:[graphEntry(host)],cross,
+      name:host.key.replaceAll('.','[.]'),rows,hubs:[graphEntry(host)],cross,reported,
       metric:rows.size+(rows.size===1?' URL':' URLs')+' · '+names.size+' URL '+(names.size===1?'publisher':'publishers'),
       note:(listed.length?'Host listed separately by '+[...sources].join(', ')+'. ':'')+
         'These links use the same address. Unrelated sites can share an address.'});
@@ -507,7 +511,7 @@ function advisoryFindings(topics,citations) {
     const name=reviewed ? reviewed.name+' · '+first.publisher+' + advisory' : topic.name;
     const identity=first.publisher==='WithSecure Labs'?first.link+'#'+first.title:first.link;
     const hub={...entity(reviewed?'Subject':'Study',identity,reviewed?.name || topic.name),
-      publisher:first.publisher,link:first.link};
+      publisher:first.publisher,link:first.link,month:first.month};
     if (!refs) {
       found.push({type:'advisory',kind:'Research by name',name,rows,hubs:[hub],
         metric:rows.size+(rows.size===1?' listed indicator · ':' listed indicators · ')+first.publisher,
@@ -998,8 +1002,76 @@ function statDelta(checks,name) {
   return {gone,labels,counts:checks.at(-1)[name].map(id=>frequency.get(id))};
 }
 
-function prioritizeChanges(stories) {
-  stories.sort((a,b)=>Number(!!b.fresh?.size)-Number(!!a.fresh?.size));
+// Ranking is for reading order, never a risk or attribution score.
+// Feed refresh times do not say when an individual entry was reported.
+function discoveryBrief(story,now=Date.now()) {
+  const rows=[...story.rows.values()], n=rows.length, hubs=story.hubs;
+  const sources=new Set(hubs.map(h=>h.publisher).filter(Boolean));
+  const dates=hubs.map(h=>h.month).filter(Boolean);
+  const plural=(count,one,many=one+'s')=>count+' '+(count===1?one:many);
+  const files=rows.filter(r=>r.kind==='SHA-256').length;
+  const refs=rows.filter(r=>r.reference);
+  const types=new Map();
+  for (const row of rows) types.set(row.kind,(types.get(row.kind)||0)+1);
+  const counts=[...types].map(([kind,count])=>{
+    const label={'SHA-256':'file fingerprint',URL:'URL',Domain:'domain',IPv4:'IP address'}[kind];
+    return label?plural(count,label,label==='IP address'?'IP addresses':label+'s'):plural(count,'entry','entries');
+  });
+  const entries=counts.length>1?counts.slice(0,-1).join(', ')+' and '+counts.at(-1):counts[0];
+  let reason,text,weight,dateKind='Research';
+  if (story.type==='reports') {
+    reason=sources.size>1?'Cross-publisher match':'Shared entries';
+    const who=sources.size>1?[...sources].join(' and '):'The two studies';
+    text=who+' have '+entries+' in common.';
+    weight=8+Number(sources.size>1)+Number(files>0)+Math.min(1,story.score || 0);
+  } else if (story.type==='publishers') {
+    reason='Exact match';
+    text=entries+' from '+hubs[0].title+' also '+(n===1?'appears':'appear')+' on the loaded '+hubs[1].title+' list.';
+    weight=8;
+  } else if (story.type==='products') {
+    dates.push(...rows.map(r=>r.date));
+    dateKind='Last added';
+    reason='Repeated listings';
+    text='CISA listed '+plural(n,'flaw')+' for '+story.name.split(' · ').at(-1)+' over the last 30 days.';
+    weight=4+Math.min(2,story.days-1);
+  } else if (story.type==='reused') {
+    if (story.reported) dates.push(story.reported);
+    dateKind='Last URL report';
+    reason=story.cross?'Another publisher lists the host':'Shared website address';
+    text=(n===1?'One reported URL uses ':plural(n,'reported URL')+' use ')+story.name+
+      (story.cross?', which another publisher lists separately.':'.');
+    weight=story.cross?4:1;
+  } else {
+    const reviewed=hubs[0].kind==='Subject';
+    reason=reviewed?'Reviewed link':refs.length?'Named in the report':'File collection';
+    const subject=hubs[0].title.split(' · ')[0];
+    const count=files===n-refs.length?plural(files,'file fingerprint'):plural(n-refs.length,'entry','entries');
+    if (reviewed) text='An advisory names '+subject+'. '+hubs[0].publisher+' separately lists '+count+' in its '+subject+' study.';
+    else if (refs.length) {
+      const names=refs.slice(0,2).map(r=>r.key).join(' and ');
+      text=hubs[0].publisher+' lists '+count+' in a report mentioning '+names+(refs.length>2?' and others':'')+'.';
+    } else text=hubs[0].publisher+' lists '+entries+' in its '+subject.replace(/ study$/i,'')+' report.';
+    weight=reviewed?7:refs.length?6:2;
+  }
+  const today=new Date(now).toISOString().slice(0,10);
+  const date=dates.filter(d=>typeof d==='string' && /^\d{4}-\d{2}(-\d{2})?$/.test(d) &&
+    d<=today && Number.isFinite(Date.parse(d))).sort().at(-1);
+  // Compare calendar months at the precision available in research folders.
+  const month=d=>Number(d.slice(0,4))*12+Number(d.slice(5,7));
+  const age=date?month(today)-month(date):Infinity;
+  const recency=age===0?6:age===1?4:age<=3?2:0;
+  const stamp=date?new Date(date).toLocaleDateString('en-US',{timeZone:'UTC',year:'numeric',month:'short',
+    day:date.length>7?'numeric':undefined}):'';
+  return {reason,text,date:stamp?dateKind+' · '+stamp:'',sortDate:date || '',
+    rank:weight+recency+Math.min(2,Math.log2(n+1)/2)};
+}
+
+function prioritizeChanges(stories,now=Date.now()) {
+  for (const story of stories) if (story.hubs && !story.brief) story.brief=discoveryBrief(story,now);
+  stories.sort((a,b)=>Number(!!b.fresh?.size)-Number(!!a.fresh?.size) ||
+    (b.brief?.rank || 0)-(a.brief?.rank || 0) ||
+    (b.brief?.sortDate || '').localeCompare(a.brief?.sortDate || '') ||
+    (b.fresh?.size || 0)-(a.fresh?.size || 0));
 }
 function markChanges(rows,previous) {
   const seen=new Set(previous);
@@ -1012,7 +1084,7 @@ function markChanges(rows,previous) {
   return added;
 }
 
-if (typeof document === 'undefined') module.exports = {discoverySet,statSnapshot,statHistory,statDelta,rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {discoveryBrief,discoverySet,statSnapshot,statHistory,statDelta,rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -1044,7 +1116,10 @@ else {
     }
   }
   function refreshFindings() {
-    findings.push(...products);
+    const previous=findings;
+    findings=previous.filter(f=>f.type!=='products').concat(products);
+    prioritizeChanges(findings);
+    if (globe && previous.length) globe.reorder(previous);
     discoveryMenu(graphFind,true);
     graphFind.disabled=!findings.length;
     byId('findingPicker').hidden=!findings.length;
@@ -1082,9 +1157,9 @@ else {
     };
     button.onclick=openProducts;
     if (model) {
-      const selected=graphFind.value;
+      const selected=search?.story;
       refreshFindings();
-      graphFind.value=selected;
+      graphFind.value=selected && findings.includes(selected)?String(findings.indexOf(selected)):'';
       if (products.length && button.dataset.requested) openProducts();
       else globe?.refresh();
     }
@@ -1492,7 +1567,7 @@ else {
     byId('layerBox').classList.toggle('readingFinding',!!next?.story);
     byId('newSearch').hidden=!next?.story;
     graphFind.value=next?.story ? String(findings.indexOf(next.story)) : '';
-    byId('graphExplanation').textContent=next?.story ? next.story.metric+'. '+next.story.note : '';
+    byId('graphExplanation').textContent=next?.story ? next.story.brief.text+' '+next.story.note : '';
     graphQuery.value = next ? next.query : '';
     byId('graphStatus').textContent = '';
     byId('suggestions').replaceChildren();
@@ -2565,7 +2640,7 @@ else {
     function advance() {
       change(current+1);
       if (sphere.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        for (const section of [panel.querySelector('.orbitHeading'),byId('finding'),nodes]) {
+        for (const section of [byId('tourCaption'),panel.querySelector('.orbitHeading'),byId('finding'),nodes]) {
           section.animate([{opacity:.2,transform:'translateY(5px)'},{opacity:1,transform:'none'}],
             {duration:380,easing:'ease-out'});
         }
@@ -2690,8 +2765,14 @@ else {
       hub.setAttribute('aria-label','Explore indicator connections for '+topic.name);
       hub.onclick=()=>openGraph(cves ? topic.related : topic.name);
       byId('finding').hidden=!discovering;
+      const caption=byId('tourCaption');
+      caption.hidden=!discovering;
       if (discovering) {
         lastFind=current;
+        const brief=topic.brief;
+        caption.replaceChildren();
+        item(caption,'b',[topic.fresh?.size?'New since your check':'',brief.reason,brief.date].filter(Boolean).join(' · '));
+        item(caption,'span',brief.text);
         byId('matchMetric').textContent=(topic.fresh?topic.fresh.size+' new · ':'')+topic.metric;
         byId('matchNote').textContent=topic.note;
         byId('matchDates').open=false;
@@ -2841,6 +2922,15 @@ else {
       clearChanges() {
         ordered.clear();
         if (discovering) { discoveryMenu(menu); change(current); }
+      },
+      reorder(previous) {
+        const visible=previous[lastFind];
+        lastFind=Math.max(0,findings.indexOf(visible));
+        if (discovering) {
+          options=findings;
+          discoveryMenu(menu);
+          change(lastFind,0,false);
+        }
       },
       refresh() {
         byId('orbitFinds').hidden=!findings.length;
@@ -3363,12 +3453,8 @@ else {
     picks = featuredConnections(records,hosts,lookup);
     findings=discoveries(correlations,hosts,lookup,records);
     const links=advisoryFindings(topics,advisoryList);
-    // When no comparison is available, lead with a report that names its own subjects.
-    if (studies.checked) {
-      const direct=story=>story.hubs[0].kind==='Study' && story.kind==='Advisories & indicators';
-      links.sort((a,b)=>Number(direct(b))-Number(direct(a)));
-    }
-    findings.splice(studies.checked?0:1,0,...links);
+    // Add reviewed links before ranking the combined tour.
+    findings.push(...links);
     if (links.length) status.textContent+=' · '+links.length+(links.length===1?' report connection':' report connections')+' in Discoveries';
     await compareFindings();
     model = buildNetwork(correlations,picks,lookup);

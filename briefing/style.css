@@ -1349,3 +1349,8 @@ body:has(#catalog[open]){overflow:hidden}
 .tourFrame{position:absolute;pointer-events:none;left:0;width:100%;border-radius:1rem;background:#101e32}
 .tourMeter{height:3px;border-radius:4px;background:#324663;margin:.55rem .75rem .25rem;overflow:hidden}
 .tourMeter i{display:block;height:100%;background:linear-gradient(90deg,#8caeff,var(--mint));transform-origin:left;transform:scaleX(0)}
+
+#tourCaption{padding:.55rem .8rem .1rem;line-height:1.42;text-align:center;overflow-wrap:anywhere}
+#tourCaption b{display:block;font-size:.78rem;color:var(--mint);font-weight:650;margin-bottom:.25rem}
+#tourCaption span{font-size:clamp(.92rem,1.1vw,1.02rem);color:#edf6ff;text-wrap:pretty}
+#tourCaption:not([hidden])+#worldSummary{margin:.3rem auto;color:#adc0d9;font-size:.76rem}

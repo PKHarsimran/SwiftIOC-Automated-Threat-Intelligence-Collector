@@ -708,3 +708,27 @@ test('tour advances once per eight seconds of visible playback and resets on man
   clock.reset();
   assert.equal(clock.advance(1),false);
 });
+
+test('tour puts newly seen connections first and favors recent exact overlap over older matches',()=>{
+  const {prioritizeChanges}=require('./ioc.js');
+  const make=month=>({type:'reports',hubs:[{publisher:'A',month},{publisher:'B'}],
+    rows:new Map([['one',{kind:'Domain'}],['two',{kind:'SHA-256'}]])});
+  const old=make('2023-01'),recent=make('2026-04'),fresh=make('2022-01');
+  fresh.fresh=new Set(['one']);
+  const stories=[old,recent,fresh];
+  prioritizeChanges(stories,Date.UTC(2026,3,30));
+  assert.deepEqual(stories,[fresh,recent,old]);
+  assert.match(recent.brief.text,/A and B have 1 domain and 1 file fingerprint/);
+  assert.match(recent.brief.date,/Apr 2026/);
+});
+
+test('a list refresh alone cannot date a connection or newly rank an old report',()=>{
+  const {discoveryBrief}=require('./ioc.js');
+  const story={type:'publishers',hubs:[{title:'Study'},{title:'Source'}],
+    rows:new Map([['one',{kind:'IPv4',stamp:'2026-04-30'}]])};
+  const brief=discoveryBrief(story,Date.UTC(2026,3,30));
+  assert.equal(brief.date,'');
+  assert.match(brief.text,/1 IP address from Study also appears/);
+  story.hubs[0].month='2028-05';
+  assert.equal(discoveryBrief(story,Date.UTC(2026,3,30)).date,'');
+});
