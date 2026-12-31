@@ -5,6 +5,34 @@ const tau = 2*Math.PI;
 function spherical(lon,lat) {
   return [Math.sin(lon)*Math.cos(lat),Math.sin(lat),Math.cos(lon)*Math.cos(lat)];
 }
+// Convert the local Natural Earth tiles once. Canvas Y increases southward.
+const continents=typeof swiftLand==='undefined' ? [] : swiftLand.map(ring=>{
+  const points=[];
+  for (let i=0;i<ring.length;i+=2)
+    points.push(spherical((ring[i]-1500)*tau/36000,-ring[i+1]*tau/36000));
+  return points;
+});
+
+// Equal angular steps keep long routes moving smoothly even across opposite sides.
+function route(start,end) {
+  const cosine=Math.max(-1,Math.min(1,start.reduce((sum,v,i)=>sum+v*end[i],0)));
+  const angle=Math.acos(cosine);
+  let tangent=end.map((v,i)=>v-cosine*start[i]);
+  if (Math.hypot(...tangent)<1e-8) {
+    const [x,y,z]=start;
+    tangent=Math.abs(y)<.9 ? [z,0,-x] : [0,z,-y];
+  }
+  const length=Math.hypot(...tangent);
+  const lift=Math.min(.18,.24*angle);
+  const steps=Math.max(32,Math.ceil(angle*24));
+  const path=Array.from({length:steps+1},(_,k)=>{
+    const t=k/steps, radius=1+lift*Math.sin(Math.PI*t);
+    return start.map((v,i)=>radius*(v*Math.cos(angle*t)+tangent[i]*Math.sin(angle*t)/length));
+  });
+  path[steps]=end;
+  return path;
+}
+
 function orbitScene(groups,view=null,previous=null) {
   const slots = groups[0]?.mapRows ?
     [[0,-.26],[-.78,.31],[.78,.31],[-1.04,-.66],[1.04,-.66],[0,.99],
@@ -61,15 +89,7 @@ function orbitScene(groups,view=null,previous=null) {
     for (const key of nodes.keys()) if (hub.members?.has(key)) keys.add(key);
     for (const key of keys) {
       const target=nodes.get(key);
-      // Interpolate above the sphere, including near-opposite endpoints.
-      const end = target.point;
-      const lift=Math.min(.17,.24*Math.hypot(...point.map((v,k)=>v-end[k])));
-      const path = Array.from({length:33},(_,k)=>{
-        const t = k/32;
-        const v = point.map((x,d)=>x*(1-t)+end[d]*t);
-        const scale = (1+lift*Math.sin(Math.PI*t))/Math.max(.001,Math.hypot(...v));
-        return v.map(x=>x*scale);
-      });
+      const path=route(point,target.point);
       const priorPhase=oldHubs.get(hub.id)?.phases.get(key);
       const phase=priorPhase ?? (hub.slot*.381966+hub.phases.size*.236068)%1;
       hub.phases.set(key,phase);
@@ -166,7 +186,7 @@ function createWorld(canvas,onPick,tools) {
     const x = 1.52*Math.cos(i*tau/160);
     return [x,.34*x*sign+.28*Math.sin(i*tau/160),1.38*Math.sin(i*tau/160)];
   }));
-  const dots = Array.from({length:1800},(_,i)=>spherical(i*2.399963,Math.asin((i+.5)/900-1)));
+
   const clamp = (n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   const control=canvas.parentElement.querySelector('.motionControl');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -270,7 +290,7 @@ function createWorld(canvas,onPick,tools) {
     }
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,w,h);
-    const cx=w/2,cy=h/2,r=Math.min(w*(tools ? .44 : .32),h*.45)*zoom;
+    const cx=w/2,cy=h/2,r=Math.min(w*(tools ? .42 : .32),h*(tools ? .42 : .45))*zoom;
     const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(tilt),d=Math.sin(tilt);
     function project([x,y,z]) {
       const depth=z*a-x*b;
@@ -312,9 +332,9 @@ function createWorld(canvas,onPick,tools) {
     glow.addColorStop(1,'#317dc000');
     dot(cx,cy,r*1.18,glow);
     const ocean=ctx.createRadialGradient(cx-r*.42,cy-r*.48,0,cx,cy,r);
-    ocean.addColorStop(0,tools?'#166176':'#147c8d');
-    ocean.addColorStop(.76,tools?'#14234a':'#172957');
-    ocean.addColorStop(.97,tools?'#263964':'#494f97');
+    ocean.addColorStop(0,'#19699a');
+    ocean.addColorStop(.76,'#092548');
+    ocean.addColorStop(.97,'#103b63');
     ocean.addColorStop(1,'#71c6eb');
     dot(cx,cy,r,ocean);
     ctx.beginPath();
@@ -324,30 +344,75 @@ function createWorld(canvas,onPick,tools) {
       ctx.rotate(-.32);
       ctx.translate(-cx,-cy);
     }
-    for (const path of grid) trace(path,true);
-    ctx.strokeStyle='#93e2ff40';
-    ctx.lineWidth=.8;
-    ctx.stroke();
-    ctx.fillStyle=tools?'#95edff66':'#a3faffaa';
-    for (const v of dots) {
-      const p=project(v);
-      if (p.z>0) ctx.fillRect(p.x,p.y,1.4,1.4);
+    // Clip each small tile at the horizon so far-side land never shows through.
+    for (const ring of continents) {
+      let prev=project(ring[ring.length-1]), started=false;
+      for (const v of ring) {
+        const p=project(v);
+        if ((prev.z>=0)!==(p.z>=0)) {
+          const t=prev.z/(prev.z-p.z);
+          const x=prev.x+(p.x-prev.x)*t, y=prev.y+(p.y-prev.y)*t;
+          if (started) ctx.lineTo(x,y);
+          else ctx.moveTo(x,y);
+          started=true;
+        }
+        if (p.z>=0) {
+          if (started) ctx.lineTo(p.x,p.y);
+          else ctx.moveTo(p.x,p.y);
+          started=true;
+        }
+        prev=p;
+      }
+      if (started) ctx.closePath();
     }
+    const land=ctx.createRadialGradient(cx-r*.42,cy-r*.5,0,cx,cy,r*1.08);
+    land.addColorStop(0,tools?'#53ac9e':'#7bc6a4');
+    land.addColorStop(.58,tools?'#266f74':'#378a80');
+    land.addColorStop(.94,'#164363');
+    land.addColorStop(1,'#74c8da');
+    ctx.fillStyle=land;
+    ctx.fill('evenodd');
+    ctx.beginPath();
+    for (const path of grid) trace(path,true);
+    ctx.strokeStyle='#a3edff24';
+    ctx.lineWidth=.7;
+    ctx.stroke();
+    const rim=ctx.createRadialGradient(cx,cy,r*.88,cx,cy,r);
+    rim.addColorStop(0,'#38c5ff00');
+    rim.addColorStop(.88,'#48c6ff38');
+    rim.addColorStop(1,'#a5f4ffdb');
+    dot(cx,cy,r,rim);
 
     // Sample the actual 3D path so the glow disappears behind the globe.
     function pulse(path,phase,color,size,opacity=1) {
       const count=path.length-1;
-      for (let j=6;j>=0;j--) {
-        const t=phase-j*.014;
+      let previous=null;
+      ctx.lineCap='round';
+      ctx.strokeStyle=color;
+      for (let j=12;j>=0;j--) {
+        const t=phase-j*.01;
         if (t<0 || t>=1) continue;
         const index=Math.floor(t*count), mix=t*count-index;
         const from=path[index],to=path[index+1];
         const p=project([from[0]+(to[0]-from[0])*mix,from[1]+(to[1]-from[1])*mix,from[2]+(to[2]-from[2])*mix]);
-        if (!visible(p)) continue;
-        if (!j) dot(p.x,p.y,size*2.5,color+'42');
-        ctx.globalAlpha=opacity*(1-j/7);
-        dot(p.x,p.y,size*(1-j/9),j ? color : '#ffffff');
+        if (!visible(p)) { previous=null; continue; }
+        if (previous) {
+          const strength=1-j/12;
+          ctx.globalAlpha=opacity*strength;
+          ctx.beginPath();
+          ctx.moveTo(previous.x,previous.y);
+          ctx.lineTo(p.x,p.y);
+          ctx.lineWidth=size*(.4+strength);
+          ctx.stroke();
+        }
+        previous=p;
+        if (!j) {
+          ctx.globalAlpha=opacity;
+          dot(p.x,p.y,size*2.5,color+'42');
+          dot(p.x,p.y,size,'#ffffff');
+        }
       }
+      ctx.lineCap='butt';
       ctx.globalAlpha=1;
     }
     if (!tools) {
@@ -379,7 +444,7 @@ function createWorld(canvas,onPick,tools) {
       }
       const accent=edge.fresh?'#ffca7a':edge.hub.color;
       line(edge.path,selected?'#83fce5':accent+'bf',selected?2.6:edge.fresh?2:1.5,edge);
-      if (elapsed) pulse(edge.path,(elapsed/2600+edge.phase)%1,selected?'#76ffe2':accent,selected?3.4:2.5,opacity);
+      if (elapsed) pulse(edge.path,(elapsed/(2000+edge.path.length*22)+edge.phase)%1,selected?'#76ffe2':accent,selected?3.4:2.5,opacity);
     }
     const labels=[];
     targets=[...scene.hubs,...scene.nodes].map(node=>({...project(node.point),node})).filter(p=>p.z>=0);
@@ -590,7 +655,7 @@ function createWorld(canvas,onPick,tools) {
   render.pause=pause;
   return render;
 }
-if (typeof document==='undefined') module.exports={discoveryClock,closestArc,orbitScene,orbitFocus,motionClock};
+if (typeof document==='undefined') module.exports={route,discoveryClock,closestArc,orbitScene,orbitFocus,motionClock};
 else {
   const preview=document.getElementById('previewSphere');
   if (preview) createWorld(preview);

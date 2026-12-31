@@ -769,3 +769,16 @@ test('tour changes preserve the surface coordinates and pulse of shared connecti
     scene=next;
   }
 });
+
+test('long globe routes move in equal angular steps and stay above the surface',()=>{
+  const {route}=require('./globe.js');
+  for (const end of [[0,0,-1],[.6,0,-.8],[0,1,0]]) {
+    const path=route([0,0,1],end);
+    assert.deepEqual(path.at(-1),end);
+    const angles=path.map(v=>Math.acos(v[2]/Math.hypot(...v)));
+    for (const [i,v] of path.entries()) {
+      assert.ok(Math.hypot(...v)>=.99999);
+      assert.ok(Math.abs(angles[i]-angles.at(-1)*i/(path.length-1))<1e-6);
+    }
+  }
+});
