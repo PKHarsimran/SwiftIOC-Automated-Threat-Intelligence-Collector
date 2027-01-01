@@ -234,16 +234,40 @@ function motionClock() {
 // and a long frame must never cause the tour to skip discoveries.
 const storyDuration=8000, spinRate=tau/90000;
 function discoveryClock(duration=storyDuration) {
-  let time=0;
+  let time=0,interval=duration;
   return {
-    reset() { time=0; },
-    get progress() { return time/duration; },
+    reset(next=duration) { time=0; interval=next; },
+    get progress() { return time/interval; },
     advance(delta) {
       time+=delta;
-      if (time<duration) return false;
+      if (time<interval) return false;
       time=0;
+      interval=duration;
       return true;
     }
+  };
+}
+
+// Allow extra time to turn toward the far side before magnifying the pins.
+// All phases use the visible tour clock, including after a tab suspension.
+function clusterFlight(yaw,tilt,zoom,place,spread) {
+  const [lon,lat]=geoAngles(place);
+  const distance=Math.atan2(Math.sin(-lon-yaw),Math.cos(-lon-yaw));
+  const travel=distance<-.24?distance+tau:Math.max(0,distance);
+  const turn=950+travel*820;
+  const peak=Math.min(3.4,Math.max(1.8,.47/Math.max(.12,spread)));
+  return {yaw,tilt,zoom,travel,pitch:-lat-tilt,turn,peak,duration:turn+8000};
+}
+function flightFrame(f,time) {
+  const ease=n=>(1-Math.cos(Math.PI*Math.max(0,Math.min(1,n))))/2;
+  const facing=ease(time/f.turn);
+  const into=ease((time-f.turn)/1700);
+  const out=ease((time-f.duration+1800)/1800);
+  const base=f.zoom+(1-f.zoom)*facing;
+  return {
+    yaw:f.yaw+f.travel*facing+time*spinRate*.22,
+    tilt:f.tilt+f.pitch*facing,
+    zoom:base+(f.peak-1)*into*(1-out)
   };
 }
 
@@ -282,7 +306,7 @@ function createWorld(canvas,onPick,tools) {
   const clock=motionClock(), tour=discoveryClock();
   const region=canvas.closest('#reportGlobe') || canvas.parentElement;
   const meter=region.querySelector('.tourMeter');
-  let touring=false, userPaused=false, glide=null, spotlight=false;
+  let touring=false, userPaused=false, glide=null, flight=null, spotlight=false;
   function updateTour() {
     if (!meter) return;
     meter.hidden=!touring;
@@ -309,7 +333,17 @@ function createWorld(canvas,onPick,tools) {
     // Cap idle animation at 60 fps. Direct manipulation uses the display rate.
     const delta=running ? clock.advance(now) : 0;
     if (delta && touring && !tools.waiting?.() && !document.querySelector('dialog[open]')) {
-      if (tour.advance(delta)) tools.advance();
+      const next=tour.advance(delta);
+      if (flight) {
+        const state=flightFrame(flight,flight.duration*(next?1:tour.progress));
+        yaw=state.yaw;
+        tilt=state.tilt;
+        zoom=state.zoom;
+        const percent=Math.round(zoom*100)+'%';
+        if (tools.scale.textContent!==percent) tools.scale.textContent=percent;
+        if (next) flight=null;
+      }
+      if (next) tools.advance();
       if (meter) meter.firstElementChild.style.transform='scaleX('+tour.progress+')';
     }
     if (tween) {
@@ -325,7 +359,7 @@ function createWorld(canvas,onPick,tools) {
     }
     if (dirty || delta) {
       elapsed+=delta;
-      yaw=(yaw+spinRate*delta)%tau;
+      if (!flight) yaw=(yaw+spinRate*delta)%tau;
       if (glide && delta) {
         const before=glide.time/glide.duration;
         glide.time=Math.min(glide.duration,glide.time+delta);
@@ -366,10 +400,10 @@ function createWorld(canvas,onPick,tools) {
   control.onclick=()=>{
     userPaused=running;
     setMotion(!running);
-    if (running) tools?.resume?.();
+    if (running && !flight) tools?.resume?.();
   };
   setMotion(running);
-  reduced.addEventListener('change',()=>{if (reduced.matches) setMotion(false);});
+  reduced.addEventListener('change',()=>{if (reduced.matches) { flight=null; setMotion(false); }});
   function pause() {
     if (running) setMotion(false);
   }
@@ -654,6 +688,7 @@ function createWorld(canvas,onPick,tools) {
   }
   function maxZoom() { return scene.hubs[0]?.geo ? 6 : 3; }
   function zoomTo(value,smooth=false,resetView=false) {
+    flight=null;
     const target=clamp(value,.7,maxZoom());
     tween=null;
     if (smooth && !reduced.matches && inView) {
@@ -666,6 +701,7 @@ function createWorld(canvas,onPick,tools) {
     schedule();
   }
   function rotate(dx,dy) {
+    flight=null;
     if (tween) zoomTo(zoom);
     yaw=(yaw+dx)%tau;
     tilt=clamp(tilt+dy,-Math.PI/2,Math.PI/2);
@@ -788,6 +824,7 @@ function createWorld(canvas,onPick,tools) {
   }).observe(canvas);
   if (canvas.clientWidth) paint();
   function render(groups,selection,recenter=false) {
+    flight=null;
     if (running && !recenter) clearPreview();
     else unhover();
     if (groups!==groupsShown) {
@@ -809,16 +846,22 @@ function createWorld(canvas,onPick,tools) {
     return active?.links.size || 0;
   }
   render.center=place=>{
+    flight=null;
     const [lon,lat]=geoAngles(place);
     tween=null;
     yaw=-lon;
     tilt=-lat;
     schedule();
   };
+  render.clusters=()=>{
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if (!w || !h || !scene.hubs[0]?.geo) return [];
+    return clusterMap(scene,Math.min(w,h)*.42,w<450?30:24).nodes.filter(n=>n.cluster);
+  };
   render.reset=reset;
-  render.expand=cluster=>{
+  render.expand=(cluster,inspecting)=>{
     render.center(mapCenter(cluster.members.map(m=>m.row.place)));
-    zoomTo(zoom*2.2,true);
+    zoomTo(inspecting?Math.max(zoom,2.2):zoom*2.2,true);
   };
   render.playing=()=>running;
   render.autoplay=()=>{
@@ -827,8 +870,26 @@ function createWorld(canvas,onPick,tools) {
   render.spotlight=(node,place)=>{
     active=orbitFocus(scene,node);
     spotlight=!!active;
-    if (zoom>1.1) zoomTo(1,running);
+    if (flight) tour.reset();
+    flight=null;
     glide=null;
+    if (node.cluster && active) {
+      tween=null;
+      const spread=Math.max(...node.members.map(n=>Math.hypot(...n.point.map((v,i)=>v-node.point[i]))));
+      const plan=clusterFlight(yaw,tilt,zoom,place,spread);
+      if (running && !reduced.matches) {
+        flight=plan;
+        tour.reset(plan.duration);
+      } else {
+        tour.reset();
+        render.center(place);
+        if (!reduced.matches) zoomTo(plan.peak);
+      }
+      updateTour();
+      schedule();
+      return;
+    }
+    if (zoom>1.1) zoomTo(1,running);
     if (active) {
       // Keep turning forward. Only accelerate when the next location is far
       // from the visible hemisphere. Never rewind the camera at a set boundary.
@@ -853,7 +914,7 @@ function createWorld(canvas,onPick,tools) {
   render.pause=pause;
   return render;
 }
-if (typeof document==='undefined') module.exports={clusterMap,mapCenter,route,discoveryClock,closestArc,orbitScene,orbitFocus,motionClock};
+if (typeof document==='undefined') module.exports={clusterFlight,flightFrame,clusterMap,mapCenter,route,discoveryClock,closestArc,orbitScene,orbitFocus,motionClock};
 else {
   const preview=document.getElementById('previewSphere');
   if (preview) createWorld(preview);

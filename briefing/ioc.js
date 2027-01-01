@@ -954,10 +954,24 @@ function mapStepTarget(index,count,direction,batch,batches) {
   return {batch:(batch+direction+batches)%batches,index:direction>0?0:-1};
 }
 
-function mapHighlights(groups,points) {
+function mapHighlights(groups,points,clusters=[],reports=[]) {
   const common=points.map(row=>({row,links:groups.filter(g=>g.mapRows.includes(row))}))
     .filter(s=>s.links.length>1).sort((a,b)=>b.links.length-a.links.length);
-  return [...common,...groups.map(group=>({group,links:[group]}))];
+  // Rank exact overlaps above nearby listings. Proximity never adds an edge.
+  const closeups=clusters.map(cluster=>{
+    const addresses=cluster.members.map(m=>m.row);
+    const links=cluster.hubs;
+    const shared=common.filter(s=>addresses.includes(s.row)).length;
+    const named=links.filter(g=>{
+      const topic=reports[g.index];
+      return ['Ransomware research','Malware research'].includes(topic?.kind) ||
+        (topic?.members instanceof Map && [...topic.members.values()].some(k=>k==='Malware' || k==='Reported actor'));
+    }).length;
+    return {cluster,links,addresses,shared,named};
+  }).filter(s=>s.named || s.links.length>1)
+    .sort((a,b)=>b.shared-a.shared || b.named-a.named || b.links.length-a.links.length ||
+      b.addresses.length-a.addresses.length).slice(0,2);
+  return [...closeups,...common,...groups.map(group=>({group,links:[group]}))];
 }
 
 function mapBatch(reports,start,limit=5,passes=2) {
@@ -2819,9 +2833,9 @@ else {
       check.hidden=node.hub;
       check.dataset.id=key || '';
     }
-    function showCluster(cluster) {
+    function showCluster(cluster,inspecting) {
       world(groups,cluster);
-      world.expand(cluster);
+      world.expand(cluster,inspecting);
       byId('orbitOpen').hidden=true;
       byId('orbitType').textContent=cluster.members.length+' nearby IPs · '+cluster.hubs.length+
         (cluster.hubs.length===1?' report':' reports');
@@ -2852,7 +2866,7 @@ else {
         };
       }
     }
-    function select(node,recenter=false) {
+    function select(node,recenter=false,inspecting=false) {
       byId('clusterList').hidden=true;
       selection=node;
       if (overview) {
@@ -2866,7 +2880,7 @@ else {
       summary.hidden=!!node;
       byId('orbitOpen').hidden=cves;
       byId('orbitCheck').hidden=true;
-      if (node?.cluster) showCluster(node);
+      if (node?.cluster) showCluster(node,inspecting);
       else if (node) {
         const group=node.hub ? node : node.group;
         const index=group.storyIndex ?? group.index;
@@ -3068,6 +3082,29 @@ else {
         highlight(target.index<0?stops.length-1:target.index);
       };
     }
+    function clusterCaption(stop,caption) {
+      const {cluster,addresses,links,shared}=stop;
+      const places=[...new Set(addresses.map(r=>r.place.label))];
+      item(caption,'b',addresses.length+' nearby IPs · '+links.length+(links.length===1?' report':' reports')+
+        (shared?' · '+shared+' shared across reports':''));
+      item(caption,'strong',places.slice(0,2).join(' / ')+(places.length>2?' +'+(places.length-2):''));
+      const list=item(caption,'div','');
+      list.className='clusterTrail';
+      for (const hub of links) {
+        const report=mapped[hub.index];
+        const names=report.members instanceof Map?[...report.members]
+          .filter(([,kind])=>kind==='Malware' || kind==='Reported actor').map(([name])=>name):[];
+        const count=addresses.filter(row=>hub.mapRows.includes(row)).length;
+        const line=item(list,'div','');
+        line.style.setProperty('--mark',hub.color);
+        item(line,'span',[report.name,...names.slice(0,2)].join(' · '));
+        item(line,'small',count+(count===1?' IP':' IPs'));
+      }
+      trace.textContent='Inspect IPs';
+      trace.setAttribute('aria-label','Inspect '+addresses.length+' nearby IP addresses');
+      trace.onclick=()=>select(cluster,false,true);
+      world.spotlight(cluster,mapCenter(addresses.map(r=>r.place)));
+    }
     function highlight(index) {
       stopIndex=index;
       const stop=stops[index];
@@ -3077,7 +3114,15 @@ else {
       const caption=byId('tourCaption');
       caption.hidden=false;
       caption.replaceChildren();
-      const addresses=row?[row]:group.mapRows;
+      const addresses=stop.addresses || (row?[row]:group.mapRows);
+      byId('mapStep').textContent=(index+1)+' / '+stops.length;
+      trace.disabled=false;
+      for (const button of byId('geoContext').querySelectorAll('[data-report]'))
+        button.classList.toggle('spotlight',links.some(g=>g.index===Number(button.dataset.report)));
+      for (const [i,button] of [...nodes.children].entries())
+        button.classList.toggle('linked',addresses.includes(rows[i]));
+      if (stop.cluster) return clusterCaption(stop,caption);
+      trace.textContent='See links →';
       const places=[...new Set(addresses.map(r=>r.place.label))];
       const report=row?null:mapped[group.index];
       const names=row?[]:[...(report.members instanceof Map?report.members:[])]
@@ -3100,18 +3145,12 @@ else {
         if (places.length>3) item(trail,'small','+'+(places.length-3)+' more');
         if (names.length) item(caption,'small','Also named in the report: '+names.slice(0,2).join(' and '));
       }
-      byId('mapStep').textContent=(index+1)+' / '+stops.length;
-      trace.disabled=false;
       const query=row?row.key:report.kind==='Reported scanning'?addresses[0].key:report.name;
       trace.onclick=()=>{
         openGraph(query);
         byId('mapTitle').scrollIntoView({block:'start'});
       };
       trace.setAttribute('aria-label','See links for '+(row?display(row):report.name));
-      for (const button of byId('geoContext').querySelectorAll('[data-report]'))
-        button.classList.toggle('spotlight',links.some(g=>g.index===Number(button.dataset.report)));
-      for (const [i,button] of [...nodes.children].entries())
-        button.classList.toggle('linked',addresses.includes(rows[i]));
       world.spotlight(row?{row}:{hub:true,index:group.index},mapCenter(addresses.map(r=>r.place)));
     }
     async function showOverview(number=0,automatic=false,requested=null) {
@@ -3208,10 +3247,13 @@ else {
         };
       }
       select(null);
-      stops=mapHighlights(groups,points);
+      stops=mapHighlights(groups,points,world.clusters(),mapped);
       stopIndex=0;
       stepBar.hidden=!stops.length;
-      if (center && !automatic && requested===null) world.center(center);
+      if (center && !automatic && requested===null) {
+        const first=stops[0];
+        world.center(world.playing() && first?.cluster ? mapCenter(first.addresses.map(r=>r.place)) : center);
+      }
       if (stops.length && (requested!==null || world.playing())) highlight(requested===-1?stops.length-1:0);
     }
     async function showPlaces(index,start,token) {

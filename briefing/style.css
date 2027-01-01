@@ -1412,3 +1412,8 @@ body:has(#catalog[open]){overflow:hidden}
 #reportGlobe:has(#clusterList:not([hidden])) #mapSteps{display:none}
 #clusterList button span{font-size:.78rem;text-wrap:pretty}
 #clusterList button code{font-size:.88rem}
+
+.clusterTrail{display:grid;gap:.3rem;margin-top:.5rem;text-align:left}
+.clusterTrail>div{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;padding:.35rem .5rem;background:#07162a99;border-left:3px solid var(--mark);border-radius:.25rem}
+.clusterTrail small{color:var(--mark);white-space:nowrap;font-weight:650}
+#reportGlobe[data-mode=geo] #tourCaption .clusterTrail span{font-size:.82rem}

@@ -903,3 +903,41 @@ test('larger IP map samples give each report a turn and keep unique colors',()=>
     assert.ok(reportsShown.every(g=>g.rows.length===passes));
   }
 });
+
+test('cluster camera turns forward, holds the close-up and restores the ordinary tour',()=>{
+  const {clusterFlight,flightFrame,discoveryClock}=require('./globe.js');
+  const plan=clusterFlight(.4,-.1,1,{lon:145,lat:30},.15);
+  const clock=discoveryClock();
+  clock.reset(plan.duration);
+  let last=flightFrame(plan,0);
+  assert.equal(last.zoom,1);
+  for (let t=20;t<plan.duration;t+=20) {
+    const frame=flightFrame(plan,t);
+    assert.ok(frame.yaw>=last.yaw);
+    assert.ok(Math.abs(frame.zoom-last.zoom)<.05);
+    last=frame;
+  }
+  assert.equal(flightFrame(plan,plan.turn+3000).zoom,plan.peak);
+  assert.equal(flightFrame(plan,plan.duration).zoom,1);
+  assert.ok(plan.peak>clusterFlight(0,0,1,{lon:0,lat:0},.4).peak);
+  assert.equal(clock.advance(plan.duration-1),false);
+  assert.equal(clock.advance(1),true);
+  assert.equal(clock.advance(8000),true);
+});
+
+test('close-ups prioritize shared addresses and named reports without inventing links',()=>{
+  const {mapHighlights}=require('./ioc.js');
+  const points=Array.from({length:8},(_,i)=>({key:String(i)}));
+  const groups=[[0,1,2,3],[2,4,5],[6,7]].map((ids,index)=>({index,mapRows:ids.map(i=>points[i])}));
+  const reports=[{kind:'Reported scanning'},{kind:'Malware research'},{kind:'Ransomware research'}];
+  const clusters=[0,2,4,6].map(i=>({
+    members:points.slice(i,i+2).map(row=>({row})),hubs:groups.filter(g=>g.mapRows.includes(points[i]))
+  }));
+  const stops=mapHighlights(groups,points,clusters,reports);
+  assert.deepEqual(stops.filter(s=>s.cluster).map(s=>s.cluster),[clusters[1],clusters[2]]);
+  assert.equal(stops[0].shared,1);
+  assert.equal(stops[1].shared,0);
+  assert.equal(stops[2].row,points[2]);
+  assert.deepEqual(stops.slice(3).map(s=>s.group),groups);
+  assert.ok(!mapHighlights(groups,points,[clusters[0]],reports)[0].cluster);
+});
