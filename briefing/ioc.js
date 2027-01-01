@@ -948,6 +948,12 @@ function mapOrder(reports,limit) {
   return order;
 }
 
+function mapStepTarget(index,count,direction,batch,batches) {
+  const next=index+direction;
+  if (next>=0 && next<count) return {batch,index:next};
+  return {batch:(batch+direction+batches)%batches,index:direction>0?0:-1};
+}
+
 function mapHighlights(groups,points) {
   const common=points.map(row=>({row,links:groups.filter(g=>g.mapRows.includes(row))}))
     .filter(s=>s.links.length>1).sort((a,b)=>b.links.length-a.links.length);
@@ -1195,7 +1201,7 @@ function markChanges(rows,previous) {
   return added;
 }
 
-if (typeof document === 'undefined') module.exports = {mapOrder,mapHighlights,mapBatch,findPlace,locationReports,discoveryBrief,discoverySet,statSnapshot,statHistory,statDelta,rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {mapStepTarget,mapOrder,mapHighlights,mapBatch,findPlace,locationReports,discoveryBrief,discoverySet,statSnapshot,statHistory,statDelta,rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -2818,6 +2824,8 @@ else {
       if (overview) {
         for (const button of byId('geoContext').querySelectorAll('.spotlight')) button.classList.remove('spotlight');
         byId('tourCaption').hidden=true;
+        trace.disabled=true;
+        byId('mapStep').textContent='Highlights';
       }
       if (!node) world(groups,null,recenter);
       card.hidden=!node;
@@ -2992,6 +3000,18 @@ else {
       });
       return failures;
     }
+    const stepBar=byId('mapSteps'), trace=byId('mapTrace');
+    for (const [id,direction] of [['mapEarlier',-1],['mapLater',1]]) {
+      byId(id).onclick=()=>{
+        if (!overview || loadingMap || !stops.length) return;
+        world.pause();
+        const shown=!byId('tourCaption').hidden;
+        const at=shown?stopIndex:direction>0?-1:stops.length;
+        const target=mapStepTarget(at,stops.length,direction,batchIndex,Math.ceil(mapped.length/batchSize));
+        if (target.batch!==batchIndex) return showOverview(target.batch,false,target.index);
+        highlight(target.index<0?stops.length-1:target.index);
+      };
+    }
     function highlight(index) {
       stopIndex=index;
       const stop=stops[index];
@@ -3004,25 +3024,41 @@ else {
       const addresses=row?[row]:group.mapRows;
       const places=[...new Set(addresses.map(r=>r.place.label))];
       const report=row?null:mapped[group.index];
-      const title=row?'Shared IP · '+row.place.label:report.name;
-      const publishers=row?[...new Set(links.map(g=>mapped[g.index].rows.get(row.key)?.publisher).filter(Boolean))]:[];
-      const sourceText=publishers.length===links.length ? 'reports from '+publishers.join(' and '):
-        links.map(g=>mapped[g.index].name).join(' and ');
       const names=row?[]:[...(report.members instanceof Map?report.members:[])]
         .filter(([,kind])=>kind==='Malware' || kind==='Reported actor').map(([name])=>name);
-      const text=row?display(row)+' appears in '+sourceText+'.':
-        addresses.length+' mapped IP'+(addresses.length===1?'':'s')+' near '+places.slice(0,3).join(' · ')+
-        (places.length>3?' and '+(places.length-3)+' more locations':'')+'.'+
-        (names.length?' Also named in the report: '+names.slice(0,2).join(' and ')+'.':'');
+      const title=row?'Shared IP · '+row.place.label:report.kind+' · '+addresses.length+' mapped IP'+(addresses.length===1?'':'s');
       item(caption,'b',title);
-      item(caption,'span',text);
+      item(caption,row?'code':'strong',row?display(row):report.name);
+      const trail=item(caption,'div','');
+      trail.className='mapTrail';
+      if (row) {
+        const publishers=links.map(g=>mapped[g.index].rows.get(row.key)?.publisher);
+        const unique=publishers.every(Boolean) && new Set(publishers).size===links.length;
+        for (const [i,g] of links.entries()) {
+          const mark=item(trail,'span',unique?publishers[i]:mapped[g.index].name);
+          mark.style.setProperty('--mark',g.color);
+          mark.title=mapped[g.index].name;
+        }
+      } else {
+        for (const place of places.slice(0,3)) item(trail,'span',place).style.setProperty('--mark',group.color);
+        if (places.length>3) item(trail,'small','+'+(places.length-3)+' more');
+        if (names.length) item(caption,'small','Also named in the report: '+names.slice(0,2).join(' and '));
+      }
+      byId('mapStep').textContent=(index+1)+' / '+stops.length;
+      trace.disabled=false;
+      const query=row?row.key:report.kind==='Reported scanning'?addresses[0].key:report.name;
+      trace.onclick=()=>{
+        openGraph(query);
+        byId('mapTitle').scrollIntoView({block:'start'});
+      };
+      trace.setAttribute('aria-label','See links for '+(row?display(row):report.name));
       for (const button of byId('geoContext').querySelectorAll('[data-report]'))
         button.classList.toggle('spotlight',links.some(g=>g.index===Number(button.dataset.report)));
       for (const [i,button] of [...nodes.children].entries())
         button.classList.toggle('linked',addresses.includes(rows[i]));
       world.spotlight(row?{row}:{hub:true,index:group.index},mapCenter(addresses.map(r=>r.place)));
     }
-    async function showOverview(number=0,automatic=false) {
+    async function showOverview(number=0,automatic=false,requested=null) {
       const token=++pageToken;
       overview=true;
       const pages=Math.ceil(mapped.length/batchSize);
@@ -3031,7 +3067,9 @@ else {
       const start=next*batchSize;
       const {page,reportsShown}=mapBatch(mapped,start,batchSize);
       loadingMap=true;
-      if (!automatic) {
+      if (requested!==null) stepBar.setAttribute('aria-busy','true');
+      if (!automatic && requested===null) {
+        stepBar.hidden=true;
         groups=[];
         nodes.replaceChildren();
         select(null);
@@ -3042,6 +3080,7 @@ else {
       const failures=await resolvePlaces(page,token);
       if (token!==pageToken) return;
       loadingMap=false;
+      stepBar.removeAttribute('aria-busy');
       if (automatic && !world.playing()) return;
       batchIndex=next;
       current=start;
@@ -3115,8 +3154,9 @@ else {
       select(null);
       stops=mapHighlights(groups,points);
       stopIndex=0;
-      if (center && !automatic) world.center(center);
-      if (world.playing()) highlight(0);
+      stepBar.hidden=!stops.length;
+      if (center && !automatic && requested===null) world.center(center);
+      if (stops.length && (requested!==null || world.playing())) highlight(requested===-1?stops.length-1:0);
     }
     async function showPlaces(index,start,token) {
       const topic=options[index];
@@ -3153,6 +3193,8 @@ else {
     function change(index,start=0,highlight=true,recenter=true) {
       if (overview) {
         overview=false;
+        stepBar.hidden=true;
+        stepBar.removeAttribute('aria-busy');
         loadingMap=false;
         if (geo) byId('orbitSwitch').textContent='Switch report';
         byId('geoContext').classList.remove('mapLegend');

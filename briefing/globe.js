@@ -51,12 +51,27 @@ function mapCenter(places) {
 }
 
 // Report diamonds sit around the map center. IP pins keep their real coordinates.
-function reportPoint(lon,lat,i,count) {
-  const angle=tau*i/count+.72;
+function reportPoint(lon,lat,angle) {
   const u=.78*Math.cos(angle),v=.78*Math.sin(angle),z=Math.sqrt(1-.78**2);
   const depth=z*Math.cos(lat)-v*Math.sin(lat);
   return [u*Math.cos(lon)+depth*Math.sin(lon),v*Math.cos(lat)+z*Math.sin(lat),
     depth*Math.cos(lon)-u*Math.sin(lon)];
+}
+// Give each report its own sector. Move the diamond away from nearby
+// addresses once per scene, so it stays attached as the globe rotates.
+function reportLayout(groups) {
+  const pins=groups.flatMap(g=>g.mapRows.filter(r=>r.place).map(r=>spherical(...geoAngles(r.place))));
+  return groups.map(({origin},i)=>{
+    const [lon,lat]=geoAngles(origin);
+    let best,clearance=-1;
+    for (const shift of [0,.08,-.08,.16,-.16,.24,-.24,.32,-.32]) {
+      const point=reportPoint(lon,lat,tau*(i+shift)/groups.length+.72);
+      const gap=Math.min(.44,...pins.map(p=>Math.hypot(...p.map((v,j)=>v-point[j]))));
+      if (gap>clearance) { best=point; clearance=gap; }
+      if (gap===.44) break;
+    }
+    return best;
+  });
 }
 function orbitScene(groups,view=null,previous=null) {
   const slots = groups[0]?.mapRows ?
@@ -75,13 +90,14 @@ function orbitScene(groups,view=null,previous=null) {
     const depth=([lon,lat])=>Math.cos(lon+yaw)*Math.cos(lat)*Math.cos(tilt)-Math.sin(lat)*Math.sin(tilt);
     free.sort((a,b)=>depth(slots[b])-depth(slots[a]));
   }
+  const layout=groups[0]?.geo && groups.length>1 ? reportLayout(groups) : null;
   const occupied=new Set([...oldNodes.values()].map(n=>n.point.join()));
   const hubs = [], nodes = new Map(), arcs = [];
   groups.slice(0,slots.length).forEach((group,i)=>{
     const id=ids[i], prior=oldHubs.get(id);
     const slot=prior?.slot ?? free.shift();
     const [lon,lat] = group.geo ? geoAngles(group.origin) : slots[slot];
-    const point = !group.geo ? spherical(lon,lat) : groups.length>1 ? reportPoint(lon,lat,i,groups.length) :
+    const point = !group.geo ? spherical(lon,lat) : layout ? layout[i] :
       spherical(lon+.58,lat*.64+(lat>0?-.26:.26));
     const hub = {...group,id,slot,point,hub:true,incoming:!!previous && !prior,color:prior?.color ?? group.color};
     hubs.push(hub);
@@ -229,6 +245,7 @@ function createWorld(canvas,onPick,tools) {
     if (!meter) return;
     meter.hidden=!touring;
     meter.firstElementChild.style.transform='scaleX('+tour.progress+')';
+    region.querySelector('#tourCaption').setAttribute('aria-live',touring && running?'off':'polite');
     region.querySelector('.orbitHeading').setAttribute('aria-live',touring && running?'off':'polite');
     region.querySelector('#orbitRange').setAttribute('aria-live',touring && running?'off':'polite');
     const action=running?'Pause':'Play';
@@ -486,8 +503,10 @@ function createWorld(canvas,onPick,tools) {
         continue;
       }
       const accent=edge.fresh?'#ffca7a':edge.hub.color;
-      line(edge.path,selected?'#83fce5':accent+'bf',selected?2.6:edge.fresh?2:1.5,edge);
-      if (elapsed) pulse(edge.path,(elapsed/(2000+edge.path.length*22)+edge.phase)%1,selected?'#76ffe2':accent,selected?3.4:2.5,opacity);
+      const multi=edge.hub.geo && scene.hubs.length>1;
+      const highlight=multi?accent:'#83fce5';
+      line(edge.path,selected?highlight:accent+'bf',selected?2.6:edge.fresh?2:1.5,edge);
+      if (elapsed) pulse(edge.path,(elapsed/(2000+edge.path.length*22)+edge.phase)%1,selected?highlight:accent,selected?3.4:2.5,opacity);
     }
     const labels=[];
     targets=[...scene.hubs,...scene.nodes].map(node=>({...project(node.point),node})).filter(p=>p.z>=0);
@@ -728,14 +747,21 @@ function createWorld(canvas,onPick,tools) {
     active=orbitFocus(scene,node);
     spotlight=!!active;
     glide=null;
-    if (running && !reduced.matches) {
+    if (active) {
       // Keep turning forward. Only accelerate when the next location is far
       // from the visible hemisphere. Never rewind the camera at a set boundary.
       // Frame the highlighted location together with its report diamonds.
       const anchors=[...active.points].filter(p=>p.hub).map(({point:[x,y,z]})=>({
         lon:15+Math.atan2(x,z)*360/tau,lat:-Math.asin(y)*360/tau
       }));
-      const [lon,lat]=geoAngles(mapCenter([place,place,...anchors]));
+      const target=mapCenter([place,place,...anchors]);
+      if (!running || reduced.matches) {
+        tour.reset();
+        updateTour();
+        render.center(target);
+        return;
+      }
+      const [lon,lat]=geoAngles(target);
       const distance=Math.atan2(Math.sin(-lon-yaw),Math.cos(-lon-yaw));
       const travel=distance<-.98?distance+tau-.28:Math.max(0,distance-.28);
       glide={travel,pitch:-lat-tilt,time:0,duration:1600+travel*700};

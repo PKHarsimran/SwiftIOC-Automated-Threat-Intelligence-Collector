@@ -1384,3 +1384,18 @@ body:has(#catalog[open]){overflow:hidden}
 .mapLegend button.spotlight{background:#19374a;box-shadow:inset 3px 0 var(--report)}
 #reportGlobe[data-mode=geo] #tourCaption:not([hidden]){border-radius:.75rem;background:#0a172c;padding:.7rem;margin:.45rem 0}
 #reportGlobe[data-mode=geo] #tourCaption span{font-size:.88rem}
+
+#mapSteps:not([hidden]){display:flex;align-items:center;gap:.35rem;padding:.3rem .1rem;flex-wrap:wrap}
+#mapSteps button{min-width:44px;min-height:44px;padding:.35rem .65rem;color:#e9f6ff;background:#1b304b;font-size:1.35rem;line-height:1;border-radius:.7rem}
+#mapSteps #mapTrace{margin-left:auto;color:var(--mint);background:#163941;font-size:.85rem}
+#mapSteps button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1px var(--mint)}
+#mapSteps[aria-busy=true]{opacity:.65}
+#mapStep{font-size:.84rem;font-weight:650;text-align:center;min-width:3.6rem;font-variant-numeric:tabular-nums}
+#reportGlobe[data-mode=geo] #tourCaption:not([hidden]){margin:.1rem 0 .6rem;border:1px solid #304963;background:linear-gradient(125deg,#102942,#0a172c)}
+#tourCaption :is(code,strong){font-size:1.02rem;font-weight:680;color:#f2fbff}
+.mapTrail{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.45rem .9rem;margin-top:.4rem}
+.mapTrail span:before{content:'◆';color:var(--mark);margin-right:.34rem;font-size:.75rem}
+#tourCaption:has(strong) .mapTrail span:before{content:'●'}
+@media(prefers-reduced-motion:no-preference){
+  .mapTrail{animation:orbitShow .28s ease-out}
+}

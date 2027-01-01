@@ -848,3 +848,22 @@ test('IP tour groups matching reports, highlights shared IPs first and visits ev
   assert.deepEqual(visited,[0,1,2,3]);
   assert.deepEqual(mapHighlights([],[]),[]);
 });
+
+test('manual IP highlights wrap both ways across uneven sets',()=>{
+  const {mapStepTarget}=require('./ioc.js');
+  assert.deepEqual(mapStepTarget(1,4,1,0,3),{batch:0,index:2});
+  assert.deepEqual(mapStepTarget(0,4,-1,0,3),{batch:2,index:-1});
+  assert.deepEqual(mapStepTarget(0,1,1,2,3),{batch:0,index:0});
+  assert.deepEqual(mapStepTarget(0,4,-1,0,1),{batch:0,index:-1});
+});
+
+test('report layout moves a diamond away from a pin without relocating the IP',()=>{
+  const {orbitScene}=require('./globe.js');
+  const origin={lon:15,lat:0};
+  const u=.78*Math.cos(.72),v=.78*Math.sin(.72),z=Math.sqrt(1-.78**2);
+  const place={lon:15+Math.atan2(u,z)*180/Math.PI,lat:-Math.asin(v)*180/Math.PI};
+  const scene=orbitScene([0,1].map(index=>({geo:true,index,origin,mapRows:[{key:'shared',place}]})));
+  const pin=scene.nodes[0].point;
+  assert.ok(Math.hypot(pin[0]-u,pin[1]-v,pin[2]-z)<1e-8);
+  assert.ok(scene.hubs.every(h=>Math.hypot(...pin.map((x,i)=>x-h.point[i]))>.3));
+});
