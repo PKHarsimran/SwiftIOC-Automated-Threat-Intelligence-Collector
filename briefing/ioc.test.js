@@ -414,8 +414,8 @@ test('CVE mode links only reviewed advisory pairs and resolves the source per ed
   const {advisoryTopics}=require('./ioc.js');
   const {orbitScene,orbitFocus}=require('./globe.js');
   const reports=advisoryTopics();
-  assert.equal(new Set(reports.flatMap(t=>[...t.rows.keys()])).size,21);
-  assert.equal(reports.reduce((n,t)=>n+t.rows.size,0),22);
+  assert.equal(new Set(reports.flatMap(t=>[...t.rows.keys()])).size,35);
+  assert.equal(reports.reduce((n,t)=>n+t.rows.size,0),45);
   const scene=orbitScene(reports.map((t,index)=>({index,rows:[...t.rows.values()],short:r=>r.key}))
     .filter(group=>group.rows.some(row=>row.key==='CVE-2017-0144')));
   const match=scene.nodes.find(n=>n.row.key==='CVE-2017-0144');
@@ -429,8 +429,26 @@ test('CVE mode links only reviewed advisory pairs and resolves the source per ed
       assert.equal(row.link,'https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/');
       continue;
     }
+    if (['Cuba','FormBook','Play'].includes(t.name)) {
+      assert.equal(row.link,'https://www.cisa.gov/news-events/cybersecurity-advisories/'+t.source.split(' ').pop().toLowerCase());
+      continue;
+    }
     assert.match(row.link,/^https:\/\/www\.(?:cisa|ic3)\.gov\/.+\.pdf#page=\d+$/);
   }
+});
+
+test('archive keeps shared CVEs separate and excludes speculative and broker-only links',()=>{
+  const {advisoryTopics}=require('./advisories.js');
+  const topics=advisoryTopics([['G0000','Play','CVE-2018-13379','T1190',true]]);
+  assert.equal(topics.filter(t=>t.name==='Play' && t.rows.has('CVE-2018-13379')).length,1);
+  const report=name=>topics.find(t=>t.name===name);
+  assert.equal(report('Akira').archiveYear,'2024');
+  assert.ok(report('Akira').rows.get('CVE-2024-40711').link.endsWith('251113.pdf#page=5'));
+  assert.ok(!report('Play').rows.has('CVE-2024-57727'));
+  assert.ok(!report('RansomHub').rows.has('CVE-2020-0787'));
+  const shared=topics.filter(t=>t.rows.has('CVE-2020-1472'));
+  assert.deepEqual(shared.map(t=>t.name),['Black Basta','Cuba','RansomHub']);
+  assert.equal(new Set(shared.map(t=>t.rows.get('CVE-2020-1472').link)).size,3);
 });
 
 const {discoveries,productFindings,discoveryGraph}=require('./ioc.js');

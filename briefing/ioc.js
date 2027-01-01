@@ -2866,6 +2866,7 @@ else {
         const row=node.hub ? report.rows.values().next().value : report.rows.get(key);
         const block=item(evidence,'div','');
         if (row.added) item(block,'small','Added to SwiftIOC '+row.added);
+        if (report.archiveYear) item(block,'small','Historical advisory · First issued '+report.archiveYear);
         item(block,'span',report.evidence);
         const primary={source:report.source,link:node.hub?report.url:row.link};
         for (const citation of [primary,...(node.hub?[]:row.also || [])]) {

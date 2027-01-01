@@ -2,6 +2,8 @@
 
 ## Public agency advisory feeds
 
+The Agency archive filter covers manually reviewed, numbered FBI and CISA advisories. Record each exact CVE with its source page or official HTML advisory and an original explanation. Check for revisions and exclude speculative use, indirect ties through brokers, and patch lists. The advisory number gives the original issue year. The date SwiftIOC adds a link is separate. This archive is selective and does not require repeated downloads.
+
 The daily job checks the [FBI IC3 cybersecurity RSS](https://www.ic3.gov/CSA/RSS) and [CISA advisory RSS](https://www.cisa.gov/cybersecurity-advisories/cybersecurity-advisories.xml) after checking robots rules. It uses CISA RSS text in memory and processes at most three new or due IC3 documents per run. Only IC3 documents marked TLP:CLEAR or legacy TLP:WHITE qualify. No credentials, third-party document downloads, copied prose, logos or attachments are published. The derived index retains source URLs, page references, identifiers, check dates, and names for traceability. TLP markings concern sharing and do not override copyright. Review source terms periodically and disable a feed if its permissions change.
 
 ## Licensed advisory index

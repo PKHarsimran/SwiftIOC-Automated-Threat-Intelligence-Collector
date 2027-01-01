@@ -480,6 +480,7 @@ else {
       const scope=archive?rows:current;
       const matchesType=(r,type)=>{
         if (type==='New') return !!r.added;
+        if (type==='Agency archive') return !!r.topic.archiveYear;
         if (type==='Agency feeds') return !!(r.topic.agency || r.topic.rows.get(r.id).also?.length);
         return type==='All' || category(r.topic)===type;
       };
@@ -490,7 +491,7 @@ else {
       if (archive && scope.length) {
         const filters=add(body,'div','');
         filters.className='sourceFilters';
-        for (const type of ['All','New','Agency feeds','Ransomware','Malware','Other groups']) {
+        for (const type of ['All','New','Agency feeds','Agency archive','Ransomware','Malware','Other groups']) {
           const n=scope.filter(r=>matchesType(r,type)).length;
           if (!n) continue;
           const b=add(filters,'button',type+' · '+n);
@@ -519,7 +520,7 @@ else {
             add(entry,'small','New link · Added to SwiftIOC '+r.added);
           }
           add(title,'b',r.topic.name);
-          add(title,'small',r.topic.kind);
+          add(title,'small',r.topic.kind+(r.topic.archiveYear?' · First issued '+r.topic.archiveYear:''));
           const product=r.key?[...new Set(JSON.parse(r.key))].join(' · '):'Product unspecified';
           add(entry,'strong',product);
           add(entry,'small',r.id+' · Listed '+r.date.replaceAll('-', '\u2011'));

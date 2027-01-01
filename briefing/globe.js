@@ -101,7 +101,8 @@ function orbitScene(groups,view=null,previous=null) {
       spherical(lon+.58,lat*.64+(lat>0?-.26:.26));
     const hub = {...group,id,slot,point,hub:true,incoming:!!previous && !prior,color:prior?.color ?? group.color};
     hubs.push(hub);
-    (group.mapRows || group.rows).forEach((row,j)=>{
+    const plotted=group.mapRows || group.rows;
+    plotted.forEach((row,j)=>{
       if (group.geo) {
         if (row.place && !nodes.has(row.key)) nodes.set(row.key,{point:spherical(...geoAngles(row.place)),row,group:hub,short:row.place.label});
         return;
@@ -110,7 +111,7 @@ function orbitScene(groups,view=null,previous=null) {
         const angle=j<4?j*tau/4+.7:(j-4)*tau/8+(j>=12 ? .6 : .26);
         const distance=j>=12 ? .81 : j>=4 ? .61 : .35;
         let p=j>=4 && groups.length<=5 ?
-          spherical(lon+(j-3)*2.399963,Math.asin(2*(j-3.5)/(group.mapRows.length-4)-1)) :
+          spherical(lon+(j-3)*2.399963,Math.asin(2*(j-3.5)/(plotted.length-4)-1)) :
           spherical(lon+distance*Math.cos(angle)/Math.max(.66,Math.cos(lat)),lat+distance*Math.sin(angle));
         const old=oldNodes.get(row.key);
         if (old) p=old.point;
