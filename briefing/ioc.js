@@ -2855,7 +2855,7 @@ else {
         link.target='_blank';
         link.rel='noopener noreferrer';
       }
-      if (linked.length>1) item(evidence,'small','Both advisories name this flaw. That alone does not link the groups.');
+      if (linked.length>1) item(evidence,'small','These sources cite the same flaw. This does not establish a link between groups.');
       const check=byId('orbitCheck');
       check.hidden=node.hub;
       check.dataset.id=key || '';
@@ -3472,7 +3472,8 @@ else {
         mode(true);
         const index=advisories.findIndex(t=>t.rows.has(key) && (!report || report===t.name));
         if (index<0) return;
-        change(index,0,false);
+        const position=reportRows(options[index]).findIndex(r=>r.key===key);
+        change(index,Math.floor(position/4)*4,false);
         select({row:options[index].rows.get(key),group:groups[0]});
       }
     };

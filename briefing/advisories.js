@@ -2,7 +2,7 @@
 
 // Manually reviewed advisory references. Neither a KEV flag nor a shared file
 // authorizes a named relationship. Keep each claim scoped to its own source.
-function advisoryTopics() {
+function advisoryTopics(index=typeof attackIndex==='undefined'?[]:attackIndex) {
   const cisa='https://www.cisa.gov/sites/default/files/';
   const entries=[
     {name:'RansomHub',kind:'Ransomware affiliates',source:'FBI / CISA · AA24-242A',
@@ -32,8 +32,21 @@ function advisoryTopics() {
       url:cisa+'2023-11/aa23-325a_lockbit_3.0_ransomware_affiliates_exploit_cve-2023-4966_citrix_bleed_vulnerability_0.pdf',
       refs:[['CVE-2023-4966',2]]}
   ];
-  return entries.map(t=>({...t,rows:new Map(t.refs.map(([key,page])=>
+  const reviewed=entries.map(t=>({...t,rows:new Map(t.refs.map(([key,page])=>
     [key,{key,kind:'CVE',publisher:t.source,link:page?t.url+'#page='+page:t.url}]))}));
+  const auto=new Map();
+  for (const [code,name,id,technique,ransom] of index) {
+    if (reviewed.some(t=>t.name.toLowerCase()===name.toLowerCase() && t.rows.has(id))) continue;
+    const group=code.startsWith('G');
+    const url='https://attack.mitre.org/'+(group?'groups':'software')+'/'+code+'/';
+    if (!auto.has(code)) auto.set(code,{name,automatic:true,url,source:'MITRE ATT&CK · '+code,
+      kind:group?(ransom?'Ransomware group':'Threat group'):(ransom?'Ransomware family':'Malware'),
+      evidence:'Automatically matched to a cited ATT&CK entry. Check the source for the original context.',
+      rows:new Map()});
+    auto.get(code).rows.set(id,{key:id,kind:'CVE',publisher:'MITRE ATT&CK',technique,
+      link:url+'#techniques'});
+  }
+  return [...reviewed,...auto.values()];
 }
 
 function advisorySelection(hash,topics) {

@@ -1509,3 +1509,39 @@ body:has(#catalog[open]){overflow:hidden}
   #evidenceCount{margin:0;text-align:left}
   .evidenceMatches article{padding-inline:.55rem}
 }
+
+/* Advisory mix and exact evidence */
+#lookup #linkDigest{border-top:1px solid #34435b;margin:0 0 .75rem;padding-top:.85rem;container-type:inline-size}
+.digestHead,#linkMix,#linkExamples a{display:flex;align-items:center;gap:.45rem}
+.digestHead{justify-content:space-between;color:#edf5ff;font-size:.96rem}
+#linkTotal{color:#b5c9e2;font-size:.78rem}
+#linkMix{height:6px;border-radius:1rem;overflow:hidden;gap:3px;margin:.7rem 0}
+#linkMix i{height:100%;border-radius:3px}
+#linkTypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.36rem}
+#linkTypes button{border:1px solid #314360;background:#0a172c;display:grid;justify-items:start;align-content:center;gap:.14rem;font-size:.77rem;line-height:1.25;color:#d4e3f7;padding:.55rem .6rem;text-align:left}
+#linkTypes b{color:var(--tint);font-size:1.15rem}
+#linkTypes button:is(:hover,[aria-pressed=true]){border-color:var(--tint);background:color-mix(in srgb,var(--tint) 10%,#0a172c)}
+#linkExamples{margin:.4rem 0;max-height:7rem;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#43647d #0b192b}
+#lookup #linkDigest>small{font-size:.75rem;color:#adbed6;margin:0}
+#linkExamples a{padding:.38rem .15rem;font-size:.83rem;min-height:44px;text-decoration:none;border-bottom:1px solid #243652;flex-wrap:wrap}
+#linkExamples a:last-child{border-bottom:0}
+#linkExamples b{color:#e9f3ff;overflow-wrap:anywhere}
+#lookup #linkExamples small{padding:.12rem .35rem;border-radius:.3rem;background:#233450;color:#cfdbf4;font-size:.7rem;margin:0}
+#linkExamples span{margin-left:auto;font-size:.78rem;font-variant-numeric:tabular-nums}
+#linkExamples a:hover span{text-decoration:underline}
+@container(max-width:23rem){
+  #linkTypes button{padding:.5rem .2rem;justify-items:center;text-align:center;font-size:.7rem}
+  #linkExamples a{display:grid;grid-template-columns:1fr auto;gap:.2rem}
+  #lookup #linkExamples small{grid-area:2/1;justify-self:start}
+  #linkExamples span{grid-area:1/2/3/3}
+}
+.sourceFilters{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.6rem}
+#evidenceBody .sourceFilters button{font-size:.76rem;flex:auto;justify-content:center;padding:.3rem .45rem}
+#evidenceBody .sourceFilters button[aria-pressed=true]{background:var(--mint);color:#0a1828}
+.trend .chartTabs:not([hidden]){width:100%}
+.trend .chart button[aria-pressed=true]{background:linear-gradient(180deg,#66ffe528,#66ffe505)}
+@media(prefers-reduced-motion:no-preference){
+  #linkMix i{transform-origin:left;animation:mixGrow .55s ease-out both}
+  #linkTypes button{transition:background .23s,border-color .23s}
+  @keyframes mixGrow{from{transform:scaleX(0)}}
+}

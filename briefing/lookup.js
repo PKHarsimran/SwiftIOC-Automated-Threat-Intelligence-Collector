@@ -201,7 +201,7 @@ else {
     return link;
   }
   if (get('namedLinks')) {
-    const reports=citations.filter(t=>t.kind.startsWith('Ransomware'));
+    const reports=citations.filter(t=>!t.automatic && t.kind.startsWith('Ransomware'));
     const counts=new Map();
     for (const report of reports) for (const key of report.rows.keys())
       counts.set(key,(counts.get(key)||0)+1);
@@ -403,8 +403,45 @@ else {
     const evidence=get('weekEvidence'), body=get('evidenceBody'), badge=get('evidenceCount');
     let evidenceRows, evidenceDate, archive=false;
     function reportLabel(topic) {
-      return topic.kind==='Ransomware family'?topic.name+' ransomware':topic.name;
+      return topic.kind==='Ransomware family' && !/ransomware$/i.test(topic.name)?topic.name+' ransomware':topic.name;
     }
+    const category=t=>t.kind.startsWith('Ransomware')?'Ransomware':t.kind==='Malware'?'Malware':'Other groups';
+    const digest=get('linkDigest');
+    if (digest) {
+      const all=citations.flatMap(topic=>[...topic.rows.keys()].map(id=>({topic,id})));
+      const types=get('linkTypes'), examples=get('linkExamples');
+      const palette=['#ffb281','#b9aaff','#79ead2'];
+      digest.hidden=false;
+      get('linkTotal').textContent=all.length+' links · All dates';
+      function showCategory(button,links) {
+        for (const b of types.children) b.setAttribute('aria-pressed',String(b===button));
+        examples.replaceChildren();
+        examples.scrollTop=0;
+        const firstAuto=links.find(r=>r.topic.automatic);
+        const ordered=new Set([links[0],firstAuto,...links].filter(Boolean));
+        for (const r of ordered) {
+          const link=globeLink(examples,r.topic,r.id,'');
+          add(link,'b',r.topic.name);
+          add(link,'small',r.topic.automatic?'ATT&CK · Auto':'Reviewed');
+          add(link,'span',r.id+' →');
+        }
+        reveal(examples);
+      }
+      ['Ransomware','Malware','Other groups'].forEach((kind,i)=>{
+        const matches=all.filter(r=>category(r.topic)===kind);
+        if (!matches.length) return;
+        const mark=add(get('linkMix'),'i','');
+        mark.style.background=palette[i];
+        mark.style.flex=String(matches.length);
+        const button=add(types,'button','');
+        button.style.setProperty('--tint',palette[i]);
+        add(button,'b',matches.length);
+        add(button,'span',kind);
+        button.onclick=()=>showCategory(button,matches);
+      });
+      types.firstElementChild.click();
+    }
+    let filter='All';
     function renderEvidence() {
       if (!evidenceRows) return;
       const rows=evidenceRows.filter(r=>mode!==1 || r.linked);
@@ -424,12 +461,24 @@ else {
       body.replaceChildren();
       const header=add(body,'div','');
       header.className='evidenceScope';
-      const view=archive?rows:current;
-      add(header,'b',archive?'Catalog history through '+dialog.dataset.release:range(selected));
+      const scope=archive?rows:current;
+      const view=scope.filter(r=>filter==='All' || category(r.topic)===filter);
+      add(header,'b',archive?'CISA matches through '+dialog.dataset.release:range(selected));
       const toggleScope=add(header,'button',archive?'Selected week':'All dates ('+rows.length+')');
-      toggleScope.onclick=()=>{archive=!archive;renderEvidence();body.querySelector('button').focus({preventScroll:true});};
+      toggleScope.onclick=()=>{archive=!archive;filter='All';renderEvidence();body.querySelector('button').focus({preventScroll:true});};
+      if (archive && scope.length) {
+        const filters=add(body,'div','');
+        filters.className='sourceFilters';
+        for (const type of ['All','Ransomware','Malware','Other groups']) {
+          const n=scope.filter(r=>type==='All' || category(r.topic)===type).length;
+          if (!n) continue;
+          const b=add(filters,'button',type+' · '+n);
+          b.setAttribute('aria-pressed',String(filter===type));
+          b.onclick=()=>{filter=type;renderEvidence();body.querySelector('[aria-pressed=true]').focus({preventScroll:true});};
+        }
+      }
       if (!view.length) {
-        add(body,'p','No matching advisory in our reviewed sources. A ransomware flag alone doesn’t identify a group.');
+        add(body,'p','No matching advisory in our sources. A ransomware flag alone doesn’t identify a group.');
         if (recent && !archive) {
           const jump=add(body,'button','See '+reportLabel(recent.topic)+' · '+range(recent.index)+' →');
           jump.onclick=()=>{selectWeek(recent.index);evidence.querySelector('summary').focus({preventScroll:true});};
@@ -445,7 +494,8 @@ else {
           const product=r.key?[...new Set(JSON.parse(r.key))].join(' · '):'Product unspecified';
           add(entry,'strong',product);
           add(entry,'small',r.id+' · Listed '+r.date.replaceAll('-', '\u2011'));
-          add(entry,'p',r.topic.evidence);
+          const ref=r.topic.rows.get(r.id);
+          add(entry,'p',r.topic.automatic?'Auto match · ATT&CK lists this CVE under '+ref.technique+'. Verify the source for context.':r.topic.evidence);
           const actions=add(entry,'div','');
           const source=add(actions,'a',r.topic.source+' ↗');
           source.href=r.url;
@@ -475,7 +525,7 @@ else {
       }
     }
     evidence.hidden=false;
-    evidence.ontoggle=()=>{archive=false;if (evidence.open) checkEvidence();};
+    evidence.ontoggle=()=>{archive=false;filter='All';if (evidence.open) checkEvidence();};
     function productView() {
       plot.replaceChildren();
       if (!history) {
@@ -559,6 +609,7 @@ else {
     }
     function weekInsight(i) {
       archive=false;
+      filter='All';
       renderEvidence();
       const count=totals[i], n=linkedCounts[i], values=mode===1?linkedCounts:totals;
       const delta=i?values[i]-values[i-1]:null;

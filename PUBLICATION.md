@@ -1,10 +1,14 @@
 # Publication controls
 
+## Licensed advisory index
+
+The publication job separately derives a compact index of ATT&CK names, relationship identifiers and CVE IDs. It checks the [MITRE ATT&CK license](https://github.com/mitre-attack/attack-stix-data/blob/master/LICENSE.txt) against the approved digest before fetching the STIX bundle. Both downloads use one revision. The script embeds the original copyright and license in the generated asset and publishes a standalone copy. It excludes report prose, raw STIX objects, third-party articles and source file contents. Review changes to the license before updating the digest. Catalog matching happens locally in each visitor’s browser.
+
 ## Active permissions
 
 The optional IP map uses [DB-IP City Lite](https://db-ip.com/db/download/ip-to-city-lite) via [sapics](https://github.com/sapics/ip-location-db) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the linked DB-IP attribution on every page that uses it. The monthly cache contains only adapted public IPv4 ranges, rounded coordinates and city and country labels. No indicator reports enter this step. The browser requests local tiles by first octet only when IP map is opened. To disable publication remove ip_map approval in the source register.
 
-The [source register](briefing/policy.json) and [isolated renderer](scripts/public_briefing.py) use one server-side threat feed for the briefing. [CISA KEV](https://github.com/cisagov/kev-data/blob/main/LICENSE) is CC0 1.0. No rights are assumed for linked vendor material. Only numeric counts and validated dates leave the build. The site does not use account secrets. Lookup runs in a visitor's browser on request and fetches a fixed URL.
+The [source register](briefing/policy.json) and [isolated renderer](scripts/public_briefing.py) use a single feed for the catalog totals. [CISA KEV](https://github.com/cisagov/kev-data/blob/main/LICENSE) is CC0 1.0. No rights are assumed for linked vendor material. Only numeric counts and validated dates from KEV leave the build. The site does not use account secrets. Lookup runs in a visitor's browser on request and fetches a fixed URL.
 
 The separate IOC page uses fixed browser-only reports. [Infoblox](https://github.com/infobloxopen/threat-intelligence/blob/0139e81e4633c21c8ac0b21a985f13a61f650432/README.md) permits sharing and adaptation under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [ESET](https://github.com/eset/malware-ioc/tree/b32ec0c4fba9c45421d72749fe09ae8b703d318f) provides indicators under its [BSD license](briefing/eset-license.txt). Attribution and normalization notices are on the lookup page. Only report paths and file checksums ship with the site. Visitors load twelve historical files and the latest IP, domain and hash lists directly from GitHub. Phishunt and TweetFeed each require a separate opt-in before loading. A visitor can choose to remember those selections locally for 90 days. Update sourceVersion in briefing/ioc.js after a terms or source change to invalidate previous choices. No raw indicators, query strings or per-visitor results are sent to the build or stored by the app.
 
@@ -23,7 +27,7 @@ Everything else is excluded from hosted collection, processing and publication. 
 - [RIPEstat](https://www.ripe.net/about-us/legal/ripestat-service-terms-and-conditions/), [OpenPhish](https://www.openphish.com/terms.html), [AbuseIPDB](https://www.abuseipdb.com/legal) and [abuse.ch](https://abuse.ch/terms-of-use/) integrations are excluded. Even the Feodo and SSLBL CC0 exceptions are outside this release.
 - Ransomware.live PRO is excluded pending confirmation of the exact scope of permission. The site links to the original service. No credentials are needed for the public project.
 - [Spamhaus](https://www.spamhaus.org/faqs/do-not-route-or-peer-drop/) requires credit and preservation of original date and copyright text. [SANS Technology Institute, Internet Storm Center](https://isc.sans.edu/feeds_doc.html) requires attribution and prohibits resale.
-- [MITRE ATT&CK](https://github.com/mitre-attack/attack-stix-data/blob/master/LICENSE.txt) requires the appropriate license and copyright notice. [GitHub advisories](https://github.com/github/advisory-database) and [CERT-EU](https://www.cert.europa.eu/legal-notice) require review of CC BY attribution, notices, modifications and exceptions. Credit [FIRST EPSS](https://www.first.org/epss/faq) if authorized in future.
+- [GitHub advisories](https://github.com/github/advisory-database) and [CERT-EU](https://www.cert.europa.eu/legal-notice) require review of CC BY attribution, notices, modifications and exceptions. Credit [FIRST EPSS](https://www.first.org/epss/faq) if authorized in future.
 - For all remaining sources in the register, do not assume a permission to aggregate or redistribute. No third-party feed is licensed by this repository's MIT license.
 
 ## Operating checklist

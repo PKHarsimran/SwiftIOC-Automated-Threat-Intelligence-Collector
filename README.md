@@ -27,7 +27,7 @@ Choose **Explore reports → Load reports**. When entries overlap, the globe and
 
 - **My watchlist** filters the CISA catalog to exact vendor and product pairs. Open a result and choose **Watch product**. Remove it from the watchlist to clear it from this browser.
 - **Weekly additions** compares the latest four weeks with the preceding four. Overview and Ransomware use published totals. Products ranks the selected week by number of catalog additions. Recurrence shows products listed in at least two of the eight weeks. Select a product or a numbered square to see matching flaws. Both views use the same in-browser CISA download as search.
-- **Groups & malware** matches reviewed advisories by exact CVE ID in your browser. Mint dots mark matching weeks. Open the source or follow the CVE to the globe. All dates includes older catalog entries. The ransomware view only includes CISA-flagged flaws. An association applies to the cited flaw, never every flaw in the product.
+- **Groups & malware** matches reviewed advisories and automated ATT&CK references by exact CVE ID in your browser. Mint dots mark matching weeks. Open the source or follow the CVE to the globe. All dates includes older catalog entries. The ransomware view only includes CISA-flagged flaws. An association applies to the cited flaw, never every flaw in the product.
 - **First listed** means that exact vendor and product pair first appears in the catalog that week. Returning products can have earlier entries outside the eight displayed weeks. Rows without both names count toward flaws but are excluded from product counts.
 - **Unusual rise** flags a rise when the latest count is at least twice the prior seven-week median and exceeds it by at least five. This measures catalog listings. It cannot tell you how many attacks took place.
 - **Source health** shows the latest dates and coverage available from each loaded feed. A verified historical file is a fixed reference.
@@ -42,11 +42,18 @@ The globe shows several discoveries together. A caption explains the current mat
 
 In **Discoveries → Advisories & indicators**, choose a report to see the CVEs, malware or actors it names alongside the indicators it lists. Search by CVE in the graph to find a matching report. With optional research enabled, each load checks the current Talos and Huntress indexes. The browser reads CVE IDs from report titles and explicit references from Talos reports. Separate publications are joined only through reviewed links, currently Akira and RansomHub. The graph shows report membership, and cannot tell you which file exploited a flaw. Coverage is sampled and can change as files rotate.
 
-On **Ransomware**, choose a CVE in a named advisory to open that exact report on the globe. If two advisories cite the same flaw, the globe shows both sources. A shared flaw does not establish cooperation between groups. The catalog totals include many flaws outside this small, manually reviewed set.
+On **Ransomware**, choose a CVE in a named advisory to open that exact report on the globe. If two advisories cite the same flaw, the globe shows both sources. A shared flaw does not establish cooperation between groups. The catalog totals include many flaws outside these sources.
 
 ### Relationship graph
 
 Select a study or publisher in the graph and choose **See matches** to inspect all direct matches for the current filters. Load the reports, then choose **Explore an example** or enter an indicator. Select a host or a related item to move through the graph. **Back** restores the previous filter and page. A source node jumps to its local evidence card. The separate original report link opens an external site. The graph uses the reports already in this tab and saves no search history to storage.
+
+## How advisory links update
+
+The daily Pages job runs `scripts/attack_links.py`. It checks the [MITRE ATT&CK® license](https://github.com/mitre-attack/attack-stix-data/blob/master/LICENSE.txt) and Enterprise STIX data at the same revision. It looks for a named group or malware as the subject of a cited exploitation statement with explicit CVE IDs. This conservative parser can miss links or misinterpret text. **Auto** means machine-matched. **Reviewed** means an individually checked advisory. Both link back to their sources.
+
+The published index contains names and identifiers, no advisory text or CISA rows. The required notice is bundled with the index and in `attack-license.txt`. Changed terms or a failed download leave only manually reviewed references for that build. The advisory total counts all indexed pairs. The weekly view only counts matches to the in-browser CISA catalog. A ransomware group's history alone does not establish ransomware use of a specific flaw.
+
 
 ## Public site
 
