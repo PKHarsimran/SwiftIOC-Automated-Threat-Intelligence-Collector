@@ -956,3 +956,25 @@ test('cluster stories separate shared IP evidence from other reports in the area
   assert.deepEqual(clusterBrief({addresses,links:links.slice(1)},reports),{
     summary:'2 nearby IPs in 2 separate reports',detail:'Reports mention Example, Group A, Interlock.'});
 });
+
+test('four-week changes handle zero baselines and compare equal windows',()=>{
+  const {trendSummary}=require('./lookup.js');
+  const t=trendSummary([11,7,19,6,12,28,16,16]);
+  assert.deepEqual([t.current,t.previous,t.change,t.median],[72,43,67,12]);
+  assert.equal(trendSummary([0,0,0,0,1,0,0,0]).change,null);
+  assert.equal(trendSummary([1,0,0,0,0,0,0,0]).change,-100);
+});
+
+test('recurrence counts distinct weeks and first listings use all supplied history',()=>{
+  const {productHistory}=require('./lookup.js');
+  const weeks=[{from:'2026-01-01',until:'2026-01-07'},{from:'2026-01-08',until:'2026-01-14'}];
+  const row=(dateAdded,vendorProject='A',product='App')=>({dateAdded,vendorProject,product});
+  const h=productHistory([row('2026-01-14'),row('2026-01-07'),row('2026-01-01'),
+    row('2025-02-01'),row('2026-01-08','B'),row('2026-01-14','B'),row('2026-01-15','C'),
+    row('2026-01-10','D','')],weeks);
+  assert.equal(h.total,2);
+  assert.deepEqual(h.recurring.map(p=>p.counts),[[2,1]]);
+  assert.deepEqual(h.weekly.map(w=>[w.fresh,w.returning]),[[0,1],[1,1]]);
+  assert.equal(h.weekly[1].ranked[0].name,'B · App');
+  assert.equal(productHistory([],weeks).recurring.length,0);
+});

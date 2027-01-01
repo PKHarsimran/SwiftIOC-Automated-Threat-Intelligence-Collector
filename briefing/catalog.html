@@ -6,6 +6,7 @@
 <div class="catalogTools">
 <label for="catalogQuery">Product, vendor or CVE ID</label>
 <input type="search" id="catalogQuery" autocomplete="off" spellcheck="false" maxlength="160" placeholder="Search the loaded catalog">
+<button id="exactProduct" hidden></button>
 <div class="catalogFilters">
 <select id="catalogPeriod" aria-label="Date added to CISA’s list">
 <option value="all">All dates</option><option value="month">Last 30 days</option>
@@ -25,4 +26,4 @@
 </div>
 <div id="catalogPages" hidden><button id="catalogPrev">← Previous</button><span id="catalogPage"></span><button id="catalogNext">Next →</button></div>
 </dialog>
-<script defer src="lookup.js?v=26"></script>
+<script defer src="lookup.js?v=27"></script>

@@ -40,12 +40,52 @@ function productKey(row) {
     typeof row.product==='string' && row.product.trim() ?
     JSON.stringify([row.vendorProject,row.product]) : '';
 }
-if (typeof document==='undefined') module.exports={prepareCatalog,filterCatalog,weeklySignal,productKey};
+function trendSummary(values) {
+  const sum=arr=>arr.reduce((total,n)=>total+n,0);
+  const current=sum(values.slice(4)), previous=sum(values.slice(0,4));
+  const change=previous?Math.round(100*(current-previous)/previous):null;
+  return {current,previous,change,...weeklySignal(values)};
+}
+
+// The public page contains only counts. Group the in-tab catalog by exact
+// vendor/product pairs and check dates before the visible window as well.
+function productHistory(items,weeks) {
+  const products=new Map();
+  for (const row of items) {
+    const key=productKey(row);
+    if (!key || row.dateAdded>weeks.at(-1).until) continue;
+    if (!products.has(key)) products.set(key,{key,name:[...new Set(JSON.parse(key))].join(' · '),
+      first:row.dateAdded,counts:weeks.map(()=>0)});
+    const p=products.get(key);
+    if (p.first>row.dateAdded) p.first=row.dateAdded;
+    const index=weeks.findIndex(w=>row.dateAdded>=w.from && row.dateAdded<=w.until);
+    if (index>=0) p.counts[index]++;
+  }
+  const active=[...products.values()].filter(p=>p.counts.some(Boolean));
+  for (const p of active) p.frequency=p.counts.filter(Boolean).length;
+  const recurring=active.filter(p=>p.frequency>1).sort((a,b)=>b.frequency-a.frequency || a.name.localeCompare(b.name));
+  const weekly=weeks.map((w,i)=>{
+    const ranked=active.filter(p=>p.counts[i]).sort((a,b)=>b.counts[i]-a.counts[i] || a.name.localeCompare(b.name));
+    const fresh=ranked.filter(p=>p.first>=w.from).length;
+    return {ranked,fresh,returning:ranked.length-fresh};
+  });
+  return {weekly,recurring,total:active.length};
+}
+
+if (typeof document==='undefined') module.exports={trendSummary,productHistory,prepareCatalog,filterCatalog,weeklySignal,productKey};
 else {
   const get=id=>document.getElementById(id);
   const dialog=get('catalog'), query=get('catalogQuery'), period=get('catalogPeriod');
   const linked=get('catalogLinked'), status=get('catalogStatus'), list=get('catalogRows');
   const retry=get('catalogRetry'), pages=get('catalogPages'), note=get('catalogNote');
+  const exact=get('exactProduct');
+  let exactKey='';
+  function limitProduct(key='') {
+    exactKey=key;
+    exact.hidden=!key;
+    exact.textContent=key?JSON.parse(key).join(' · ')+' ×':'';
+  }
+  exact.onclick=()=>{limitProduct();refresh();query.focus();};
   const size=6;
   let pending, catalog, matches=[], page=0, week;
   const watchKey='swiftIOC.products.v1';
@@ -96,6 +136,7 @@ else {
   };
   watchControls();
   if (get('myWatch')) get('myWatch').onclick=()=>{
+    limitProduct();
     watching=true;
     query.value='';
     linked.checked=false;
@@ -248,7 +289,7 @@ else {
       from=new Date(Date.parse(until)-29*86400000).toISOString().slice(0,10);
     }
     const rows=watching ? catalog.items.filter(row=>watched.has(productKey(row))) : catalog.items;
-    matches=filterCatalog(rows,query.value,linked.checked,from,until);
+    matches=filterCatalog(exactKey?rows.filter(row=>productKey(row)===exactKey):rows,query.value,linked.checked,from,until);
     page=0;
     renderPage();
     if (watching && !watched.size) status.textContent='No saved products yet. Turn off the Watchlist filter to browse software.';
@@ -266,27 +307,30 @@ else {
       retry.hidden=false;
     }
   }
+  function openBrowse(button,key) {
+    limitProduct(key);
+    watching=false;
+    watchControls();
+    query.value=button.dataset.id || '';
+    linked.checked=button.hasAttribute('data-linked-month') || (button.dataset.browse==='week' ?
+      get('linkedWeeks')?.getAttribute('aria-pressed')==='true' : document.body.classList.contains('groups'));
+    week=document.querySelector('[data-week][aria-pressed=true]')?.dataset;
+    if (week) {
+      if (period.options.length===2) period.add(new Option('','week'));
+      period.options[2].textContent=week.week.split(' · ')[0];
+    }
+    period.value=button.dataset.browse==='evidence'?'all':button.dataset.browse;
+    dialog.showModal();
+    browse();
+  }
   for (const button of document.querySelectorAll('[data-browse]')) {
     if (button.dataset.browse!=='evidence') button.hidden=false;
-    button.onclick=()=>{
-      watching=false;
-      watchControls();
-      query.value=button.dataset.id || '';
-      linked.checked=button.hasAttribute('data-linked-month') || (button.dataset.browse==='week' ?
-        get('linkedWeeks')?.getAttribute('aria-pressed')==='true' : document.body.classList.contains('groups'));
-      week=document.querySelector('[data-week][aria-pressed=true]')?.dataset;
-      if (week) {
-        if (period.options.length===2) period.add(new Option('','week'));
-        period.options[2].textContent=week.week.split(' · ')[0];
-      }
-      period.value=button.dataset.browse==='evidence'?'all':button.dataset.browse;
-      dialog.showModal();
-      browse();
-    };
+    button.onclick=()=>openBrowse(button);
   }
   retry.onclick=browse;
   get('catalogClose').onclick=()=>dialog.close();
   get('catalogClear').onclick=()=>{
+    limitProduct();
     watching=false;
     watchControls();
     query.value='';
@@ -300,86 +344,215 @@ else {
   get('catalogNext').onclick=()=>{page++;renderPage();};
 
   if (get('allWeeks')) {
-    const trend=document.querySelector('.trend');
-    const all=get('allWeeks'), ransomware=get('linkedWeeks');
-    const weeks=[...document.querySelectorAll('[data-week]')];
-    let onlyLinked=false;
-    function selectWeek(bar) {
-      for (const other of weeks) other.setAttribute('aria-pressed',String(other===bar));
-      const index=weeks.indexOf(bar);
-      const field=onlyLinked?'linked':'count';
-      const count=Number(bar.dataset[field]);
-      const delta=index ? count-Number(weeks[index-1].dataset[field]) : null;
-      const note=get('weekNote');
-      note.replaceChildren();
-      add(note,'b',bar.dataset.week.split(' · ')[0]);
-      const products=Number(onlyLinked?bar.dataset.ransomProducts:bar.dataset.products);
-      const scope=products?' across '+products+(products===1?' product':' products'):'';
-      add(note,'span',count+(onlyLinked?' linked to ransomware':' added')+scope+
-        (onlyLinked?'':' · '+bar.dataset.linked+' ransomware-linked'));
-      add(note,'small',delta===null?'First week shown':delta===0?'Unchanged from prior week':Math.abs(delta)+(delta>0?' more':' fewer')+' than prior week');
-      if (note.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        note.getAnimations().forEach(a=>a.cancel());
-        note.animate([{opacity:.65,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});
-      }
-      const browseWeek=trend.querySelector('[data-browse]');
-      browseWeek.disabled=!count;
-      browseWeek.textContent=count ? (onlyLinked?'View linked flaws →':'Browse week →') : 'No entries this week';
+    const trend=document.querySelector('.trend'), chart=trend.querySelector('.chart');
+    const tabs=[...trend.querySelectorAll('.chartTabs button')], weeks=[...chart.querySelectorAll('[data-week]')];
+    const plot=get('productPlot'), metrics=get('trendStats'), insight=get('weekNote');
+    const browseWeek=trend.querySelector('[data-browse]'), footer=get('surge'), peak=get('surgeWeek');
+    const totals=weeks.map(b=>Number(b.dataset.count)), linkedCounts=weeks.map(b=>Number(b.dataset.linked));
+    const range=i=>weeks[i].dataset.week.split(' · ')[0];
+    const percent=(n,total)=>total?Number((100*n/total).toFixed(1))+'%':'—';
+    const sum=values=>values.reduce((a,b)=>a+b,0);
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    let mode=0, selected=7, history, loading=false, failed=false, release;
+    const quantity=(n,word)=>n+' '+word+(n===1?'':'s');
+    const dateLabel=i=>weeks[i].querySelector('small').textContent;
+    function reveal(el) {
+      if (reduced.matches || !el.animate) return;
+      el.getAnimations().forEach(a=>a.cancel());
+      el.animate([{opacity:.45,transform:'translateY(4px)'},{opacity:1,transform:'none'}],
+        {duration:270,easing:'cubic-bezier(.2,.7,.3,1)'});
     }
-    function chartMode(linkedOnly) {
-      onlyLinked=linkedOnly;
-      all.setAttribute('aria-pressed',String(!onlyLinked));
-      ransomware.setAttribute('aria-pressed',String(onlyLinked));
-      trend.classList.toggle('linkedOnly',onlyLinked);
-      updatePeak(onlyLinked);
-      const field=onlyLinked?'linked':'count';
-      const max=Math.max(1,...weeks.map(bar=>Number(bar.dataset[field])));
-      for (const bar of weeks) {
-        const count=Number(bar.dataset[field]);
-        bar.querySelector('b').textContent=count;
-        bar.querySelector('span').style.setProperty('--height',100*count/max+'%');
-        bar.setAttribute('aria-label',onlyLinked?bar.dataset.week.split(' · ')[0]+' · '+count+' linked to ransomware':bar.dataset.week);
+    function stats(pairs) {
+      metrics.hidden=false;
+      metrics.replaceChildren();
+      for (const [value,label] of pairs) {
+        const cell=add(metrics,'div','');
+        const number=add(cell,'b',value);
+        if (typeof value==='number' && value>1 && !reduced.matches) {
+          const start=performance.now();
+          function tick(now) {
+            if (!number.isConnected) return;
+            const t=Math.min(1,Math.max(0,(now-start)/360));
+            number.textContent=Math.round(value*(1-(1-t)**3));
+            if (t<1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        }
+        add(cell,'small',label);
       }
-      selectWeek(weeks.find(bar=>bar.getAttribute('aria-pressed')==='true') || weeks.at(-1));
+      reveal(metrics);
     }
-    all.parentElement.hidden=false;
-    all.onclick=()=>chartMode(false);
-    ransomware.onclick=()=>chartMode(true);
-
-    for (const [index,bar] of weeks.entries()) {
-      bar.onkeydown = e => {
-        const target = {ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:weeks.length-1}[e.key];
-        if (typeof target !== 'number') return;
+    function openProduct(p,i) {
+      if (selected!==i) selectWeek(i,true);
+      openBrowse(browseWeek,p.key);
+    }
+    function productView() {
+      plot.replaceChildren();
+      if (!history) {
+        metrics.hidden=true;
+        add(plot,'p',failed?'Couldn’t load product details from GitHub.':'Loading CISA product details from GitHub…');
+        if (failed) add(plot,'button','Try again').onclick=loadHistory;
+        return;
+      }
+      const {ranked,fresh,returning}=history.weekly[selected];
+      const heat=mode===3;
+      const rows=heat?history.recurring:ranked;
+      stats(heat?[[rows.length,'Repeat products'],[history.total,'All products'],[rows[0]?.frequency || 0,'Most weeks']]:
+        [[ranked.length,'Products'],[fresh,'First listed'],[returning,'Listed before']]);
+      const heading=add(plot,'small',heat?'Flaws per week · Products in 2+ weeks':'Most additions · Select to see flaws');
+      if (release!==dialog.dataset.release) heading.append(' · Catalog dated '+release+' may differ from this chart.');
+      if (!rows.length) {
+        add(plot,'p',heat?'No named products appeared in multiple weeks.':'No named products for this week.');
+        return;
+      }
+      const grid=add(plot,'div','');
+      grid.className=heat?'heatGrid':'rankGrid';
+      for (const p of rows) {
+        if (heat) {
+          const row=add(grid,'div','');
+          const title=add(row,'div','');
+          add(title,'b',p.name);
+          add(title,'small',p.frequency+' weeks');
+          p.counts.forEach((n,i)=>{
+            const cell=add(row,n?'button':'span',n||'·');
+            cell.dataset.level=Math.min(n,4);
+            if (i===selected) cell.classList.add('current');
+            if (!n) return;
+            cell.title=p.name+' · '+range(i)+' · '+n+(n===1?' flaw':' flaws');
+            cell.setAttribute('aria-label',cell.title);
+            cell.onclick=()=>openProduct(p,i);
+          });
+        } else {
+          const button=add(grid,'button','');
+          const count=p.counts[selected];
+          button.style.setProperty('--share',100*count/rows[0].counts[selected]+'%');
+          add(button,'span',p.name);
+          add(button,'small',p.first>=weeks[selected].dataset.from?'First listed':'Returning');
+          add(button,'b',count+' →');
+          button.onclick=()=>openProduct(p,selected);
+        }
+      }
+      if (grid.scrollHeight>grid.clientHeight) heading.append(' · Scroll for more');
+      reveal(grid);
+    }
+    async function loadHistory() {
+      if (loading) return;
+      loading=true;
+      failed=false;
+      productView();
+      try {
+        const data=await download();
+        release=data.date;
+        history=productHistory(data.items,weeks.map(b=>b.dataset));
+      } catch { failed=true; }
+      loading=false;
+      if (mode>=2) selectWeek(selected);
+    }
+    function selectWeek(i,keepGrid=false) {
+      selected=i;
+      weeks.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+      if (keepGrid) {
+        // Preserve scroll and the button that receives focus when the dialog closes.
+        plot.querySelectorAll('.heatGrid>div').forEach(row=>{
+          [...row.children].forEach((el,k)=>el.classList.toggle('current',k===i+1));
+        });
+      } else if (mode>=2) productView();
+      weekInsight(i);
+    }
+    function weekInsight(i) {
+      const count=totals[i], n=linkedCounts[i], values=mode===1?linkedCounts:totals;
+      const delta=i?values[i]-values[i-1]:null;
+      const change=delta===null?'First week shown':delta===0?'Same as last week':Math.abs(delta)+(delta>0?' more':' fewer')+' than the week before';
+      const countProducts=Number(mode===1?weeks[i].dataset.ransomProducts:weeks[i].dataset.products);
+      const scope=countProducts?' across '+quantity(countProducts,'product'):'';
+      let summary=mode===1?n+' of '+quantity(count,'addition')+' linked to ransomware'+scope:quantity(count,'addition')+scope;
+      let detail=change;
+      if (mode>=2) {
+        if (history) {
+          const {ranked}=history.weekly[i];
+          const repeat=ranked.filter(p=>p.frequency>1).length;
+          const lead=ranked[0], ties=lead && ranked.filter(p=>p.counts[i]===lead.counts[i]).length;
+          if (mode===3) {
+            summary=repeat+' of '+quantity(ranked.length,'product')+' listed in multiple weeks';
+            detail=history.recurring.length?'Select a numbered square to see the flaws.':'Weeks are grouped by the date CISA listed each flaw.';
+          } else {
+            if (lead) summary=ties>1?ties+' products tied for the lead with '+quantity(lead.counts[i],'flaw')+' each':
+              lead.name+' led with '+quantity(lead.counts[i],'flaw');
+            detail='First listed means new to the entire CISA catalog.';
+          }
+        }
+      } else if (i===7) {
+        const {median,unusual}=weeklySignal(values);
+        const diff=values[i]-median;
+        detail=(unusual?'Unusual rise · ':'')+(diff?Math.abs(diff)+(diff>0?' above':' below'):'At')+' the prior 7-week median of '+median;
+        if (delta!==null && delta!==0) detail+=' · '+change;
+      }
+      insight.replaceChildren();
+      add(insight,'b',range(i)+(count && mode<2?' · '+(mode===0?n+' ransomware-linked ('+percent(n,count)+')':percent(n,count)+' of additions'):''));
+      add(insight,'span',count?summary:'No additions in this week.');
+      add(insight,'small',detail);
+      reveal(insight);
+      browseWeek.disabled=!values[i];
+      browseWeek.textContent=values[i]?(mode===1?'View linked flaws →':'Browse week →'):'No matching flaws';
+    }
+    function chartMode(next) {
+      mode=next;
+      const linkedOnly=mode===1, products=mode>=2;
+      const values=linkedOnly?linkedCounts:totals;
+      const high=Math.max(...values), signal=trendSummary(values);
+      tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===mode)));
+      trend.classList.toggle('linkedOnly',linkedOnly);
+      trend.classList.toggle('productMode',products);
+      plot.hidden=!products;
+      footer.hidden=products;
+      if (!products) {
+        const target=values.lastIndexOf(high);
+        const delta=signal.change;
+        stats([[signal.current,linkedOnly?'Linked · 4 weeks':'Added · 4 weeks'],
+          [delta===null?(signal.current?'+'+signal.current:'0'):((delta>0?'+':'')+delta+'%'),'vs '+signal.previous+' in prior 4 weeks'],
+          [percent(sum(linkedCounts.slice(4)),sum(totals.slice(4))),'Ransomware share']]);
+        chart.style.setProperty('--baseline',100*signal.median/Math.max(1,high)+'%');
+        chart.classList.toggle('baseline',signal.median>0);
+        peak.hidden=!high;
+        peak.textContent='Peak · '+high+' · '+dateLabel(target)+' →';
+        peak.onclick=()=>{selectWeek(target);weeks[target].focus();};
+        footer.querySelector('small').textContent=high?'Prior 7-week median · '+signal.median:'No entries in these eight weeks.';
+      }
+      weeks.forEach((bar,i)=>{
+        const value=values[i];
+        bar.querySelector('b').textContent=value;
+        bar.querySelector('span').style.setProperty('--height',100*value/Math.max(1,high)+'%');
+        bar.classList.toggle('unusual',!products && i===7 && signal.unusual);
+        bar.title=bar.dataset.week+(i && !products?' · '+(value-values[i-1]>=0?'+':'')+(value-values[i-1])+
+          (linkedOnly?' linked':' additions')+' vs previous week':'');
+        bar.setAttribute('aria-label',bar.title);
+      });
+      selectWeek(selected);
+      if (products && !history && !loading) loadHistory();
+    }
+    tabs[0].parentElement.hidden=false;
+    tabs.forEach((tab,i)=>{tab.onclick=()=>chartMode(i);});
+    weeks.forEach((bar,i)=>{
+      bar.onclick=()=>selectWeek(i);
+      bar.onkeydown=e=>{
+        const index={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:7}[e.key];
+        if (typeof index!=='number') return;
         e.preventDefault();
-        const next=weeks[Math.min(weeks.length-1,Math.max(0,target))];
-        next.focus();
-        next.click();
+        selectWeek(Math.min(7,Math.max(0,index)));
+        weeks[selected].focus();
       };
-      bar.onclick=()=>selectWeek(bar);
-    }
-    if (document.body.classList.contains('groups')) {
-      const latest=[...weeks].reverse().find(bar=>Number(bar.dataset.linked)>0);
-      if (latest) selectWeek(latest);
-      chartMode(true);
-    } else {
-      selectWeek(weeks.at(-1));
-      updatePeak(false);
-    }
-    function updatePeak(linkedOnly) {
-      const field=linkedOnly?'linked':'count';
-      const values=weeks.map(b=>Number(b.dataset[field]));
-      const signal=weeklySignal(values);
-      const peak=Math.max(...values);
-      const target=signal.unusual?weeks.at(-1):weeks[values.lastIndexOf(peak)];
-      const shortcut=get('surgeWeek');
-      get('surge').hidden=false;
-      shortcut.hidden=!peak;
-      shortcut.textContent=(signal.unusual?'Unusual rise':'Peak week')+' · '+target.dataset.week.split(' · ')[0]+' →';
-      get('surge').querySelector('small').textContent=!peak?'No entries in these eight weeks.':signal.unusual?
-        'At least twice the prior median and five more listings.':
-        'Latest week '+signal.count+' · Prior 7-week median '+signal.median;
-      shortcut.onclick=()=>{target.click();target.focus();};
-    }
+    });
+    let start;
+    chart.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;},{passive:true});
+    chart.addEventListener('touchend',e=>{
+      if (!start) return;
+      const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+      start=null;
+      if (Math.abs(dx)>38 && Math.abs(dx)>Math.abs(dy)*2) selectWeek(Math.min(7,Math.max(0,selected-Math.sign(dx))));
+    },{passive:true});
+    const groups=document.body.classList.contains('groups');
+    if (groups && linkedCounts.some(Boolean)) selected=linkedCounts.findLastIndex(n=>n>0);
+    chartMode(groups?1:0);
   }
   if (get('cve')) {
     const input=get('cve');
@@ -390,6 +563,7 @@ else {
       if (period.options.length>2) period.options[2].textContent=week.week.split(' · ')[0];
       watching=false;
       watchControls();
+      limitProduct();
       query.value=input.value.trim();
       linked.checked=false;
       period.value='all';
