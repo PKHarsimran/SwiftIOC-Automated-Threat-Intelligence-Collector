@@ -998,3 +998,14 @@ test('weekly names require a cited CVE, not a vendor, product, or ransomware fla
   assert.equal(matches[0].id,'CVE-2017-0144');
   assert.match(matches[0].url,/#page=5$/);
 });
+
+test('automatic advisory matches preserve provenance and defer to reviewed pairs',()=>{
+  const {advisoryTopics,advisorySelection}=require('./advisories.js');
+  const topics=advisoryTopics([['G1032','INC Ransom','CVE-2023-3519','T1190',true],
+    ['S1234','Example','CVE-2022-31199','T1203',false],['S9999','Truebot','CVE-2022-31199','T1203',false]]);
+  const auto=topics.filter(t=>t.automatic);
+  assert.deepEqual(auto.map(t=>t.kind),['Ransomware group','Malware']);
+  assert.equal(auto[0].rows.get('CVE-2023-3519').link,'https://attack.mitre.org/groups/G1032/#techniques');
+  assert.equal(advisorySelection('#cve-links?id=CVE-2022-31199&report=Example',topics).report,'Example');
+  assert.equal(topics.filter(t=>t.name==='Truebot').length,1);
+});
