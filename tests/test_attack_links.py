@@ -43,3 +43,12 @@ def test_license_change_blocks_data_download(monkeypatch):
     with pytest.raises(ValueError, match="license changed"):
         links.fetch()
     assert len(calls) == 2 and calls[-1].endswith("a" * 40 + "/LICENSE.txt")
+
+
+def test_delivery_requires_software_subject_and_observed_statement():
+    name = "[Example](https://attack.mitre.org/software/S1234) "
+    text = "was installed via exploitation of CVE-2020-1234."
+    assert links.direct_ids(name + text, "Example", "S1234") == {"CVE-2020-1234"}
+    assert not links.direct_ids(SUBJECT + text, "Example", "G1234")
+    assert not links.direct_ids(name + "can exploit CVE-2020-1234.", "Example", "S1234")
+    assert not links.direct_ids(name + "was possibly installed via exploitation of CVE-2020-1234.", "Example", "S1234")

@@ -1545,3 +1545,22 @@ body:has(#catalog[open]){overflow:hidden}
   #linkTypes button{transition:background .23s,border-color .23s}
   @keyframes mixGrow{from{transform:scaleX(0)}}
 }
+
+#linkLatest:not([hidden]){display:flex;gap:.6rem;align-items:center;width:100%;margin-top:.5rem;border:1px solid #594d47;background:#211f2c;color:#ffd28d;min-height:44px;font-size:.82rem;padding:.55rem .7rem}
+#linkLatest:before{content:'';width:.48rem;height:.48rem;background:#ffca7a;border-radius:50%;box-shadow:0 0 0 4px #ffca7a19;flex:none}
+#linkLatest[aria-pressed=true]{border-color:#d1a769;background:linear-gradient(105deg,#3a3031,#1e2233)}
+#lookup #linkExamples .recentPair small{background:#3b302e;color:#ffda9e}
+.evidenceMatches .recentPair{border-left-color:#ffca7a}
+#evidenceBody .recentPair>small:first-of-type{color:#ffd398}
+#orbitCves{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+  #linkLatest:before{animation:newPairPulse 1.6s ease-in-out 2}
+  @keyframes newPairPulse{50%{box-shadow:0 0 0 7px #ffca7a05,0 0 14px #ffca7a99}}
+}
+
+#orbitEvidence div>small{display:block;color:#ffd398;font-weight:650;margin-bottom:.18rem}
+
+.linkPreview #startGlobe{position:static;display:flex;justify-content:center;align-items:center;transform:none;width:fit-content;min-height:44px;margin:.3rem auto 0;color:#ffda97;border-color:#937045;background:#302737}
+.linkPreview #startGlobe:hover{background:#463344}
+.linkPreview:after{content:'Report links · Positions are illustrative';display:block;text-align:center;font-size:.73rem;color:#b4c7e1;margin-top:.3rem}
+@media(max-width:700px){.hero .linkPreview #previewSphere{height:clamp(13rem,65vw,18rem)}}

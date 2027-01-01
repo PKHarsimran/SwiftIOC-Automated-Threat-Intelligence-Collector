@@ -48,7 +48,7 @@ function evidenceByWeek(records,topics,weeks) {
     const row=records.get(id);
     if (!row || row.dateAdded>weeks.at(-1).until) continue;
     const index=weeks.findIndex(w=>w.from<=row.dateAdded && row.dateAdded<=w.until);
-    links.push({id,topic,url:ref.link,index,key:productKey(row),date:row.dateAdded,
+    links.push({id,topic,added:ref.added,url:ref.link,index,key:productKey(row),date:row.dateAdded,
       linked:row.knownRansomwareCampaignUse==='Known'});
   }
   return links.sort((a,b)=>b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
@@ -408,21 +408,29 @@ else {
     const category=t=>t.kind.startsWith('Ransomware')?'Ransomware':t.kind==='Malware'?'Malware':'Other groups';
     const digest=get('linkDigest');
     if (digest) {
-      const all=citations.flatMap(topic=>[...topic.rows.keys()].map(id=>({topic,id})));
+      const all=citations.flatMap(topic=>[...topic.rows].map(([id,row])=>({topic,id,added:row.added})));
+      const fresh=all.filter(r=>r.added).sort((a,b)=>b.added.localeCompare(a.added));
       const types=get('linkTypes'), examples=get('linkExamples');
       const palette=['#ffb281','#b9aaff','#79ead2'];
       digest.hidden=false;
       get('linkTotal').textContent=all.length+' links · All dates';
       function showCategory(button,links) {
-        for (const b of types.children) b.setAttribute('aria-pressed',String(b===button));
+        for (const b of [get('linkLatest'),...types.children]) b.setAttribute('aria-pressed',String(b===button));
         examples.replaceChildren();
         examples.scrollTop=0;
-        const firstAuto=links.find(r=>r.topic.automatic);
-        const ordered=new Set([links[0],firstAuto,...links].filter(Boolean));
+        const ranks=new Map();
+        for (const r of links) {
+          const key=JSON.stringify([r.added,r.topic.name]);
+          r.rank=ranks.get(key) || 0;
+          ranks.set(key,r.rank+1);
+        }
+        const ordered=[...links].sort((a,b)=>(b.added || '').localeCompare(a.added || '') || a.rank-b.rank);
         for (const r of ordered) {
           const link=globeLink(examples,r.topic,r.id,'');
+          if (r.added) link.className='recentPair';
           add(link,'b',r.topic.name);
-          add(link,'small',r.topic.automatic?'ATT&CK · Auto':'Reviewed');
+          add(link,'small',(r.added?'New · ':'')+(r.topic.automatic?'ATT&CK · Auto':'Reviewed'));
+          if (r.added) link.title='Added to SwiftIOC '+r.added;
           add(link,'span',r.id+' →');
         }
         reveal(examples);
@@ -439,7 +447,13 @@ else {
         add(button,'span',kind);
         button.onclick=()=>showCategory(button,matches);
       });
-      types.firstElementChild.click();
+      if (fresh.length) {
+        const latest=get('linkLatest');
+        latest.hidden=false;
+        latest.textContent=fresh.length+' added to SwiftIOC in 7 days';
+        latest.onclick=()=>showCategory(latest,fresh);
+        showCategory(latest,fresh);
+      } else types.firstElementChild.click();
     }
     let filter='All';
     function renderEvidence() {
@@ -450,6 +464,8 @@ else {
       const names=[...new Set(current.map(r=>reportLabel(r.topic)))];
       badge.textContent=names.length?names.slice(0,2).join(' · ')+(names.length>2?' +'+(names.length-2):''):
         recent?'No match this week · See '+dateLabel(recent.index):'No match this week';
+      const newMatches=rows.filter(r=>r.added).length;
+      if (newMatches && !names.length) badge.textContent=newMatches+' new links · All dates';
       weeks.forEach((bar,i)=>{
         const named=rows.filter(r=>r.index===i).map(r=>r.topic.name);
         bar.classList.toggle('hasEvidence',!!named.length);
@@ -462,15 +478,16 @@ else {
       const header=add(body,'div','');
       header.className='evidenceScope';
       const scope=archive?rows:current;
-      const view=scope.filter(r=>filter==='All' || category(r.topic)===filter);
+      const matchesType=(r,type)=>type==='New'?!!r.added:type==='All' || category(r.topic)===type;
+      const view=scope.filter(r=>matchesType(r,filter)).sort((a,b)=>(b.added || '').localeCompare(a.added || ''));
       add(header,'b',archive?'CISA matches through '+dialog.dataset.release:range(selected));
       const toggleScope=add(header,'button',archive?'Selected week':'All dates ('+rows.length+')');
       toggleScope.onclick=()=>{archive=!archive;filter='All';renderEvidence();body.querySelector('button').focus({preventScroll:true});};
       if (archive && scope.length) {
         const filters=add(body,'div','');
         filters.className='sourceFilters';
-        for (const type of ['All','Ransomware','Malware','Other groups']) {
-          const n=scope.filter(r=>type==='All' || category(r.topic)===type).length;
+        for (const type of ['All','New','Ransomware','Malware','Other groups']) {
+          const n=scope.filter(r=>matchesType(r,type)).length;
           if (!n) continue;
           const b=add(filters,'button',type+' · '+n);
           b.setAttribute('aria-pressed',String(filter===type));
@@ -478,7 +495,11 @@ else {
         }
       }
       if (!view.length) {
-        add(body,'p','No matching advisory in our sources. A ransomware flag alone doesn’t identify a group.');
+        if (newMatches && !archive) {
+          const jump=add(body,'button',newMatches+' new links · All dates →');
+          jump.onclick=()=>{archive=true;filter='New';renderEvidence();body.querySelector('[aria-pressed=true]').focus({preventScroll:true});};
+        }
+        add(body,'p','No named match for this week. A ransomware flag alone doesn’t identify a group.');
         if (recent && !archive) {
           const jump=add(body,'button','See '+reportLabel(recent.topic)+' · '+range(recent.index)+' →');
           jump.onclick=()=>{selectWeek(recent.index);evidence.querySelector('summary').focus({preventScroll:true});};
@@ -489,6 +510,10 @@ else {
         for (const r of view) {
           const entry=add(list,'article','');
           const title=add(entry,'div','');
+          if (r.added) {
+            entry.className='recentPair';
+            add(entry,'small','New link · Added to SwiftIOC '+r.added);
+          }
           add(title,'b',r.topic.name);
           add(title,'small',r.topic.kind);
           const product=r.key?[...new Set(JSON.parse(r.key))].join(' · '):'Product unspecified';

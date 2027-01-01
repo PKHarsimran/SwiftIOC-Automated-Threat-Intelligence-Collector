@@ -2,9 +2,27 @@
 
 // Manually reviewed advisory references. Neither a KEV flag nor a shared file
 // authorizes a named relationship. Keep each claim scoped to its own source.
-function advisoryTopics(index=typeof attackIndex==='undefined'?[]:attackIndex) {
+function advisoryTopics(index=typeof attackIndex==='undefined'?[]:attackIndex,
+    recent=typeof recentLinks==='undefined'?{}:recentLinks) {
   const cisa='https://www.cisa.gov/sites/default/files/';
   const entries=[
+    {name:'Ghost (Cring)',kind:'Ransomware group',source:'FBI / CISA · AA25-050A',reviewedOn:'2027-01-01',
+      evidence:'The FBI observed Ghost targeting exposed software through these flaws. The Exchange flaws were part of a chain.',
+      url:'https://www.ic3.gov/CSA/2025/250219.pdf',
+      refs:[['CVE-2018-13379',2],['CVE-2010-2861',2],['CVE-2009-3960',2],['CVE-2019-0604',2],
+        ['CVE-2021-34473',2],['CVE-2021-34523',2],['CVE-2021-31207',2]]},
+    {name:'Medusa Group',kind:'Ransomware group',source:'FBI / CISA · AA25-071A',reviewedOn:'2027-01-01',
+      evidence:'The advisory identifies these flaws as routes Medusa actors used to gain access.',
+      url:'https://www.ic3.gov/CSA/2025/250312.pdf',
+      refs:[['CVE-2024-1709',2],['CVE-2023-48788',2]]},
+    {name:'CL0P',kind:'Ransomware group',source:'FBI / CISA · AA23-158A',reviewedOn:'2027-01-01',
+      evidence:'The advisory links CL0P campaigns to flaws in file transfer software.',
+      url:'https://www.ic3.gov/CSA/2023/230607.pdf',
+      refs:[['CVE-2023-34362',1],['CVE-2023-0669',2]]},
+    {name:'Androxgh0st',kind:'Malware',source:'FBI / CISA · AA24-016A',reviewedOn:'2027-01-01',
+      evidence:'The advisory describes exploitation of this flaw in activity associated with Androxgh0st.',
+      url:'https://www.ic3.gov/CSA/2024/240116.pdf',
+      refs:[['CVE-2017-9841',9]]},
     {name:'RansomHub',kind:'Ransomware affiliates',source:'FBI / CISA · AA24-242A',
       evidence:'The advisory lists these flaws among exploits observed in RansomHub activity.',
       url:'https://www.ic3.gov/CSA/2024/240829.pdf',
@@ -46,7 +64,19 @@ function advisoryTopics(index=typeof attackIndex==='undefined'?[]:attackIndex) {
     auto.get(code).rows.set(id,{key:id,kind:'CVE',publisher:'MITRE ATT&CK',technique,
       link:url+'#techniques'});
   }
-  return [...reviewed,...auto.values()];
+  const topics=[...reviewed,...auto.values()];
+  for (const topic of topics) {
+    topic.fresh=new Set();
+    for (const [key,row] of topic.rows) {
+      const added=recent[JSON.stringify([topic.name,key])];
+      if (!added) continue;
+      row.added=added;
+      topic.fresh.add(key);
+      if (!topic.latest || added>topic.latest) topic.latest=added;
+    }
+  }
+  return topics.sort((a,b)=>(b.latest || '').localeCompare(a.latest || ''));
+
 }
 
 function advisorySelection(hash,topics) {

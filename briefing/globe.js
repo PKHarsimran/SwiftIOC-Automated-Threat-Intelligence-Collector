@@ -481,7 +481,7 @@ function createWorld(canvas,onPick,tools) {
     ocean.addColorStop(1,'#71c6eb');
     dot(cx,cy,r,ocean);
     ctx.beginPath();
-    if (!tools) {
+    if (!tools && !scene.hubs.length) {
       ctx.save();
       ctx.translate(cx,cy);
       ctx.rotate(-.32);
@@ -558,7 +558,7 @@ function createWorld(canvas,onPick,tools) {
       ctx.lineCap='butt';
       ctx.globalAlpha=1;
     }
-    if (!tools) {
+    if (!tools && !scene.hubs.length) {
       line(rings[0],'#9bfff1ce',1.35);
       line(rings[1],'#b3acffcd',1.35);
       for (const [i,j] of [[0,9],[1,52],[1,11],[0,68]]) {
@@ -925,5 +925,29 @@ function createWorld(canvas,onPick,tools) {
 if (typeof document==='undefined') module.exports={clusterFlight,flightFrame,clusterMap,mapCenter,route,discoveryClock,closestArc,orbitScene,orbitFocus,motionClock};
 else {
   const preview=document.getElementById('previewSphere');
-  if (preview) createWorld(preview);
+  if (preview) {
+    const recent=advisoryTopics().filter(t=>t.fresh.size);
+    const draw=createWorld(preview,node=>{
+      if (!node) return;
+      const hub=node.hub?node:node.group;
+      window.swiftAdvisories?.open(node.row?.key || hub.rows[0].key,hub.label);
+    });
+    if (draw && recent.length) {
+      preview.setAttribute('aria-label','New SwiftIOC links. Tap a name or gold line to see the source. Positions are illustrative.');
+      preview.parentElement.classList.add('linkPreview');
+      const families=new Set();
+      const varied=[],rest=[];
+      for (const topic of recent) {
+        const kind=topic.kind.startsWith('Ransomware')?'Ransomware':topic.kind;
+        (families.has(kind)?rest:varied).push(topic);
+        families.add(kind);
+      }
+      const groups=[...varied,...rest].slice(0,6).map((topic,index)=>({
+        index,label:topic.name,rows:[...topic.fresh].slice(0,2).map(key=>topic.rows.get(key)),
+        color:topic.kind.startsWith('Ransomware')?'#ffb38c':'#c4afff',
+        fresh:topic.fresh,short:row=>row.key
+      }));
+      draw(groups,null);
+    }
+  }
 }

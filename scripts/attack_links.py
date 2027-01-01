@@ -8,7 +8,7 @@ import requests
 
 REPO = "mitre-attack/attack-stix-data"
 LICENSE = "738144f7fb054722a4ef9d3367c51710341dc12fc574c6ac3a41daaaecd8bf5e"
-TECHNIQUES = {"T1190", "T1203", "T1210", "T1068"}
+TECHNIQUES = {"T1190", "T1203", "T1210", "T1068", "T1664"}
 CVE = re.compile(r"\bCVE-[0-9]{4}-[0-9]{4,19}\b")
 # Reviewed group identities. This classification alone says nothing about
 # ransomware use for an individual CVE.
@@ -40,6 +40,12 @@ def fetch():
         raise ValueError("ATT&CK license changed. Review required")
     bundle = json.loads(get_bytes(base + "enterprise-attack/enterprise-attack.json", 90000000))
     rows = extract(bundle)
+    try:
+        mobile = json.loads(get_bytes(base + "mobile-attack/mobile-attack.json", 25000000))
+        known = {(r[0], r[2]) for r in rows}
+        rows.extend(r for r in extract(mobile) if (r[0], r[2]) not in known)
+    except (requests.RequestException, KeyError, TypeError, AttributeError, ValueError):
+        print("::warning::Mobile ATT&CK unavailable, keeping enterprise entries.")
     if not rows:
         raise ValueError("Empty ATT&CK index")
     return notice, rows, revision
@@ -57,7 +63,10 @@ def direct_ids(description, name, code):
         return set()
     # Skip bibliography, link targets, unrelated later sentences and hedged claims.
     sentence = re.split(r"\(Citation:|[.!?](?:\s|$)|[;\n]", description[len(subject):].strip(), 1)[0]
-    if not re.match(r"(?:(?:has |have )?(?:exploited|leveraged)|exploits|has used CVE-)\b", sentence):
+    direct = r"(?:(?:has |have )?(?:exploited|leveraged)|exploits|has used CVE-)\b"
+    delivery = (r"(?:was installed (?:through|via) exploitation of|has been dropped through exploitation of|"
+                r"has been embedded in documents exploiting|has relied on CVE-|has abused [^.;]+ vulnerability CVE-)\b")
+    if not re.match(direct, sentence) and not (code.startswith("S") and re.match(delivery, sentence)):
         return set()
     exclude = (r"\b(?:not|never|no|attempt\w*|could|may|might|possible|possibly|potential\w*|"
                r"suspected|likely|but|unconfirmed|unverified|unrelated|except|without|unlike|rather than)\b|https?:|\[")
@@ -99,10 +108,6 @@ def publish(out, notice, rows, revision):
         f.write("\n/*\n" + notice.decode("utf-8") + "\n*/\n")
         f.write("const attackIndex=" + data + ";\n")
     (out / "attack-license.txt").write_bytes(notice)
-    digest = hashlib.sha256(asset.read_bytes()).hexdigest()[:16]
-    for page in ("index.html", "groups.html", "ioc.html"):
-        p = out / page
-        p.write_text(p.read_text(encoding="utf-8").replace("advisories.js?v=3", "advisories.js?v=" + digest), encoding="utf-8")
     print(f"Indexed {len(rows)} cited pairs from MITRE ATT&CK {revision}")
 
 

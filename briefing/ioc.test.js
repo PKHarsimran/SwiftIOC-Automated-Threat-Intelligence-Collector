@@ -414,9 +414,10 @@ test('CVE mode links only reviewed advisory pairs and resolves the source per ed
   const {advisoryTopics}=require('./ioc.js');
   const {orbitScene,orbitFocus}=require('./globe.js');
   const reports=advisoryTopics();
-  const scene=orbitScene(reports.map((t,index)=>({index,rows:[...t.rows.values()],short:r=>r.key})));
-  assert.equal(scene.nodes.length,9);
-  assert.equal(scene.arcs.length,10);
+  assert.equal(new Set(reports.flatMap(t=>[...t.rows.keys()])).size,21);
+  assert.equal(reports.reduce((n,t)=>n+t.rows.size,0),22);
+  const scene=orbitScene(reports.map((t,index)=>({index,rows:[...t.rows.values()],short:r=>r.key}))
+    .filter(group=>group.rows.some(row=>row.key==='CVE-2017-0144')));
   const match=scene.nodes.find(n=>n.row.key==='CVE-2017-0144');
   const evidence=[...orbitFocus(scene,match).links].map(edge=>reports[edge.hub.index]);
   assert.deepEqual(evidence.map(t=>t.name),['RansomHub','WannaCry']);
@@ -1008,4 +1009,30 @@ test('automatic advisory matches preserve provenance and defer to reviewed pairs
   assert.equal(auto[0].rows.get('CVE-2023-3519').link,'https://attack.mitre.org/groups/G1032/#techniques');
   assert.equal(advisorySelection('#cve-links?id=CVE-2022-31199&report=Example',topics).report,'Example');
   assert.equal(topics.filter(t=>t.name==='Truebot').length,1);
+});
+
+test('link history distinguishes new pairs, expired highlights, and returning sources',()=>{
+  const {track}=require('../scripts/link_history.cjs');
+  const {advisoryTopics}=require('./advisories.js');
+  const old=advisoryTopics([]).filter(t=>!t.reviewedOn);
+  const base=track(old,null,'2027-01-01');
+  assert.deepEqual(base.recent,{});
+  const first=track(advisoryTopics([]),base.state,'2027-01-02');
+  assert.equal(Object.keys(first.recent).length,12);
+  const retry=track(advisoryTopics([]),first.state,'2027-01-08');
+  assert.deepEqual(retry.recent,first.recent);
+  const outage=track(old,retry.state,'2027-01-09');
+  assert.deepEqual(track(advisoryTopics([]),outage.state,'2027-01-10').recent,{});
+  assert.throws(()=>track(old,{version:1,pairs:{}},'2027-01-01'));
+});
+
+test('globe highlights only the newly indexed connection to a shared CVE',()=>{
+  const {advisoryTopics}=require('./advisories.js');
+  const id='CVE-2017-0144';
+  const entries=advisoryTopics([],{[JSON.stringify(['WannaCry',id])]:'2027-01-01'}).filter(t=>t.rows.has(id));
+  assert.equal(entries[0].name,'WannaCry');
+  const scene=require('./globe.js').orbitScene(entries.map((t,index)=>({
+    index,rows:[t.rows.get(id)],fresh:t.fresh,short:r=>r.key
+  })));
+  assert.deepEqual(scene.arcs.map(a=>a.fresh),[true,false]);
 });

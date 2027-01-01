@@ -2760,6 +2760,22 @@ else {
   }
   let globe;
   const advisoryList=advisoryTopics();
+  const newCount=advisoryList.reduce((n,t)=>n+t.fresh.size,0);
+  if (newCount) {
+    byId('startAdvisories').textContent='View '+newCount+' new CVE links →';
+    if (home) {
+      const link=byId('startGlobe');
+      link.textContent=newCount+' new links · 7 days →';
+      link.href='ioc.html#cve-links';
+      link.onclick=event=>{
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        openAdvisories();
+      };
+    }
+    byId('orbitCves').textContent='CVE links · '+newCount+' new';
+    byId('advisoryNote').textContent='Gold lines show links added to SwiftIOC in the last 7 days. The activity may be older.';
+  }
   function showGlobe() {
     const indicators=globeTopics(topics);
     if (globe) {
@@ -2849,6 +2865,7 @@ else {
       for (const report of linked) {
         const row=node.hub ? report.rows.values().next().value : report.rows.get(key);
         const block=item(evidence,'div','');
+        if (row.added) item(block,'small','Added to SwiftIOC '+row.added);
         item(block,'span',report.evidence);
         const link=item(block,'a',report.name+' · '+report.source+' ↗');
         link.href=node.hub ? report.url : row.link;
@@ -3050,10 +3067,10 @@ else {
         } else if (!fileList && !cves) item(label,'small',row.kind==='CVE'&&row.date?row.date:row.kind);
         if (topic.fresh?.has(row.key)) {
           button.classList.add('newConnection');
-          item(label,'em','New');
+          item(label,'em',cves?'New link':'New');
         }
         if (shared.has(row.key)) item(label,'em','In multiple reports');
-        button.setAttribute('aria-label',row.kind+' '+value+(geo?' '+(row.place?.label || row.status || 'Checking location'):'')+(topic.fresh?.has(row.key)?', new since last visit':'')+(shared.has(row.key)?', in multiple reports':''));
+        button.setAttribute('aria-label',row.kind+' '+value+(geo?' '+(row.place?.label || row.status || 'Checking location'):'')+(topic.fresh?.has(row.key)?(cves?', new to SwiftIOC':', new since last visit'):'')+(shared.has(row.key)?', in multiple reports':''));
         button.title=value;
         button.onclick=()=>{
           select(selection?.row?.key===row.key ? null : {row,group});
@@ -3355,7 +3372,7 @@ else {
         const report=options[index];
         const name=report.name.split(' · ')[0];
         const offset=i ? 0 : start;
-        return {index,short,offset,members:report.rows,label:name.length>16 ? name.slice(0,15)+'…' : name,
+        return {index,short,offset,fresh:cves?report.fresh:undefined,members:report.rows,label:name.length>16 ? name.slice(0,15)+'…' : name,
           color:report.kind.startsWith('Ransomware') ? '#ffb38c' : '#c4afff',
           rows:reportRows(report).slice(offset,offset+4)};
       });
@@ -3425,7 +3442,7 @@ else {
       if (geo && mapped.length>1) menu.add(new Option('Combined IP map','all'));
       const seen=new Set();
       for (const [i,topic] of options.entries()) {
-        menu.add(new Option(topic.name,String(i)));
+        menu.add(new Option((cves && topic.fresh.size?'New · ':'')+topic.name,String(i)));
         for (const key of topic.rows.keys()) {
           if (seen.has(key)) shared.add(key);
           seen.add(key);

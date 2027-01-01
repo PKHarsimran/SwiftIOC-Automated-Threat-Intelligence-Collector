@@ -35,6 +35,8 @@ jobs:
           python scripts/public_briefing.py
       - name: Match public ATT&CK references under the approved license
         run: python scripts/attack_links.py
+      - name: Compare public connections with the published index
+        run: node scripts/link_history.cjs
       - name: Identify monthly location cache
         id: month
         run: echo "value=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
