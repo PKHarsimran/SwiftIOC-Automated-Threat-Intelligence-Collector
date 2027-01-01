@@ -25,7 +25,7 @@
 </div>
 <div id="tourCaption" hidden></div>
 <div id="geoNote" hidden>
-<small>● Estimated IP location &nbsp; ◆ Report<br>Hosting and VPNs can mask the actual location.</small>
+<small>● Estimated IP &nbsp; ◆ Report<br>Tap a number to zoom in and see nearby IPs.</small>
 <small><a href="https://db-ip.com" target="_blank" rel="noopener noreferrer">IP Geolocation by DB-IP</a> · <span id="geoMonth"></span> City Lite · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Rounded</small>
 </div>
 <small id="networkNote">Lines show report links. Dots do not mark attack locations.</small>
@@ -34,6 +34,7 @@
 <button id="orbitClear" aria-label="Clear highlight">×</button>
 <div role="status" aria-atomic="true"><small id="orbitType"></small>
 <code id="orbitValue"></code><div id="orbitEvidence"></div></div>
+<div id="clusterList" role="group" aria-label="Nearby IP addresses" hidden></div>
 <button id="orbitCheck" hidden data-browse="evidence">Check CISA catalog via GitHub →</button>
 <button id="orbitOpen">See all connections →</button>
 </div>
@@ -188,4 +189,4 @@
 <div><h2>How to read a match</h2><p>A shared file or address connects reports. It cannot identify who used it. A match on a website name alone does not confirm a specific link.</p></div>
 <div><h2>When data changes</h2><p>Rolling lists must have a snapshot or update within 48 hours. Reload to check again. Research files stay fixed.</p></div>
 <details><summary>View the twelve historical source files</summary><ul>$report_links</ul></details></section>
-<script src="reports.js?v=14" defer></script><script src="land.js?v=1" defer></script><script src="globe.js?v=14" defer></script><script src="ioc.js?v=38" defer></script>
+<script src="reports.js?v=14" defer></script><script src="land.js?v=1" defer></script><script src="globe.js?v=15" defer></script><script src="ioc.js?v=39" defer></script>

@@ -1399,3 +1399,16 @@ body:has(#catalog[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
   .mapTrail{animation:orbitShow .28s ease-out}
 }
+
+#clusterList:not([hidden]){display:grid;gap:.35rem;margin-top:.55rem;max-height:min(32svh,18rem);overflow:auto;overscroll-behavior:contain}
+#clusterList button{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem .5rem;text-align:left;min-height:48px;min-width:0;padding:.62rem;background:#09182d;color:#f3f8ff}
+#clusterList button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1px var(--mint)}
+#clusterList button small{color:#bdd1df}
+#clusterList button span{flex-basis:100%;font-size:.8rem;overflow-wrap:anywhere;color:#dce7f4}
+#clusterList button span:before{content:'◆';color:var(--report);margin-right:.45rem}
+#reportGlobe:has(.mapLegend) #satellites{max-height:26rem;overflow-y:auto}
+#reportGlobe:has(#clusterList:not([hidden])) #geoNote small:first-child{display:none}
+
+#reportGlobe:has(#clusterList:not([hidden])) #mapSteps{display:none}
+#clusterList button span{font-size:.78rem;text-wrap:pretty}
+#clusterList button code{font-size:.88rem}

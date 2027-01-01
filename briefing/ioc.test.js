@@ -867,3 +867,39 @@ test('report layout moves a diamond away from a pin without relocating the IP',(
   assert.ok(Math.hypot(pin[0]-u,pin[1]-v,pin[2]-z)<1e-8);
   assert.ok(scene.hubs.every(h=>Math.hypot(...pin.map((x,i)=>x-h.point[i]))>.3));
 });
+
+test('IP clusters split with zoom, preserve exact evidence and cross the date line',()=>{
+  const {orbitScene,clusterMap,orbitFocus}=require('./globe.js');
+  const row=(key,lon)=>({key,place:{lat:0,lon,label:'Example'}});
+  const a=row('a',177), b=row('b',-177), c=row('c',177), far=row('far',20);
+  const scene=orbitScene([[a,b,far],[b,c]].map((mapRows,index)=>({
+    geo:true,index,mapRows,origin:a.place,label:'Report '+index
+  })));
+  const overview=clusterMap(scene,140,24);
+  assert.equal(overview.nodes.length,2);
+  const cluster=overview.nodes.find(n=>n.cluster);
+  assert.equal(cluster.members.length,3);
+  assert.equal(cluster.hubs.length,2);
+  assert.equal(overview.arcs.length,3);
+  assert.equal(orbitFocus(scene,cluster).links.size,4);
+  assert.equal(orbitFocus(scene,{row:a}).links.size,1);
+  assert.equal(orbitFocus(scene,{row:b}).links.size,2);
+  const closer=clusterMap(scene,420,24);
+  assert.equal(closer.nodes.length,3);
+  assert.deepEqual(closer.nodes.find(n=>n.cluster).members.map(n=>n.row.key),['a','c']);
+  assert.equal(scene.nodes.length,4);
+  assert.equal(scene.arcs.length,5);
+});
+
+test('larger IP map samples give each report a turn and keep unique colors',()=>{
+  const {mapBatch}=require('./ioc.js');
+  const studies=Array.from({length:10},(_,i)=>({
+    name:'Study '+i,rows:new Map(Array.from({length:6},(_,j)=>[i+'-'+j,{key:i+'-'+j}]))
+  }));
+  for (const [size,passes] of [[6,3],[9,4]]) {
+    const {page,reportsShown}=mapBatch(studies,0,size,passes);
+    assert.equal(page.length,size*passes);
+    assert.equal(new Set(reportsShown.map(g=>g.color)).size,size);
+    assert.ok(reportsShown.every(g=>g.rows.length===passes));
+  }
+});

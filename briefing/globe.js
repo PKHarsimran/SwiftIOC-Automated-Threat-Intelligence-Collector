@@ -146,6 +146,39 @@ function orbitScene(groups,view=null,previous=null) {
   return {hubs,nodes:[...nodes.values()],arcs};
 }
 
+// Distances on the unit sphere stay stable during rotation, including at
+// the date line. Each pair in a cluster must fit, avoiding long chains.
+function clusterMap(scene,radius,spacing) {
+  const buckets=[];
+  for (const node of scene.nodes) {
+    const bucket=buckets.find(list=>list.every(other=>
+      Math.hypot(...node.point.map((v,i)=>v-other.point[i]))*radius<=spacing));
+    if (bucket) bucket.push(node);
+    else buckets.push([node]);
+  }
+  const nodes=[],arcs=[];
+  for (const members of buckets) {
+    const links=scene.arcs.filter(edge=>members.includes(edge.target));
+    if (members.length===1) {
+      nodes.push(members[0]);
+      arcs.push(...links);
+      continue;
+    }
+    const sum=[0,1,2].map(i=>members.reduce((n,m)=>n+m.point[i],0));
+    const length=Math.hypot(...sum);
+    const point=sum.map(v=>v/length);
+    const hubs=[...new Set(links.map(edge=>edge.hub))];
+    const cluster={members,hubs,point,cluster:true};
+    nodes.push(cluster);
+    // Bundle only the visible paths. Original links still control selection.
+    for (const hub of hubs) {
+      const originals=links.filter(edge=>edge.hub===hub);
+      arcs.push({hub,target:cluster,path:route(hub.point,point),phase:originals[0].phase,originals});
+    }
+  }
+  return {nodes,arcs};
+}
+
 function closestArc(segments,x,y,radius) {
   let best, distance=radius*radius;
   for (const {a,b,edge} of segments) {
@@ -159,6 +192,14 @@ function closestArc(segments,x,y,radius) {
 
 function orbitFocus(scene,selection) {
   if (!selection) return null;
+  if (selection.cluster) {
+    const points=new Set(selection.members), links=new Set();
+    for (const edge of scene.arcs) if (points.has(edge.target)) {
+      links.add(edge);
+      points.add(edge.hub);
+    }
+    return {root:selection,points,links,more:0};
+  }
   const root=selection.hub ? scene.hubs.find(h=>h.index===selection.index) :
     scene.nodes.find(n=>n.row.key===selection.row.key);
   if (!root) return null;
@@ -211,6 +252,7 @@ function createWorld(canvas,onPick,tools) {
   if (!ctx) return null;
   let yaw=0, tilt=0, zoom=1, frame=0, scene=orbitScene([]), active=null, targets=[], groupsShown=null;
   let segments=[],hovered=null, cursor=null;
+  let clustered=null, clusterScale=0;
   const tip=document.createElement('div');
   tip.className='orbitTooltip';
   tip.hidden=true;
@@ -494,10 +536,17 @@ function createWorld(canvas,onPick,tools) {
     }
     segments=[];
     const fade=running && !reduced.matches ? Math.min(1,(elapsed-sceneStart)/450) : 1;
-    for (const edge of scene.arcs) {
+    const geographic=scene.hubs[0]?.geo;
+    const scale=Math.round(r/(w<450?30:24)*8)/8;
+    if (geographic && (!clustered || scale!==clusterScale)) {
+      clusterScale=scale;
+      clustered=clusterMap(scene,scale,1);
+    }
+    const layer=geographic?clustered:scene;
+    for (const edge of layer.arcs) {
       const opacity=edge.incoming ? fade : 1;
       ctx.globalAlpha=opacity;
-      const selected=active?.links.has(edge) || hovered===edge || hovered===edge.target || hovered===edge.hub;
+      const selected=active?.links.has(edge) || (active && edge.originals?.some(link=>active.links.has(link))) || hovered===edge || hovered===edge.target || hovered===edge.hub;
       if (active && !selected) {
         line(edge.path,'#96afd045',1,edge);
         continue;
@@ -509,12 +558,29 @@ function createWorld(canvas,onPick,tools) {
       if (elapsed) pulse(edge.path,(elapsed/(2000+edge.path.length*22)+edge.phase)%1,selected?highlight:accent,selected?3.4:2.5,opacity);
     }
     const labels=[];
-    targets=[...scene.hubs,...scene.nodes].map(node=>({...project(node.point),node})).filter(p=>p.z>=0);
+    targets=[...scene.hubs,...layer.nodes].map(node=>({...project(node.point),node})).filter(p=>p.z>=0);
     if (active) targets.sort((a,b)=>Number(active.points.has(b.node))-Number(active.points.has(a.node)));
     for (const p of targets) {
       const node=p.node;
       const selected=node===active?.root;
-      const dim=active && !active.points.has(node);
+      const dim=active && !active.points.has(node) &&
+        !(node.cluster && node.members.some(m=>active.points.has(m)));
+      if (node.cluster) {
+        const count=node.members.length, colors=node.hubs.map(h=>h.color);
+        ctx.globalAlpha=dim ? .72 : 1;
+        dot(p.x,p.y,18,'#08192ee6');
+        for (const [i,color] of colors.entries()) {
+          ctx.beginPath();
+          ctx.arc(p.x,p.y,14,tau*i/colors.length-1.57,tau*(i+1)/colors.length-1.57);
+          ctx.strokeStyle=color;
+          ctx.lineWidth=3;
+          ctx.stroke();
+        }
+        ctx.fillStyle='#fff';
+        ctx.font='bold 13px system-ui';
+        ctx.fillText(String(count),p.x-ctx.measureText(String(count)).width/2,p.y+4.5);
+        continue;
+      }
       ctx.globalAlpha=dim ? .32 : node.incoming ? fade : 1;
       const cve=node.row?.kind==='CVE';
       const fresh=node.group?.fresh?.has(node.row.key);
@@ -563,7 +629,10 @@ function createWorld(canvas,onPick,tools) {
       if (node.hub) positions.splice(2,0,p.y-12);
       for (const y of positions) {
         if ((w<450 && y<45 && left+width>w-50) || left>p.x+12 || left+width<p.x-12 || y<0 || y+25>h ||
-          targets.some(q=>q!==p && q.x>left-8 && q.x<left+width+8 && q.y>y-8 && q.y<y+33) ||
+          targets.some(q=>{
+            const gap=q.node.cluster?18:8;
+            return q!==p && q.x>left-gap && q.x<left+width+gap && q.y>y-gap && q.y<y+25+gap;
+          }) ||
           labels.some(q=>left<q.left+q.width+3 && left+width+3>q.left && y<q.y+27 && y+27>q.y)) continue;
         const box={left,width,y,node};
         labels.push(box);
@@ -583,8 +652,9 @@ function createWorld(canvas,onPick,tools) {
     targets.push(...labels);
     if (cursor && running) refreshPreview(cursor);
   }
+  function maxZoom() { return scene.hubs[0]?.geo ? 6 : 3; }
   function zoomTo(value,smooth=false,resetView=false) {
-    const target=clamp(value,.7,3);
+    const target=clamp(value,.7,maxZoom());
     tween=null;
     if (smooth && !reduced.matches && inView) {
       tween={start:performance.now(),zoom,target,reset:resetView,tilt,yaw:Math.atan2(Math.sin(yaw),Math.cos(yaw))};
@@ -621,7 +691,7 @@ function createWorld(canvas,onPick,tools) {
   };
   canvas.addEventListener('wheel',e=>{
     if (e.ctrlKey || (!tools && document.activeElement!==canvas) ||
-        (zoom===3 && e.deltaY<0) || (zoom===.7 && e.deltaY>0)) return;
+        (zoom===maxZoom() && e.deltaY<0) || (zoom===.7 && e.deltaY>0)) return;
     e.preventDefault();
     pause();
     zoomTo(zoom*Math.exp(-clamp(e.deltaY,-160,160)*.002));
@@ -642,12 +712,14 @@ function createWorld(canvas,onPick,tools) {
         continue;
       }
       const delta=Math.hypot(x-t.x,y-t.y);
+      if (t.node.cluster && delta<(touch?21:17)) return t.node;
       if (delta<dist) {nearest=t.node;dist=delta;}
     }
     return nearest || closestArc(segments,x,y,touch?11:6);
   }
   function picked(hit) {
     if (!hit?.target) return hit;
+    if (hit.target.cluster) return hit.target;
     const group=hit.hub;
     return {row:group.members?.get(hit.target.row.key) || hit.target.row,group};
   }
@@ -657,7 +729,9 @@ function createWorld(canvas,onPick,tools) {
     if (hovered!==hit) {
       hovered=hit;
       canvas.style.cursor='pointer';
-      const [title,detail]=tools.preview(picked(hit));
+      const target=picked(hit);
+      const [title,detail]=target.cluster ?
+        [target.members.length+' nearby IPs · Click to zoom',target.hubs.map(h=>h.label).join(' · ')] : tools.preview(target);
       const heading=document.createElement('b');
       heading.textContent=title;
       tip.replaceChildren(heading,document.createTextNode(detail));
@@ -721,6 +795,8 @@ function createWorld(canvas,onPick,tools) {
       touring=!!tools?.touring?.();
       tour.reset();
       updateTour();
+      clustered=null;
+      if (scene.hubs[0]?.geo && zoom>1) zoomTo(1);
       groupsShown=groups;
       sceneStart=elapsed;
       const continuing=touring && !recenter && !tools?.mapTour?.();
@@ -739,6 +815,11 @@ function createWorld(canvas,onPick,tools) {
     tilt=-lat;
     schedule();
   };
+  render.reset=reset;
+  render.expand=cluster=>{
+    render.center(mapCenter(cluster.members.map(m=>m.row.place)));
+    zoomTo(zoom*2.2,true);
+  };
   render.playing=()=>running;
   render.autoplay=()=>{
     if (!userPaused && !reduced.matches) setMotion(true);
@@ -746,6 +827,7 @@ function createWorld(canvas,onPick,tools) {
   render.spotlight=(node,place)=>{
     active=orbitFocus(scene,node);
     spotlight=!!active;
+    if (zoom>1.1) zoomTo(1,running);
     glide=null;
     if (active) {
       // Keep turning forward. Only accelerate when the next location is far
@@ -771,7 +853,7 @@ function createWorld(canvas,onPick,tools) {
   render.pause=pause;
   return render;
 }
-if (typeof document==='undefined') module.exports={mapCenter,route,discoveryClock,closestArc,orbitScene,orbitFocus,motionClock};
+if (typeof document==='undefined') module.exports={clusterMap,mapCenter,route,discoveryClock,closestArc,orbitScene,orbitFocus,motionClock};
 else {
   const preview=document.getElementById('previewSphere');
   if (preview) createWorld(preview);
