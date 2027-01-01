@@ -1417,3 +1417,12 @@ body:has(#catalog[open]){overflow:hidden}
 .clusterTrail>div{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;padding:.35rem .5rem;background:#07162a99;border-left:3px solid var(--mark);border-radius:.25rem}
 .clusterTrail small{color:var(--mark);white-space:nowrap;font-weight:650}
 #reportGlobe[data-mode=geo] #tourCaption .clusterTrail span{font-size:.82rem}
+
+.zoomAnchor{position:relative;height:0;pointer-events:none}
+#zoomStory{position:absolute;bottom:.5rem;left:.5rem;width:fit-content;max-width:min(23rem,100% - 1rem);padding:.52rem .78rem;border:1px solid #7de3dd66;border-radius:.85rem;background:linear-gradient(115deg,#092634f7,#0b132af5);box-shadow:0 5px 20px #03112055;opacity:0;visibility:hidden;transform:translateY(.45rem);transition:opacity .26s,transform .32s,visibility .32s;line-height:1.35;text-align:left}
+#zoomStory.visible{opacity:1;visibility:visible;transform:none}
+#zoomStory strong{display:flex;align-items:center;gap:.5rem;font-size:.9rem;color:var(--mint)}
+#zoomStory strong:before{content:'';flex:none;width:.46rem;height:.46rem;background:currentColor;border-radius:50%;box-shadow:0 0 0 4px #79f2d61c}
+#zoomStory span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;color:#eff5ff;font-size:.8rem;margin-top:.2rem}
+.world:has(.orbitTooltip:not([hidden])) #zoomStory{opacity:0}
+@media(prefers-reduced-motion:reduce){#zoomStory{transition:none;transform:none}}

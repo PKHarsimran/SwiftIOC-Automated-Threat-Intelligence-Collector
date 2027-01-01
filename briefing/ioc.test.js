@@ -941,3 +941,18 @@ test('close-ups prioritize shared addresses and named reports without inventing 
   assert.deepEqual(stops.slice(3).map(s=>s.group),groups);
   assert.ok(!mapHighlights(groups,points,[clusters[0]],reports)[0].cluster);
 });
+
+test('cluster stories separate shared IP evidence from other reports in the area',()=>{
+  const {clusterBrief}=require('./ioc.js');
+  const a={}, b={}, addresses=[a,b];
+  const links=[a,a,b].map((row,index)=>({index,mapRows:[row]}));
+  const reports=[{kind:'Recent studies',members:new Map([['CVE-2025-12345','CVE']])},
+    {kind:'Recent studies'},{name:'Interlock · Cisco Talos',kind:'Ransomware research'}];
+  assert.deepEqual(clusterBrief({addresses,links},reports),{
+    summary:'1 IP appears in 2 reports',detail:'Other reports in this cluster mention Interlock.'});
+  reports[0].members.set('Example','Malware');
+  reports[1].members=new Map([['Example','Malware'],['Group A','Reported actor']]);
+  assert.equal(clusterBrief({addresses,links},reports).detail,'Shared IP reports mention Example and Group A.');
+  assert.deepEqual(clusterBrief({addresses,links:links.slice(1)},reports),{
+    summary:'2 nearby IPs in 2 separate reports',detail:'Reports mention Example, Group A, Interlock.'});
+});

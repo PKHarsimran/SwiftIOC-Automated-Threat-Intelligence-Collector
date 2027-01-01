@@ -307,6 +307,11 @@ function createWorld(canvas,onPick,tools) {
   const region=canvas.closest('#reportGlobe') || canvas.parentElement;
   const meter=region.querySelector('.tourMeter');
   let touring=false, userPaused=false, glide=null, flight=null, spotlight=false;
+  const story=region.querySelector('#zoomStory');
+  function endFlight() {
+    flight=null;
+    story?.classList.remove('visible');
+  }
   function updateTour() {
     if (!meter) return;
     meter.hidden=!touring;
@@ -335,13 +340,15 @@ function createWorld(canvas,onPick,tools) {
     if (delta && touring && !tools.waiting?.() && !document.querySelector('dialog[open]')) {
       const next=tour.advance(delta);
       if (flight) {
-        const state=flightFrame(flight,flight.duration*(next?1:tour.progress));
+        const time=flight.duration*(next?1:tour.progress);
+        const state=flightFrame(flight,time);
+        story?.classList.toggle('visible',time>=flight.turn+550 && time<flight.duration-1400);
         yaw=state.yaw;
         tilt=state.tilt;
         zoom=state.zoom;
         const percent=Math.round(zoom*100)+'%';
         if (tools.scale.textContent!==percent) tools.scale.textContent=percent;
-        if (next) flight=null;
+        if (next) endFlight();
       }
       if (next) tools.advance();
       if (meter) meter.firstElementChild.style.transform='scaleX('+tour.progress+')';
@@ -403,7 +410,7 @@ function createWorld(canvas,onPick,tools) {
     if (running && !flight) tools?.resume?.();
   };
   setMotion(running);
-  reduced.addEventListener('change',()=>{if (reduced.matches) { flight=null; setMotion(false); }});
+  reduced.addEventListener('change',()=>{if (reduced.matches) { endFlight(); setMotion(false); }});
   function pause() {
     if (running) setMotion(false);
   }
@@ -688,7 +695,7 @@ function createWorld(canvas,onPick,tools) {
   }
   function maxZoom() { return scene.hubs[0]?.geo ? 6 : 3; }
   function zoomTo(value,smooth=false,resetView=false) {
-    flight=null;
+    endFlight();
     const target=clamp(value,.7,maxZoom());
     tween=null;
     if (smooth && !reduced.matches && inView) {
@@ -701,7 +708,7 @@ function createWorld(canvas,onPick,tools) {
     schedule();
   }
   function rotate(dx,dy) {
-    flight=null;
+    endFlight();
     if (tween) zoomTo(zoom);
     yaw=(yaw+dx)%tau;
     tilt=clamp(tilt+dy,-Math.PI/2,Math.PI/2);
@@ -824,7 +831,7 @@ function createWorld(canvas,onPick,tools) {
   }).observe(canvas);
   if (canvas.clientWidth) paint();
   function render(groups,selection,recenter=false) {
-    flight=null;
+    endFlight();
     if (running && !recenter) clearPreview();
     else unhover();
     if (groups!==groupsShown) {
@@ -846,7 +853,7 @@ function createWorld(canvas,onPick,tools) {
     return active?.links.size || 0;
   }
   render.center=place=>{
-    flight=null;
+    endFlight();
     const [lon,lat]=geoAngles(place);
     tween=null;
     yaw=-lon;
@@ -871,7 +878,7 @@ function createWorld(canvas,onPick,tools) {
     active=orbitFocus(scene,node);
     spotlight=!!active;
     if (flight) tour.reset();
-    flight=null;
+    endFlight();
     glide=null;
     if (node.cluster && active) {
       tween=null;
@@ -884,6 +891,7 @@ function createWorld(canvas,onPick,tools) {
         tour.reset();
         render.center(place);
         if (!reduced.matches) zoomTo(plan.peak);
+        story?.classList.add('visible');
       }
       updateTour();
       schedule();

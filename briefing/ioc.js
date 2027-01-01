@@ -954,6 +954,33 @@ function mapStepTarget(index,count,direction,batch,batches) {
   return {batch:(batch+direction+batches)%batches,index:direction>0?0:-1};
 }
 
+// Only name a study against the addresses it actually lists. A nearby IP
+// does not inherit a shared address's report links (or vice versa).
+function clusterBrief({addresses,links},reports) {
+  const overlaps=addresses.map(row=>links.filter(g=>g.mapRows.includes(row)))
+    .filter(hits=>hits.length>1);
+  const shared=new Set(overlaps.flat());
+  const names=new Set(), nearby=new Set();
+  for (const hub of links) {
+    const topic=reports[hub.index];
+    const bucket=shared.has(hub)?names:nearby;
+    if (['Ransomware research','Malware research','Infoblox label'].includes(topic.kind))
+      bucket.add(topic.name.replace(/ · (Cisco Talos|Huntress|WithSecure Labs)$/,''));
+    if (topic.members instanceof Map) for (const [name,kind] of topic.members)
+      if (kind==='Reported actor' || kind==='Malware') bucket.add(name);
+  }
+  const summary=overlaps.length===1?'1 IP appears in '+shared.size+' reports':
+    overlaps.length?overlaps.length+' IPs appear in multiple reports':
+    addresses.length+' nearby IPs in '+links.length+(links.length===1?' report':' separate reports');
+  const labels=[...(names.size?names:nearby)];
+  const prefix=names.size?'Shared IP reports mention ':overlaps.length?'Other reports in this cluster mention ':
+    links.length===1?'The report covers ':'Reports mention ';
+  const listed=labels.length===2?labels.join(' and '):labels.slice(0,3).join(', ');
+  const detail=labels.length?prefix+listed+(labels.length>3?' +'+(labels.length-3):'')+'.':
+    overlaps.length?'No verified malware or group label for this match.':'No IP appears in more than one report.';
+  return {summary,detail};
+}
+
 function mapHighlights(groups,points,clusters=[],reports=[]) {
   const common=points.map(row=>({row,links:groups.filter(g=>g.mapRows.includes(row))}))
     .filter(s=>s.links.length>1).sort((a,b)=>b.links.length-a.links.length);
@@ -1215,7 +1242,7 @@ function markChanges(rows,previous) {
   return added;
 }
 
-if (typeof document === 'undefined') module.exports = {mapStepTarget,mapOrder,mapHighlights,mapBatch,findPlace,locationReports,discoveryBrief,discoverySet,statSnapshot,statHistory,statDelta,rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
+if (typeof document === 'undefined') module.exports = {clusterBrief,mapStepTarget,mapOrder,mapHighlights,mapBatch,findPlace,locationReports,discoveryBrief,discoverySet,statSnapshot,statHistory,statDelta,rankedGroups,reportStats,autoEligible,prioritizeChanges,componentRows,advisoryFindings,directLinks,connectionId,snapshotStories,markChanges,readChoices,sourceVersion,discoveries,productFindings,discoveryGraph,advisoryTopics:require('./advisories.js').advisoryTopics, globeTopics, identify, parseReport, parseRolling, communityRows, bulkKeys, graphEdges, matchingTopics, findNetwork, searchSlice, buildNetwork, networkSlice, connectionPath, correlationIndex, expandReport, networkRows, featuredConnections, highlights, studyFiles, studyRows};
 else {
   const byId = name => document.getElementById(name);
   const input = byId('indicator'), result = byId('result'), loadButton = byId('fetch');
@@ -3084,6 +3111,11 @@ else {
     }
     function clusterCaption(stop,caption) {
       const {cluster,addresses,links,shared}=stop;
+      const story=byId('zoomStory');
+      const brief=clusterBrief(stop,mapped);
+      story.replaceChildren();
+      item(story,'strong',brief.summary);
+      item(story,'span',brief.detail);
       const places=[...new Set(addresses.map(r=>r.place.label))];
       item(caption,'b',addresses.length+' nearby IPs · '+links.length+(links.length===1?' report':' reports')+
         (shared?' · '+shared+' shared across reports':''));
