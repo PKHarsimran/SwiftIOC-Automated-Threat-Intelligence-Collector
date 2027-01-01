@@ -415,14 +415,19 @@ test('CVE mode links only reviewed advisory pairs and resolves the source per ed
   const {orbitScene,orbitFocus}=require('./globe.js');
   const reports=advisoryTopics();
   const scene=orbitScene(reports.map((t,index)=>({index,rows:[...t.rows.values()],short:r=>r.key})));
-  assert.equal(scene.nodes.length,8);
-  assert.equal(scene.arcs.length,9);
+  assert.equal(scene.nodes.length,9);
+  assert.equal(scene.arcs.length,10);
   const match=scene.nodes.find(n=>n.row.key==='CVE-2017-0144');
   const evidence=[...orbitFocus(scene,match).links].map(edge=>reports[edge.hub.index]);
   assert.deepEqual(evidence.map(t=>t.name),['RansomHub','WannaCry']);
   assert.equal(new Set(evidence.map(t=>t.rows.get(match.row.key).link)).size,2);
   for (const t of reports) for (const [id,row] of t.rows) {
     assert.match(id,/^CVE-\d{4}-\d{4,}$/);
+    if (t.name==='Sorry') {
+      assert.equal(id,'CVE-2026-142748');
+      assert.equal(row.link,'https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/');
+      continue;
+    }
     assert.match(row.link,/^https:\/\/www\.(?:cisa|ic3)\.gov\/.+\.pdf#page=\d+$/);
   }
 });
@@ -977,4 +982,19 @@ test('recurrence counts distinct weeks and first listings use all supplied histo
   assert.deepEqual(h.weekly.map(w=>[w.fresh,w.returning]),[[0,1],[1,1]]);
   assert.equal(h.weekly[1].ranked[0].name,'B · App');
   assert.equal(productHistory([],weeks).recurring.length,0);
+});
+
+test('weekly names require a cited CVE, not a vendor, product, or ransomware flag',()=>{
+  const {evidenceByWeek,productKey}=require('./lookup.js');
+  const {advisoryTopics}=require('./advisories.js');
+  const row={vendorProject:'Example',product:'App',dateAdded:'2026-01-07',knownRansomwareCampaignUse:'Known'};
+  const records=new Map([['CVE-2017-0144',row],['CVE-2026-1234',row],
+    ['CVE-2022-31199',{...row,dateAdded:'2025-12-31',knownRansomwareCampaignUse:'Unknown'}],
+    ['CVE-2023-4966',{...row,dateAdded:'2026-01-08'}]]);
+  const matches=evidenceByWeek(records,advisoryTopics(),[{from:'2026-01-01',until:'2026-01-07'}]);
+  assert.deepEqual(matches.map(r=>[r.topic.name,r.index,r.linked]),[
+    ['RansomHub',0,true],['WannaCry',0,true],['Truebot',-1,false]]);
+  assert.ok(matches.every(r=>r.key===productKey(row)));
+  assert.equal(matches[0].id,'CVE-2017-0144');
+  assert.match(matches[0].url,/#page=5$/);
 });

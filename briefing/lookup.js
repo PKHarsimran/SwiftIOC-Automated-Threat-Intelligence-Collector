@@ -40,6 +40,20 @@ function productKey(row) {
     typeof row.product==='string' && row.product.trim() ?
     JSON.stringify([row.vendorProject,row.product]) : '';
 }
+// Only a reviewed CVE citation establishes a named link. Product names
+// describe that record and must never propagate a link to another CVE.
+function evidenceByWeek(records,topics,weeks) {
+  const links=[];
+  for (const topic of topics) for (const [id,ref] of topic.rows) {
+    const row=records.get(id);
+    if (!row || row.dateAdded>weeks.at(-1).until) continue;
+    const index=weeks.findIndex(w=>w.from<=row.dateAdded && row.dateAdded<=w.until);
+    links.push({id,topic,url:ref.link,index,key:productKey(row),date:row.dateAdded,
+      linked:row.knownRansomwareCampaignUse==='Known'});
+  }
+  return links.sort((a,b)=>b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+}
+
 function trendSummary(values) {
   const sum=arr=>arr.reduce((total,n)=>total+n,0);
   const current=sum(values.slice(4)), previous=sum(values.slice(0,4));
@@ -72,7 +86,7 @@ function productHistory(items,weeks) {
   return {weekly,recurring,total:active.length};
 }
 
-if (typeof document==='undefined') module.exports={trendSummary,productHistory,prepareCatalog,filterCatalog,weeklySignal,productKey};
+if (typeof document==='undefined') module.exports={evidenceByWeek,trendSummary,productHistory,prepareCatalog,filterCatalog,weeklySignal,productKey};
 else {
   const get=id=>document.getElementById(id);
   const dialog=get('catalog'), query=get('catalogQuery'), period=get('catalogPeriod');
@@ -386,6 +400,82 @@ else {
       if (selected!==i) selectWeek(i,true);
       openBrowse(browseWeek,p.key);
     }
+    const evidence=get('weekEvidence'), body=get('evidenceBody'), badge=get('evidenceCount');
+    let evidenceRows, evidenceDate, archive=false;
+    function reportLabel(topic) {
+      return topic.kind==='Ransomware family'?topic.name+' ransomware':topic.name;
+    }
+    function renderEvidence() {
+      if (!evidenceRows) return;
+      const rows=evidenceRows.filter(r=>mode!==1 || r.linked);
+      const current=rows.filter(r=>r.index===selected);
+      const recent=rows.find(r=>r.index>=0);
+      const names=[...new Set(current.map(r=>reportLabel(r.topic)))];
+      badge.textContent=names.length?names.slice(0,2).join(' · ')+(names.length>2?' +'+(names.length-2):''):
+        recent?'No match this week · See '+dateLabel(recent.index):'No match this week';
+      weeks.forEach((bar,i)=>{
+        const named=rows.filter(r=>r.index===i).map(r=>r.topic.name);
+        bar.classList.toggle('hasEvidence',!!named.length);
+        const label=bar.title.split(' · Reports mention ')[0];
+        bar.title=label+(named.length?' · Reports mention '+[...new Set(named)].join(', '):'');
+        bar.setAttribute('aria-label',bar.title);
+      });
+      if (!evidence.open) return;
+      body.replaceChildren();
+      const header=add(body,'div','');
+      header.className='evidenceScope';
+      const view=archive?rows:current;
+      add(header,'b',archive?'Catalog history through '+dialog.dataset.release:range(selected));
+      const toggleScope=add(header,'button',archive?'Selected week':'All dates ('+rows.length+')');
+      toggleScope.onclick=()=>{archive=!archive;renderEvidence();body.querySelector('button').focus({preventScroll:true});};
+      if (!view.length) {
+        add(body,'p','No matching advisory in our reviewed sources. A ransomware flag alone doesn’t identify a group.');
+        if (recent && !archive) {
+          const jump=add(body,'button','See '+reportLabel(recent.topic)+' · '+range(recent.index)+' →');
+          jump.onclick=()=>{selectWeek(recent.index);evidence.querySelector('summary').focus({preventScroll:true});};
+        }
+      } else {
+        const list=add(body,'div','');
+        list.className='evidenceMatches';
+        for (const r of view) {
+          const entry=add(list,'article','');
+          const title=add(entry,'div','');
+          add(title,'b',r.topic.name);
+          add(title,'small',r.topic.kind);
+          const product=r.key?[...new Set(JSON.parse(r.key))].join(' · '):'Product unspecified';
+          add(entry,'strong',product);
+          add(entry,'small',r.id+' · Listed '+r.date.replaceAll('-', '\u2011'));
+          add(entry,'p',r.topic.evidence);
+          const actions=add(entry,'div','');
+          const source=add(actions,'a',r.topic.source+' ↗');
+          source.href=r.url;
+          source.target='_blank';
+          source.rel='noopener noreferrer';
+          globeLink(actions,r.topic,r.id,'View on globe →');
+        }
+        reveal(list);
+      }
+      if (mode===3 && !archive) add(body,'small','Links cover all additions this week, including products that appear only once.');
+      if (mode===1) add(body,'small','Only flaws CISA marks as linked to ransomware.');
+      if (evidenceDate!==dialog.dataset.release) add(body,'small','Using the '+evidenceDate+' catalog. Links may differ from this briefing.');
+    }
+    document.addEventListener('catalogReady',event=>{
+      evidenceDate=event.detail.date;
+      evidenceRows=evidenceByWeek(event.detail.records,citations,weeks.map(b=>b.dataset));
+      renderEvidence();
+    });
+    async function checkEvidence() {
+      if (evidenceRows) return renderEvidence();
+      body.replaceChildren();
+      add(body,'p','Checking exact CVE IDs in the CISA catalog from GitHub…');
+      try { await download(); } catch {
+        body.replaceChildren();
+        add(body,'p','Catalog unavailable. Named links haven’t been checked.');
+        add(body,'button','Try again').onclick=checkEvidence;
+      }
+    }
+    evidence.hidden=false;
+    evidence.ontoggle=()=>{archive=false;if (evidence.open) checkEvidence();};
     function productView() {
       plot.replaceChildren();
       if (!history) {
@@ -408,6 +498,7 @@ else {
       const grid=add(plot,'div','');
       grid.className=heat?'heatGrid':'rankGrid';
       for (const p of rows) {
+        const matches=evidenceRows?.filter(r=>r.key===p.key && r.index>=0) || [];
         if (heat) {
           const row=add(grid,'div','');
           const title=add(row,'div','');
@@ -419,6 +510,11 @@ else {
             if (i===selected) cell.classList.add('current');
             if (!n) return;
             cell.title=p.name+' · '+range(i)+' · '+n+(n===1?' flaw':' flaws');
+            const named=matches.filter(r=>r.index===i);
+            if (named.length) {
+              cell.classList.add('hasEvidence');
+              cell.title+=' · '+named.map(r=>r.topic.name).join(', ');
+            }
             cell.setAttribute('aria-label',cell.title);
             cell.onclick=()=>openProduct(p,i);
           });
@@ -426,7 +522,9 @@ else {
           const button=add(grid,'button','');
           const count=p.counts[selected];
           button.style.setProperty('--share',100*count/rows[0].counts[selected]+'%');
-          add(button,'span',p.name);
+          const product=add(button,'span',p.name);
+          for (const match of matches.filter(r=>r.index===selected))
+            add(product,'em',reportLabel(match.topic)+' · '+match.id);
           add(button,'small',p.first>=weeks[selected].dataset.from?'First listed':'Returning');
           add(button,'b',count+' →');
           button.onclick=()=>openProduct(p,selected);
@@ -460,6 +558,8 @@ else {
       weekInsight(i);
     }
     function weekInsight(i) {
+      archive=false;
+      renderEvidence();
       const count=totals[i], n=linkedCounts[i], values=mode===1?linkedCounts:totals;
       const delta=i?values[i]-values[i-1]:null;
       const change=delta===null?'First week shown':delta===0?'Same as last week':Math.abs(delta)+(delta>0?' more':' fewer')+' than the week before';

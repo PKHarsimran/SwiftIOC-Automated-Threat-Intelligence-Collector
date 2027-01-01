@@ -10,6 +10,10 @@ function advisoryTopics() {
       url:'https://www.ic3.gov/CSA/2024/240829.pdf',
       related:'RansomHub · EDRKillShifter',
       refs:[['CVE-2017-0144',5],['CVE-2023-3519',4],['CVE-2023-27997',4],['CVE-2023-46604',4]]},
+    {name:'Sorry',kind:'Ransomware family',source:'Unit 42 · NemesIIS',
+      evidence:'Unit 42 observed ransomware deployed through this flaw. The ransom note and file extension matched the Sorry family.',
+      url:'https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/',
+      refs:[['CVE-2026-142748']]},
     {name:'Truebot',kind:'Malware',source:'CISA · AA23-187A',
       evidence:'The advisory documents exploitation of this flaw to deliver Truebot.',
       url:cisa+'2023-07/aa23-187a-increased-truebot-activity-infects-us-and-canada-based-networks_2.pdf',
@@ -29,7 +33,7 @@ function advisoryTopics() {
       refs:[['CVE-2023-4966',2]]}
   ];
   return entries.map(t=>({...t,rows:new Map(t.refs.map(([key,page])=>
-    [key,{key,kind:'CVE',publisher:t.source,link:t.url+'#page='+page}]))}));
+    [key,{key,kind:'CVE',publisher:t.source,link:page?t.url+'#page='+page:t.url}]))}));
 }
 
 function advisorySelection(hash,topics) {

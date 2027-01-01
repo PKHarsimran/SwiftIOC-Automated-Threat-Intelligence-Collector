@@ -1478,3 +1478,34 @@ body:has(#catalog[open]){overflow:hidden}
   .chartTabs button,#productPlot button{transition:background-color .22s,box-shadow .22s,color .22s}
   .chart button:after{transition:height .38s var(--ease-out)}
 }
+
+/* Reviewed weekly connections */
+#weekEvidence{margin-top:.6rem;border:1px solid #344660;border-radius:.85rem;background:linear-gradient(120deg,#182b42,#101c34);overflow-wrap:anywhere;font-size:.86rem}
+#weekEvidence summary{display:flex;align-items:center;gap:.3rem .6rem;padding:.6rem .85rem;cursor:pointer;min-height:46px;color:#eff6ff;list-style:none;font-weight:650}
+#weekEvidence summary::-webkit-details-marker{display:none}
+#weekEvidence summary:after{content:'+';color:var(--mint);font-size:1.1rem}
+#weekEvidence[open] summary:after{content:'−'}
+#evidenceCount{margin-left:auto;text-align:right;color:var(--mint);font-size:.8rem;font-weight:550}
+#evidenceBody{padding:0 .8rem .7rem}
+#evidenceBody :is(p,small){color:#c3d1e6;font-size:.81rem;margin:.25rem 0}
+#evidenceBody small{display:block}
+#evidenceBody :is(button,a){min-height:44px;display:inline-flex;align-items:center;font-size:.83rem}
+#evidenceBody button{padding:.35rem .65rem;background:#233952;color:var(--mint)}
+.evidenceScope,.evidenceMatches article>div{display:flex;align-items:center;justify-content:space-between;gap:.2rem .6rem;flex-wrap:wrap}
+.evidenceScope{border-top:1px solid #354661;padding:.45rem 0;color:#d2ddf0}
+.evidenceMatches{max-height:min(46svh,21rem);overflow:auto;scrollbar-width:thin;display:grid;gap:.45rem}
+.evidenceMatches:has(article:only-child){max-height:none}
+.evidenceMatches article{border-left:3px solid var(--mint);border-radius:.55rem;background:#091629;padding:.65rem .8rem .15rem}
+.evidenceMatches b{font-size:1rem;color:var(--mint)}
+.evidenceMatches strong{display:block;color:#fff;font-size:.96rem;letter-spacing:0;line-height:1.35;margin:.25rem 0}
+#evidenceBody .evidenceMatches article>div small{color:var(--warm);margin:0}
+.rankGrid button em{display:block;color:#a1ffe6;font-size:.76rem;font-style:normal}
+.trend .chart button.hasEvidence,.heatGrid button.hasEvidence{position:relative}
+.trend .chart button.hasEvidence small:before,.heatGrid button.hasEvidence:before{content:'';position:absolute;top:.2rem;right:.1rem;width:.4rem;height:.4rem;border-radius:50%;background:var(--mint);box-shadow:0 0 0 1px #0c2936}
+.trend:has(.chart .hasEvidence) #weekEvidence summary span:before{content:'●';color:var(--mint);margin-right:.45rem}
+@container(max-width:29rem){
+  #weekEvidence summary{display:grid;grid-template-columns:1fr auto;gap:.12rem}
+  #weekEvidence summary:after{grid-column:2;grid-row:1/3}
+  #evidenceCount{margin:0;text-align:left}
+  .evidenceMatches article{padding-inline:.55rem}
+}
