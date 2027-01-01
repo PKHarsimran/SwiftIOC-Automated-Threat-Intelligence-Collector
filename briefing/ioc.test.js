@@ -1036,3 +1036,15 @@ test('globe highlights only the newly indexed connection to a shared CVE',()=>{
   })));
   assert.deepEqual(scene.arcs.map(a=>a.fresh),[true,false]);
 });
+
+test('federal citations preserve source pages and cannot duplicate an existing pair',()=>{
+  const {advisoryTopics}=require('./advisories.js');
+  const link='https://www.ic3.gov/CSA/2026/260101.pdf';
+  const ref=['FBI','Example','Malware',link,'CVE-2026-1234',3];
+  const topics=advisoryTopics([],{},[ref,ref,['CISA','Truebot','Malware','https://www.cisa.gov/news-events/cybersecurity-advisories/aa26-001a','CVE-2022-31199',0]]);
+  const added=topics.find(t=>t.name==='Example');
+  assert.equal(added.automatic,true);
+  assert.equal(added.rows.get(ref[4]).link,link+'#page=3');
+  assert.equal(topics.filter(t=>t.name==='Truebot').length,1);
+  assert.equal(topics.find(t=>t.name==='Truebot').rows.get('CVE-2022-31199').also.length,1);
+});

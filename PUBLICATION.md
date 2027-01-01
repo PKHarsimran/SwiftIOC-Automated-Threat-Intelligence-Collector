@@ -1,5 +1,9 @@
 # Publication controls
 
+## Public agency advisory feeds
+
+The daily job checks the [FBI IC3 cybersecurity RSS](https://www.ic3.gov/CSA/RSS) and [CISA advisory RSS](https://www.cisa.gov/cybersecurity-advisories/cybersecurity-advisories.xml) after checking robots rules. It uses CISA RSS text in memory and processes at most three new or due IC3 documents per run. Only IC3 documents marked TLP:CLEAR or legacy TLP:WHITE qualify. No credentials, third-party document downloads, copied prose, logos or attachments are published. The derived index retains source URLs, page references, identifiers, check dates, and names for traceability. TLP markings concern sharing and do not override copyright. Review source terms periodically and disable a feed if its permissions change.
+
 ## Licensed advisory index
 
 The publication job separately derives a compact index of ATT&CK names, relationship identifiers and CVE IDs. It checks the [MITRE ATT&CK license](https://github.com/mitre-attack/attack-stix-data/blob/master/LICENSE.txt) against the approved digest before fetching the STIX bundle. Both downloads use one revision. The script embeds the original copyright and license in the generated asset and publishes a standalone copy. It excludes report prose, raw STIX objects, third-party articles and source file contents. Review changes to the license before updating the digest. Catalog matching happens locally in each visitor’s browser.

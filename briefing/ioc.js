@@ -2867,10 +2867,13 @@ else {
         const block=item(evidence,'div','');
         if (row.added) item(block,'small','Added to SwiftIOC '+row.added);
         item(block,'span',report.evidence);
-        const link=item(block,'a',report.name+' · '+report.source+' ↗');
-        link.href=node.hub ? report.url : row.link;
-        link.target='_blank';
-        link.rel='noopener noreferrer';
+        const primary={source:report.source,link:node.hub?report.url:row.link};
+        for (const citation of [primary,...(node.hub?[]:row.also || [])]) {
+          const link=item(block,'a',report.name+' · '+citation.source+' ↗');
+          link.href=citation.link;
+          link.target='_blank';
+          link.rel='noopener noreferrer';
+        }
       }
       if (linked.length>1) item(evidence,'small','These sources cite the same flaw. This does not establish a link between groups.');
       const check=byId('orbitCheck');

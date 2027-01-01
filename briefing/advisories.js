@@ -3,7 +3,8 @@
 // Manually reviewed advisory references. Neither a KEV flag nor a shared file
 // authorizes a named relationship. Keep each claim scoped to its own source.
 function advisoryTopics(index=typeof attackIndex==='undefined'?[]:attackIndex,
-    recent=typeof recentLinks==='undefined'?{}:recentLinks) {
+    recent=typeof recentLinks==='undefined'?{}:recentLinks,
+    federal=typeof federalIndex==='undefined'?[]:federalIndex) {
   const cisa='https://www.cisa.gov/sites/default/files/';
   const entries=[
     {name:'Ghost (Cring)',kind:'Ransomware group',source:'FBI / CISA · AA25-050A',reviewedOn:'2027-01-01',
@@ -65,6 +66,25 @@ function advisoryTopics(index=typeof attackIndex==='undefined'?[]:attackIndex,
       link:url+'#techniques'});
   }
   const topics=[...reviewed,...auto.values()];
+  // Fold in citations per pair. A second advisory cannot create a second
+  // sighting or transfer a claim to a different flaw in the same product.
+  for (const [agency,name,kind,url,id,page] of federal) {
+    const source=agency+' · '+url.split('/').pop().replace('.pdf','').toUpperCase();
+    const link=page?url+'#page='+page:url;
+    const same=topics.find(t=>t.name.toLowerCase()===name.toLowerCase() && t.rows.has(id));
+    if (same) {
+      const row=same.rows.get(id);
+      if (row.link!==link && !row.also?.some(ref=>ref.link===link)) (row.also??=[]).push({source,link});
+      continue;
+    }
+    let topic=topics.find(t=>t.agency===agency && t.url===url && t.name===name);
+    if (!topic) {
+      topic={name,kind,url,source,agency,automatic:true,rows:new Map(),
+        evidence:'Auto match · '+agency+' describes activity involving '+name+' and the listed flaw. Check the original advisory for context.'};
+      topics.push(topic);
+    }
+    topic.rows.set(id,{key:id,kind:'CVE',publisher:source,link});
+  }
   for (const topic of topics) {
     topic.fresh=new Set();
     for (const [key,row] of topic.rows) {
@@ -75,7 +95,7 @@ function advisoryTopics(index=typeof attackIndex==='undefined'?[]:attackIndex,
       if (!topic.latest || added>topic.latest) topic.latest=added;
     }
   }
-  return topics.sort((a,b)=>(b.latest || '').localeCompare(a.latest || ''));
+  return topics.sort((a,b)=>(b.latest || '').localeCompare(a.latest || '') || Number(!!b.agency)-Number(!!a.agency));
 
 }
 

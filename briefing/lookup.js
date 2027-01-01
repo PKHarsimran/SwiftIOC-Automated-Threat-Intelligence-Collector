@@ -429,7 +429,7 @@ else {
           const link=globeLink(examples,r.topic,r.id,'');
           if (r.added) link.className='recentPair';
           add(link,'b',r.topic.name);
-          add(link,'small',(r.added?'New · ':'')+(r.topic.automatic?'ATT&CK · Auto':'Reviewed'));
+          add(link,'small',(r.added?'New · ':'')+(r.topic.automatic?(r.topic.agency || 'ATT&CK')+' · Auto':'Reviewed'));
           if (r.added) link.title='Added to SwiftIOC '+r.added;
           add(link,'span',r.id+' →');
         }
@@ -478,7 +478,11 @@ else {
       const header=add(body,'div','');
       header.className='evidenceScope';
       const scope=archive?rows:current;
-      const matchesType=(r,type)=>type==='New'?!!r.added:type==='All' || category(r.topic)===type;
+      const matchesType=(r,type)=>{
+        if (type==='New') return !!r.added;
+        if (type==='Agency feeds') return !!(r.topic.agency || r.topic.rows.get(r.id).also?.length);
+        return type==='All' || category(r.topic)===type;
+      };
       const view=scope.filter(r=>matchesType(r,filter)).sort((a,b)=>(b.added || '').localeCompare(a.added || ''));
       add(header,'b',archive?'CISA matches through '+dialog.dataset.release:range(selected));
       const toggleScope=add(header,'button',archive?'Selected week':'All dates ('+rows.length+')');
@@ -486,7 +490,7 @@ else {
       if (archive && scope.length) {
         const filters=add(body,'div','');
         filters.className='sourceFilters';
-        for (const type of ['All','New','Ransomware','Malware','Other groups']) {
+        for (const type of ['All','New','Agency feeds','Ransomware','Malware','Other groups']) {
           const n=scope.filter(r=>matchesType(r,type)).length;
           if (!n) continue;
           const b=add(filters,'button',type+' · '+n);
@@ -520,12 +524,14 @@ else {
           add(entry,'strong',product);
           add(entry,'small',r.id+' · Listed '+r.date.replaceAll('-', '\u2011'));
           const ref=r.topic.rows.get(r.id);
-          add(entry,'p',r.topic.automatic?'Auto match · ATT&CK lists this CVE under '+ref.technique+'. Verify the source for context.':r.topic.evidence);
+          add(entry,'p',ref.technique?'Auto match · ATT&CK lists this CVE under '+ref.technique+'. Verify the source for context.':r.topic.evidence);
           const actions=add(entry,'div','');
-          const source=add(actions,'a',r.topic.source+' ↗');
-          source.href=r.url;
-          source.target='_blank';
-          source.rel='noopener noreferrer';
+          for (const citation of [{source:r.topic.source,link:r.url},...(ref.also || [])]) {
+            const source=add(actions,'a',citation.source+' ↗');
+            source.href=citation.link;
+            source.target='_blank';
+            source.rel='noopener noreferrer';
+          }
           globeLink(actions,r.topic,r.id,'View on globe →');
         }
         reveal(list);
