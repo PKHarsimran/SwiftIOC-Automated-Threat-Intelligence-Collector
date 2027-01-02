@@ -94,7 +94,10 @@ function advisoryTopics(index=typeof attackIndex==='undefined'?[]:attackIndex,
   const topics=[...reviewed,...auto.values()];
   // Fold in citations per pair. A second advisory cannot create a second
   // sighting or transfer a claim to a different flaw in the same product.
-  for (const [agency,name,kind,url,id,page,archived] of federal) {
+  for (const [agency,subject,kind,url,id,page,archived] of federal) {
+    // A reviewed single-subject PDF may use a longer display name.
+    const name=reviewed.find(t=>t.url===url &&
+      t.name.split(' (')[0].replace(/ Group$/,'').toLowerCase()===subject.toLowerCase())?.name || subject;
     const year=archived?(agency==='FBI'?url.split('/').at(-2):'20'+url.split('/').pop().slice(2,4)):null;
     const source=agency+(archived?' archive':'')+' · '+url.split('/').pop().replace('.pdf','').toUpperCase();
     const link=page?url+'#page='+page:url;

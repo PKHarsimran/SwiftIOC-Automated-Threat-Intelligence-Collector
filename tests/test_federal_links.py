@@ -148,3 +148,46 @@ def test_named_nested_technique_examples_only():
     assert not f.pdf_matches([section.replace("are known", "are suspected")], "Example", "Ransomware group")
     assert not f.pdf_matches([section, "TLP:RED"], "Example", "Ransomware group")
     assert not f.pdf_matches([section], "Another", "Ransomware group")
+
+
+def test_recheck_budget_version_and_failed_read(monkeypatch):
+    monkeypatch.setattr(f, "read", lambda *_: b"User-agent: *\nAllow: /")
+    monkeypatch.setattr(f.time, "sleep", lambda _: None)
+    urls = [f.ARCHIVES["FBI"] + f"/2024/24010{i}.pdf" for i in range(1, 5)]
+    manual = {url: ("Example", "Malware") for url in urls}
+    reports = {urls[0]: dict(agency="FBI", name="Example", kind="Malware",
+                             checked="2026-01-01", matches={"CVE-2022-1234": 2})}
+    progress = {"FBI": {"year": 2020, "day": "2026-01-01"}}
+    calls = []
+
+    def pdf(self, url, name, kind):
+        calls.append(url)
+        self.pdfs += 1
+        if len(calls) == 1:
+            raise ValueError("Unavailable")
+        return {}
+
+    monkeypatch.setattr(f.AgencyReader, "pdf", pdf)
+    with pytest.raises(ValueError):
+        f.backfill("FBI", f.AgencyReader("FBI"), reports, progress, date(2026, 1, 2), manual)
+    assert reports[urls[0]]["matches"] and "reader" not in reports[urls[0]]
+    reader = f.AgencyReader("FBI")
+    reader.pdfs = 2
+    f.backfill("FBI", reader, reports, progress, date(2026, 1, 3), manual)
+    assert calls == [urls[0], urls[0]]
+    assert reports[urls[0]]["reader"] == f.PDF_VERSION and not reports[urls[0]].get("archive")
+    for day in [3, 4, 4]:
+        f.backfill("FBI", f.AgencyReader("FBI"), reports, progress, date(2026, 1, day), manual)
+    assert calls[2:] == urls[1:3]
+    f.validate(reports)
+
+
+def test_replay_does_not_recreate_missing_or_replace_newer_results():
+    url = f.ARCHIVES["FBI"] + "/2026/261020.pdf"
+    reports: dict[str, dict] = {url: dict(agency="FBI", name="SafePay", kind="Ransomware group",
+                         checked="2027-01-02", archive=True, matches={})}
+    f.import_replay(reports)
+    assert list(reports) == [url] and len(reports[url]["matches"]) == 5
+    reports[url]["matches"] = {}
+    f.import_replay(reports)
+    assert not reports[url]["matches"]

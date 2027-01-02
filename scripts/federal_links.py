@@ -14,6 +14,7 @@ import requests
 from bs4 import BeautifulSoup, Tag
 from defusedxml import ElementTree
 
+PDF_VERSION = 2
 FEEDS = {
     "CISA": "https://www.cisa.gov/cybersecurity-advisories/cybersecurity-advisories.xml",
     "FBI": "https://www.ic3.gov/CSA/RSS",
@@ -184,13 +185,37 @@ def validate(reports):
         if (source not in PATHS or not PATHS[source].fullmatch(url) or not re.fullmatch(NAME, item["name"])
                 or item["kind"] not in ("Malware", "Ransomware group")
                 or ("archive" in item and item["archive"] is not True)
-                or set(item) - {"archive"} != {"agency", "kind", "name", "checked", "matches"}
+                or ("reader" in item and (source != "FBI" or type(item["reader"]) is not int
+                                          or not 1 <= item["reader"] <= PDF_VERSION))
+                or set(item) - {"archive", "reader"} != {"agency", "kind", "name", "checked", "matches"}
                 or date.fromisoformat(item["checked"]).isoformat() != item["checked"]
                 or not isinstance(item["matches"], dict) or len(item["matches"]) > 100
                 or any(not CVE.fullmatch(key) or type(page) is not int or
                        not (1 <= page <= 80 if source == "FBI" else page == 0)
                        for key, page in item["matches"].items())):
             raise ValueError("Invalid advisory reference")
+
+
+def import_replay(reports):
+    """Carry forward the three v2 checks already performed, only on their exact legacy records."""
+    replay = json.loads(Path(__file__).with_name("pdf_replay_v2.json").read_text(encoding="utf8"))
+    for path, (name, checked, matches) in replay["results"].items():
+        item = reports.get(ARCHIVES["FBI"] + "/" + path)
+        if (item and item["name"] == name and item["checked"] == checked
+                and not item["matches"] and "reader" not in item):
+            item.update(reader=replay["version"], checked=replay["checked"], matches=matches)
+            print(f"Reused PDF check for {name}: {len(matches)} references")
+    validate(reports)
+
+
+def reviewed_pdfs():
+    # Read the local reviewed list, never a downloaded JavaScript asset.
+    code = """const {advisoryTopics}=require('./briefing/advisories.js');
+    console.log(JSON.stringify(advisoryTopics().map(t=>[t.url,t.name,t.kind])));"""
+    result = subprocess.run(["node", "-e", code], capture_output=True, check=True, timeout=5)
+    return {url: (name.split(" (")[0].removesuffix(" Group"),
+                  "Malware" if kind == "Malware" else "Ransomware group")
+            for url, name, kind in json.loads(result.stdout) if PATHS["FBI"].fullmatch(url)}
 
 
 class AgencyReader:
@@ -203,6 +228,7 @@ class AgencyReader:
         self.ready = 0.0
         self.pdfs = 0
         self.seen = set()
+        self.attempted = set()
 
     def get(self, url, limit):
         if not self.rules.can_fetch(AGENT, url):
@@ -215,6 +241,7 @@ class AgencyReader:
             self.ready = time.monotonic() + self.delay
 
     def pdf(self, url, name, kind):
+        self.attempted.add(url)
         self.pdfs += 1
         data = self.get(url, 12000000)
         if not data.startswith(b"%PDF-"):
@@ -254,6 +281,8 @@ def scan(agency, reports, today, reader=None):
                 print("::warning::Skipped unavailable FBI document")
                 continue
         reports[url] = dict(agency=agency, name=name, kind=kind, checked=today.isoformat(), matches=hits)
+        if agency == "FBI":
+            reports[url]["reader"] = PDF_VERSION
     print(f"{agency}: checked {len(items)} RSS entries, requested {reader.pdfs} PDFs")
 
 
@@ -287,7 +316,7 @@ def validate_progress(progress):
             raise ValueError("Bad archive links")
 
 
-def backfill(agency, reader, reports, progress, today):
+def backfill(agency, reader, reports, progress, today, manual=None):
     """Spend at most two CISA archive requests and three spare FBI PDF slots per UTC day."""
     state = progress.setdefault(agency, {})
     if state.get("day", "") >= today.isoformat():
@@ -314,10 +343,30 @@ def backfill(agency, reader, reports, progress, today):
 
     def record(url, name, kind, hits):
         reports[url] = dict(agency=agency, name=name, kind=kind, checked=state["day"], matches=hits, archive=True)
+        if agency == "FBI":
+            reports[url]["reader"] = PDF_VERSION
         done.add(url)
         print(f"{agency} archive: checked {url.rsplit('/', 1)[1]}, {len(hits)} direct matches")
 
     if agency == "FBI":
+        # Current RSS gets first use of the shared budget. Revisit at most
+        # two older documents, leaving room for the ordinary archive walk.
+        candidates = {url: (item["name"], item["kind"]) for url, item in reports.items()
+                      if item["agency"] == "FBI" and item.get("reader", 1) < PDF_VERSION}
+        candidates.update({url: pair for url, pair in (manual or {}).items() if url not in reports})
+        remaining = 2
+        for url, (name, kind) in candidates.items():
+            if reader.pdfs >= 3 or not remaining:
+                break
+            if (not PATHS["FBI"].fullmatch(url) or url in reader.attempted
+                    or failures.get(url, 0) >= 3 or not reader.rules.can_fetch(AGENT, url)):
+                continue
+            old = reports.get(url)
+            hits = fetch_document(url, name, kind)
+            record(url, name, kind, hits)
+            if old and not old.get("archive"):
+                reports[url].pop("archive")
+            remaining -= 1
         year = state.setdefault("year", today.year - 1)
         if year < 2021 or reader.pdfs == 3:
             return
@@ -399,6 +448,7 @@ def main():
     progress = saved.get("archive", {})
     validate_progress(progress)
     validate(previous)
+    import_replay(previous)
     today = datetime.now(timezone.utc).date()
     for agency in FEEDS:
         updated = previous.copy()
@@ -411,7 +461,7 @@ def main():
         else:
             previous = updated
             try:
-                backfill(agency, reader, previous, progress, today)
+                backfill(agency, reader, previous, progress, today, reviewed_pdfs() if agency == "FBI" else None)
             except (PermissionError, ValueError, requests.RequestException, subprocess.SubprocessError) as exc:
                 print(f"::warning::{agency} archive paused ({type(exc).__name__}).")
     validate(previous)

@@ -1076,3 +1076,13 @@ test('automatic archive citations appear on their exact CVE with historical cont
   assert.ok(topic.automatic);
   assert.equal(topic.rows.get('CVE-2020-2000').link,url+'#page=4');
 });
+
+test('replaying reviewed PDF evidence does not split Medusa into two groups',()=>{
+  const {advisoryTopics}=require('./advisories.js');
+  const url='https://www.ic3.gov/CSA/2026/260818.pdf';
+  const topics=advisoryTopics([],{},[['FBI','Medusa','Ransomware group',url,'CVE-2026-1731',6,true]]);
+  const hits=topics.filter(t=>t.rows.has('CVE-2026-1731'));
+  assert.equal(hits.length,1);
+  assert.equal(hits[0].name,'Medusa Group');
+  assert.equal(hits[0].rows.get('CVE-2026-1731').also,undefined);
+});
