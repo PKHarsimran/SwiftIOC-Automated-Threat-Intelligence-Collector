@@ -48,6 +48,12 @@ def test_totals_only(tmp_path):
             assert html.index('src="land.js?') < html.index('src="globe.js?')
         assert html.count('src="advisories.js?') == 1
         assert html.index('src="advisories.js?') < html.index('src="lookup.js?')
+        if page == "groups.html":
+            assert html.count('class="shareRing"') == 2
+            assert 'id="sharedFlaws"' in html
+            assert 'class="metricDial"' not in html
+        if page in ("index.html", "ioc.html"):
+            assert html.count('class="tracePreview"') == 1
         if page == "index.html":
             assert html.count('id="featuredPair"') == 1
             assert len(html.split('<polyline points="', 1)[1].split('"', 1)[0].split()) == 8

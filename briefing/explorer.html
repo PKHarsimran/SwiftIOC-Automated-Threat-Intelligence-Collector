@@ -78,8 +78,11 @@
 <section class="explorer">
 <div id="setup">
 <div class="sourceIntro"><div><small>Start here</small><h2>Choose your sources</h2>
-<p>Start with three updated lists and 12 research files. Add optional sources below, or go straight to published CVE links.</p></div>
-<div class="routeArt" aria-hidden="true"><span>Report</span><i></i><b>File</b><i></i><span>Report</span></div></div>
+<p>Load three updated lists and 12 research files, or explore published links without loading reports.</p></div>
+<div class="tracePreview" hidden>
+<div><small>Shared software flaw</small><button type="button" aria-label="Next shared flaw">Next →</button></div>
+<a class="routeArt" aria-live="polite" href="ioc.html#cve-links"><span></span><i></i><b></b><i></i><span></span></a>
+</div></div>
 <div id="savedSources" hidden>
 <div><strong>Saved sources</strong><span id="savedNames"></span><small id="savedUntil"></small></div>
 <button id="editSources" aria-controls="sourceChoices">Edit</button>
@@ -190,4 +193,4 @@
 <div><h2>How to read a match</h2><p>A shared file or address connects reports. It cannot identify who used it. A match on a website name alone does not confirm a specific link.</p></div>
 <div><h2>When data changes</h2><p>Rolling lists must have a snapshot or update within 48 hours. Reload to check again. Research files stay fixed.</p></div>
 <details><summary>View the twelve historical source files</summary><ul>$report_links</ul></details></section>
-<script src="reports.js?v=14" defer></script><script src="land.js?v=1" defer></script><script src="globe.js?v=19" defer></script><script src="ioc.js?v=46" defer></script>
+<script src="reports.js?v=14" defer></script><script src="land.js?v=1" defer></script><script src="globe.js?v=19" defer></script><script src="ioc.js?v=47" defer></script>

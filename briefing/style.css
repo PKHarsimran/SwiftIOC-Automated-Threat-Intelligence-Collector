@@ -1595,8 +1595,8 @@ body:has(#catalog[open]){overflow:hidden}
 .spotlight button:hover{background:#204056}
 .index .stats article{background:radial-gradient(ellipse at right top,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%),linear-gradient(125deg,#142139,#0d172a)}
 .index .stats article:before{height:32%;top:34%;width:2px;box-shadow:0 0 14px color-mix(in srgb,var(--accent) 48%,transparent)}
-.miniTrend,.shareRing{display:none}
-.index .stats .shareRing svg,.index .stats .miniTrend svg{display:block;position:static;width:100%;padding:0;transform:none;stroke-width:2.5;border-radius:0;background:none}
+.miniTrend,.metricDial{display:none}
+.index .stats .metricDial svg,.index .stats .miniTrend svg{display:block;position:static;width:100%;padding:0;transform:none;stroke-width:2.5;border-radius:0;background:none}
 @media(min-width:900px){
   .index .briefingGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
   .index .briefingGrid .dashboard{grid-template-columns:minmax(0,1.55fr) minmax(21rem,1fr);margin:0}
@@ -1606,9 +1606,9 @@ body:has(#catalog[open]){overflow:hidden}
   .index .stats article>svg{display:block;right:1.15rem;left:auto;top:50%;transform:translateY(-50%);width:46px;padding:11px}
   .index .stats small{padding:0}
   .index .stats article:last-child>svg{background:none;right:1.5rem}
-  .shareRing{display:block;position:absolute;top:50%;right:1rem;transform:translateY(-50%) rotate(-90deg);width:62px}
-  .shareRing circle{stroke-dasharray:var(--share) 100;stroke-width:3}
-  .shareRing:before{content:"";position:absolute;inset:5%;border:4px solid #ffba8821;border-radius:50%}
+  .metricDial{display:block;position:absolute;top:50%;right:1rem;transform:translateY(-50%) rotate(-90deg);width:62px}
+  .metricDial circle{stroke-dasharray:var(--share) 100;stroke-width:3}
+  .metricDial:before{content:"";position:absolute;inset:5%;border:4px solid #ffba8821;border-radius:50%}
   .index .stats .linkedMonth{min-height:44px;margin-bottom:-.6rem}
   .index .stats article:nth-child(2)>svg{top:1.1rem;transform:none;width:34px;padding:7px}
   .index .trend{--plot:clamp(9rem,16svh,15rem)}
@@ -1630,7 +1630,7 @@ body:has(#catalog[open]){overflow:hidden}
   @keyframes orbitDrift{from{transform:rotate(54deg)}to{transform:rotate(414deg)}}
   .spotlight button svg,.actions a span{transition:transform .26s ease}
   .spotlight button:hover svg,.actions a:hover span{transform:translateX(3px)}
-  .shareRing circle{animation:drawShare .8s ease-out}
+  .metricDial circle{animation:drawShare .8s ease-out}
   @keyframes drawShare{from{stroke-dasharray:0 100}}
   .miniTrend svg{animation:traceWeeks .8s ease-out}
   @keyframes traceWeeks{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
@@ -1638,3 +1638,106 @@ body:has(#catalog[open]){overflow:hidden}
   nav a svg{transition:transform .24s ease}
   nav a:hover svg{transform:translateY(-2px)}
 }
+
+/* Explorer and ransomware report surfaces */
+.pageLead{position:relative;margin-block:clamp(1.15rem,2vw,1.85rem)}
+.pageLead h1 span{background:linear-gradient(100deg,#98ffdb,#93dafa 60%,#b7bcff);background-clip:text;color:transparent}
+.pageLead h1{font-size:clamp(1.8rem,3.6vw,3.4rem)}
+.pageLead .stamp{margin-bottom:.35rem}
+.pageLead p:last-child{margin-top:.4rem}
+.groups .ransomCard,.groups .trend,.explorer,#reportGlobe,#namedLinks{box-shadow:inset 0 1px #ffffff08,0 10px 34px #030a171c}
+.groups .ransomCard{border-color:color-mix(in srgb,var(--tone) 25%,#14263b);position:relative;overflow:hidden}
+.ransomCard:after{content:'';position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--tone),transparent);opacity:.56}
+.ransomCard .shareRing{background:radial-gradient(circle,color-mix(in srgb,var(--tone) 11%,transparent),transparent 65%);border-radius:50%}
+.ransomCard .shareRing:after{content:"";position:absolute;inset:-6%;border-radius:50%;background:repeating-conic-gradient(var(--tone) 0 1deg,transparent 1deg 9deg);mask:radial-gradient(closest-side,transparent 95%,black 96%);opacity:.52}
+.ransomCard .shareRing:before{background:conic-gradient(var(--tone) var(--share),#30425b 0);mask:radial-gradient(closest-side,transparent 84%,black 85%)}
+.ransomCard>div:last-child{min-width:0}
+.ransomCard button{min-height:44px}
+.ransomStats{align-content:start;grid-template-rows:auto auto auto}
+.ransomBoard{align-items:start}
+.groups .ransomBoard .trend{gap:.85rem;--plot:clamp(7.5rem,14svh,12rem)}
+.groups .trend .chart button[aria-pressed=true] span{box-shadow:0 -5px 22px #8cdfff22}
+#sharedPicker{padding:1rem;background:linear-gradient(115deg,#0b182d,#10253a);border:1px solid #354b64;border-radius:1rem;margin-bottom:1.1rem}
+.sharedTitle,.tracePreview>div{display:flex;align-items:center;justify-content:space-between;gap:.55rem}
+.sharedTitle b{font-size:.92rem}
+.sharedTitle button,.tracePreview button{background:#1b304a;color:#a8f6e2;font-size:.8rem;padding:.4rem .85rem;min-height:44px;flex:none}
+#sharedFlaws{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.55rem;margin:.75rem 0}
+#sharedFlaws button{display:grid;text-align:left;background:#172a43;border:1px solid #334e6b;border-radius:.8rem;color:#f1f7ff;padding:.7rem;gap:.22rem;font-size:.83rem}
+#sharedFlaws span{color:#c2d5ea;font-size:.78rem;font-weight:500}
+#sharedFlaws i{height:4px;border-radius:5px;background:linear-gradient(90deg,#78e5d5,#93baff);margin-top:.35rem;transform-origin:left;transform:scaleX(var(--portion))}
+#sharedFlaws button:is(:hover,[aria-pressed=true]),.sharedTitle button[aria-pressed=true]{background:#113b42;box-shadow:inset 0 0 0 1px #70e2cf}
+#sharedStatus{display:block;line-height:1.55}
+#citationRows article{gap:.8rem;background:linear-gradient(145deg,#152941,#101c31 70%);border-color:#314864}
+#citationRows article[hidden]{display:none}
+#citationRows article>div:first-child small{border:1px solid #75584d;border-radius:1rem;padding:.22rem .6rem;color:#ffc098;font-size:.75rem}
+#citationRows article>a{display:flex;align-items:center;min-height:44px;border-top:1px solid #30415a;padding-top:.45rem}
+#citationRows .citedFlaws a{background:#0b1b30;border-color:#354e66;color:#b6dffc}
+#citationRows .citedFlaws a:is(.highlighted,:hover){border-color:var(--mint);color:var(--mint);background:#13373f}
+#citationRows .citedFlaws{align-items:stretch}
+.tracePreview{min-width:0;padding:.4rem .85rem;border-radius:1rem;border:1px solid #365571;background:radial-gradient(ellipse at 50% 65%,#16526455,transparent 65%),#09172ad9}
+.tracePreview .routeArt{padding:.9rem 0 1rem;text-decoration:none}
+.tracePreview .routeArt>*:not(i){padding:.65rem .55rem;font-size:.82rem;text-align:center;overflow-wrap:anywhere;max-width:30%;line-height:1.3}
+.tracePreview .routeArt b{max-width:41%;color:#ffcf97;background:#312636;border-color:#856445;box-shadow:0 0 22px #ffa76319}
+.tracePreview .routeArt i{min-width:.65rem}
+.tracePreview .routeArt:hover b{border-color:#ffcf97}
+.tracePreview button{background:none;padding-inline:.4rem}
+#setup .sourceIntro{gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#setup .sourceIntro h2{font-size:clamp(1.3rem,2vw,1.7rem);letter-spacing:-.035em}
+#setup .choices label{gap:.75rem;padding:1rem;box-shadow:inset 0 1px #ffffff07}
+#setup .choices label:has(:checked){background:linear-gradient(125deg,#174346,#102d39)}
+#setup .choices input{accent-color:var(--mint)}
+#reportGlobe .atlasInfo{background:linear-gradient(140deg,#162c45,#0c192d 72%);border-color:#36516d;box-shadow:0 16px 40px #030a181f}
+#reportGlobe #orbitName:focus:not(:focus-visible){outline:none}
+#reportGlobe .world{isolation:isolate}
+#reportGlobe .world:before{content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;background:radial-gradient(#7dcdfd45 1px,transparent 1px) center/18px 18px;mask-image:radial-gradient(ellipse,#000 25%,transparent 75%)}
+#reportGlobe .worldTools{gap:.4rem}
+#reportGlobe #satellites:not([hidden]){display:grid;gap:.45rem;border:none;background:none}
+#reportGlobe #satellites button{border:1px solid #324b64;background:#0b192e;border-radius:.75rem;min-height:48px}
+#reportGlobe #satellites button:is(:hover,[aria-pressed=true]){border-color:#77dacc;background:#12343f}
+#network #viewport{background:radial-gradient(ellipse at 50% 55%,#4182bf22,transparent 68%)}
+#network #paths.mesh.evidenceLanes button.farHub{background:linear-gradient(125deg,#2c2952,#1a2745);border-color:#a598e1}
+#network #paths.mesh.evidenceLanes .farHub small{color:#d2c3ff}
+#network #paths.mesh.evidenceLanes .indicator{background:linear-gradient(120deg,#132a40,#122033);border-color:#5189aa}
+#network #paths.mesh.evidenceLanes .indicator small{color:#aadfff}
+#network #paths button.chosen{box-shadow:0 0 24px color-mix(in srgb,var(--tint) 26%,transparent)}
+#network #paths path.lit{stroke-width:2.5;opacity:1}
+#reportStats>*{background:linear-gradient(130deg,color-mix(in srgb,var(--tint) 10%,#101c30),#101c30);border-color:color-mix(in srgb,var(--tint) 24%,#17283c)}
+@media(min-width:961px){
+  .ransomBoard{grid-template-columns:minmax(21rem,1fr) minmax(0,1.75fr)}
+  .groups .ransomCard{padding-block:clamp(1.4rem,2.25vw,2rem)}
+  .ransomBoard:not(:has(details[open],.productMode)) .ransomStats{align-self:stretch;align-content:stretch;grid-template-rows:1fr 1fr auto;max-height:38rem}
+}
+@media(max-width:960px){
+  .ransomStats{grid-template-rows:auto}
+  #setup .sourceIntro{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:740px){
+  .groups .ransomCard{gap:1.1rem;padding:1rem 1.1rem}
+  .ransomStats{gap:.7rem}
+  .groups .ransomCard h2{font-size:1.6rem}
+  .groups .ransomCard button{padding-block:.4rem}
+  #sharedPicker{padding:.7rem}
+  #sharedFlaws{grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+  #sharedFlaws button{padding:.55rem .45rem;font-size:clamp(.67rem,3.1vw,.81rem)}
+  #setup .choices label{padding:.85rem}
+  .tracePreview{padding:.2rem .55rem}
+  .tracePreview .routeArt>*:not(i){font-size:.75rem;padding:.5rem .3rem}
+  .tracePreview .routeArt{padding:.45rem 0 .8rem}
+  .tracePreview small{font-size:.65rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  @property --arc{syntax:"<percentage>";inherits:false;initial-value:0%}
+  .ransomCard .shareRing:before{--arc:var(--share);background:conic-gradient(var(--tone) var(--arc),#30425b 0);animation:shareFill .85s var(--ease-out) backwards}
+  @keyframes shareFill{from{--arc:0%}}
+  .pageLead,.tracePreview,#sharedPicker{animation:briefIn .44s var(--ease-out) backwards}
+  #sharedFlaws i{animation:drawPeers .65s var(--ease-out) backwards}
+  @keyframes drawPeers{from{transform:scaleX(0)}}
+  #network #paths path.lit{stroke-dasharray:7 5;animation:edgeFlow 1.8s linear 2}
+  @keyframes edgeFlow{to{stroke-dashoffset:-48}}
+  #reportStats>*,#sharedFlaws button,#citationRows article,.tracePreview .routeArt b,#reportGlobe #satellites button{transition:background .24s,border-color .24s,box-shadow .24s,transform .25s var(--ease-out)}
+  @media(hover:hover){
+    #sharedFlaws button:hover,#reportStats>button:hover{transform:translateY(-2px)}
+    #citationRows article:hover{border-color:#507699}
+  }
+}
+@media(forced-colors:active){.pageLead h1 span{color:CanvasText}}

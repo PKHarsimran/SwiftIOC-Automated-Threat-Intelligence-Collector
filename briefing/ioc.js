@@ -2760,6 +2760,42 @@ else {
   }
   let globe;
   const advisoryList=advisoryTopics();
+  const trace=document.querySelector('.tracePreview');
+  if (trace) {
+    const byFlaw=new Map();
+    for (const topic of advisoryList) for (const id of topic.rows.keys()) {
+      if (!byFlaw.has(id)) byFlaw.set(id,new Set());
+      byFlaw.get(id).add(topic.name);
+    }
+    const shared=[...byFlaw].filter(([,names])=>names.size>1);
+    if (shared.length) {
+      const route=trace.querySelector('a'), next=trace.querySelector('button');
+      let cursor=0;
+      const showTrace=()=>{
+        const [id,names]=shared[cursor];
+        const [first,last]=[...names];
+        route.firstElementChild.textContent=first;
+        route.lastElementChild.textContent=last;
+        route.querySelector('b').textContent=id;
+        route.setAttribute('aria-label','See reports for '+first+' and '+last+' citing '+id+' on the globe');
+        route.href='ioc.html#cve-links?'+new URLSearchParams({id,report:first});
+        route.onclick=e=>{
+          if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          openAdvisories(id,first);
+        };
+      };
+      next.hidden=shared.length<2;
+      next.onclick=()=>{
+        cursor=(cursor+1)%shared.length;
+        showTrace();
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+          route.animate([{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:270,easing:'ease-out'});
+      };
+      showTrace();
+      trace.hidden=false;
+    }
+  }
   const newCount=advisoryList.reduce((n,t)=>n+t.fresh.size,0);
   if (newCount) {
     byId('startAdvisories').textContent='View '+newCount+' new CVE links →';

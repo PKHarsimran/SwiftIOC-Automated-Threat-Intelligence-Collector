@@ -226,6 +226,35 @@ else {
       source.target='_blank';
       source.rel='noopener noreferrer';
     }
+    const shared=[...counts].filter(([,count])=>count>1).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]));
+    if (shared.length) {
+      const all=get('clearShared'), chips=get('sharedFlaws'), status=get('sharedStatus');
+      const cards=[...get('citationRows').children];
+      function selectShared(key) {
+        all.setAttribute('aria-pressed',String(!key));
+        for (const button of chips.children) button.setAttribute('aria-pressed',String(button.value===key));
+        const names=[];
+        cards.forEach((card,i)=>{
+          card.hidden=!!key && !reports[i].rows.has(key);
+          if (!card.hidden) names.push(reports[i].name);
+          for (const link of card.querySelectorAll('.citedFlaws a'))
+            link.classList.toggle('highlighted',link.firstChild.textContent===key);
+        });
+        status.textContent=key?key+' · '+names.join(' / '):'A shared flaw does not mean the groups worked together.';
+      }
+      all.onclick=()=>selectShared('');
+      for (const [key,count] of shared) {
+        const chip=add(chips,'button','');
+        chip.value=key;
+        add(chip,'b',key);
+        add(chip,'span',count+' groups');
+        const meter=add(chip,'i','');
+        meter.style.setProperty('--portion',count/shared[0][1]);
+        chip.onclick=()=>selectShared(chip.getAttribute('aria-pressed')==='true'?'':key);
+      }
+      selectShared('');
+      get('sharedPicker').hidden=false;
+    }
     get('namedLinks').hidden=false;
   }
   function renderPage() {
