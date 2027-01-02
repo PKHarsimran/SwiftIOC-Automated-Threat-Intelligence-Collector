@@ -66,12 +66,14 @@ def test_fbi_budget_recheck_and_exact_host(monkeypatch):
 
 def test_archive_budget_and_resume(monkeypatch):
     calls = []
+    indexes = []
     monkeypatch.setattr(f.time, "sleep", lambda _: None)
 
     def fetch(url, limit):
         if url.endswith("robots.txt"):
             return b"User-agent: *\nAllow: /"
         if url.endswith("/2025"):
+            indexes.append(url)
             return "".join(f'<a href="/CSA/2025/25100{i}.pdf">Example Malware</a>' for i in range(1, 5)).encode()
         calls.append(url)
         return b"%PDF-"
@@ -79,13 +81,14 @@ def test_archive_budget_and_resume(monkeypatch):
     monkeypatch.setattr(f, "read", fetch)
     monkeypatch.setattr(f.subprocess, "run", lambda *a, **kw: SimpleNamespace(stdout=b'{"CVE-2025-1234":2}'))
     reports, state = {}, {}
-    for day, count in [(1, 1), (1, 1), (2, 3), (3, 4)]:
+    for day, count in [(1, 1), (1, 1), (2, 4)]:
         reader = f.AgencyReader("FBI")
         reader.pdfs = 2 if day == 1 else 0
         f.backfill("FBI", reader, reports, state, date(2026, 1, day))
         assert len(calls) == len(reports) == count
         f.validate(reports)
         f.validate_progress(state)
+    assert len(indexes) == 1
     assert state["FBI"]["year"] == 2024
 
 
@@ -110,15 +113,38 @@ def test_archive_cisa_queue_delay_and_retry(monkeypatch):
     monkeypatch.setattr(f, "read", fetch)
     reader = f.AgencyReader("CISA")
     reports, state = {}, {}
-    f.backfill("CISA", reader, reports, state, date(2026, 1, 1))
+    with pytest.raises(ValueError):
+        f.backfill("CISA", reader, reports, state, date(2026, 1, 1))
     assert state["CISA"]["pending"] == [url]
     assert state["CISA"]["pages"]["ransomware"] == 1
-    with pytest.raises(ValueError):
-        f.backfill("CISA", reader, reports, state, date(2026, 1, 2))
-    f.backfill("CISA", reader, reports, state, date(2026, 1, 3))
+    f.backfill("CISA", reader, reports, state, date(2026, 1, 2))
     assert reports[url]["matches"] == {"CVE-2021-1234": 0}
     assert reports[url]["archive"] and sleeps[0] > 59
     f.validate_progress(state)
     state["CISA"]["pending"].append("https://invalid.example/")
     with pytest.raises(ValueError):
         f.validate_progress(state)
+
+
+def test_pdf_lists_require_named_evidence_and_keep_page_boundaries():
+    intro = "The FBI observed Example actors exploiting the following vulnerabilities:"
+    bullets = "\n\uf0a7 CVE-2022-1234\n\uf0a7 CVE-2023-\n4567\n\uf0a7 Recommendations\n\uf0a7 CVE-2024-3333"
+    pages = ["TLP:CLEAR\nAffected products:" + bullets, intro + bullets]
+    assert f.pdf_matches(pages, "Example", "Ransomware group") == {"CVE-2022-1234": 2, "CVE-2023-4567": 2}
+    assert not f.pdf_matches(pages, "Another", "Ransomware group")
+    assert not f.pdf_matches(["TLP:CLEAR\n" + intro, bullets], "Example", "Ransomware group")
+    assert not f.pdf_matches(["TLP:CLEAR\n" + intro.replace("observed", "never observed") + bullets],
+                             "Example", "Ransomware group")
+
+
+def test_named_nested_technique_examples_only():
+    section = ("TLP:CLEAR\nExample actors are known to make use of common techniques, such as:"
+               "\n\uf0a7 Phishing campaigns for credentials."
+               "\n\uf0a7 Exploitation of unpatched software vulnerabilities [T1190] through Common "
+               "Vulnerabilities and Exposures (CVEs) such as:"
+               "\no (Updated, Jan. 1, 2025) Example software vulnerability CVE-2024-1234 [CWE-123]"
+               "\n\uf0a7 Other actors\no Another vulnerability CVE-2024-5678")
+    assert f.pdf_matches([section], "Example", "Ransomware group") == {"CVE-2024-1234": 1}
+    assert not f.pdf_matches([section.replace("are known", "are suspected")], "Example", "Ransomware group")
+    assert not f.pdf_matches([section, "TLP:RED"], "Example", "Ransomware group")
+    assert not f.pdf_matches([section], "Another", "Ransomware group")

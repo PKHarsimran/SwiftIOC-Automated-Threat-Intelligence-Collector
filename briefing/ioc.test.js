@@ -414,8 +414,8 @@ test('CVE mode links only reviewed advisory pairs and resolves the source per ed
   const {advisoryTopics}=require('./ioc.js');
   const {orbitScene,orbitFocus}=require('./globe.js');
   const reports=advisoryTopics();
-  assert.equal(new Set(reports.flatMap(t=>[...t.rows.keys()])).size,35);
-  assert.equal(reports.reduce((n,t)=>n+t.rows.size,0),45);
+  assert.equal(new Set(reports.flatMap(t=>[...t.rows.keys()])).size,37);
+  assert.equal(reports.reduce((n,t)=>n+t.rows.size,0),47);
   const scene=orbitScene(reports.map((t,index)=>({index,rows:[...t.rows.values()],short:r=>r.key}))
     .filter(group=>group.rows.some(row=>row.key==='CVE-2017-0144')));
   const match=scene.nodes.find(n=>n.row.key==='CVE-2017-0144');
@@ -1036,7 +1036,7 @@ test('link history distinguishes new pairs, expired highlights, and returning so
   const base=track(old,null,'2027-01-01');
   assert.deepEqual(base.recent,{});
   const first=track(advisoryTopics([]),base.state,'2027-01-02');
-  assert.equal(Object.keys(first.recent).length,12);
+  assert.equal(Object.keys(first.recent).length,14);
   const retry=track(advisoryTopics([]),first.state,'2027-01-08');
   assert.deepEqual(retry.recent,first.recent);
   const outage=track(old,retry.state,'2027-01-09');

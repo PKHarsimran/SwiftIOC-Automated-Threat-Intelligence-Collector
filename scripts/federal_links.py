@@ -93,11 +93,54 @@ def cisa_matches(html, name, kind):
     return result
 
 
+def pdf_lists(text, name, kind):
+    """Only adjacent, same-page bullet lists with a named exploitation claim."""
+    blocks = re.split(r"(?m)^[ \t]*[\uf0a7▪•][ \t]+", text)
+    hits = set()
+    for i, block in enumerate(blocks[:-1]):
+        lead = " ".join(block.split())
+        if not lead.endswith(":"):
+            continue
+        lead = " ".join(re.split(r"(?<=[.!?])\s+", lead)[-2:])
+        lines = []
+        for bullet in blocks[i+1:i+21]:
+            line = " ".join(bullet.split())
+            if not CVE.match(line):
+                break
+            lines.append(line)
+        if lines:
+            hits.update(evidence(lead, name, kind, lines))
+        # Nested lists in joint advisories put the named actor above a
+        # techniques list. Accept only the explicit exploitation subsection.
+        if kind != "Ransomware group" or DOUBT.search(lead) or not re.search(
+                r"\b" + re.escape(name) + r" (?:threat )?actors are known to make use of common techniques, such as:$",
+                lead, re.I):
+            continue
+        for bullet in blocks[i+1:i+5]:
+            parts = re.split(r"(?m)^[ \t]*o[ \t]+", bullet)
+            heading = " ".join(parts[0].split())
+            if re.fullmatch(r"Phishing campaigns [^.!?]{1,120}\.", heading, re.I):
+                continue
+            if re.fullmatch(r"Exploitation of unpatched software vulnerabilities (?:\[T1190\] )?"
+                            r"through Common Vulnerabilities and Exposures \(CVEs\) such as:", heading, re.I):
+                for part in parts[1:21]:
+                    line = " ".join(part.split())
+                    match = re.match(r"(?:\(Updated[^)]{1,32}\) )?[\w .-]{1,65} vulnerability (CVE-\d{4}-\d{4,19})\b", line)
+                    if not match or DOUBT.search(line.split(" [CWE")[0]):
+                        break
+                    hits.add(match[1])
+            break
+    return hits
+
+
 def pdf_matches(pages, name, kind):
     if not pages or not re.search(r"TLP\s*:\s*(?:CLEAR|WHITE)\b", pages[0], re.I) or any(RESTRICTED.search(p) for p in pages):
         return {}
     hits = {}
     for page, text in enumerate(pages, 1):
+        text = re.sub(r"\bCVE[-‐‑]\s*(\d{4})[-‐‑]\s*(\d{4,19})\b", r"CVE-\1-\2", text)
+        for key in pdf_lists(text, name, kind):
+            hits.setdefault(key, page)
         for sentence in re.split(r"(?<=[.!?])\s+", " ".join(text.split())):
             for key in evidence(sentence, name, kind):
                 hits.setdefault(key, page)
@@ -121,6 +164,8 @@ def read(url, limit, missing=False):
                       stream=True, allow_redirects=False) as r:
         if missing and r.status_code == 404:
             return b'{"reports":{}}'
+        if r.status_code in (403, 429, 503):
+            raise PermissionError("Pause this source until the next run")
         if r.status_code != 200:
             raise ValueError("Unavailable source")
         data = bytearray()
@@ -216,7 +261,7 @@ def validate_progress(progress):
     if not isinstance(progress, dict) or set(progress) - set(ARCHIVES):
         raise ValueError("Bad archive state")
     for agency, state in progress.items():
-        if not isinstance(state, dict) or set(state) - {"day", "year", "pages", "pending", "failures"}:
+        if not isinstance(state, dict) or set(state) - {"day", "year", "pages", "pending", "failures", "queue"}:
             raise ValueError("Bad archive cursor")
         if date.fromisoformat(state["day"]).isoformat() != state["day"]:
             raise ValueError("Bad archive day")
@@ -227,6 +272,13 @@ def validate_progress(progress):
         if (not isinstance(pages, dict) or set(pages) != {"ransomware", "malware"}
                 or any(type(p) is not int or not -1 <= p <= 1000 for p in pages.values())):
             raise ValueError("Bad archive pages")
+        queue = state.get("queue", {})
+        if not isinstance(queue, dict) or len(queue) > 200 or (queue and agency != "FBI"):
+            raise ValueError("Invalid PDF queue")
+        for url, pair in queue.items():
+            if (not PATHS["FBI"].fullmatch(url) or f"/CSA/{year}/" not in url or not isinstance(pair, list)
+                    or len(pair) != 2 or not re.fullmatch(NAME, pair[0]) or pair[1] not in ("Malware", "Ransomware group")):
+                raise ValueError("Invalid PDF candidate")
         pending = state.get("pending", [])
         failures = state.get("failures", {})
         if (not isinstance(pending, list) or len(pending) > 100 or not isinstance(failures, dict)
@@ -236,9 +288,9 @@ def validate_progress(progress):
 
 
 def backfill(agency, reader, reports, progress, today):
-    """Spend at most one CISA content request and two spare FBI PDF slots per UTC day."""
+    """Spend at most two CISA archive requests and three spare FBI PDF slots per UTC day."""
     state = progress.setdefault(agency, {})
-    if state.get("day") == today.isoformat():
+    if state.get("day", "") >= today.isoformat():
         return
     state["day"] = today.isoformat()
     base = ARCHIVES[agency]
@@ -269,28 +321,38 @@ def backfill(agency, reader, reports, progress, today):
         year = state.setdefault("year", today.year - 1)
         if year < 2021 or reader.pdfs == 3:
             return
-        index = f"{base}/{year}"
-        doc = BeautifulSoup(reader.get(index, 3000000), "html.parser")
-        links = doc.select(f'a[href^="/CSA/{year}/"]')
-        if not links:
-            raise ValueError("Unexpected FBI archive")
-        budget = min(2, 3 - reader.pdfs)
-        for a in links:
-            url = urljoin(index, str(a["href"]))
-            title = a.get_text(" ", strip=True)
-            found = subject(title)
-            if not found or RESTRICTED.search(title) or not eligible(url):
-                continue
-            if not budget:
-                return
-            name, kind = found
-            record(url, name, kind, fetch_document(url, name, kind))
-            budget -= 1
+        queue = state.setdefault("queue", {})
+        if not queue:
+            index = f"{base}/{year}"
+            doc = BeautifulSoup(reader.get(index, 3000000), "html.parser")
+            links = doc.select(f'a[href^="/CSA/{year}/"]')
+            if not links:
+                raise ValueError("Unexpected FBI archive")
+            for a in links:
+                url = urljoin(index, str(a["href"]))
+                title = a.get_text(" ", strip=True)
+                found = subject(title)
+                if found and not RESTRICTED.search(title) and eligible(url):
+                    queue[url] = list(found)
+        for url in list(queue):
+            if eligible(url):
+                if reader.pdfs >= 3:
+                    return
+                name, kind = queue[url]
+                record(url, name, kind, fetch_document(url, name, kind))
+            del queue[url]
         state["year"] = year - 1
         print(f"FBI archive: finished eligible entries for {year}")
         return
 
     pending = state.setdefault("pending", [])
+    for _ in range(2):
+        if not cisa_step(reader, state, pending, eligible, fetch_document, record):
+            break
+
+
+def cisa_step(reader, state, pending, eligible, fetch_document, record):
+    base = ARCHIVES["CISA"]
     while pending:
         url = pending[0]
         if not eligible(url):
@@ -305,7 +367,7 @@ def backfill(agency, reader, reports, progress, today):
             name, kind = found
             record(url, name, kind, cisa_matches(str(doc.main), name, kind))
         pending.pop(0)
-        return
+        return True
     pages = state.setdefault("pages", {"ransomware": 0, "malware": 0})
     remaining = [key for key in ("ransomware", "malware") if pages[key] >= 0]
     if not remaining:
@@ -325,6 +387,7 @@ def backfill(agency, reader, reports, progress, today):
     more = any(re.search(r"[?&]page=" + str(page + 1) + r"(&|$)", str(a["href"])) for a in links)
     pages[query] = page + 1 if more else -1
     print(f"CISA archive: {query} index {page}, {len(pending)} eligible advisories queued")
+    return True
 
 
 def main():
@@ -343,13 +406,13 @@ def main():
             reader = AgencyReader(agency)
             scan(agency, updated, today, reader)
             validate(updated)
-        except (requests.RequestException, ValueError, TypeError, KeyError, ElementTree.ParseError) as exc:
+        except (requests.RequestException, ValueError, TypeError, KeyError, PermissionError, ElementTree.ParseError) as exc:
             print(f"::warning::{agency} check unavailable ({type(exc).__name__}). Keeping previous matches.")
         else:
             previous = updated
             try:
                 backfill(agency, reader, previous, progress, today)
-            except (ValueError, requests.RequestException, subprocess.SubprocessError) as exc:
+            except (PermissionError, ValueError, requests.RequestException, subprocess.SubprocessError) as exc:
                 print(f"::warning::{agency} archive paused ({type(exc).__name__}).")
     validate(previous)
     validate_progress(progress)
