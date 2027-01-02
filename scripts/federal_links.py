@@ -4,9 +4,10 @@ import json
 import re
 import subprocess
 import sys
+import time
 from datetime import date, datetime, timezone
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
 import requests
@@ -17,9 +18,13 @@ FEEDS = {
     "CISA": "https://www.cisa.gov/cybersecurity-advisories/cybersecurity-advisories.xml",
     "FBI": "https://www.ic3.gov/CSA/RSS",
 }
+ARCHIVES = {
+    "CISA": "https://www.cisa.gov/news-events/cybersecurity-advisories",
+    "FBI": "https://www.ic3.gov/CSA",
+}
 PATHS = {
     "CISA": re.compile(r"https://www\.cisa\.gov/news-events/cybersecurity-advisories/aa\d{2}-\d{3}[a-z]"),
-    "FBI": re.compile(r"https://www\.ic3\.gov/CSA/20\d\d/\d{6}[a-z]?\.pdf"),
+    "FBI": re.compile(r"https://www\.ic3\.gov/CSA/20\d\d/\d{6}(?:[a-z]|-\d)?\.pdf"),
 }
 STATE = "https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/federal-links.json"
 AGENT = "SwiftIOC/1.0 (+https://harsim.ca/SwiftIOC-Automated-Threat-Intelligence-Collector/)"
@@ -33,6 +38,7 @@ def subject(title):
     title = " ".join(title.split())
     for pattern, kind in [
         (rf"^#StopRansomware:\s*({NAME}) Ransomware\b", "Ransomware group"),
+        (rf"^#StopRansomware:\s*({NAME})$", "Ransomware group"),
         (rf"^({NAME}) Ransomware(?: Group)?$", "Ransomware group"),
         (rf"^(?:.*?associated with |.*?delivery of |.*?use of |.*?deploying )?({NAME}) Malware\b", "Malware"),
     ]:
@@ -132,7 +138,8 @@ def validate(reports):
         source = item["agency"]
         if (source not in PATHS or not PATHS[source].fullmatch(url) or not re.fullmatch(NAME, item["name"])
                 or item["kind"] not in ("Malware", "Ransomware group")
-                or set(item) != {"agency", "kind", "name", "checked", "matches"}
+                or ("archive" in item and item["archive"] is not True)
+                or set(item) - {"archive"} != {"agency", "kind", "name", "checked", "matches"}
                 or date.fromisoformat(item["checked"]).isoformat() != item["checked"]
                 or not isinstance(item["matches"], dict) or len(item["matches"]) > 100
                 or any(not CVE.fullmatch(key) or type(page) is not int or
@@ -141,20 +148,47 @@ def validate(reports):
             raise ValueError("Invalid advisory reference")
 
 
-def scan(agency, reports, today):
-    feed = FEEDS[agency]
-    rules = RobotFileParser()
-    rules.parse(read("https://" + urlsplit(feed).netloc + "/robots.txt", 100000).decode().splitlines())
-    if not rules.can_fetch(AGENT, feed):
-        raise ValueError("Feed access denied")
-    items = ElementTree.fromstring(read(feed, 6000000), forbid_dtd=True).findall("./channel/item")
+class AgencyReader:
+    def __init__(self, agency):
+        self.rules = RobotFileParser()
+        self.rules.parse(read("https://" + urlsplit(FEEDS[agency]).netloc + "/robots.txt", 100000).decode().splitlines())
+        self.delay = max(1, int(self.rules.crawl_delay(AGENT) or 0))
+        if self.delay > 60 or self.rules.request_rate(AGENT):
+            raise ValueError("Unsupported access interval")
+        self.ready = 0.0
+        self.pdfs = 0
+        self.seen = set()
+
+    def get(self, url, limit):
+        if not self.rules.can_fetch(AGENT, url):
+            raise ValueError("Access denied")
+        if self.ready > time.monotonic():
+            time.sleep(max(0, self.ready - time.monotonic()))
+        try:
+            return read(url, limit)
+        finally:
+            self.ready = time.monotonic() + self.delay
+
+    def pdf(self, url, name, kind):
+        self.pdfs += 1
+        data = self.get(url, 12000000)
+        if not data.startswith(b"%PDF-"):
+            raise ValueError("Expected PDF")
+        result = subprocess.run([sys.executable, __file__, "--pdf", name, kind], input=data,
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=18, check=True)
+        return json.loads(result.stdout)
+
+
+def scan(agency, reports, today, reader=None):
+    reader = reader or AgencyReader(agency)
+    items = ElementTree.fromstring(reader.get(FEEDS[agency], 6000000), forbid_dtd=True).findall("./channel/item")
     if not items:
         raise ValueError("Empty RSS")
-    fetched = 0
     for item in items[:30]:
         url = (item.findtext("link") or "").strip()
         if not PATHS[agency].fullmatch(url):
             continue
+        reader.seen.add(url)
         title = item.findtext("title") or ""
         found = subject(title)
         if not found or RESTRICTED.search(title):
@@ -167,43 +201,162 @@ def scan(agency, reports, today):
             old = reports.get(url)
             if old and old["name"] == name and (today - date.fromisoformat(old["checked"])).days < 7:
                 continue
-            if fetched >= 3 or not rules.can_fetch(AGENT, url):
+            if reader.pdfs >= 3 or not reader.rules.can_fetch(AGENT, url):
                 continue
-            fetched += 1
             try:
-                data = read(url, 12000000)
-                if not data.startswith(b"%PDF-"):
-                    raise ValueError("Expected PDF")
-                result = subprocess.run([sys.executable, __file__, "--pdf", name, kind], input=data,
-                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=18, check=True)
-                hits = json.loads(result.stdout)
+                hits = reader.pdf(url, name, kind)
             except (ValueError, requests.RequestException, subprocess.SubprocessError):
                 print("::warning::Skipped unavailable FBI document")
                 continue
         reports[url] = dict(agency=agency, name=name, kind=kind, checked=today.isoformat(), matches=hits)
-    print(f"{agency}: checked {len(items)} RSS entries, requested {fetched} PDFs")
+    print(f"{agency}: checked {len(items)} RSS entries, requested {reader.pdfs} PDFs")
+
+
+def validate_progress(progress):
+    if not isinstance(progress, dict) or set(progress) - set(ARCHIVES):
+        raise ValueError("Bad archive state")
+    for agency, state in progress.items():
+        if not isinstance(state, dict) or set(state) - {"day", "year", "pages", "pending", "failures"}:
+            raise ValueError("Bad archive cursor")
+        if date.fromisoformat(state["day"]).isoformat() != state["day"]:
+            raise ValueError("Bad archive day")
+        year = state.get("year", 2020)
+        if type(year) is not int or not 2020 <= year <= 2099:
+            raise ValueError("Bad year")
+        pages = state.get("pages", {"ransomware": 0, "malware": 0})
+        if (not isinstance(pages, dict) or set(pages) != {"ransomware", "malware"}
+                or any(type(p) is not int or not -1 <= p <= 1000 for p in pages.values())):
+            raise ValueError("Bad archive pages")
+        pending = state.get("pending", [])
+        failures = state.get("failures", {})
+        if (not isinstance(pending, list) or len(pending) > 100 or not isinstance(failures, dict)
+                or any(not PATHS[agency].fullmatch(url) for url in [*pending, *failures])
+                or any(type(n) is not int or not 1 <= n <= 3 for n in failures.values())):
+            raise ValueError("Bad archive links")
+
+
+def backfill(agency, reader, reports, progress, today):
+    """Spend at most one CISA content request and two spare FBI PDF slots per UTC day."""
+    state = progress.setdefault(agency, {})
+    if state.get("day") == today.isoformat():
+        return
+    state["day"] = today.isoformat()
+    base = ARCHIVES[agency]
+    reviewed = Path("briefing/advisories.js").read_text(encoding="utf8")
+    reviewed_ids = set(re.findall(r"AA\d{2}-\d{3}[A-Z]", reviewed))
+    done = set(reports) | reader.seen
+    failures = state.setdefault("failures", {})
+
+    def fetch_document(url, *args):
+        try:
+            data = reader.pdf(url, *args) if agency == "FBI" else reader.get(url, 6000000)
+        except (ValueError, requests.RequestException, subprocess.SubprocessError):
+            failures[url] = failures.get(url, 0) + 1
+            raise
+        failures.pop(url, None)
+        return data
+
+    def eligible(url):
+        return (PATHS[agency].fullmatch(url) and url not in done and url not in reviewed and failures.get(url, 0) < 3
+                and url.rsplit("/", 1)[1].upper() not in reviewed_ids and reader.rules.can_fetch(AGENT, url))
+
+    def record(url, name, kind, hits):
+        reports[url] = dict(agency=agency, name=name, kind=kind, checked=state["day"], matches=hits, archive=True)
+        done.add(url)
+        print(f"{agency} archive: checked {url.rsplit('/', 1)[1]}, {len(hits)} direct matches")
+
+    if agency == "FBI":
+        year = state.setdefault("year", today.year - 1)
+        if year < 2021 or reader.pdfs == 3:
+            return
+        index = f"{base}/{year}"
+        doc = BeautifulSoup(reader.get(index, 3000000), "html.parser")
+        links = doc.select(f'a[href^="/CSA/{year}/"]')
+        if not links:
+            raise ValueError("Unexpected FBI archive")
+        budget = min(2, 3 - reader.pdfs)
+        for a in links:
+            url = urljoin(index, str(a["href"]))
+            title = a.get_text(" ", strip=True)
+            found = subject(title)
+            if not found or RESTRICTED.search(title) or not eligible(url):
+                continue
+            if not budget:
+                return
+            name, kind = found
+            record(url, name, kind, fetch_document(url, name, kind))
+            budget -= 1
+        state["year"] = year - 1
+        print(f"FBI archive: finished eligible entries for {year}")
+        return
+
+    pending = state.setdefault("pending", [])
+    while pending:
+        url = pending[0]
+        if not eligible(url):
+            pending.pop(0)
+            continue
+        doc = BeautifulSoup(fetch_document(url), "html.parser")
+        if not doc.title or not doc.main:
+            pending.pop(0)
+            raise ValueError("Unexpected CISA advisory")
+        found = subject(doc.title.get_text(strip=True).split("|")[0].strip())
+        if found and not RESTRICTED.search(doc.get_text(" ", strip=True)):
+            name, kind = found
+            record(url, name, kind, cisa_matches(str(doc.main), name, kind))
+        pending.pop(0)
+        return
+    pages = state.setdefault("pages", {"ransomware": 0, "malware": 0})
+    remaining = [key for key in ("ransomware", "malware") if pages[key] >= 0]
+    if not remaining:
+        return
+    query = min(remaining, key=lambda key: pages[key])
+    page = pages[query]
+    index = f"{base}?search_api_fulltext={query}&page={page}"
+    doc = BeautifulSoup(reader.get(index, 3000000), "html.parser")
+    links = doc.select("main a[href]")
+    if not any("/news-events/" in str(a["href"]) for a in links):
+        raise ValueError("Unexpected CISA archive")
+    for a in links:
+        url = urljoin(index, str(a["href"]))
+        title = a.get_text(" ", strip=True)
+        if subject(title) and not RESTRICTED.search(title) and eligible(url) and url not in pending:
+            pending.append(url)
+    more = any(re.search(r"[?&]page=" + str(page + 1) + r"(&|$)", str(a["href"])) for a in links)
+    pages[query] = page + 1 if more else -1
+    print(f"CISA archive: {query} index {page}, {len(pending)} eligible advisories queued")
 
 
 def main():
     policy = json.loads(Path("briefing/policy.json").read_text(encoding="utf-8-sig"))
-    if policy.get("federal_rss") != FEEDS:
+    if policy.get("federal_rss") != FEEDS or policy.get("federal_archive") != ARCHIVES:
         raise PermissionError("Advisory feeds not approved")
-    previous = json.loads(read(STATE, 2000000, missing=True))["reports"]
+    saved = json.loads(read(STATE, 2000000, missing=True))
+    previous = saved["reports"]
+    progress = saved.get("archive", {})
+    validate_progress(progress)
     validate(previous)
     today = datetime.now(timezone.utc).date()
     for agency in FEEDS:
         updated = previous.copy()
         try:
-            scan(agency, updated, today)
+            reader = AgencyReader(agency)
+            scan(agency, updated, today, reader)
             validate(updated)
         except (requests.RequestException, ValueError, TypeError, KeyError, ElementTree.ParseError) as exc:
             print(f"::warning::{agency} check unavailable ({type(exc).__name__}). Keeping previous matches.")
         else:
             previous = updated
-    rows = [[item["agency"], item["name"], item["kind"], url, key, page]
+            try:
+                backfill(agency, reader, previous, progress, today)
+            except (ValueError, requests.RequestException, subprocess.SubprocessError) as exc:
+                print(f"::warning::{agency} archive paused ({type(exc).__name__}).")
+    validate(previous)
+    validate_progress(progress)
+    rows = [[item["agency"], item["name"], item["kind"], url, key, page, item.get("archive", False)]
             for url, item in sorted(previous.items()) for key, page in sorted(item["matches"].items())]
     out = Path("_site")
-    (out / "federal-links.json").write_text(json.dumps({"reports": previous}), encoding="utf-8")
+    (out / "federal-links.json").write_text(json.dumps({"reports": previous, "archive": progress}), encoding="utf-8")
     with (out / "advisories.js").open("a", encoding="utf-8") as asset:
         asset.write("\nconst federalIndex=" + json.dumps(rows, separators=(",", ":")) + ";\n")
     print(f"Indexed {len(rows)} federal advisory references")

@@ -1066,3 +1066,13 @@ test('federal citations preserve source pages and cannot duplicate an existing p
   assert.equal(topics.filter(t=>t.name==='Truebot').length,1);
   assert.equal(topics.find(t=>t.name==='Truebot').rows.get('CVE-2022-31199').also.length,1);
 });
+
+test('automatic archive citations appear on their exact CVE with historical context',()=>{
+  const {advisoryTopics}=require('./advisories.js');
+  const url='https://www.ic3.gov/CSA/2022/220501.pdf';
+  const topics=advisoryTopics([],{},[['FBI','Example','Malware',url,'CVE-2020-2000',4,true]]);
+  const topic=topics.find(t=>t.name==='Example');
+  assert.equal(topic.archiveYear,'2022');
+  assert.ok(topic.automatic);
+  assert.equal(topic.rows.get('CVE-2020-2000').link,url+'#page=4');
+});

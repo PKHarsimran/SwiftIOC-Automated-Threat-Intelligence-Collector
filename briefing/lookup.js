@@ -480,8 +480,8 @@ else {
       const scope=archive?rows:current;
       const matchesType=(r,type)=>{
         if (type==='New') return !!r.added;
-        if (type==='Agency archive') return !!r.topic.archiveYear;
-        if (type==='Agency feeds') return !!(r.topic.agency || r.topic.rows.get(r.id).also?.length);
+        if (type==='Agency archive') return !!(r.topic.archiveYear || r.topic.rows.get(r.id).archiveYear);
+        if (type==='Agency feeds') return !!((r.topic.agency && !r.topic.archiveYear) || r.topic.rows.get(r.id).also?.some(c=>!c.source.includes(' archive')));
         return type==='All' || category(r.topic)===type;
       };
       const view=scope.filter(r=>matchesType(r,filter)).sort((a,b)=>(b.added || '').localeCompare(a.added || ''));

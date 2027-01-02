@@ -94,18 +94,20 @@ function advisoryTopics(index=typeof attackIndex==='undefined'?[]:attackIndex,
   const topics=[...reviewed,...auto.values()];
   // Fold in citations per pair. A second advisory cannot create a second
   // sighting or transfer a claim to a different flaw in the same product.
-  for (const [agency,name,kind,url,id,page] of federal) {
-    const source=agency+' · '+url.split('/').pop().replace('.pdf','').toUpperCase();
+  for (const [agency,name,kind,url,id,page,archived] of federal) {
+    const year=archived?(agency==='FBI'?url.split('/').at(-2):'20'+url.split('/').pop().slice(2,4)):null;
+    const source=agency+(archived?' archive':'')+' · '+url.split('/').pop().replace('.pdf','').toUpperCase();
     const link=page?url+'#page='+page:url;
     const same=topics.find(t=>t.name.toLowerCase()===name.toLowerCase() && t.rows.has(id));
     if (same) {
       const row=same.rows.get(id);
+      if (year) row.archiveYear=year;
       if (row.link!==link && !row.also?.some(ref=>ref.link===link)) (row.also??=[]).push({source,link});
       continue;
     }
     let topic=topics.find(t=>t.agency===agency && t.url===url && t.name===name);
     if (!topic) {
-      topic={name,kind,url,source,agency,automatic:true,rows:new Map(),
+      topic={name,kind,url,source,agency,archiveYear:year,automatic:true,rows:new Map(),
         evidence:'Auto match · '+agency+' describes activity involving '+name+' and the listed flaw. Check the original advisory for context.'};
       topics.push(topic);
     }

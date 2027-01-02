@@ -6,6 +6,10 @@
     "redistribute_records": false,
     "license": "https://github.com/cisagov/kev-data/blob/main/LICENSE"
   },
+  "federal_archive": {
+    "CISA": "https://www.cisa.gov/news-events/cybersecurity-advisories",
+    "FBI": "https://www.ic3.gov/CSA"
+  },
   "federal_rss": {
     "CISA": "https://www.cisa.gov/cybersecurity-advisories/cybersecurity-advisories.xml",
     "FBI": "https://www.ic3.gov/CSA/RSS"
