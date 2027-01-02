@@ -1086,3 +1086,11 @@ test('replaying reviewed PDF evidence does not split Medusa into two groups',()=
   assert.equal(hits[0].name,'Medusa Group');
   assert.equal(hits[0].rows.get('CVE-2026-1731').also,undefined);
 });
+
+test('the globe prioritizes exact peers outside the current window and keeps the chosen report first',()=>{
+  const {reportWindow}=require('./ioc.js');
+  const reports=Array.from({length:10},(_,i)=>({rows:new Map([[i%3?'other':'match',i]])}));
+  assert.deepEqual(reportWindow(reports,3,'match'),[3,6,9,0,4,5]);
+  assert.deepEqual(reportWindow(reports,9),[9,0,1,2,3,4]);
+  assert.deepEqual(reportWindow(reports.slice(0,2),1,'other'),[1,0]);
+});

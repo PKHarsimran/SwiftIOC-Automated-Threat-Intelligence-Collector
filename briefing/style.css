@@ -1741,3 +1741,30 @@ body:has(#catalog[open]){overflow:hidden}
   }
 }
 @media(forced-colors:active){.pageLead h1 span{color:CanvasText}}
+
+/* Follow a cited connection without losing the selected flaw. */
+.reportFilters,.reportPeers{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.reportFilters{gap:.8rem 1.2rem;margin:1rem 0}
+.reportFilters label{font-size:.86rem;font-weight:600;color:#d2e4f5}
+.reportFilters label:first-child{flex:1 1 18rem;min-width:0}
+.reportFilters label+label{display:flex;gap:.6rem;align-items:center;min-height:44px;cursor:pointer}
+.reportFilters input[type=search]{display:block;width:100%;margin-top:.35rem;background:#0a192c;border:1px solid #405877;color:white;color-scheme:dark;font-size:1rem}
+.reportFilters input[type=checkbox]{accent-color:var(--mint);width:20px;height:20px}
+.reportFilters button,#orbitEvidence .reportPeers button{min-height:44px;background:#192f48;color:#cbe2fa;border:1px solid #46617c;font-size:.82rem;padding:.45rem .8rem}
+.reportFilters button:disabled{opacity:.55;cursor:default}
+#orbitEvidence .reportPeers button:is([aria-pressed=true],:hover){color:var(--mint);border-color:#76dbcb;background:#144049}
+#orbitEvidence .reportPeers{padding-block:.6rem}
+#orbitEvidence .reportPeers~div{border-top:1px solid #395269;padding-top:.7rem}
+#orbitEvidence b{display:block;color:#fff;margin-bottom:.2rem}
+#sharedStatus a{display:inline-flex;align-items:center;min-height:44px;margin-inline-start:.8rem;font-weight:650}
+#citationRows .citedFlaws a[hidden]{display:none}
+@media(max-width:680px){
+  .reportFilters{gap:.25rem .6rem;justify-content:space-between}
+  .reportFilters label:first-child{flex-basis:100%}
+  .reportFilters label+label{font-size:.78rem}
+  #sharedStatus a{display:flex;margin:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  .reportPeers button{transition:background .2s,border-color .2s}
+  .citedFlaws .highlighted{animation:briefIn .24s ease-out}
+}

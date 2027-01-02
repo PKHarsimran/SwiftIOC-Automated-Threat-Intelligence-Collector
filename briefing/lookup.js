@@ -201,60 +201,81 @@ else {
     return link;
   }
   if (get('namedLinks')) {
-    const reports=citations.filter(t=>!t.automatic && t.kind.startsWith('Ransomware'));
-    const counts=new Map();
-    for (const report of reports) for (const key of report.rows.keys())
-      counts.set(key,(counts.get(key)||0)+1);
-    get('citationCount').textContent=reports.length+' advisories · '+counts.size+' unique flaws';
-    for (const topic of reports) {
-      const card=add(get('citationRows'),'article','');
-      const header=add(card,'div','');
-      add(header,'h3',topic.name);
-      add(header,'small',topic.kind);
-      add(card,'p',topic.evidence);
-      const links=add(card,'div','');
-      links.className='citedFlaws';
-      for (const key of topic.rows.keys()) {
-        const link=globeLink(links,topic,key,key);
-        if (counts.get(key)>1) {
-          const peers=reports.filter(other=>other!==topic && other.rows.has(key));
-          add(link,'small','Also cited for '+peers.map(t=>t.name).join(', '));
-        }
+    const input=get('reportFilter'), auto=get('includeAuto'), list=get('citationRows');
+    const chips=get('sharedFlaws'), all=get('clearShared'), status=get('sharedStatus');
+    let active='';
+    function renderReports() {
+      const reports=citations.filter(t=>t.kind.startsWith('Ransomware') && (auto.checked || !t.automatic));
+      const names=new Map();
+      for (const topic of reports) for (const key of topic.rows.keys()) {
+        if (!names.has(key)) names.set(key,new Set());
+        names.get(key).add(topic.name);
       }
-      const source=add(card,'a',topic.source+' ↗');
-      source.href=topic.url;
-      source.target='_blank';
-      source.rel='noopener noreferrer';
-    }
-    const shared=[...counts].filter(([,count])=>count>1).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]));
-    if (shared.length) {
-      const all=get('clearShared'), chips=get('sharedFlaws'), status=get('sharedStatus');
-      const cards=[...get('citationRows').children];
-      function selectShared(key) {
-        all.setAttribute('aria-pressed',String(!key));
-        for (const button of chips.children) button.setAttribute('aria-pressed',String(button.value===key));
-        const names=[];
-        cards.forEach((card,i)=>{
-          card.hidden=!!key && !reports[i].rows.has(key);
-          if (!card.hidden) names.push(reports[i].name);
-          for (const link of card.querySelectorAll('.citedFlaws a'))
-            link.classList.toggle('highlighted',link.firstChild.textContent===key);
-        });
-        status.textContent=key?key+' · '+names.join(' / '):'A shared flaw does not mean the groups worked together.';
-      }
-      all.onclick=()=>selectShared('');
-      for (const [key,count] of shared) {
+      const shared=[...names].filter(([,set])=>set.size>1).sort((a,b)=>b[1].size-a[1].size || a[0].localeCompare(b[0]));
+      if (!shared.some(([key])=>key===active)) active='';
+      chips.replaceChildren();
+      for (const [key,set] of shared) {
         const chip=add(chips,'button','');
+        chip.type='button';
         chip.value=key;
         add(chip,'b',key);
-        add(chip,'span',count+' groups');
-        const meter=add(chip,'i','');
-        meter.style.setProperty('--portion',count/shared[0][1]);
-        chip.onclick=()=>selectShared(chip.getAttribute('aria-pressed')==='true'?'':key);
+        add(chip,'span',set.size+' groups');
+        add(chip,'i','').style.setProperty('--portion',set.size/shared[0][1].size);
+        chip.onclick=()=>{active=active===key?'':key;input.value='';filter();};
       }
-      selectShared('');
-      get('sharedPicker').hidden=false;
+      get('sharedPicker').hidden=!shared.length;
+      list.replaceChildren();
+      const cards=reports.map(topic=>{
+        const card=add(list,'article','');
+        const header=add(card,'div','');
+        add(header,'h3',topic.name);
+        add(header,'small',topic.automatic?'Automatic match':'Reviewed');
+        add(card,'p',topic.evidence);
+        const links=add(card,'div','');
+        links.className='citedFlaws';
+        for (const key of topic.rows.keys()) {
+          const link=globeLink(links,topic,key,key);
+          link.dataset.key=key;
+          const peers=[...names.get(key)].filter(n=>n!==topic.name);
+          if (peers.length) add(link,'small','Also cited for '+peers.join(', '));
+        }
+        const source=add(card,'a',topic.source+' ↗');
+        source.href=topic.url;
+        source.target='_blank';
+        source.rel='noopener noreferrer';
+        return card;
+      });
+      function filter() {
+        const q=input.value.trim().toLowerCase();
+        all.setAttribute('aria-pressed',String(!active && !q));
+        for (const chip of chips.children) chip.setAttribute('aria-pressed',String(chip.value===active));
+        const visible=new Set(),flaws=new Set();
+        cards.forEach((card,i)=>{
+          const topic=reports[i];
+          const matches=[topic.name,topic.source].some(text=>text.toLowerCase().includes(q));
+          const keys=[...topic.rows.keys()].filter(k=>active?k===active:matches || k.toLowerCase().includes(q));
+          card.hidden=!keys.length;
+          if (card.hidden) return;
+          visible.add(topic.name);
+          for (const key of keys) flaws.add(key);
+          for (const link of card.querySelectorAll('.citedFlaws a')) {
+            link.hidden=!keys.includes(link.dataset.key);
+            link.classList.toggle('highlighted',!link.hidden && !!active);
+          }
+        });
+        get('citationCount').textContent=visible.size+' names · '+flaws.size+' unique flaws';
+        status.textContent=!visible.size?'No matches. Try another name or CVE, or reset the filters.':
+          active?active+' · '+[...visible].join(' / '):'A shared flaw does not mean the groups worked together.';
+        if (active) globeLink(status,reports.find(t=>t.rows.has(active)),active,'View together on globe →');
+        get('resetReports').disabled=!q && !active && !auto.checked;
+      }
+      input.oninput=()=>{active='';filter();};
+      all.onclick=()=>{active='';input.value='';filter();};
+      filter();
     }
+    auto.onchange=renderReports;
+    get('resetReports').onclick=()=>{active='';input.value='';auto.checked=false;renderReports();input.focus();};
+    renderReports();
     get('namedLinks').hidden=false;
   }
   function renderPage() {
