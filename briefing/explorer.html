@@ -4,6 +4,7 @@
 <section id="reportOverview" hidden aria-labelledby="statsTitle">
 <div><h2 id="statsTitle">What the reports share</h2><small id="statsScope"></small></div>
 <div id="reportStats"></div>
+<section id="sharedStudies" hidden aria-label="Research overlaps"></section>
 <details id="statsMeaning" hidden><summary>How the 30-day comparison works</summary>
 <p>We compare today’s results with the first complete check in the last 30 calendar days. We keep the first and last complete checks each day on this browser. Days you missed don’t count.</p>
 <p><b>New</b> entries were absent at the start. <b>Gone</b> entries were present at the start and are missing now. <b>Every check</b> means the entry appeared each time. <b>Returned</b> entries were there at the start and came back after a gap.</p>
@@ -127,7 +128,7 @@
 </div></details>
 <div id="search" hidden>
 <div class="map-top"><h2 id="findTitle" tabindex="-1">Loaded reports</h2><div><button id="jump">Search ↓</button><button id="jumpFinds">Find connections ↓</button><button id="restart">Change sources</button></div></div>
-<label for="indicator">IPv4 address, domain, URL or SHA-256</label>
+<label for="indicator">IPv4, IP with port, domain, URL or SHA-256</label>
 <div class="entry"><input id="indicator" type="text" maxlength="4096" placeholder="example[.]org" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button id="clear">Clear</button></div>
 <div id="network" role="region" aria-labelledby="mapTitle">
 <div class="map-top"><h2 id="mapTitle" tabindex="-1">Explore connections</h2><button id="backGlobe" hidden>↑ Report globe</button>
@@ -193,4 +194,4 @@
 <div><h2>How to read a match</h2><p>A shared file or address connects reports. It cannot identify who used it. A match on a website name alone does not confirm a specific link.</p></div>
 <div><h2>When data changes</h2><p>Rolling lists must have a snapshot or update within 48 hours. Reload to check again. Research files stay fixed.</p></div>
 <details><summary>View the twelve historical source files</summary><ul>$report_links</ul></details></section>
-<script src="reports.js?v=14" defer></script><script src="land.js?v=1" defer></script><script src="globe.js?v=19" defer></script><script src="ioc.js?v=48" defer></script>
+<script src="reports.js?v=14" defer></script><script src="land.js?v=1" defer></script><script src="globe.js?v=19" defer></script><script src="ioc.js?v=49" defer></script>

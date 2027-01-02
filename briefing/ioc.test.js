@@ -1094,3 +1094,32 @@ test('the globe prioritizes exact peers outside the current window and keeps the
   assert.deepEqual(reportWindow(reports,9),[9,0,1,2,3,4]);
   assert.deepEqual(reportWindow(reports.slice(0,2),1,'other'),[1,0]);
 });
+
+test('scoped endpoints keep the port and respect public markings and exclusions',()=>{
+  const pair=identify('192.0.2.1:443');
+  assert.equal(pair.kind,'IP and port');
+  assert.notEqual(pair.key,identify('192.0.2.1').key);
+  assert.notEqual(pair.key,identify('192.0.2.1:80').key);
+  for (const raw of ['192.0.2.1:0','192.0.2.1:65536','999.0.2.1:80']) assert.equal(identify(raw),null);
+  const csv='type,data,info\ndescription,,Sample\nip_port,192[.]0[.]2[.]1:443,"test, sample"\nip:port,192.0.2.1:80,"benign, skip"';
+  assert.deepEqual(studyRows('huntress',csv).rows,[pair]);
+  const pattern="[network-traffic:dst_ref.type = 'ipv4-addr' AND network-traffic:dst_ref.value = '192.0.2.1' AND network-traffic:dst_port = 443]";
+  const objects=[{type:'report',name:'Demo',object_refs:['one']},
+    {type:'marking-definition',id:'m',definition_type:'tlp',definition:{tlp:'clear'}},
+    {type:'indicator',id:'one',pattern,object_marking_refs:['m']}];
+  assert.deepEqual(studyRows('talos',JSON.stringify({objects})).rows,[pair]);
+  objects[1].definition.tlp='amber';
+  assert.throws(()=>studyRows('talos',JSON.stringify({objects})));
+});
+
+test('two different report paths share only host context, never an exact entry',()=>{
+  const urls=['a','b'].map(path=>identify('https://example.org/'+path));
+  const hosts=new Map([['example.org',new Map(urls.map(r=>[r.key,r]))]]);
+  const records=new Map(urls.map(r=>[r.key,[{...r,publisher:'ESET',title:r.key,link:r.key}]]));
+  const lookup=r=>records.get(r.key)||[];
+  const get=()=>discoveries(correlationIndex(records,hosts,lookup),hosts,lookup,records);
+  assert.deepEqual(get().map(s=>s.type),['reused']);
+  assert.equal(get()[0].context.length,2);
+  lookup(urls[1])[0].link=urls[0].key;
+  assert.equal(get()[0].context.length,0);
+});

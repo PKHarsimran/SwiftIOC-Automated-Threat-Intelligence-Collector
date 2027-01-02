@@ -14,6 +14,9 @@ function identify(raw) {
       return {kind:'URL', key:key === parsed.origin ? key + '/' : key, host};
     } catch { return null; }
   }
+  const endpoint=/^([0-9.]+):([1-9][0-9]{0,4})$/.exec(value);
+  if (endpoint && +endpoint[2]<=65535 && identify(endpoint[1])?.kind==='IPv4')
+    return {kind:'IP and port',key:value};
   const key = value.toLowerCase().replace(/\.$/, '');
   if (/^[\d.]+$/.test(key)) {
     return key.split('.').length === 4 && key.split('.').every(n => /^(0|[1-9]\d{0,2})$/.test(n) && +n <= 255)
@@ -176,6 +179,8 @@ function studyRows(source,text) {
         'url:value':'URL','ipv4-addr:value':'IPv4'}[field[1]],field[2]);
       const ip = /^\[network-traffic:dst_ref\.type = 'ipv4-addr' AND network-traffic:dst_ref\.value = '([\d.]+)'\]$/.exec(o.pattern);
       if (ip) add('IPv4',ip[1]);
+      const service=/^\[network-traffic:dst_ref\.type = 'ipv4-addr' AND network-traffic:dst_ref\.value = '([\d.]+)' AND network-traffic:dst_port = ('\d+'|\d+)\]$/.exec(o.pattern);
+      if (service) add('IP and port',service[1]+':'+service[2].replaceAll("'",''));
     }
   } else {
     const lines = text.trim().split(/\r?\n/);
@@ -183,9 +188,9 @@ function studyRows(source,text) {
         /\btlp\s*:\s*(?!white\b|clear\b)\w/i.test(text)) throw Error();
     title = lines.shift().split(',').slice(2).join(',');
     for (const line of lines) {
-      const match = /^(domain|ip|sha256|url),([^",]+),([^",]*)$/.exec(line);
+      const match = /^(domain|ip|ip_port|ip:port|sha256|url),([^",]+),([^",]*|"(?:[^"]|"")*")$/.exec(line);
       if (!match || /nonexistent|benign|legitimate|sandbox/i.test(match[3])) continue;
-      add({domain:'Domain',ip:'IPv4',sha256:'SHA-256',url:'URL'}[match[1]],match[2]);
+      add({domain:'Domain',ip:'IPv4',ip_port:'IP and port','ip:port':'IP and port',sha256:'SHA-256',url:'URL'}[match[1]],match[2]);
     }
   }
   if (!rows.size || typeof title!=='string' || !title.trim() || title.length>300) throw Error();
@@ -207,7 +212,11 @@ const tags = new Map([
 ]);
 
 function topicsFor(hit) {
-  if (hit.study) return [hit.study];
+  if (hit.study) {
+    if (hit.publisher==='Infoblox' && hit.label?.toLowerCase()==='voltastealer')
+      return [hit.study,{name:'Volta Stealer',kind:'Infoblox label',link:hit.link}];
+    return [hit.study];
+  }
   if (hit.publisher === 'ESET' && research.has(hit.title)) {
     const article = research.get(hit.title);
     return [{name:hit.title,kind:article ? 'Ransomware research' : 'Malware research',
@@ -423,7 +432,7 @@ function discoveries(groups,hosts,lookup,records) {
     for (const a of hits.filter(isResearch)) for (const b of hits)
       if (b.stamp && !isResearch(b) && b.publisher!==a.publisher) add(history,a,b,row);
   }
-  const reportHub=h=>({...entity('Study',h.link,label(h)),publisher:h.publisher,month:h.month});
+  const reportHub=h=>({...entity('Study',h.link,label(h)),link:h.link,publisher:h.publisher,month:h.month});
   const shortName=h=>h.study?.kind==='Recent studies'?h.study.name.split(' · ')[1] || label(h):label(h).split(' · ')[0];
   const exact=[...pairs.values()].map(({sources,rows})=>{
     const items=[...rows.values()], files=items.filter(r=>r.kind==='SHA-256').length;
@@ -448,16 +457,27 @@ function discoveries(groups,hosts,lookup,records) {
     const host=rows.values().next().value.host, listed=lookup(host);
     if (rows.size<2 && !listed.length) continue;
     const names=new Set(), sources=new Set(listed.map(h=>h.publisher));
+    // A hostname can connect different paths, without turning them into identical URLs.
+    const research=new Map(), evidence=new Set();
+    function remember(h,key) {
+      if (!isResearch(h)) return;
+      research.set(h.link,h);
+      evidence.add(key);
+    }
+    for (const h of listed) remember(h,host.key);
     let reported='';
     for (const url of rows.values()) for (const h of lookup(url)) {
+      remember(h,url.key);
       names.add(h.publisher);
       if (h.date && h.date>reported) reported=h.date;
     }
     const cross=[...sources].some(p=>[...names].some(n=>n!==p));
-    infrastructure.push({type:'reused',kind:cross?'Host in another publisher’s list':'Website connections',
+    const context=research.size>1 && evidence.size>1?[...research.values()].map(reportHub):[];
+    infrastructure.push({context,type:'reused',kind:cross?'Host in another publisher’s list':'Website connections',
       name:host.key.replaceAll('.','[.]'),rows,hubs:[graphEntry(host)],cross,reported,
       metric:rows.size+(rows.size===1?' URL':' URLs')+' · '+names.size+' URL '+(names.size===1?'publisher':'publishers'),
-      note:(listed.length?'Host listed separately by '+[...sources].join(', ')+'. ':'')+
+      note:(context.length?'Host appears in '+context.map(h=>h.title).join(' and ')+'. ':'')+
+        (listed.length?'Host listed separately by '+[...sources].join(', ')+'. ':'')+
         'These links use the same address. Unrelated sites can share an address.'});
   }
   infrastructure.sort((a,b)=>Number(b.cross)-Number(a.cross)||b.rows.size-a.rows.size||a.name.localeCompare(b.name));
@@ -613,7 +633,7 @@ function buildNetwork(groups,picks,lookup) {
   for (const pick of picks) {
     const id = identify(pick.key);
     for (const hit of lookup(id)) for (const tag of topicsFor(hit)) {
-      const label = hit.study || hit.publisher==='ESET' ?
+      const label = tag.kind!=='Infoblox label' && (hit.study || hit.publisher==='ESET') ?
         entity('Study',hit.link,tag.name) : entity('Label',tag.name);
       add('research',id,[publisher(hit.publisher),entry(id),label],tag.name);
     }
@@ -671,7 +691,7 @@ function findNetwork(query,topics,lookup,hosts,model) {
         add('publishers',graphPublisher(hit.publisher),hit.publisher);
       }
       for (const tag of topicsFor(hit)) {
-        const node = hit.study || hit.publisher==='ESET' ?
+        const node = tag.kind!=='Infoblox label' && (hit.study || hit.publisher==='ESET') ?
           entity('Study',hit.link,tag.name) : entity('Label',tag.name);
         if (named && tag.name===query) root=node;
         if (labels.has(node.key)) continue;
@@ -1062,8 +1082,10 @@ function locationReader() {
 }
 
 function globeTopics(topics) {
-  const kinds = ['Ransomware research','Malware research','Infoblox label','Recent studies','Community tag'];
-  const groups = kinds.map(kind=>[...topics.values()].filter(t=>t.kind===kind && t.rows.size && !t.evidence));
+  const kinds = ['Ransomware research','Malware research','Recent studies','Research files','Community tag','Infoblox label'];
+  const files=new Set([...topics.values()].filter(t=>t.kind==='Research files').map(t=>t.link));
+  const groups = kinds.map(kind=>[...topics.values()].filter(t=>t.kind===kind && t.rows.size && !t.evidence &&
+    !(kind==='Infoblox label' && t.link && files.has(t.link))));
   const ordered = [];
   for (let i=0;groups.some(group=>group.length>i);i++)
     for (const group of groups) if (group[i]) ordered.push(group[i]);
@@ -1172,7 +1194,7 @@ function discoveryBrief(story,now=Date.now()) {
   const types=new Map();
   for (const row of rows) types.set(row.kind,(types.get(row.kind)||0)+1);
   const counts=[...types].map(([kind,count])=>{
-    const label={'SHA-256':'file fingerprint',URL:'URL',Domain:'domain',IPv4:'IP address'}[kind];
+    const label={'SHA-256':'file fingerprint',URL:'URL',Domain:'domain',IPv4:'IP address','IP and port':'IP and port pair'}[kind];
     return label?plural(count,label,label==='IP address'?'IP addresses':label+'s'):plural(count,'entry','entries');
   });
   const entries=counts.length>1?counts.slice(0,-1).join(', ')+' and '+counts.at(-1):counts[0];
@@ -1198,7 +1220,7 @@ function discoveryBrief(story,now=Date.now()) {
     reason=story.cross?'Another publisher lists the host':'Shared website address';
     text=(n===1?'One reported URL uses ':plural(n,'reported URL')+' use ')+story.name+
       (story.cross?', which another publisher lists separately.':'.');
-    weight=story.cross?4:1;
+    weight=story.context?.length?6:story.cross?4:1;
   } else {
     const reviewed=hubs[0].kind==='Subject';
     reason=reviewed?'Reviewed link':refs.length?'Named in the report':'File collection';
@@ -1282,6 +1304,46 @@ else {
         menu.append(group);
       }
       group.append(new Option((story.fresh?'New · ':'')+story.name+' · '+story.rows.size,String(i)));
+    }
+  }
+  function renderOverlaps() {
+    const panel=byId('sharedStudies');
+    const exact=findings.filter(f=>f.type==='reports');
+    const hosts=findings.filter(f=>f.type==='reused' && f.context?.length);
+    const count=new Set(exact.flatMap(f=>[...f.rows.keys()])).size;
+    panel.replaceChildren();
+    panel.hidden=false;
+    item(panel,'h3',count?count+' exact '+(count===1?'match':'matches')+' across research reports':'No exact matches across loaded research reports');
+    item(panel,'small','We compare each entry with the same type in a different report. A match alone cannot identify an attacker.');
+    function pair(parent,story) {
+      const row=item(parent,'div','');
+      row.className='studyPair';
+      const text=item(row,'div','');
+      item(text,'strong',story.context?'Same host · '+story.name:story.brief.text);
+      const sources=item(text,'div','');
+      for (const hub of story.context || story.hubs) {
+        if (sources.childElementCount) sources.append(' ↔ ');
+        const link=item(sources,'a',hub.title.split(' · ').includes(hub.publisher)?hub.title:hub.publisher+' · '+hub.title);
+        link.href=hub.link;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+      }
+      if (typeof createWorld==='function') {
+        item(row,'button','Globe').onclick=()=>{
+          if (!globe) return openFinding(story);
+          globe.discover(findings.indexOf(story));
+          byId('orbitName').focus({preventScroll:true});
+          byId('reportGlobe').scrollIntoView({block:'start'});
+        };
+      }
+      item(row,'button','Graph →').onclick=()=>openFinding(story);
+    }
+    for (const story of exact) pair(panel,story);
+    if (hosts.length) {
+      const more=item(panel,'details','');
+      item(more,'summary','Shared hosts · '+hosts.length+' possible connections');
+      item(more,'small','Different links can use the same web address. Unrelated sites often share hosting.');
+      for (const story of hosts) pair(more,story);
     }
   }
   function refreshFindings() {
@@ -2552,7 +2614,7 @@ else {
     const id = identify(selected);
     if (!id) {
       drawMap();
-      item(result,'p','Enter one IPv4 address, domain, HTTP or HTTPS URL, or 64-character SHA-256 hash.');
+      item(result,'p','Enter one IPv4 address, IP with port, domain, HTTP or HTTPS URL, or 64-character SHA-256 hash.');
       return;
     }
     const direct = lookup(id);
@@ -2601,7 +2663,11 @@ else {
     const publisher = hashes ? 'ESET' : 'Infoblox';
     const link = 'https://github.com/' + path.replace(/^([^/]+\/[^/]+)\//,'$1/blob/');
     const rows=parseReport(new TextDecoder().decode(data), hashes);
-    addRows(rows, {title,publisher,link});
+    // Preserve the identity of every verified file, including unlabeled
+    // studies. A source title describes a report, never an inferred actor.
+    const study=hashes && research.has(title) ? null :
+      {name:publisher+' · '+title,kind:'Research files',link};
+    addRows(rows, {title,publisher,link,study});
     healthRow(publisher+' · '+title,'Verified file',rows.length.toLocaleString()+' entries');
   }
   async function fetchRolling(source) {
@@ -4059,10 +4125,10 @@ else {
     for (const hits of records.values()) for (const hit of hits) {
       for (const topic of topicsFor(hit)) {
         if (!topics.has(topic.name)) {
-          const note = hit.study ? 'These items appear in one report. Inclusion alone does not identify who used them or prove a connection between them.' : research.has(topic.name)
+          const note = topic===hit.study ? 'These items appear in one report. Inclusion alone does not identify who used them or prove a connection between them.' : research.has(topic.name)
             ? 'ESET listed these files in the study. Tools can be shared across groups. Choose a file to check its sources.'
             : 'These entries share a reported label. Choose one to check the source. Labels are not verified attributions.';
-          topics.set(topic.name,{...topic,study:!!hit.study,note,rows:new Map()});
+          topics.set(topic.name,{...topic,study:topic===hit.study,note,rows:new Map()});
         }
         topics.get(topic.name).rows.set(hit.key,hit);
       }
@@ -4088,7 +4154,7 @@ else {
       }
     }
     byId('connectionPicker').hidden = !correlations.length;
-    for (const kind of ['Ransomware research','Recent studies','Malware research','Infoblox label','Community tag']) {
+    for (const kind of ['Ransomware research','Recent studies','Malware research','Infoblox label','Community tag','Research files']) {
       const group = document.createElement('optgroup');
       group.label = kind;
       for (const {name,rows,kind:category} of topics.values()) {
@@ -4120,6 +4186,7 @@ else {
     await compareFindings();
     model = buildNetwork(correlations,picks,lookup);
     refreshFindings();
+    renderOverlaps();
     byId('watch').hidden=false;
     setupLayers();
     graphSuggestions();

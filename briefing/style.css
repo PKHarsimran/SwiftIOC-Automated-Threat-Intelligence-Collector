@@ -1768,3 +1768,16 @@ body:has(#catalog[open]){overflow:hidden}
   .reportPeers button{transition:background .2s,border-color .2s}
   .citedFlaws .highlighted{animation:briefIn .24s ease-out}
 }
+#sharedStudies{margin:.7rem 0;padding:1rem;border:1px solid var(--line);border-radius:1rem;background:linear-gradient(110deg,#14253b,#101b30);overflow-wrap:anywhere}
+#sharedStudies h3{margin:0;font-size:1.05rem;color:var(--mint)}
+#sharedStudies small{display:block;color:var(--muted);margin:.25rem 0 .6rem}
+#sharedStudies summary{cursor:pointer;padding:.65rem 0;color:var(--violet)}
+.studyPair{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.5rem;align-items:center;border-top:1px solid var(--line);padding:.7rem 0}
+.studyPair strong{font-size:.95rem}
+.studyPair>div>div{font-size:.85rem;margin-top:.2rem;color:var(--muted)}
+.studyPair button{min-height:44px;font-size:.86rem}
+.studyPair button:first-of-type{background:#213752;color:var(--mint)}
+@container (max-width:39rem){
+  .studyPair{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .studyPair>div{grid-column:1/-1}
+}
