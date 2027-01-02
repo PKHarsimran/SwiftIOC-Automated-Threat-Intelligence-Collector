@@ -1564,3 +1564,77 @@ body:has(#catalog[open]){overflow:hidden}
 .linkPreview #startGlobe:hover{background:#463344}
 .linkPreview:after{content:'Report links · Positions are illustrative';display:block;text-align:center;font-size:.73rem;color:#b4c7e1;margin-top:.3rem}
 @media(max-width:700px){.hero .linkPreview #previewSphere{height:clamp(13rem,65vw,18rem)}}
+
+/* Briefing overview */
+.index .hero{
+  background:radial-gradient(ellipse at 76% 44%,#14527980,transparent 36%),
+    radial-gradient(ellipse at 8% 0%,#15505a4d,transparent 50%),linear-gradient(120deg,#0c1b2e,#0b142a 60%,#151c40);
+  border-color:#304965
+}
+.index .hero:before{opacity:.58;mask-image:linear-gradient(105deg,transparent 25%,#000 70%,#0004)}
+.hero .previewWorld{--diam:clamp(16rem,min(26vw,37svh),27rem);isolation:isolate}
+.hero .previewWorld #previewSphere{height:var(--diam)}
+.orbitRim{
+  pointer-events:none;position:absolute;z-index:-1;top:0;left:50%;translate:-50% 0;
+  height:var(--diam);aspect-ratio:1;border-radius:50%;border:1px solid #78e8ff36;
+  box-shadow:0 0 0 1.35rem #7bdae904,0 0 0 calc(1.35rem + 1px) #7bdae91c,0 0 90px #42abc02b
+}
+.orbitRim:before,.orbitRim:after,.orbitRim i{content:"";position:absolute;border-radius:50%}
+.orbitRim:before{inset:-4%;background:repeating-conic-gradient(#8ce0ff66 0 .35deg,transparent .35deg 4deg);mask-image:radial-gradient(closest-side,transparent 97%,black 97%)}
+.orbitRim:after{inset:15% -32%;transform:rotate(-25deg);border:1px solid #8fc7ff42}
+.orbitRim i{inset:-1px;background:radial-gradient(circle at 50% 1%,#a5fff5 2px,#74ebf477 3px,transparent 10px),radial-gradient(circle at 50% 99%,#c8bbff 2px,#a690fc80 3px,transparent 9px);transform:rotate(54deg)}
+.hero .previewWorld.linkPreview #startGlobe{margin-top:1rem;position:static;background:#0e1c33;border-color:#466178;color:#ffdc9d;box-shadow:0 6px 18px #040b1940}
+.spotlight:not([hidden]){display:flex;align-items:center;gap:1rem;margin-top:1.25rem;border-top:1px solid #a2dcff29;padding-top:.85rem;width:fit-content;max-width:100%}
+#featuredPair{min-width:0;text-decoration:none;color:#e5efff;line-height:1.5}
+#featuredPair small{display:flex;align-items:center;gap:.4rem;color:#a8bfd6;font-weight:550;font-size:.78rem}
+#featuredPair small:before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:#ffc987;box-shadow:0 0 .7rem #ffc98770}
+#featuredPair b{display:block;font-size:.92rem;margin-top:.12rem;overflow-wrap:anywhere}
+#featuredPair:hover b{color:var(--mint);text-decoration:underline}
+.spotlight button{flex:none;padding:0;width:44px;height:44px;border:1px solid #39526b;border-radius:50%;background:#132a40;color:var(--mint)}
+.spotlight svg{width:21px;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.spotlight button:hover{background:#204056}
+.index .stats article{background:radial-gradient(ellipse at right top,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%),linear-gradient(125deg,#142139,#0d172a)}
+.index .stats article:before{height:32%;top:34%;width:2px;box-shadow:0 0 14px color-mix(in srgb,var(--accent) 48%,transparent)}
+.miniTrend,.shareRing{display:none}
+.index .stats .shareRing svg,.index .stats .miniTrend svg{display:block;position:static;width:100%;padding:0;transform:none;stroke-width:2.5;border-radius:0;background:none}
+@media(min-width:900px){
+  .index .briefingGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+  .index .briefingGrid .dashboard{grid-template-columns:minmax(0,1.55fr) minmax(21rem,1fr);margin:0}
+  .index .stats{grid-template: auto / minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr)}
+  .index .stats article{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:1.2rem clamp(1rem,1.5vw,1.6rem)}
+  .index .stats strong{margin:.32rem 0;font-size:clamp(1.9rem,2.6vw,2.7rem);line-height:1.12}
+  .index .stats article>svg{display:block;right:1.15rem;left:auto;top:50%;transform:translateY(-50%);width:46px;padding:11px}
+  .index .stats small{padding:0}
+  .index .stats article:last-child>svg{background:none;right:1.5rem}
+  .shareRing{display:block;position:absolute;top:50%;right:1rem;transform:translateY(-50%) rotate(-90deg);width:62px}
+  .shareRing circle{stroke-dasharray:var(--share) 100;stroke-width:3}
+  .shareRing:before{content:"";position:absolute;inset:5%;border:4px solid #ffba8821;border-radius:50%}
+  .index .stats .linkedMonth{min-height:44px;margin-bottom:-.6rem}
+  .index .stats article:nth-child(2)>svg{top:1.1rem;transform:none;width:34px;padding:7px}
+  .index .trend{--plot:clamp(9rem,16svh,15rem)}
+}
+@media(min-width:1080px){
+  .index .stats article:first-child>svg{display:none}
+  .miniTrend{display:block;position:absolute;right:5%;top:50%;transform:translateY(-45%);width:30%;font-size:.73rem;text-align:right;color:#a7bfd6}
+  .miniTrend svg{margin-bottom:.26rem;filter:drop-shadow(0 3px 5px #5cffe04a)}
+}
+@media(max-width:740px){
+  .hero .previewWorld{--diam:clamp(12rem,59vw,17rem)}
+  .index .hero p:not(.stamp){line-height:1.45}
+  .spotlight:not([hidden]){width:100%;justify-content:space-between;margin-top:.9rem;padding-top:.65rem;gap:.4rem}
+  #featuredPair b{font-size:.82rem}
+  .index .hero .previewWorld{margin-top:1.05rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  .previewWorld:has(.motionControl[aria-label^="Pause"]) .orbitRim i{animation:orbitDrift 28s linear infinite}
+  @keyframes orbitDrift{from{transform:rotate(54deg)}to{transform:rotate(414deg)}}
+  .spotlight button svg,.actions a span{transition:transform .26s ease}
+  .spotlight button:hover svg,.actions a:hover span{transform:translateX(3px)}
+  .shareRing circle{animation:drawShare .8s ease-out}
+  @keyframes drawShare{from{stroke-dasharray:0 100}}
+  .miniTrend svg{animation:traceWeeks .8s ease-out}
+  @keyframes traceWeeks{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+  nav a{transition:background .24s,color .24s,box-shadow .24s}
+  nav a svg{transition:transform .24s ease}
+  nav a:hover svg{transform:translateY(-2px)}
+}

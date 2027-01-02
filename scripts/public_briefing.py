@@ -71,7 +71,10 @@ def calculate(data):
         bars.append(f'<button type="button" aria-label="{tip}" data-count="{count}" data-linked="{linked_weeks[i]}" data-products="{len(products[i])}" data-ransom-products="{len(linked_products[i])}" data-week="{tip}" data-from="{start}" data-until="{start + timedelta(days=6)}"><b>{count}</b>'
                     f'<span style="--height:{height}%"><i style="height:{share}%"></i></span>'
                     f'<small>{label}</small></button>')
-    return dict(asof=end.isoformat(), total=f"{len(records):,}", recent=recent, previous=previous,
+    weekly_points = " ".join(f"{i * 15 + 3},{36 - round(32 * n / max(1, max(weeks)))}"
+                             for i, n in enumerate(weeks))
+    return dict(weekly_points=weekly_points, weekly_label=", ".join(map(str, weeks)),
+                asof=end.isoformat(), total=f"{len(records):,}", recent=recent, previous=previous,
                 product_count=len(recent_products),
                 change=f"{recent - previous:+,}" if recent != previous else "No change",
                 known=known, recent_known=recent_known, previous_known=previous_known,

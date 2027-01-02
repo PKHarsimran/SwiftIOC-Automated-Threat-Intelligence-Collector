@@ -2764,6 +2764,32 @@ else {
   if (newCount) {
     byId('startAdvisories').textContent='View '+newCount+' new CVE links →';
     if (home) {
+      const feature=byId('featuredPair');
+      if (feature) {
+        const items=advisoryList.filter(t=>t.fresh.size);
+        const wrap=feature.parentElement, next=wrap.querySelector('button');
+        let position=0;
+        const showPair=()=>{
+          const topic=items[position];
+          const key=[...topic.fresh].sort((a,b)=>topic.rows.get(b).added.localeCompare(topic.rows.get(a).added))[0];
+          feature.href='ioc.html#cve-links?'+new URLSearchParams({id:key,report:topic.name});
+          feature.querySelector('b').textContent=topic.name+'  →  '+key;
+          feature.onclick=event=>{
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            openAdvisories(key,topic.name);
+          };
+        };
+        showPair();
+        wrap.hidden=false;
+        next.hidden=items.length<2;
+        next.onclick=()=>{
+          position=(position+1)%items.length;
+          showPair();
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+            feature.querySelector('b').animate([{opacity:.25,transform:'translateX(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
+        };
+      }
       const link=byId('startGlobe');
       link.textContent=newCount+' new links · 7 days →';
       link.href='ioc.html#cve-links';
